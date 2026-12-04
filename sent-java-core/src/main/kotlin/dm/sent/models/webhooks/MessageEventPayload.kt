@@ -29,13 +29,17 @@ private constructor(
     private val agentId: JsonField<String>,
     private val body: JsonField<String>,
     private val channel: JsonField<String>,
+    private val chargeId: JsonField<String>,
+    private val currency: JsonField<String>,
     private val messageId: JsonField<String>,
     private val outboundNumber: JsonField<String>,
     private val parentMessageId: JsonField<String>,
+    private val price: JsonField<Double>,
     private val reason: JsonField<String>,
     private val reasonCode: JsonField<String>,
     private val scheduleReason: JsonField<String>,
     private val scheduledAt: JsonField<String>,
+    private val segments: JsonField<Int>,
     private val sentAgentId: JsonField<String>,
     private val sentInstanceId: JsonField<String>,
     private val templateId: JsonField<String>,
@@ -53,6 +57,8 @@ private constructor(
         @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("body") @ExcludeMissing body: JsonField<String> = JsonMissing.of(),
         @JsonProperty("channel") @ExcludeMissing channel: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("charge_id") @ExcludeMissing chargeId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("currency") @ExcludeMissing currency: JsonField<String> = JsonMissing.of(),
         @JsonProperty("message_id") @ExcludeMissing messageId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("outbound_number")
         @ExcludeMissing
@@ -60,6 +66,7 @@ private constructor(
         @JsonProperty("parent_message_id")
         @ExcludeMissing
         parentMessageId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("price") @ExcludeMissing price: JsonField<Double> = JsonMissing.of(),
         @JsonProperty("reason") @ExcludeMissing reason: JsonField<String> = JsonMissing.of(),
         @JsonProperty("reason_code")
         @ExcludeMissing
@@ -70,6 +77,7 @@ private constructor(
         @JsonProperty("scheduled_at")
         @ExcludeMissing
         scheduledAt: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("segments") @ExcludeMissing segments: JsonField<Int> = JsonMissing.of(),
         @JsonProperty("sent_agent_id")
         @ExcludeMissing
         sentAgentId: JsonField<String> = JsonMissing.of(),
@@ -89,13 +97,17 @@ private constructor(
         agentId,
         body,
         channel,
+        chargeId,
+        currency,
         messageId,
         outboundNumber,
         parentMessageId,
+        price,
         reason,
         reasonCode,
         scheduleReason,
         scheduledAt,
+        segments,
         sentAgentId,
         sentInstanceId,
         templateId,
@@ -149,6 +161,25 @@ private constructor(
     fun channel(): Optional<String> = channel.getOptional("channel")
 
     /**
+     * message.charged only: the charge this event reports, stable across a redelivery of it. A
+     * message can be charged more than once (a carrier-reported failure, then the delivery of the
+     * attempt it was rerouted to), and each charge is its own event with its own charge_id. Omitted
+     * on every other sub-type.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun chargeId(): Optional<String> = chargeId.getOptional("charge_id")
+
+    /**
+     * The currency of price: always USD. Sent with price and omitted without it.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun currency(): Optional<String> = currency.getOptional("currency")
+
+    /**
      * The message this event describes. Stable across every event in the message's lifecycle, so
      * use it to correlate them.
      *
@@ -175,6 +206,16 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun parentMessageId(): Optional<String> = parentMessageId.getOptional("parent_message_id")
+
+    /**
+     * message.charged only: what the message was charged, in USD, channel cost plus markup, for
+     * every segment. Omitted on every other sub-type, message.delivered and message.failed
+     * included.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun price(): Optional<Double> = price.getOptional("price")
 
     /**
      * A human-readable sentence for ReasonCode, for example "The recipient is not registered on
@@ -219,6 +260,15 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun scheduledAt(): Optional<String> = scheduledAt.getOptional("scheduled_at")
+
+    /**
+     * The SMS segments Price was charged for; 1 on every other channel. Sent with price and omitted
+     * with it or when not known.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun segments(): Optional<Int> = segments.getOptional("segments")
 
     /**
      * The Sent agent (Sent Agents) that sent this message, when one did. Not the RCS agent_id
@@ -301,6 +351,20 @@ private constructor(
     @JsonProperty("channel") @ExcludeMissing fun _channel(): JsonField<String> = channel
 
     /**
+     * Returns the raw JSON value of [chargeId].
+     *
+     * Unlike [chargeId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("charge_id") @ExcludeMissing fun _chargeId(): JsonField<String> = chargeId
+
+    /**
+     * Returns the raw JSON value of [currency].
+     *
+     * Unlike [currency], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("currency") @ExcludeMissing fun _currency(): JsonField<String> = currency
+
+    /**
      * Returns the raw JSON value of [messageId].
      *
      * Unlike [messageId], this method doesn't throw if the JSON field has an unexpected type.
@@ -324,6 +388,13 @@ private constructor(
     @JsonProperty("parent_message_id")
     @ExcludeMissing
     fun _parentMessageId(): JsonField<String> = parentMessageId
+
+    /**
+     * Returns the raw JSON value of [price].
+     *
+     * Unlike [price], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("price") @ExcludeMissing fun _price(): JsonField<Double> = price
 
     /**
      * Returns the raw JSON value of [reason].
@@ -356,6 +427,13 @@ private constructor(
     @JsonProperty("scheduled_at")
     @ExcludeMissing
     fun _scheduledAt(): JsonField<String> = scheduledAt
+
+    /**
+     * Returns the raw JSON value of [segments].
+     *
+     * Unlike [segments], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("segments") @ExcludeMissing fun _segments(): JsonField<Int> = segments
 
     /**
      * Returns the raw JSON value of [sentAgentId].
@@ -431,13 +509,17 @@ private constructor(
         private var agentId: JsonField<String> = JsonMissing.of()
         private var body: JsonField<String> = JsonMissing.of()
         private var channel: JsonField<String> = JsonMissing.of()
+        private var chargeId: JsonField<String> = JsonMissing.of()
+        private var currency: JsonField<String> = JsonMissing.of()
         private var messageId: JsonField<String> = JsonMissing.of()
         private var outboundNumber: JsonField<String> = JsonMissing.of()
         private var parentMessageId: JsonField<String> = JsonMissing.of()
+        private var price: JsonField<Double> = JsonMissing.of()
         private var reason: JsonField<String> = JsonMissing.of()
         private var reasonCode: JsonField<String> = JsonMissing.of()
         private var scheduleReason: JsonField<String> = JsonMissing.of()
         private var scheduledAt: JsonField<String> = JsonMissing.of()
+        private var segments: JsonField<Int> = JsonMissing.of()
         private var sentAgentId: JsonField<String> = JsonMissing.of()
         private var sentInstanceId: JsonField<String> = JsonMissing.of()
         private var templateId: JsonField<String> = JsonMissing.of()
@@ -452,13 +534,17 @@ private constructor(
             agentId = messageEventPayload.agentId
             body = messageEventPayload.body
             channel = messageEventPayload.channel
+            chargeId = messageEventPayload.chargeId
+            currency = messageEventPayload.currency
             messageId = messageEventPayload.messageId
             outboundNumber = messageEventPayload.outboundNumber
             parentMessageId = messageEventPayload.parentMessageId
+            price = messageEventPayload.price
             reason = messageEventPayload.reason
             reasonCode = messageEventPayload.reasonCode
             scheduleReason = messageEventPayload.scheduleReason
             scheduledAt = messageEventPayload.scheduledAt
+            segments = messageEventPayload.segments
             sentAgentId = messageEventPayload.sentAgentId
             sentInstanceId = messageEventPayload.sentInstanceId
             templateId = messageEventPayload.templateId
@@ -543,6 +629,39 @@ private constructor(
         fun channel(channel: JsonField<String>) = apply { this.channel = channel }
 
         /**
+         * message.charged only: the charge this event reports, stable across a redelivery of it. A
+         * message can be charged more than once (a carrier-reported failure, then the delivery of
+         * the attempt it was rerouted to), and each charge is its own event with its own charge_id.
+         * Omitted on every other sub-type.
+         */
+        fun chargeId(chargeId: String?) = chargeId(JsonField.ofNullable(chargeId))
+
+        /** Alias for calling [Builder.chargeId] with `chargeId.orElse(null)`. */
+        fun chargeId(chargeId: Optional<String>) = chargeId(chargeId.getOrNull())
+
+        /**
+         * Sets [Builder.chargeId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.chargeId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun chargeId(chargeId: JsonField<String>) = apply { this.chargeId = chargeId }
+
+        /** The currency of price: always USD. Sent with price and omitted without it. */
+        fun currency(currency: String?) = currency(JsonField.ofNullable(currency))
+
+        /** Alias for calling [Builder.currency] with `currency.orElse(null)`. */
+        fun currency(currency: Optional<String>) = currency(currency.getOrNull())
+
+        /**
+         * Sets [Builder.currency] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.currency] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun currency(currency: JsonField<String>) = apply { this.currency = currency }
+
+        /**
          * The message this event describes. Stable across every event in the message's lifecycle,
          * so use it to correlate them.
          */
@@ -594,6 +713,31 @@ private constructor(
         fun parentMessageId(parentMessageId: JsonField<String>) = apply {
             this.parentMessageId = parentMessageId
         }
+
+        /**
+         * message.charged only: what the message was charged, in USD, channel cost plus markup, for
+         * every segment. Omitted on every other sub-type, message.delivered and message.failed
+         * included.
+         */
+        fun price(price: Double?) = price(JsonField.ofNullable(price))
+
+        /**
+         * Alias for [Builder.price].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun price(price: Double) = price(price as Double?)
+
+        /** Alias for calling [Builder.price] with `price.orElse(null)`. */
+        fun price(price: Optional<Double>) = price(price.getOrNull())
+
+        /**
+         * Sets [Builder.price] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.price] with a well-typed [Double] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun price(price: JsonField<Double>) = apply { this.price = price }
 
         /**
          * A human-readable sentence for ReasonCode, for example "The recipient is not registered on
@@ -678,6 +822,30 @@ private constructor(
          * value.
          */
         fun scheduledAt(scheduledAt: JsonField<String>) = apply { this.scheduledAt = scheduledAt }
+
+        /**
+         * The SMS segments Price was charged for; 1 on every other channel. Sent with price and
+         * omitted with it or when not known.
+         */
+        fun segments(segments: Int?) = segments(JsonField.ofNullable(segments))
+
+        /**
+         * Alias for [Builder.segments].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun segments(segments: Int) = segments(segments as Int?)
+
+        /** Alias for calling [Builder.segments] with `segments.orElse(null)`. */
+        fun segments(segments: Optional<Int>) = segments(segments.getOrNull())
+
+        /**
+         * Sets [Builder.segments] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.segments] with a well-typed [Int] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun segments(segments: JsonField<Int>) = apply { this.segments = segments }
 
         /**
          * The Sent agent (Sent Agents) that sent this message, when one did. Not the RCS agent_id
@@ -804,13 +972,17 @@ private constructor(
                 agentId,
                 body,
                 channel,
+                chargeId,
+                currency,
                 messageId,
                 outboundNumber,
                 parentMessageId,
+                price,
                 reason,
                 reasonCode,
                 scheduleReason,
                 scheduledAt,
+                segments,
                 sentAgentId,
                 sentInstanceId,
                 templateId,
@@ -840,13 +1012,17 @@ private constructor(
         agentId()
         body()
         channel()
+        chargeId()
+        currency()
         messageId()
         outboundNumber()
         parentMessageId()
+        price()
         reason()
         reasonCode()
         scheduleReason()
         scheduledAt()
+        segments()
         sentAgentId()
         sentInstanceId()
         templateId()
@@ -875,13 +1051,17 @@ private constructor(
             (if (agentId.asKnown().isPresent) 1 else 0) +
             (if (body.asKnown().isPresent) 1 else 0) +
             (if (channel.asKnown().isPresent) 1 else 0) +
+            (if (chargeId.asKnown().isPresent) 1 else 0) +
+            (if (currency.asKnown().isPresent) 1 else 0) +
             (if (messageId.asKnown().isPresent) 1 else 0) +
             (if (outboundNumber.asKnown().isPresent) 1 else 0) +
             (if (parentMessageId.asKnown().isPresent) 1 else 0) +
+            (if (price.asKnown().isPresent) 1 else 0) +
             (if (reason.asKnown().isPresent) 1 else 0) +
             (if (reasonCode.asKnown().isPresent) 1 else 0) +
             (if (scheduleReason.asKnown().isPresent) 1 else 0) +
             (if (scheduledAt.asKnown().isPresent) 1 else 0) +
+            (if (segments.asKnown().isPresent) 1 else 0) +
             (if (sentAgentId.asKnown().isPresent) 1 else 0) +
             (if (sentInstanceId.asKnown().isPresent) 1 else 0) +
             (if (templateId.asKnown().isPresent) 1 else 0) +
@@ -899,13 +1079,17 @@ private constructor(
             agentId == other.agentId &&
             body == other.body &&
             channel == other.channel &&
+            chargeId == other.chargeId &&
+            currency == other.currency &&
             messageId == other.messageId &&
             outboundNumber == other.outboundNumber &&
             parentMessageId == other.parentMessageId &&
+            price == other.price &&
             reason == other.reason &&
             reasonCode == other.reasonCode &&
             scheduleReason == other.scheduleReason &&
             scheduledAt == other.scheduledAt &&
+            segments == other.segments &&
             sentAgentId == other.sentAgentId &&
             sentInstanceId == other.sentInstanceId &&
             templateId == other.templateId &&
@@ -921,13 +1105,17 @@ private constructor(
             agentId,
             body,
             channel,
+            chargeId,
+            currency,
             messageId,
             outboundNumber,
             parentMessageId,
+            price,
             reason,
             reasonCode,
             scheduleReason,
             scheduledAt,
+            segments,
             sentAgentId,
             sentInstanceId,
             templateId,
@@ -940,5 +1128,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "MessageEventPayload{messageStatus=$messageStatus, accountId=$accountId, agentId=$agentId, body=$body, channel=$channel, messageId=$messageId, outboundNumber=$outboundNumber, parentMessageId=$parentMessageId, reason=$reason, reasonCode=$reasonCode, scheduleReason=$scheduleReason, scheduledAt=$scheduledAt, sentAgentId=$sentAgentId, sentInstanceId=$sentInstanceId, templateId=$templateId, templateName=$templateName, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "MessageEventPayload{messageStatus=$messageStatus, accountId=$accountId, agentId=$agentId, body=$body, channel=$channel, chargeId=$chargeId, currency=$currency, messageId=$messageId, outboundNumber=$outboundNumber, parentMessageId=$parentMessageId, price=$price, reason=$reason, reasonCode=$reasonCode, scheduleReason=$scheduleReason, scheduledAt=$scheduledAt, segments=$segments, sentAgentId=$sentAgentId, sentInstanceId=$sentInstanceId, templateId=$templateId, templateName=$templateName, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }
