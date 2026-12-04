@@ -26,6 +26,12 @@ import kotlin.jvm.optionals.getOrNull
  * optionally in a particular `area_code`. Sending both is refused. Nothing registers, so the number
  * can carry calls as soon as this returns.
  *
+ * A number given to you this way carries calls only: it is not on an SMS campaign and cannot send
+ * messages. To call and text from the same US number, get it on one of your campaigns with `POST
+ * /v3/channels/sms/US/TEN_DLC/numbers` (`campaign_id`) first and, once it has a `sender_value` in
+ * `GET /v3/channels/sms/US/TEN_DLC/numbers`, send it here as `number`. Turning calls on for a
+ * number you already hold leaves its SMS as it was.
+ *
  * What happens on a call is decided by your `callback_url`: when a call arrives on the number, or a
  * caller presses a key on a menu, Sent POSTs a signed question there and follows the answer. The
  * response carries the `callback_secret` the questions are signed with, the one time it is shown
@@ -118,7 +124,10 @@ private constructor(
 
     /**
      * One of your phone numbers, in E.164 format. Leave the field out entirely to be given a new
-     * one instead; sending it empty is a refused request rather than a request for a new number.
+     * one instead; sending it empty is a refused request rather than a request for a new number. A
+     * new number carries calls only, with no SMS campaign: to call and text from one number, get it
+     * on one of your campaigns with POST /v3/channels/sms/US/TEN_DLC/numbers first and send it here
+     * once it has a sender_value.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -340,7 +349,9 @@ private constructor(
         /**
          * One of your phone numbers, in E.164 format. Leave the field out entirely to be given a
          * new one instead; sending it empty is a refused request rather than a request for a new
-         * number.
+         * number. A new number carries calls only, with no SMS campaign: to call and text from one
+         * number, get it on one of your campaigns with POST /v3/channels/sms/US/TEN_DLC/numbers
+         * first and send it here once it has a sender_value.
          */
         fun number(number: String?) = apply { body.number(number) }
 
@@ -608,7 +619,9 @@ private constructor(
         /**
          * One of your phone numbers, in E.164 format. Leave the field out entirely to be given a
          * new one instead; sending it empty is a refused request rather than a request for a new
-         * number.
+         * number. A new number carries calls only, with no SMS campaign: to call and text from one
+         * number, get it on one of your campaigns with POST /v3/channels/sms/US/TEN_DLC/numbers
+         * first and send it here once it has a sender_value.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -818,7 +831,10 @@ private constructor(
             /**
              * One of your phone numbers, in E.164 format. Leave the field out entirely to be given
              * a new one instead; sending it empty is a refused request rather than a request for a
-             * new number.
+             * new number. A new number carries calls only, with no SMS campaign: to call and text
+             * from one number, get it on one of your campaigns with POST
+             * /v3/channels/sms/US/TEN_DLC/numbers first and send it here once it has a
+             * sender_value.
              */
             fun number(number: String?) = number(JsonField.ofNullable(number))
 
