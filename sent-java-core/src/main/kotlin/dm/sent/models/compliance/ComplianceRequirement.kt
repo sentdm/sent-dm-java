@@ -32,6 +32,8 @@ private constructor(
     private val minLength: JsonField<Int>,
     private val notes: JsonField<String>,
     private val options: JsonField<List<String>>,
+    private val pattern: JsonField<String>,
+    private val patternMessage: JsonField<String>,
     private val required: JsonField<Boolean>,
     private val requiredWhen: JsonField<String>,
     private val type: JsonField<String>,
@@ -54,6 +56,10 @@ private constructor(
         @JsonProperty("options")
         @ExcludeMissing
         options: JsonField<List<String>> = JsonMissing.of(),
+        @JsonProperty("pattern") @ExcludeMissing pattern: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("pattern_message")
+        @ExcludeMissing
+        patternMessage: JsonField<String> = JsonMissing.of(),
         @JsonProperty("required") @ExcludeMissing required: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("required_when")
         @ExcludeMissing
@@ -70,6 +76,8 @@ private constructor(
         minLength,
         notes,
         options,
+        pattern,
+        patternMessage,
         required,
         requiredWhen,
         type,
@@ -162,6 +170,23 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun options(): Optional<List<String>> = options.getOptional("options")
+
+    /**
+     * Regular expression the value must match, where the market sets one. Matched against the
+     * trimmed value; a number is matched as written.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun pattern(): Optional<String> = pattern.getOptional("pattern")
+
+    /**
+     * What a value that does not match pattern is refused with, where the market words it.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun patternMessage(): Optional<String> = patternMessage.getOptional("pattern_message")
 
     /**
      * Whether the market always demands this value.
@@ -262,6 +287,22 @@ private constructor(
     @JsonProperty("options") @ExcludeMissing fun _options(): JsonField<List<String>> = options
 
     /**
+     * Returns the raw JSON value of [pattern].
+     *
+     * Unlike [pattern], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("pattern") @ExcludeMissing fun _pattern(): JsonField<String> = pattern
+
+    /**
+     * Returns the raw JSON value of [patternMessage].
+     *
+     * Unlike [patternMessage], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("pattern_message")
+    @ExcludeMissing
+    fun _patternMessage(): JsonField<String> = patternMessage
+
+    /**
      * Returns the raw JSON value of [required].
      *
      * Unlike [required], this method doesn't throw if the JSON field has an unexpected type.
@@ -315,6 +356,8 @@ private constructor(
         private var minLength: JsonField<Int> = JsonMissing.of()
         private var notes: JsonField<String> = JsonMissing.of()
         private var options: JsonField<MutableList<String>>? = null
+        private var pattern: JsonField<String> = JsonMissing.of()
+        private var patternMessage: JsonField<String> = JsonMissing.of()
         private var required: JsonField<Boolean> = JsonMissing.of()
         private var requiredWhen: JsonField<String> = JsonMissing.of()
         private var type: JsonField<String> = JsonMissing.of()
@@ -332,6 +375,8 @@ private constructor(
             minLength = complianceRequirement.minLength
             notes = complianceRequirement.notes
             options = complianceRequirement.options.map { it.toMutableList() }
+            pattern = complianceRequirement.pattern
+            patternMessage = complianceRequirement.patternMessage
             required = complianceRequirement.required
             requiredWhen = complianceRequirement.requiredWhen
             type = complianceRequirement.type
@@ -551,6 +596,42 @@ private constructor(
                 }
         }
 
+        /**
+         * Regular expression the value must match, where the market sets one. Matched against the
+         * trimmed value; a number is matched as written.
+         */
+        fun pattern(pattern: String?) = pattern(JsonField.ofNullable(pattern))
+
+        /** Alias for calling [Builder.pattern] with `pattern.orElse(null)`. */
+        fun pattern(pattern: Optional<String>) = pattern(pattern.getOrNull())
+
+        /**
+         * Sets [Builder.pattern] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.pattern] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun pattern(pattern: JsonField<String>) = apply { this.pattern = pattern }
+
+        /** What a value that does not match pattern is refused with, where the market words it. */
+        fun patternMessage(patternMessage: String?) =
+            patternMessage(JsonField.ofNullable(patternMessage))
+
+        /** Alias for calling [Builder.patternMessage] with `patternMessage.orElse(null)`. */
+        fun patternMessage(patternMessage: Optional<String>) =
+            patternMessage(patternMessage.getOrNull())
+
+        /**
+         * Sets [Builder.patternMessage] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.patternMessage] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun patternMessage(patternMessage: JsonField<String>) = apply {
+            this.patternMessage = patternMessage
+        }
+
         /** Whether the market always demands this value. */
         fun required(required: Boolean) = required(JsonField.of(required))
 
@@ -631,6 +712,8 @@ private constructor(
                 minLength,
                 notes,
                 (options ?: JsonMissing.of()).map { it.toImmutable() },
+                pattern,
+                patternMessage,
                 required,
                 requiredWhen,
                 type,
@@ -663,6 +746,8 @@ private constructor(
         minLength()
         notes()
         options()
+        pattern()
+        patternMessage()
         required()
         requiredWhen()
         type()
@@ -694,6 +779,8 @@ private constructor(
             (if (minLength.asKnown().isPresent) 1 else 0) +
             (if (notes.asKnown().isPresent) 1 else 0) +
             (options.asKnown().getOrNull()?.size ?: 0) +
+            (if (pattern.asKnown().isPresent) 1 else 0) +
+            (if (patternMessage.asKnown().isPresent) 1 else 0) +
             (if (required.asKnown().isPresent) 1 else 0) +
             (if (requiredWhen.asKnown().isPresent) 1 else 0) +
             (if (type.asKnown().isPresent) 1 else 0)
@@ -714,6 +801,8 @@ private constructor(
             minLength == other.minLength &&
             notes == other.notes &&
             options == other.options &&
+            pattern == other.pattern &&
+            patternMessage == other.patternMessage &&
             required == other.required &&
             requiredWhen == other.requiredWhen &&
             type == other.type &&
@@ -732,6 +821,8 @@ private constructor(
             minLength,
             notes,
             options,
+            pattern,
+            patternMessage,
             required,
             requiredWhen,
             type,
@@ -742,5 +833,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ComplianceRequirement{format=$format, itemFields=$itemFields, key=$key, label=$label, maxItems=$maxItems, maxLength=$maxLength, minItems=$minItems, minLength=$minLength, notes=$notes, options=$options, required=$required, requiredWhen=$requiredWhen, type=$type, additionalProperties=$additionalProperties}"
+        "ComplianceRequirement{format=$format, itemFields=$itemFields, key=$key, label=$label, maxItems=$maxItems, maxLength=$maxLength, minItems=$minItems, minLength=$minLength, notes=$notes, options=$options, pattern=$pattern, patternMessage=$patternMessage, required=$required, requiredWhen=$requiredWhen, type=$type, additionalProperties=$additionalProperties}"
 }

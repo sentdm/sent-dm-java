@@ -31,6 +31,10 @@ import kotlin.jvm.optionals.getOrNull
  * absent says this market does not ask, where null would say it asks and you supplied nothing. It
  * reports `documents` instead.
  *
+ * In any market, your answers to the fields its requirements list (`GET
+ * /v3/channels/{channel}/{country}/compliance`) sit directly under `compliance`, each by the
+ * field's key, beside the members above.
+ *
  * `GET /v3/compliance/requirements` says what a market demands of any new customer; this says what
  * you gave it.
  *
