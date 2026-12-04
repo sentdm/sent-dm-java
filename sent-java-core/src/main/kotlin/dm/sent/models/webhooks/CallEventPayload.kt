@@ -39,6 +39,7 @@ private constructor(
     private val accountId: JsonField<String>,
     private val agentId: JsonField<String>,
     private val channel: JsonField<String>,
+    private val currency: JsonField<String>,
     private val durationSeconds: JsonField<Int>,
     private val mode: JsonField<String>,
     private val number: JsonField<String>,
@@ -55,6 +56,7 @@ private constructor(
         @JsonProperty("account_id") @ExcludeMissing accountId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("channel") @ExcludeMissing channel: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("currency") @ExcludeMissing currency: JsonField<String> = JsonMissing.of(),
         @JsonProperty("duration_seconds")
         @ExcludeMissing
         durationSeconds: JsonField<Int> = JsonMissing.of(),
@@ -71,6 +73,7 @@ private constructor(
         accountId,
         agentId,
         channel,
+        currency,
         durationSeconds,
         mode,
         number,
@@ -112,6 +115,14 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun channel(): Optional<String> = channel.getOptional("channel")
+
+    /**
+     * The currency of price: always USD. Sent with price and omitted without it.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun currency(): Optional<String> = currency.getOptional("currency")
 
     /**
      * How long the call lasted. Only on call.completed.
@@ -202,6 +213,13 @@ private constructor(
     @JsonProperty("channel") @ExcludeMissing fun _channel(): JsonField<String> = channel
 
     /**
+     * Returns the raw JSON value of [currency].
+     *
+     * Unlike [currency], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("currency") @ExcludeMissing fun _currency(): JsonField<String> = currency
+
+    /**
      * Returns the raw JSON value of [durationSeconds].
      *
      * Unlike [durationSeconds], this method doesn't throw if the JSON field has an unexpected type.
@@ -286,6 +304,7 @@ private constructor(
         private var accountId: JsonField<String> = JsonMissing.of()
         private var agentId: JsonField<String> = JsonMissing.of()
         private var channel: JsonField<String> = JsonMissing.of()
+        private var currency: JsonField<String> = JsonMissing.of()
         private var durationSeconds: JsonField<Int> = JsonMissing.of()
         private var mode: JsonField<String> = JsonMissing.of()
         private var number: JsonField<String> = JsonMissing.of()
@@ -301,6 +320,7 @@ private constructor(
             accountId = callEventPayload.accountId
             agentId = callEventPayload.agentId
             channel = callEventPayload.channel
+            currency = callEventPayload.currency
             durationSeconds = callEventPayload.durationSeconds
             mode = callEventPayload.mode
             number = callEventPayload.number
@@ -361,6 +381,20 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun channel(channel: JsonField<String>) = apply { this.channel = channel }
+
+        /** The currency of price: always USD. Sent with price and omitted without it. */
+        fun currency(currency: String?) = currency(JsonField.ofNullable(currency))
+
+        /** Alias for calling [Builder.currency] with `currency.orElse(null)`. */
+        fun currency(currency: Optional<String>) = currency(currency.getOrNull())
+
+        /**
+         * Sets [Builder.currency] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.currency] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun currency(currency: JsonField<String>) = apply { this.currency = currency }
 
         /** How long the call lasted. Only on call.completed. */
         fun durationSeconds(durationSeconds: Int?) =
@@ -521,6 +555,7 @@ private constructor(
                 accountId,
                 agentId,
                 channel,
+                currency,
                 durationSeconds,
                 mode,
                 number,
@@ -551,6 +586,7 @@ private constructor(
         accountId()
         agentId()
         channel()
+        currency()
         durationSeconds()
         mode()
         number()
@@ -580,6 +616,7 @@ private constructor(
             (if (accountId.asKnown().isPresent) 1 else 0) +
             (if (agentId.asKnown().isPresent) 1 else 0) +
             (if (channel.asKnown().isPresent) 1 else 0) +
+            (if (currency.asKnown().isPresent) 1 else 0) +
             (if (durationSeconds.asKnown().isPresent) 1 else 0) +
             (if (mode.asKnown().isPresent) 1 else 0) +
             (if (number.asKnown().isPresent) 1 else 0) +
@@ -598,6 +635,7 @@ private constructor(
             accountId == other.accountId &&
             agentId == other.agentId &&
             channel == other.channel &&
+            currency == other.currency &&
             durationSeconds == other.durationSeconds &&
             mode == other.mode &&
             number == other.number &&
@@ -614,6 +652,7 @@ private constructor(
             accountId,
             agentId,
             channel,
+            currency,
             durationSeconds,
             mode,
             number,
@@ -628,5 +667,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CallEventPayload{callId=$callId, accountId=$accountId, agentId=$agentId, channel=$channel, durationSeconds=$durationSeconds, mode=$mode, number=$number, price=$price, reason=$reason, recordingId=$recordingId, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "CallEventPayload{callId=$callId, accountId=$accountId, agentId=$agentId, channel=$channel, currency=$currency, durationSeconds=$durationSeconds, mode=$mode, number=$number, price=$price, reason=$reason, recordingId=$recordingId, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

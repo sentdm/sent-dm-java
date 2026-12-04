@@ -27,6 +27,9 @@ private constructor(
     private val customerId: JsonField<String>,
     private val id: JsonField<String>,
     private val autoReplyAction: JsonField<String>,
+    private val autoReplyChannel: JsonField<String>,
+    private val autoReplyNumberType: JsonField<String>,
+    private val autoReplySender: JsonField<String>,
     private val category: JsonField<String>,
     private val channels: JsonField<List<String>>,
     private val createdAt: JsonField<OffsetDateTime>,
@@ -50,6 +53,15 @@ private constructor(
         @JsonProperty("auto_reply_action")
         @ExcludeMissing
         autoReplyAction: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_reply_channel")
+        @ExcludeMissing
+        autoReplyChannel: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_reply_number_type")
+        @ExcludeMissing
+        autoReplyNumberType: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_reply_sender")
+        @ExcludeMissing
+        autoReplySender: JsonField<String> = JsonMissing.of(),
         @JsonProperty("category") @ExcludeMissing category: JsonField<String> = JsonMissing.of(),
         @JsonProperty("channels")
         @ExcludeMissing
@@ -77,6 +89,9 @@ private constructor(
         customerId,
         id,
         autoReplyAction,
+        autoReplyChannel,
+        autoReplyNumberType,
+        autoReplySender,
         category,
         channels,
         createdAt,
@@ -124,6 +139,29 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun autoReplyAction(): Optional<String> = autoReplyAction.getOptional("auto_reply_action")
+
+    /**
+     * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the channel
+     * (sms, whatsapp, rcs), on sms narrowed to one number type or one of the account's own numbers.
+     * All absent: the whole account. Read-only here; set in the dashboard.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun autoReplyChannel(): Optional<String> = autoReplyChannel.getOptional("auto_reply_channel")
+
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun autoReplyNumberType(): Optional<String> =
+        autoReplyNumberType.getOptional("auto_reply_number_type")
+
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun autoReplySender(): Optional<String> = autoReplySender.getOptional("auto_reply_sender")
 
     /**
      * Template category: MARKETING, UTILITY, AUTHENTICATION
@@ -250,6 +288,35 @@ private constructor(
     fun _autoReplyAction(): JsonField<String> = autoReplyAction
 
     /**
+     * Returns the raw JSON value of [autoReplyChannel].
+     *
+     * Unlike [autoReplyChannel], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("auto_reply_channel")
+    @ExcludeMissing
+    fun _autoReplyChannel(): JsonField<String> = autoReplyChannel
+
+    /**
+     * Returns the raw JSON value of [autoReplyNumberType].
+     *
+     * Unlike [autoReplyNumberType], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("auto_reply_number_type")
+    @ExcludeMissing
+    fun _autoReplyNumberType(): JsonField<String> = autoReplyNumberType
+
+    /**
+     * Returns the raw JSON value of [autoReplySender].
+     *
+     * Unlike [autoReplySender], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("auto_reply_sender")
+    @ExcludeMissing
+    fun _autoReplySender(): JsonField<String> = autoReplySender
+
+    /**
      * Returns the raw JSON value of [category].
      *
      * Unlike [category], this method doesn't throw if the JSON field has an unexpected type.
@@ -365,6 +432,9 @@ private constructor(
         private var customerId: JsonField<String>? = null
         private var id: JsonField<String> = JsonMissing.of()
         private var autoReplyAction: JsonField<String> = JsonMissing.of()
+        private var autoReplyChannel: JsonField<String> = JsonMissing.of()
+        private var autoReplyNumberType: JsonField<String> = JsonMissing.of()
+        private var autoReplySender: JsonField<String> = JsonMissing.of()
         private var category: JsonField<String> = JsonMissing.of()
         private var channels: JsonField<MutableList<String>>? = null
         private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
@@ -383,6 +453,9 @@ private constructor(
             customerId = template.customerId
             id = template.id
             autoReplyAction = template.autoReplyAction
+            autoReplyChannel = template.autoReplyChannel
+            autoReplyNumberType = template.autoReplyNumberType
+            autoReplySender = template.autoReplySender
             category = template.category
             channels = template.channels.map { it.toMutableList() }
             createdAt = template.createdAt
@@ -452,6 +525,67 @@ private constructor(
          */
         fun autoReplyAction(autoReplyAction: JsonField<String>) = apply {
             this.autoReplyAction = autoReplyAction
+        }
+
+        /**
+         * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the
+         * channel (sms, whatsapp, rcs), on sms narrowed to one number type or one of the account's
+         * own numbers. All absent: the whole account. Read-only here; set in the dashboard.
+         */
+        fun autoReplyChannel(autoReplyChannel: String?) =
+            autoReplyChannel(JsonField.ofNullable(autoReplyChannel))
+
+        /** Alias for calling [Builder.autoReplyChannel] with `autoReplyChannel.orElse(null)`. */
+        fun autoReplyChannel(autoReplyChannel: Optional<String>) =
+            autoReplyChannel(autoReplyChannel.getOrNull())
+
+        /**
+         * Sets [Builder.autoReplyChannel] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoReplyChannel] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoReplyChannel(autoReplyChannel: JsonField<String>) = apply {
+            this.autoReplyChannel = autoReplyChannel
+        }
+
+        fun autoReplyNumberType(autoReplyNumberType: String?) =
+            autoReplyNumberType(JsonField.ofNullable(autoReplyNumberType))
+
+        /**
+         * Alias for calling [Builder.autoReplyNumberType] with `autoReplyNumberType.orElse(null)`.
+         */
+        fun autoReplyNumberType(autoReplyNumberType: Optional<String>) =
+            autoReplyNumberType(autoReplyNumberType.getOrNull())
+
+        /**
+         * Sets [Builder.autoReplyNumberType] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoReplyNumberType] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoReplyNumberType(autoReplyNumberType: JsonField<String>) = apply {
+            this.autoReplyNumberType = autoReplyNumberType
+        }
+
+        fun autoReplySender(autoReplySender: String?) =
+            autoReplySender(JsonField.ofNullable(autoReplySender))
+
+        /** Alias for calling [Builder.autoReplySender] with `autoReplySender.orElse(null)`. */
+        fun autoReplySender(autoReplySender: Optional<String>) =
+            autoReplySender(autoReplySender.getOrNull())
+
+        /**
+         * Sets [Builder.autoReplySender] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoReplySender] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoReplySender(autoReplySender: JsonField<String>) = apply {
+            this.autoReplySender = autoReplySender
         }
 
         /** Template category: MARKETING, UTILITY, AUTHENTICATION */
@@ -683,6 +817,9 @@ private constructor(
                 checkRequired("customerId", customerId),
                 id,
                 autoReplyAction,
+                autoReplyChannel,
+                autoReplyNumberType,
+                autoReplySender,
                 category,
                 (channels ?: JsonMissing.of()).map { it.toImmutable() },
                 createdAt,
@@ -716,6 +853,9 @@ private constructor(
         customerId()
         id()
         autoReplyAction()
+        autoReplyChannel()
+        autoReplyNumberType()
+        autoReplySender()
         category()
         channels()
         createdAt()
@@ -748,6 +888,9 @@ private constructor(
         (if (customerId.asKnown().isPresent) 1 else 0) +
             (if (id.asKnown().isPresent) 1 else 0) +
             (if (autoReplyAction.asKnown().isPresent) 1 else 0) +
+            (if (autoReplyChannel.asKnown().isPresent) 1 else 0) +
+            (if (autoReplyNumberType.asKnown().isPresent) 1 else 0) +
+            (if (autoReplySender.asKnown().isPresent) 1 else 0) +
             (if (category.asKnown().isPresent) 1 else 0) +
             (channels.asKnown().getOrNull()?.size ?: 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
@@ -769,6 +912,9 @@ private constructor(
             customerId == other.customerId &&
             id == other.id &&
             autoReplyAction == other.autoReplyAction &&
+            autoReplyChannel == other.autoReplyChannel &&
+            autoReplyNumberType == other.autoReplyNumberType &&
+            autoReplySender == other.autoReplySender &&
             category == other.category &&
             channels == other.channels &&
             createdAt == other.createdAt &&
@@ -788,6 +934,9 @@ private constructor(
             customerId,
             id,
             autoReplyAction,
+            autoReplyChannel,
+            autoReplyNumberType,
+            autoReplySender,
             category,
             channels,
             createdAt,
@@ -806,5 +955,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Template{customerId=$customerId, id=$id, autoReplyAction=$autoReplyAction, category=$category, channels=$channels, createdAt=$createdAt, definition=$definition, isPublished=$isPublished, language=$language, name=$name, slug=$slug, status=$status, updatedAt=$updatedAt, variables=$variables, additionalProperties=$additionalProperties}"
+        "Template{customerId=$customerId, id=$id, autoReplyAction=$autoReplyAction, autoReplyChannel=$autoReplyChannel, autoReplyNumberType=$autoReplyNumberType, autoReplySender=$autoReplySender, category=$category, channels=$channels, createdAt=$createdAt, definition=$definition, isPublished=$isPublished, language=$language, name=$name, slug=$slug, status=$status, updatedAt=$updatedAt, variables=$variables, additionalProperties=$additionalProperties}"
 }

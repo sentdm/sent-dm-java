@@ -27,10 +27,13 @@ private constructor(
     private val receivedAt: JsonField<String>,
     private val accountId: JsonField<String>,
     private val channel: JsonField<String>,
+    private val currency: JsonField<String>,
     private val media: JsonField<List<InboundMedia>>,
     private val messageId: JsonField<String>,
     private val outboundNumber: JsonField<String>,
+    private val price: JsonField<Double>,
     private val referral: JsonValue,
+    private val segments: JsonField<Int>,
     private val sentAgentId: JsonField<String>,
     private val sentInstanceId: JsonField<String>,
     private val text: JsonField<String>,
@@ -48,6 +51,7 @@ private constructor(
         receivedAt: JsonField<String> = JsonMissing.of(),
         @JsonProperty("account_id") @ExcludeMissing accountId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("channel") @ExcludeMissing channel: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("currency") @ExcludeMissing currency: JsonField<String> = JsonMissing.of(),
         @JsonProperty("media")
         @ExcludeMissing
         media: JsonField<List<InboundMedia>> = JsonMissing.of(),
@@ -55,7 +59,9 @@ private constructor(
         @JsonProperty("outbound_number")
         @ExcludeMissing
         outboundNumber: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("price") @ExcludeMissing price: JsonField<Double> = JsonMissing.of(),
         @JsonProperty("referral") @ExcludeMissing referral: JsonValue = JsonMissing.of(),
+        @JsonProperty("segments") @ExcludeMissing segments: JsonField<Int> = JsonMissing.of(),
         @JsonProperty("sent_agent_id")
         @ExcludeMissing
         sentAgentId: JsonField<String> = JsonMissing.of(),
@@ -69,10 +75,13 @@ private constructor(
         receivedAt,
         accountId,
         channel,
+        currency,
         media,
         messageId,
         outboundNumber,
+        price,
         referral,
+        segments,
         sentAgentId,
         sentInstanceId,
         text,
@@ -113,6 +122,14 @@ private constructor(
     fun channel(): Optional<String> = channel.getOptional("channel")
 
     /**
+     * The currency of price: always USD. Sent with price and omitted without it.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun currency(): Optional<String> = currency.getOptional("currency")
+
+    /**
      * Attachments the contact sent, present only on channels that carry them (mms today) and
      * omitted entirely otherwise.
      *
@@ -145,6 +162,14 @@ private constructor(
     fun outboundNumber(): Optional<String> = outboundNumber.getOptional("outbound_number")
 
     /**
+     * What receiving this message was charged, in USD. Omitted when it cost nothing.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun price(): Optional<Double> = price.getOptional("price")
+
+    /**
      * The ad the contact tapped to start the conversation, present only on whatsapp messages sent
      * from a Click to WhatsApp ad and omitted entirely otherwise.
      *
@@ -160,6 +185,14 @@ private constructor(
      * ```
      */
     @JsonProperty("referral") @ExcludeMissing fun _referral(): JsonValue = referral
+
+    /**
+     * The segments Price was charged for: always 1 for a received message. Omitted with price.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun segments(): Optional<Int> = segments.getOptional("segments")
 
     /**
      * The Sent agent whose conversation this reply arrived in, when the contact is in one, as on
@@ -228,6 +261,13 @@ private constructor(
     @JsonProperty("channel") @ExcludeMissing fun _channel(): JsonField<String> = channel
 
     /**
+     * Returns the raw JSON value of [currency].
+     *
+     * Unlike [currency], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("currency") @ExcludeMissing fun _currency(): JsonField<String> = currency
+
+    /**
      * Returns the raw JSON value of [media].
      *
      * Unlike [media], this method doesn't throw if the JSON field has an unexpected type.
@@ -249,6 +289,20 @@ private constructor(
     @JsonProperty("outbound_number")
     @ExcludeMissing
     fun _outboundNumber(): JsonField<String> = outboundNumber
+
+    /**
+     * Returns the raw JSON value of [price].
+     *
+     * Unlike [price], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("price") @ExcludeMissing fun _price(): JsonField<Double> = price
+
+    /**
+     * Returns the raw JSON value of [segments].
+     *
+     * Unlike [segments], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("segments") @ExcludeMissing fun _segments(): JsonField<Int> = segments
 
     /**
      * Returns the raw JSON value of [sentAgentId].
@@ -315,10 +369,13 @@ private constructor(
         private var receivedAt: JsonField<String>? = null
         private var accountId: JsonField<String> = JsonMissing.of()
         private var channel: JsonField<String> = JsonMissing.of()
+        private var currency: JsonField<String> = JsonMissing.of()
         private var media: JsonField<MutableList<InboundMedia>>? = null
         private var messageId: JsonField<String> = JsonMissing.of()
         private var outboundNumber: JsonField<String> = JsonMissing.of()
+        private var price: JsonField<Double> = JsonMissing.of()
         private var referral: JsonValue = JsonMissing.of()
+        private var segments: JsonField<Int> = JsonMissing.of()
         private var sentAgentId: JsonField<String> = JsonMissing.of()
         private var sentInstanceId: JsonField<String> = JsonMissing.of()
         private var text: JsonField<String> = JsonMissing.of()
@@ -331,10 +388,13 @@ private constructor(
             receivedAt = inboundMessageEventPayload.receivedAt
             accountId = inboundMessageEventPayload.accountId
             channel = inboundMessageEventPayload.channel
+            currency = inboundMessageEventPayload.currency
             media = inboundMessageEventPayload.media.map { it.toMutableList() }
             messageId = inboundMessageEventPayload.messageId
             outboundNumber = inboundMessageEventPayload.outboundNumber
+            price = inboundMessageEventPayload.price
             referral = inboundMessageEventPayload.referral
+            segments = inboundMessageEventPayload.segments
             sentAgentId = inboundMessageEventPayload.sentAgentId
             sentInstanceId = inboundMessageEventPayload.sentInstanceId
             text = inboundMessageEventPayload.text
@@ -390,6 +450,20 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun channel(channel: JsonField<String>) = apply { this.channel = channel }
+
+        /** The currency of price: always USD. Sent with price and omitted without it. */
+        fun currency(currency: String?) = currency(JsonField.ofNullable(currency))
+
+        /** Alias for calling [Builder.currency] with `currency.orElse(null)`. */
+        fun currency(currency: Optional<String>) = currency(currency.getOrNull())
+
+        /**
+         * Sets [Builder.currency] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.currency] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun currency(currency: JsonField<String>) = apply { this.currency = currency }
 
         /**
          * Attachments the contact sent, present only on channels that carry them (mms today) and
@@ -456,6 +530,27 @@ private constructor(
             this.outboundNumber = outboundNumber
         }
 
+        /** What receiving this message was charged, in USD. Omitted when it cost nothing. */
+        fun price(price: Double?) = price(JsonField.ofNullable(price))
+
+        /**
+         * Alias for [Builder.price].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun price(price: Double) = price(price as Double?)
+
+        /** Alias for calling [Builder.price] with `price.orElse(null)`. */
+        fun price(price: Optional<Double>) = price(price.getOrNull())
+
+        /**
+         * Sets [Builder.price] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.price] with a well-typed [Double] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun price(price: JsonField<Double>) = apply { this.price = price }
+
         /**
          * The ad the contact tapped to start the conversation, present only on whatsapp messages
          * sent from a Click to WhatsApp ad and omitted entirely otherwise.
@@ -467,6 +562,29 @@ private constructor(
          * WhatsApp Status, so treat every field as optional.
          */
         fun referral(referral: JsonValue) = apply { this.referral = referral }
+
+        /**
+         * The segments Price was charged for: always 1 for a received message. Omitted with price.
+         */
+        fun segments(segments: Int?) = segments(JsonField.ofNullable(segments))
+
+        /**
+         * Alias for [Builder.segments].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun segments(segments: Int) = segments(segments as Int?)
+
+        /** Alias for calling [Builder.segments] with `segments.orElse(null)`. */
+        fun segments(segments: Optional<Int>) = segments(segments.getOrNull())
+
+        /**
+         * Sets [Builder.segments] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.segments] with a well-typed [Int] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun segments(segments: JsonField<Int>) = apply { this.segments = segments }
 
         /**
          * The Sent agent whose conversation this reply arrived in, when the contact is in one, as
@@ -576,10 +694,13 @@ private constructor(
                 checkRequired("receivedAt", receivedAt),
                 accountId,
                 channel,
+                currency,
                 (media ?: JsonMissing.of()).map { it.toImmutable() },
                 messageId,
                 outboundNumber,
+                price,
                 referral,
+                segments,
                 sentAgentId,
                 sentInstanceId,
                 text,
@@ -607,9 +728,12 @@ private constructor(
         receivedAt()
         accountId()
         channel()
+        currency()
         media().ifPresent { it.forEach { it.validate() } }
         messageId()
         outboundNumber()
+        price()
+        segments()
         sentAgentId()
         sentInstanceId()
         text()
@@ -636,9 +760,12 @@ private constructor(
             (if (receivedAt.asKnown().isPresent) 1 else 0) +
             (if (accountId.asKnown().isPresent) 1 else 0) +
             (if (channel.asKnown().isPresent) 1 else 0) +
+            (if (currency.asKnown().isPresent) 1 else 0) +
             (media.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (messageId.asKnown().isPresent) 1 else 0) +
             (if (outboundNumber.asKnown().isPresent) 1 else 0) +
+            (if (price.asKnown().isPresent) 1 else 0) +
+            (if (segments.asKnown().isPresent) 1 else 0) +
             (if (sentAgentId.asKnown().isPresent) 1 else 0) +
             (if (sentInstanceId.asKnown().isPresent) 1 else 0) +
             (if (text.asKnown().isPresent) 1 else 0) +
@@ -654,10 +781,13 @@ private constructor(
             receivedAt == other.receivedAt &&
             accountId == other.accountId &&
             channel == other.channel &&
+            currency == other.currency &&
             media == other.media &&
             messageId == other.messageId &&
             outboundNumber == other.outboundNumber &&
+            price == other.price &&
             referral == other.referral &&
+            segments == other.segments &&
             sentAgentId == other.sentAgentId &&
             sentInstanceId == other.sentInstanceId &&
             text == other.text &&
@@ -671,10 +801,13 @@ private constructor(
             receivedAt,
             accountId,
             channel,
+            currency,
             media,
             messageId,
             outboundNumber,
+            price,
             referral,
+            segments,
             sentAgentId,
             sentInstanceId,
             text,
@@ -686,5 +819,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "InboundMessageEventPayload{inboundNumber=$inboundNumber, receivedAt=$receivedAt, accountId=$accountId, channel=$channel, media=$media, messageId=$messageId, outboundNumber=$outboundNumber, referral=$referral, sentAgentId=$sentAgentId, sentInstanceId=$sentInstanceId, text=$text, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "InboundMessageEventPayload{inboundNumber=$inboundNumber, receivedAt=$receivedAt, accountId=$accountId, channel=$channel, currency=$currency, media=$media, messageId=$messageId, outboundNumber=$outboundNumber, price=$price, referral=$referral, segments=$segments, sentAgentId=$sentAgentId, sentInstanceId=$sentInstanceId, text=$text, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }
