@@ -11,10 +11,9 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Retrieves a paginated list of delivery events for the specified webhook, newest first. If the
- * webhook is cloned onto your sender profiles (version 1) or inheritable by them (version 2,
- * is_inheritable), the list includes their events; read payload.account_id to tell whose event it
- * is. A sender profile may read its organization's inheritable webhook too, and gets the events
- * about itself.
+ * webhook is inheritable by your sender profiles (is_inheritable), the list includes their events;
+ * read payload.account_id to tell whose event it is. A sender profile may read its organization's
+ * inheritable webhook too, and gets the events about itself.
  */
 class WebhookListEventsParams
 private constructor(
