@@ -22,11 +22,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Updates an existing webhook for the authenticated customer. Its version does not change.
- * sender_profile is accepted and ignored: a webhook reaches sender profiles through is_inheritable,
- * which applies to a version 2 webhook. retry_count and timeout_seconds apply to version 1 only. A
- * version 1 webhook's response returns the sender_profile selection it already has; a version 2
- * webhook's response leaves sender_profile out.
+ * Updates an existing webhook for the authenticated customer. sender_profile, retry_count and
+ * timeout_seconds are accepted and ignored: a webhook reaches sender profiles through
+ * is_inheritable, and Svix retries it on its own schedule.
  */
 class WebhookUpdateParams
 private constructor(
@@ -94,9 +92,8 @@ private constructor(
     fun retryCount(): Optional<Int> = body.retryCount()
 
     /**
-     * Request-only: the events an organization webhook's sender profile clones receive, one clone
-     * per existing and future profile. A version 1 webhook's responses report it as
-     * WebhookSenderProfileV3Response.
+     * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+     * received.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -351,9 +348,8 @@ private constructor(
         fun retryCount(retryCount: JsonField<Int>) = apply { body.retryCount(retryCount) }
 
         /**
-         * Request-only: the events an organization webhook's sender profile clones receive, one
-         * clone per existing and future profile. A version 1 webhook's responses report it as
-         * WebhookSenderProfileV3Response.
+         * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+         * received.
          */
         fun senderProfile(senderProfile: WebhookSenderProfileConfig?) = apply {
             body.senderProfile(senderProfile)
@@ -647,9 +643,8 @@ private constructor(
         fun retryCount(): Optional<Int> = retryCount.getOptional("retry_count")
 
         /**
-         * Request-only: the events an organization webhook's sender profile clones receive, one
-         * clone per existing and future profile. A version 1 webhook's responses report it as
-         * WebhookSenderProfileV3Response.
+         * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+         * received.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -916,9 +911,8 @@ private constructor(
             fun retryCount(retryCount: JsonField<Int>) = apply { this.retryCount = retryCount }
 
             /**
-             * Request-only: the events an organization webhook's sender profile clones receive, one
-             * clone per existing and future profile. A version 1 webhook's responses report it as
-             * WebhookSenderProfileV3Response.
+             * Request-only, accepted and ignored: the selection sender profile copies of a webhook
+             * once received.
              */
             fun senderProfile(senderProfile: WebhookSenderProfileConfig?) =
                 senderProfile(JsonField.ofNullable(senderProfile))

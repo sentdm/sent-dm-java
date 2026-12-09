@@ -42,7 +42,6 @@ internal class WebhookCreateParamsTest {
                     .build()
             )
             .timeoutSeconds(30)
-            .webhookVersion(null)
             .build()
     }
 
@@ -82,7 +81,6 @@ internal class WebhookCreateParamsTest {
                         .build()
                 )
                 .timeoutSeconds(30)
-                .webhookVersion(null)
                 .build()
 
         val headers = params._headers()
@@ -141,7 +139,6 @@ internal class WebhookCreateParamsTest {
                         .build()
                 )
                 .timeoutSeconds(30)
-                .webhookVersion(null)
                 .build()
 
         val body = params._body()
@@ -175,7 +172,6 @@ internal class WebhookCreateParamsTest {
                     .build()
             )
         assertThat(body.timeoutSeconds()).contains(30)
-        assertThat(body.webhookVersion()).isEmpty
     }
 
     @Test

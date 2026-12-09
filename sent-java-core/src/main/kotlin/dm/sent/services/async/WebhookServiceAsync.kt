@@ -52,11 +52,10 @@ interface WebhookServiceAsync {
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): WebhookServiceAsync
 
     /**
-     * Creates a new webhook endpoint for the authenticated customer. Every new webhook is version
-     * 2: Svix delivers it, signed with the webhook-id, webhook-timestamp and webhook-signature
-     * headers, and retries it on its own schedule. webhook_version, sender_profile, retry_count and
-     * timeout_seconds are accepted and ignored; an organization's webhook reaches its sender
-     * profiles through is_inheritable. The response leaves sender_profile out.
+     * Creates a new webhook endpoint for the authenticated customer. Svix delivers it, signed with
+     * the webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own
+     * schedule. sender_profile, retry_count and timeout_seconds are accepted and ignored; an
+     * organization's webhook reaches its sender profiles through is_inheritable.
      */
     fun create(): CompletableFuture<ApiResponseWebhook> = create(WebhookCreateParams.none())
 
@@ -75,10 +74,7 @@ interface WebhookServiceAsync {
     fun create(requestOptions: RequestOptions): CompletableFuture<ApiResponseWebhook> =
         create(WebhookCreateParams.none(), requestOptions)
 
-    /**
-     * Retrieves a single webhook by ID for the authenticated customer. A version 1 webhook includes
-     * its sender_profile selection.
-     */
+    /** Retrieves a single webhook by ID for the authenticated customer. */
     fun retrieve(id: String): CompletableFuture<ApiResponseWebhook> =
         retrieve(id, WebhookRetrieveParams.none())
 
@@ -114,11 +110,9 @@ interface WebhookServiceAsync {
         retrieve(id, WebhookRetrieveParams.none(), requestOptions)
 
     /**
-     * Updates an existing webhook for the authenticated customer. Its version does not change.
-     * sender_profile is accepted and ignored: a webhook reaches sender profiles through
-     * is_inheritable, which applies to a version 2 webhook. retry_count and timeout_seconds apply
-     * to version 1 only. A version 1 webhook's response returns the sender_profile selection it
-     * already has; a version 2 webhook's response leaves sender_profile out.
+     * Updates an existing webhook for the authenticated customer. sender_profile, retry_count and
+     * timeout_seconds are accepted and ignored: a webhook reaches sender profiles through
+     * is_inheritable, and Svix retries it on its own schedule.
      */
     fun update(id: String): CompletableFuture<ApiResponseWebhook> =
         update(id, WebhookUpdateParams.none())
@@ -151,10 +145,7 @@ interface WebhookServiceAsync {
     fun update(id: String, requestOptions: RequestOptions): CompletableFuture<ApiResponseWebhook> =
         update(id, WebhookUpdateParams.none(), requestOptions)
 
-    /**
-     * Retrieves a paginated list of webhooks for the authenticated customer. Each version 1 webhook
-     * includes its sender_profile selection.
-     */
+    /** Retrieves a paginated list of webhooks for the authenticated customer. */
     fun list(): CompletableFuture<WebhookListPageAsync> = list(WebhookListParams.none())
 
     /** @see list */
@@ -226,10 +217,9 @@ interface WebhookServiceAsync {
 
     /**
      * Retrieves a paginated list of delivery events for the specified webhook, newest first. If the
-     * webhook is cloned onto your sender profiles (version 1) or inheritable by them (version 2,
-     * is_inheritable), the list includes their events; read payload.account_id to tell whose event
-     * it is. A sender profile may read its organization's inheritable webhook too, and gets the
-     * events about itself.
+     * webhook is inheritable by your sender profiles (is_inheritable), the list includes their
+     * events; read payload.account_id to tell whose event it is. A sender profile may read its
+     * organization's inheritable webhook too, and gets the events about itself.
      */
     fun listEvents(id: String): CompletableFuture<WebhookListEventsPageAsync> =
         listEvents(id, WebhookListEventsParams.none())
@@ -266,10 +256,9 @@ interface WebhookServiceAsync {
         listEvents(id, WebhookListEventsParams.none(), requestOptions)
 
     /**
-     * Generates a new signing secret for the specified webhook. A version 1 webhook's old secret
-     * stops verifying at once. A version 2 webhook's deliveries are signed with the new secret at
-     * once, and with the old one as well for the next 24 hours, so a receiver can switch over
-     * without rejecting any; after that the old secret no longer verifies.
+     * Generates a new signing secret for the specified webhook. Deliveries are signed with the new
+     * secret at once, and with the old one as well for the next 24 hours, so a receiver can switch
+     * over without rejecting any; after that the old secret no longer verifies.
      */
     fun rotateSecret(
         id: String,

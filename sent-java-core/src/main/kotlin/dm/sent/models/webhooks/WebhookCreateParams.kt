@@ -22,11 +22,10 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Creates a new webhook endpoint for the authenticated customer. Every new webhook is version 2:
- * Svix delivers it, signed with the webhook-id, webhook-timestamp and webhook-signature headers,
- * and retries it on its own schedule. webhook_version, sender_profile, retry_count and
- * timeout_seconds are accepted and ignored; an organization's webhook reaches its sender profiles
- * through is_inheritable. The response leaves sender_profile out.
+ * Creates a new webhook endpoint for the authenticated customer. Svix delivers it, signed with the
+ * webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule.
+ * sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's
+ * webhook reaches its sender profiles through is_inheritable.
  */
 class WebhookCreateParams
 private constructor(
@@ -104,9 +103,8 @@ private constructor(
     fun retryCount(): Optional<Int> = body.retryCount()
 
     /**
-     * Request-only: the events an organization webhook's sender profile clones receive, one clone
-     * per existing and future profile. A version 1 webhook's responses report it as
-     * WebhookSenderProfileV3Response.
+     * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+     * received.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -120,16 +118,6 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun timeoutSeconds(): Optional<Int> = body.timeoutSeconds()
-
-    /**
-     * Accepted and ignored: every new webhook is version 2, delivered by Svix and signed with the
-     * webhook-id, webhook-timestamp and webhook-signature headers. 1 was the older delivery, signed
-     * with the X-Webhook-* headers, which is being retired.
-     *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
-    fun webhookVersion(): Optional<Long> = body.webhookVersion()
 
     /**
      * Returns the raw JSON value of [sandbox].
@@ -200,13 +188,6 @@ private constructor(
      * Unlike [timeoutSeconds], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _timeoutSeconds(): JsonField<Int> = body._timeoutSeconds()
-
-    /**
-     * Returns the raw JSON value of [webhookVersion].
-     *
-     * Unlike [webhookVersion], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _webhookVersion(): JsonField<Long> = body._webhookVersion()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -390,9 +371,8 @@ private constructor(
         fun retryCount(retryCount: JsonField<Int>) = apply { body.retryCount(retryCount) }
 
         /**
-         * Request-only: the events an organization webhook's sender profile clones receive, one
-         * clone per existing and future profile. A version 1 webhook's responses report it as
-         * WebhookSenderProfileV3Response.
+         * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+         * received.
          */
         fun senderProfile(senderProfile: WebhookSenderProfileConfig?) = apply {
             body.senderProfile(senderProfile)
@@ -425,35 +405,6 @@ private constructor(
          */
         fun timeoutSeconds(timeoutSeconds: JsonField<Int>) = apply {
             body.timeoutSeconds(timeoutSeconds)
-        }
-
-        /**
-         * Accepted and ignored: every new webhook is version 2, delivered by Svix and signed with
-         * the webhook-id, webhook-timestamp and webhook-signature headers. 1 was the older
-         * delivery, signed with the X-Webhook-* headers, which is being retired.
-         */
-        fun webhookVersion(webhookVersion: Long?) = apply { body.webhookVersion(webhookVersion) }
-
-        /**
-         * Alias for [Builder.webhookVersion].
-         *
-         * This unboxed primitive overload exists for backwards compatibility.
-         */
-        fun webhookVersion(webhookVersion: Long) = webhookVersion(webhookVersion as Long?)
-
-        /** Alias for calling [Builder.webhookVersion] with `webhookVersion.orElse(null)`. */
-        fun webhookVersion(webhookVersion: Optional<Long>) =
-            webhookVersion(webhookVersion.getOrNull())
-
-        /**
-         * Sets [Builder.webhookVersion] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.webhookVersion] with a well-typed [Long] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
-         */
-        fun webhookVersion(webhookVersion: JsonField<Long>) = apply {
-            body.webhookVersion(webhookVersion)
         }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
@@ -614,7 +565,6 @@ private constructor(
         private val retryCount: JsonField<Int>,
         private val senderProfile: JsonField<WebhookSenderProfileConfig>,
         private val timeoutSeconds: JsonField<Int>,
-        private val webhookVersion: JsonField<Long>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -646,9 +596,6 @@ private constructor(
             @JsonProperty("timeout_seconds")
             @ExcludeMissing
             timeoutSeconds: JsonField<Int> = JsonMissing.of(),
-            @JsonProperty("webhook_version")
-            @ExcludeMissing
-            webhookVersion: JsonField<Long> = JsonMissing.of(),
         ) : this(
             sandbox,
             agentId,
@@ -660,7 +607,6 @@ private constructor(
             retryCount,
             senderProfile,
             timeoutSeconds,
-            webhookVersion,
             mutableMapOf(),
         )
 
@@ -731,9 +677,8 @@ private constructor(
         fun retryCount(): Optional<Int> = retryCount.getOptional("retry_count")
 
         /**
-         * Request-only: the events an organization webhook's sender profile clones receive, one
-         * clone per existing and future profile. A version 1 webhook's responses report it as
-         * WebhookSenderProfileV3Response.
+         * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+         * received.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -748,16 +693,6 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun timeoutSeconds(): Optional<Int> = timeoutSeconds.getOptional("timeout_seconds")
-
-        /**
-         * Accepted and ignored: every new webhook is version 2, delivered by Svix and signed with
-         * the webhook-id, webhook-timestamp and webhook-signature headers. 1 was the older
-         * delivery, signed with the X-Webhook-* headers, which is being retired.
-         *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
-        fun webhookVersion(): Optional<Long> = webhookVersion.getOptional("webhook_version")
 
         /**
          * Returns the raw JSON value of [sandbox].
@@ -847,16 +782,6 @@ private constructor(
         @ExcludeMissing
         fun _timeoutSeconds(): JsonField<Int> = timeoutSeconds
 
-        /**
-         * Returns the raw JSON value of [webhookVersion].
-         *
-         * Unlike [webhookVersion], this method doesn't throw if the JSON field has an unexpected
-         * type.
-         */
-        @JsonProperty("webhook_version")
-        @ExcludeMissing
-        fun _webhookVersion(): JsonField<Long> = webhookVersion
-
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -888,7 +813,6 @@ private constructor(
             private var retryCount: JsonField<Int> = JsonMissing.of()
             private var senderProfile: JsonField<WebhookSenderProfileConfig> = JsonMissing.of()
             private var timeoutSeconds: JsonField<Int> = JsonMissing.of()
-            private var webhookVersion: JsonField<Long> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -903,7 +827,6 @@ private constructor(
                 retryCount = body.retryCount
                 senderProfile = body.senderProfile
                 timeoutSeconds = body.timeoutSeconds
-                webhookVersion = body.webhookVersion
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -1043,9 +966,8 @@ private constructor(
             fun retryCount(retryCount: JsonField<Int>) = apply { this.retryCount = retryCount }
 
             /**
-             * Request-only: the events an organization webhook's sender profile clones receive, one
-             * clone per existing and future profile. A version 1 webhook's responses report it as
-             * WebhookSenderProfileV3Response.
+             * Request-only, accepted and ignored: the selection sender profile copies of a webhook
+             * once received.
              */
             fun senderProfile(senderProfile: WebhookSenderProfileConfig?) =
                 senderProfile(JsonField.ofNullable(senderProfile))
@@ -1077,36 +999,6 @@ private constructor(
              */
             fun timeoutSeconds(timeoutSeconds: JsonField<Int>) = apply {
                 this.timeoutSeconds = timeoutSeconds
-            }
-
-            /**
-             * Accepted and ignored: every new webhook is version 2, delivered by Svix and signed
-             * with the webhook-id, webhook-timestamp and webhook-signature headers. 1 was the older
-             * delivery, signed with the X-Webhook-* headers, which is being retired.
-             */
-            fun webhookVersion(webhookVersion: Long?) =
-                webhookVersion(JsonField.ofNullable(webhookVersion))
-
-            /**
-             * Alias for [Builder.webhookVersion].
-             *
-             * This unboxed primitive overload exists for backwards compatibility.
-             */
-            fun webhookVersion(webhookVersion: Long) = webhookVersion(webhookVersion as Long?)
-
-            /** Alias for calling [Builder.webhookVersion] with `webhookVersion.orElse(null)`. */
-            fun webhookVersion(webhookVersion: Optional<Long>) =
-                webhookVersion(webhookVersion.getOrNull())
-
-            /**
-             * Sets [Builder.webhookVersion] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.webhookVersion] with a well-typed [Long] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun webhookVersion(webhookVersion: JsonField<Long>) = apply {
-                this.webhookVersion = webhookVersion
             }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
@@ -1145,7 +1037,6 @@ private constructor(
                     retryCount,
                     senderProfile,
                     timeoutSeconds,
-                    webhookVersion,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -1176,7 +1067,6 @@ private constructor(
             retryCount()
             senderProfile().ifPresent { it.validate() }
             timeoutSeconds()
-            webhookVersion()
             validated = true
         }
 
@@ -1205,8 +1095,7 @@ private constructor(
                 (if (isInheritable.asKnown().isPresent) 1 else 0) +
                 (if (retryCount.asKnown().isPresent) 1 else 0) +
                 (senderProfile.asKnown().getOrNull()?.validity() ?: 0) +
-                (if (timeoutSeconds.asKnown().isPresent) 1 else 0) +
-                (if (webhookVersion.asKnown().isPresent) 1 else 0)
+                (if (timeoutSeconds.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1224,7 +1113,6 @@ private constructor(
                 retryCount == other.retryCount &&
                 senderProfile == other.senderProfile &&
                 timeoutSeconds == other.timeoutSeconds &&
-                webhookVersion == other.webhookVersion &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -1240,7 +1128,6 @@ private constructor(
                 retryCount,
                 senderProfile,
                 timeoutSeconds,
-                webhookVersion,
                 additionalProperties,
             )
         }
@@ -1248,7 +1135,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{sandbox=$sandbox, agentId=$agentId, displayName=$displayName, endpointUrl=$endpointUrl, eventFilters=$eventFilters, eventTypes=$eventTypes, isInheritable=$isInheritable, retryCount=$retryCount, senderProfile=$senderProfile, timeoutSeconds=$timeoutSeconds, webhookVersion=$webhookVersion, additionalProperties=$additionalProperties}"
+            "Body{sandbox=$sandbox, agentId=$agentId, displayName=$displayName, endpointUrl=$endpointUrl, eventFilters=$eventFilters, eventTypes=$eventTypes, isInheritable=$isInheritable, retryCount=$retryCount, senderProfile=$senderProfile, timeoutSeconds=$timeoutSeconds, additionalProperties=$additionalProperties}"
     }
 
     class EventFilters
