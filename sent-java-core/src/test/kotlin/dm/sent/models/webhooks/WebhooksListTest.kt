@@ -48,19 +48,6 @@ internal class WebhooksListTest {
                         .lastDeliveryAttemptAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .lastSuccessfulDeliveryAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .retryCount(0)
-                        .senderProfile(
-                            WebhookSenderProfile.builder()
-                                .eventFilters(
-                                    WebhookSenderProfile.EventFilters.builder()
-                                        .putAdditionalProperty(
-                                            "foo",
-                                            JsonValue.from(listOf("string")),
-                                        )
-                                        .build()
-                                )
-                                .addEventType("string")
-                                .build()
-                        )
                         .signingSecret("signing_secret")
                         .timeoutSeconds(0)
                         .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -101,16 +88,6 @@ internal class WebhooksListTest {
                     .lastDeliveryAttemptAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .lastSuccessfulDeliveryAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .retryCount(0)
-                    .senderProfile(
-                        WebhookSenderProfile.builder()
-                            .eventFilters(
-                                WebhookSenderProfile.EventFilters.builder()
-                                    .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
-                                    .build()
-                            )
-                            .addEventType("string")
-                            .build()
-                    )
                     .signingSecret("signing_secret")
                     .timeoutSeconds(0)
                     .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -156,19 +133,6 @@ internal class WebhooksListTest {
                         .lastDeliveryAttemptAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .lastSuccessfulDeliveryAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .retryCount(0)
-                        .senderProfile(
-                            WebhookSenderProfile.builder()
-                                .eventFilters(
-                                    WebhookSenderProfile.EventFilters.builder()
-                                        .putAdditionalProperty(
-                                            "foo",
-                                            JsonValue.from(listOf("string")),
-                                        )
-                                        .build()
-                                )
-                                .addEventType("string")
-                                .build()
-                        )
                         .signingSecret("signing_secret")
                         .timeoutSeconds(0)
                         .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))

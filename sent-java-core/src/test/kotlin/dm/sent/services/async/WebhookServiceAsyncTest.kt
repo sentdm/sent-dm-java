@@ -60,7 +60,6 @@ internal class WebhookServiceAsyncTest {
                             .build()
                     )
                     .timeoutSeconds(30)
-                    .webhookVersion(null)
                     .build()
             )
 
