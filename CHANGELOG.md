@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.53.0](https://github.com/sentdm/sent-dm-java/compare/v0.52.0...v0.53.0) (2026-12-11)
+
+
+### Features
+
+* **api:** sync OpenAPI spec from production ([4be3ba1](https://github.com/sentdm/sent-dm-java/commit/4be3ba16d3b4551f0898d27e45850ef49a0d26b7))
+* **api:** sync OpenAPI spec from production ([f8f2ff3](https://github.com/sentdm/sent-dm-java/commit/f8f2ff3a177944332d580c881152ddd19df35844))
+* **webhooks:** version 1 webhooks are retired; webhook_version is deprecated and ignored, and sender_profile is no longer returned ([eb78ed4](https://github.com/sentdm/sent-dm-java/commit/eb78ed4c3751e93e0defbf50b4c5eaa6f7c15281))
+
 ## [0.52.0](https://github.com/sentdm/sent-dm-java/compare/v0.51.0...v0.52.0) (2026-11-24)
 
 
