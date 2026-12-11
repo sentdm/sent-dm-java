@@ -9,10 +9,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * Retrieves a paginated list of webhooks for the authenticated customer. Each version 1 webhook
- * includes its sender_profile selection.
- */
+/** Retrieves a paginated list of webhooks for the authenticated customer. */
 class WebhookListParams
 private constructor(
     private val agentId: String?,
