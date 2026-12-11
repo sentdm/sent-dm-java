@@ -120,7 +120,7 @@ private constructor(
     fun timeoutSeconds(): Optional<Int> = body.timeoutSeconds()
 
     /**
-     * Deprecated and ignored: every webhook is version 2, delivered by Svix.
+     * Deprecated and ignored: every webhook is version 2.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -422,7 +422,7 @@ private constructor(
             body.timeoutSeconds(timeoutSeconds)
         }
 
-        /** Deprecated and ignored: every webhook is version 2, delivered by Svix. */
+        /** Deprecated and ignored: every webhook is version 2. */
         @Deprecated("deprecated")
         fun webhookVersion(webhookVersion: Long?) = apply { body.webhookVersion(webhookVersion) }
 
@@ -744,7 +744,7 @@ private constructor(
         fun timeoutSeconds(): Optional<Int> = timeoutSeconds.getOptional("timeout_seconds")
 
         /**
-         * Deprecated and ignored: every webhook is version 2, delivered by Svix.
+         * Deprecated and ignored: every webhook is version 2.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1072,7 +1072,7 @@ private constructor(
                 this.timeoutSeconds = timeoutSeconds
             }
 
-            /** Deprecated and ignored: every webhook is version 2, delivered by Svix. */
+            /** Deprecated and ignored: every webhook is version 2. */
             @Deprecated("deprecated")
             fun webhookVersion(webhookVersion: Long?) =
                 webhookVersion(JsonField.ofNullable(webhookVersion))
