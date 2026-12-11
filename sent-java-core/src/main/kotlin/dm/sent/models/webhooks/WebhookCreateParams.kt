@@ -22,13 +22,10 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Creates a new webhook endpoint for the authenticated customer. A webhook is version 2 unless the
- * request sets webhook_version to 1: Svix delivers it, signed with the webhook-id,
- * webhook-timestamp and webhook-signature headers, and retries it on its own schedule, so
- * retry_count and timeout_seconds apply to version 1 only. sender_profile applies to version 1 only
- * and is ignored on version 2; is_inheritable applies to version 2 only. A version 1 webhook's
- * response returns its sender_profile selection, with an empty event_types when it is not cloned
- * onto sender profiles; a version 2 webhook's response leaves sender_profile out.
+ * Creates a new webhook endpoint for the authenticated customer. Svix delivers it, signed with the
+ * webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule.
+ * sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's
+ * webhook reaches its sender profiles through is_inheritable.
  */
 class WebhookCreateParams
 private constructor(
@@ -98,8 +95,7 @@ private constructor(
     fun isInheritable(): Optional<Boolean> = body.isInheritable()
 
     /**
-     * Delivery retries. Applies to version 1 only: Svix retries a version 2 webhook on its own
-     * schedule.
+     * Accepted and ignored: Svix retries a webhook on its own schedule.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -107,9 +103,8 @@ private constructor(
     fun retryCount(): Optional<Int> = body.retryCount()
 
     /**
-     * Request-only: the events an organization webhook's sender profile clones receive, one clone
-     * per existing and future profile. A version 1 webhook's responses report it as
-     * WebhookSenderProfileV3Response.
+     * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+     * received.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -117,7 +112,7 @@ private constructor(
     fun senderProfile(): Optional<WebhookSenderProfileConfig> = body.senderProfile()
 
     /**
-     * Delivery timeout. Applies to version 1 only.
+     * Accepted and ignored: the delivery timeout is Svix's.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -125,14 +120,12 @@ private constructor(
     fun timeoutSeconds(): Optional<Int> = body.timeoutSeconds()
 
     /**
-     * Who delivers the webhook: 2, the default, is delivered by Svix and signed with the
-     * webhook-id, webhook-timestamp and webhook-signature headers; 1 is the older delivery, signed
-     * with the X-Webhook-* headers, which will be retired.
+     * Deprecated and ignored: every webhook is version 2, delivered by Svix.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
-    fun webhookVersion(): Optional<Long> = body.webhookVersion()
+    @Deprecated("deprecated") fun webhookVersion(): Optional<Long> = body.webhookVersion()
 
     /**
      * Returns the raw JSON value of [sandbox].
@@ -209,7 +202,7 @@ private constructor(
      *
      * Unlike [webhookVersion], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _webhookVersion(): JsonField<Long> = body._webhookVersion()
+    @Deprecated("deprecated") fun _webhookVersion(): JsonField<Long> = body._webhookVersion()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -381,10 +374,7 @@ private constructor(
             body.isInheritable(isInheritable)
         }
 
-        /**
-         * Delivery retries. Applies to version 1 only: Svix retries a version 2 webhook on its own
-         * schedule.
-         */
+        /** Accepted and ignored: Svix retries a webhook on its own schedule. */
         fun retryCount(retryCount: Int) = apply { body.retryCount(retryCount) }
 
         /**
@@ -396,9 +386,8 @@ private constructor(
         fun retryCount(retryCount: JsonField<Int>) = apply { body.retryCount(retryCount) }
 
         /**
-         * Request-only: the events an organization webhook's sender profile clones receive, one
-         * clone per existing and future profile. A version 1 webhook's responses report it as
-         * WebhookSenderProfileV3Response.
+         * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+         * received.
          */
         fun senderProfile(senderProfile: WebhookSenderProfileConfig?) = apply {
             body.senderProfile(senderProfile)
@@ -419,7 +408,7 @@ private constructor(
             body.senderProfile(senderProfile)
         }
 
-        /** Delivery timeout. Applies to version 1 only. */
+        /** Accepted and ignored: the delivery timeout is Svix's. */
         fun timeoutSeconds(timeoutSeconds: Int) = apply { body.timeoutSeconds(timeoutSeconds) }
 
         /**
@@ -433,11 +422,8 @@ private constructor(
             body.timeoutSeconds(timeoutSeconds)
         }
 
-        /**
-         * Who delivers the webhook: 2, the default, is delivered by Svix and signed with the
-         * webhook-id, webhook-timestamp and webhook-signature headers; 1 is the older delivery,
-         * signed with the X-Webhook-* headers, which will be retired.
-         */
+        /** Deprecated and ignored: every webhook is version 2, delivered by Svix. */
+        @Deprecated("deprecated")
         fun webhookVersion(webhookVersion: Long?) = apply { body.webhookVersion(webhookVersion) }
 
         /**
@@ -445,9 +431,11 @@ private constructor(
          *
          * This unboxed primitive overload exists for backwards compatibility.
          */
+        @Deprecated("deprecated")
         fun webhookVersion(webhookVersion: Long) = webhookVersion(webhookVersion as Long?)
 
         /** Alias for calling [Builder.webhookVersion] with `webhookVersion.orElse(null)`. */
+        @Deprecated("deprecated")
         fun webhookVersion(webhookVersion: Optional<Long>) =
             webhookVersion(webhookVersion.getOrNull())
 
@@ -458,6 +446,7 @@ private constructor(
          * This method is primarily for setting the field to an undocumented or not yet supported
          * value.
          */
+        @Deprecated("deprecated")
         fun webhookVersion(webhookVersion: JsonField<Long>) = apply {
             body.webhookVersion(webhookVersion)
         }
@@ -729,8 +718,7 @@ private constructor(
         fun isInheritable(): Optional<Boolean> = isInheritable.getOptional("is_inheritable")
 
         /**
-         * Delivery retries. Applies to version 1 only: Svix retries a version 2 webhook on its own
-         * schedule.
+         * Accepted and ignored: Svix retries a webhook on its own schedule.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -738,9 +726,8 @@ private constructor(
         fun retryCount(): Optional<Int> = retryCount.getOptional("retry_count")
 
         /**
-         * Request-only: the events an organization webhook's sender profile clones receive, one
-         * clone per existing and future profile. A version 1 webhook's responses report it as
-         * WebhookSenderProfileV3Response.
+         * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+         * received.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -749,7 +736,7 @@ private constructor(
             senderProfile.getOptional("sender_profile")
 
         /**
-         * Delivery timeout. Applies to version 1 only.
+         * Accepted and ignored: the delivery timeout is Svix's.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -757,13 +744,12 @@ private constructor(
         fun timeoutSeconds(): Optional<Int> = timeoutSeconds.getOptional("timeout_seconds")
 
         /**
-         * Who delivers the webhook: 2, the default, is delivered by Svix and signed with the
-         * webhook-id, webhook-timestamp and webhook-signature headers; 1 is the older delivery,
-         * signed with the X-Webhook-* headers, which will be retired.
+         * Deprecated and ignored: every webhook is version 2, delivered by Svix.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
+        @Deprecated("deprecated")
         fun webhookVersion(): Optional<Long> = webhookVersion.getOptional("webhook_version")
 
         /**
@@ -860,6 +846,7 @@ private constructor(
          * Unlike [webhookVersion], this method doesn't throw if the JSON field has an unexpected
          * type.
          */
+        @Deprecated("deprecated")
         @JsonProperty("webhook_version")
         @ExcludeMissing
         fun _webhookVersion(): JsonField<Long> = webhookVersion
@@ -1037,10 +1024,7 @@ private constructor(
                 this.isInheritable = isInheritable
             }
 
-            /**
-             * Delivery retries. Applies to version 1 only: Svix retries a version 2 webhook on its
-             * own schedule.
-             */
+            /** Accepted and ignored: Svix retries a webhook on its own schedule. */
             fun retryCount(retryCount: Int) = retryCount(JsonField.of(retryCount))
 
             /**
@@ -1053,9 +1037,8 @@ private constructor(
             fun retryCount(retryCount: JsonField<Int>) = apply { this.retryCount = retryCount }
 
             /**
-             * Request-only: the events an organization webhook's sender profile clones receive, one
-             * clone per existing and future profile. A version 1 webhook's responses report it as
-             * WebhookSenderProfileV3Response.
+             * Request-only, accepted and ignored: the selection sender profile copies of a webhook
+             * once received.
              */
             fun senderProfile(senderProfile: WebhookSenderProfileConfig?) =
                 senderProfile(JsonField.ofNullable(senderProfile))
@@ -1075,7 +1058,7 @@ private constructor(
                 this.senderProfile = senderProfile
             }
 
-            /** Delivery timeout. Applies to version 1 only. */
+            /** Accepted and ignored: the delivery timeout is Svix's. */
             fun timeoutSeconds(timeoutSeconds: Int) = timeoutSeconds(JsonField.of(timeoutSeconds))
 
             /**
@@ -1089,11 +1072,8 @@ private constructor(
                 this.timeoutSeconds = timeoutSeconds
             }
 
-            /**
-             * Who delivers the webhook: 2, the default, is delivered by Svix and signed with the
-             * webhook-id, webhook-timestamp and webhook-signature headers; 1 is the older delivery,
-             * signed with the X-Webhook-* headers, which will be retired.
-             */
+            /** Deprecated and ignored: every webhook is version 2, delivered by Svix. */
+            @Deprecated("deprecated")
             fun webhookVersion(webhookVersion: Long?) =
                 webhookVersion(JsonField.ofNullable(webhookVersion))
 
@@ -1102,9 +1082,11 @@ private constructor(
              *
              * This unboxed primitive overload exists for backwards compatibility.
              */
+            @Deprecated("deprecated")
             fun webhookVersion(webhookVersion: Long) = webhookVersion(webhookVersion as Long?)
 
             /** Alias for calling [Builder.webhookVersion] with `webhookVersion.orElse(null)`. */
+            @Deprecated("deprecated")
             fun webhookVersion(webhookVersion: Optional<Long>) =
                 webhookVersion(webhookVersion.getOrNull())
 
@@ -1115,6 +1097,7 @@ private constructor(
              * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
+            @Deprecated("deprecated")
             fun webhookVersion(webhookVersion: JsonField<Long>) = apply {
                 this.webhookVersion = webhookVersion
             }
