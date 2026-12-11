@@ -134,8 +134,7 @@ private constructor(
     fun agentId(): Optional<String> = agentId.getOptional("agent_id")
 
     /**
-     * Failed attempts since the last success. Version 1 only: always 0 on a version 2 webhook,
-     * whose deliveries are in its events (GET /v3/webhooks/{id}/events).
+     * Always 0: a webhook's deliveries are in its events (GET /v3/webhooks/{id}/events).
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -190,7 +189,7 @@ private constructor(
 
     /**
      * Whether the webhook also receives its organization's sender profiles' events, and each
-     * profile sees it and reads the events about itself. Always false on a version 1 webhook.
+     * profile sees it and reads the events about itself.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -198,7 +197,7 @@ private constructor(
     fun isInheritable(): Optional<Boolean> = isInheritable.getOptional("is_inheritable")
 
     /**
-     * When the webhook was last attempted. Version 1 only: always null on a version 2 webhook.
+     * Always null: a webhook's deliveries are in its events (GET /v3/webhooks/{id}/events).
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -207,7 +206,7 @@ private constructor(
         lastDeliveryAttemptAt.getOptional("last_delivery_attempt_at")
 
     /**
-     * When the webhook last received an event. Version 1 only: always null on a version 2 webhook.
+     * Always null: a webhook's deliveries are in its events (GET /v3/webhooks/{id}/events).
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -222,14 +221,13 @@ private constructor(
     fun retryCount(): Optional<Int> = retryCount.getOptional("retry_count")
 
     /**
-     * The events a version 1 webhook's sender profile clones receive, as a response reports them.
-     *
-     * Its own type, field for field the same as the request's sender_profile. A response is not a
-     * request, whatever it carries.
+     * Deprecated: no longer returned. The events a version 1 webhook's sender profile copies
+     * received.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
+    @Deprecated("deprecated")
     fun senderProfile(): Optional<WebhookSenderProfile> =
         senderProfile.getOptional("sender_profile")
 
@@ -252,8 +250,7 @@ private constructor(
     fun updatedAt(): Optional<OffsetDateTime> = updatedAt.getOptional("updated_at")
 
     /**
-     * Who delivers the webhook: 1 the older delivery, which will be retired, or 2 Svix. A webhook
-     * is created as version 2 unless the request asks for 1.
+     * Always 2: Svix delivers the webhook.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -384,6 +381,7 @@ private constructor(
      *
      * Unlike [senderProfile], this method doesn't throw if the JSON field has an unexpected type.
      */
+    @Deprecated("deprecated")
     @JsonProperty("sender_profile")
     @ExcludeMissing
     fun _senderProfile(): JsonField<WebhookSenderProfile> = senderProfile
@@ -517,10 +515,7 @@ private constructor(
          */
         fun agentId(agentId: JsonField<String>) = apply { this.agentId = agentId }
 
-        /**
-         * Failed attempts since the last success. Version 1 only: always 0 on a version 2 webhook,
-         * whose deliveries are in its events (GET /v3/webhooks/{id}/events).
-         */
+        /** Always 0: a webhook's deliveries are in its events (GET /v3/webhooks/{id}/events). */
         fun consecutiveFailures(consecutiveFailures: Int) =
             consecutiveFailures(JsonField.of(consecutiveFailures))
 
@@ -639,7 +634,7 @@ private constructor(
 
         /**
          * Whether the webhook also receives its organization's sender profiles' events, and each
-         * profile sees it and reads the events about itself. Always false on a version 1 webhook.
+         * profile sees it and reads the events about itself.
          */
         fun isInheritable(isInheritable: Boolean) = isInheritable(JsonField.of(isInheritable))
 
@@ -654,9 +649,7 @@ private constructor(
             this.isInheritable = isInheritable
         }
 
-        /**
-         * When the webhook was last attempted. Version 1 only: always null on a version 2 webhook.
-         */
+        /** Always null: a webhook's deliveries are in its events (GET /v3/webhooks/{id}/events). */
         fun lastDeliveryAttemptAt(lastDeliveryAttemptAt: OffsetDateTime?) =
             lastDeliveryAttemptAt(JsonField.ofNullable(lastDeliveryAttemptAt))
 
@@ -678,10 +671,7 @@ private constructor(
             this.lastDeliveryAttemptAt = lastDeliveryAttemptAt
         }
 
-        /**
-         * When the webhook last received an event. Version 1 only: always null on a version 2
-         * webhook.
-         */
+        /** Always null: a webhook's deliveries are in its events (GET /v3/webhooks/{id}/events). */
         fun lastSuccessfulDeliveryAt(lastSuccessfulDeliveryAt: OffsetDateTime?) =
             lastSuccessfulDeliveryAt(JsonField.ofNullable(lastSuccessfulDeliveryAt))
 
@@ -714,16 +704,15 @@ private constructor(
         fun retryCount(retryCount: JsonField<Int>) = apply { this.retryCount = retryCount }
 
         /**
-         * The events a version 1 webhook's sender profile clones receive, as a response reports
-         * them.
-         *
-         * Its own type, field for field the same as the request's sender_profile. A response is not
-         * a request, whatever it carries.
+         * Deprecated: no longer returned. The events a version 1 webhook's sender profile copies
+         * received.
          */
+        @Deprecated("deprecated")
         fun senderProfile(senderProfile: WebhookSenderProfile?) =
             senderProfile(JsonField.ofNullable(senderProfile))
 
         /** Alias for calling [Builder.senderProfile] with `senderProfile.orElse(null)`. */
+        @Deprecated("deprecated")
         fun senderProfile(senderProfile: Optional<WebhookSenderProfile>) =
             senderProfile(senderProfile.getOrNull())
 
@@ -734,6 +723,7 @@ private constructor(
          * value instead. This method is primarily for setting the field to an undocumented or not
          * yet supported value.
          */
+        @Deprecated("deprecated")
         fun senderProfile(senderProfile: JsonField<WebhookSenderProfile>) = apply {
             this.senderProfile = senderProfile
         }
@@ -783,10 +773,7 @@ private constructor(
          */
         fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply { this.updatedAt = updatedAt }
 
-        /**
-         * Who delivers the webhook: 1 the older delivery, which will be retired, or 2 Svix. A
-         * webhook is created as version 2 unless the request asks for 1.
-         */
+        /** Always 2: Svix delivers the webhook. */
         fun webhookVersion(webhookVersion: Long) = webhookVersion(JsonField.of(webhookVersion))
 
         /**

@@ -19,11 +19,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * The events a version 1 webhook's sender profile clones receive, as a response reports them.
- *
- * Its own type, field for field the same as the request's sender_profile. A response is not a
- * request, whatever it carries.
+ * Deprecated: no longer returned. The events a version 1 webhook's sender profile copies received.
  */
+@Deprecated("deprecated")
 class WebhookSenderProfile
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
