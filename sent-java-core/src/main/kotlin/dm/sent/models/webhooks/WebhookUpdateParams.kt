@@ -24,7 +24,7 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * Updates an existing webhook for the authenticated customer. sender_profile, retry_count and
  * timeout_seconds are accepted and ignored: a webhook reaches sender profiles through
- * is_inheritable, and Svix retries it on its own schedule.
+ * is_inheritable, and deliveries are retried on a fixed schedule.
  */
 class WebhookUpdateParams
 private constructor(
