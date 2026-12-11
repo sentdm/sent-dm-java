@@ -22,8 +22,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Creates a new webhook endpoint for the authenticated customer. Svix delivers it, signed with the
- * webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own schedule.
+ * Creates a new webhook endpoint for the authenticated customer. Deliveries are signed with the
+ * webhook-id, webhook-timestamp and webhook-signature headers and retried on a fixed schedule.
  * sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's
  * webhook reaches its sender profiles through is_inheritable.
  */
@@ -95,7 +95,7 @@ private constructor(
     fun isInheritable(): Optional<Boolean> = body.isInheritable()
 
     /**
-     * Accepted and ignored: Svix retries a webhook on its own schedule.
+     * Accepted and ignored: a webhook is retried on a fixed schedule.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -112,7 +112,7 @@ private constructor(
     fun senderProfile(): Optional<WebhookSenderProfileConfig> = body.senderProfile()
 
     /**
-     * Accepted and ignored: the delivery timeout is Svix's.
+     * Accepted and ignored: the delivery timeout is fixed.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -374,7 +374,7 @@ private constructor(
             body.isInheritable(isInheritable)
         }
 
-        /** Accepted and ignored: Svix retries a webhook on its own schedule. */
+        /** Accepted and ignored: a webhook is retried on a fixed schedule. */
         fun retryCount(retryCount: Int) = apply { body.retryCount(retryCount) }
 
         /**
@@ -408,7 +408,7 @@ private constructor(
             body.senderProfile(senderProfile)
         }
 
-        /** Accepted and ignored: the delivery timeout is Svix's. */
+        /** Accepted and ignored: the delivery timeout is fixed. */
         fun timeoutSeconds(timeoutSeconds: Int) = apply { body.timeoutSeconds(timeoutSeconds) }
 
         /**
@@ -718,7 +718,7 @@ private constructor(
         fun isInheritable(): Optional<Boolean> = isInheritable.getOptional("is_inheritable")
 
         /**
-         * Accepted and ignored: Svix retries a webhook on its own schedule.
+         * Accepted and ignored: a webhook is retried on a fixed schedule.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -736,7 +736,7 @@ private constructor(
             senderProfile.getOptional("sender_profile")
 
         /**
-         * Accepted and ignored: the delivery timeout is Svix's.
+         * Accepted and ignored: the delivery timeout is fixed.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1024,7 +1024,7 @@ private constructor(
                 this.isInheritable = isInheritable
             }
 
-            /** Accepted and ignored: Svix retries a webhook on its own schedule. */
+            /** Accepted and ignored: a webhook is retried on a fixed schedule. */
             fun retryCount(retryCount: Int) = retryCount(JsonField.of(retryCount))
 
             /**
@@ -1058,7 +1058,7 @@ private constructor(
                 this.senderProfile = senderProfile
             }
 
-            /** Accepted and ignored: the delivery timeout is Svix's. */
+            /** Accepted and ignored: the delivery timeout is fixed. */
             fun timeoutSeconds(timeoutSeconds: Int) = timeoutSeconds(JsonField.of(timeoutSeconds))
 
             /**

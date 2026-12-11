@@ -52,10 +52,10 @@ interface WebhookService {
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): WebhookService
 
     /**
-     * Creates a new webhook endpoint for the authenticated customer. Svix delivers it, signed with
-     * the webhook-id, webhook-timestamp and webhook-signature headers, and retries it on its own
-     * schedule. sender_profile, retry_count and timeout_seconds are accepted and ignored; an
-     * organization's webhook reaches its sender profiles through is_inheritable.
+     * Creates a new webhook endpoint for the authenticated customer. Deliveries are signed with the
+     * webhook-id, webhook-timestamp and webhook-signature headers and retried on a fixed schedule.
+     * sender_profile, retry_count and timeout_seconds are accepted and ignored; an organization's
+     * webhook reaches its sender profiles through is_inheritable.
      */
     fun create(): ApiResponseWebhook = create(WebhookCreateParams.none())
 
@@ -106,7 +106,7 @@ interface WebhookService {
     /**
      * Updates an existing webhook for the authenticated customer. sender_profile, retry_count and
      * timeout_seconds are accepted and ignored: a webhook reaches sender profiles through
-     * is_inheritable, and Svix retries it on its own schedule.
+     * is_inheritable, and deliveries are retried on a fixed schedule.
      */
     fun update(id: String): ApiResponseWebhook = update(id, WebhookUpdateParams.none())
 
@@ -261,7 +261,7 @@ interface WebhookService {
     /**
      * Sends a test event to the specified webhook endpoint to verify connectivity. A version 1
      * webhook is tested at once and the answer says whether it was delivered; a version 2 webhook's
-     * test is queued with Svix, which delivers it right after, and the answer says it was queued.
+     * test is queued and delivered right after, and the answer says it was queued.
      */
     fun test(id: String): ApiResponseOfWebhookTest = test(id, WebhookTestParams.none())
 

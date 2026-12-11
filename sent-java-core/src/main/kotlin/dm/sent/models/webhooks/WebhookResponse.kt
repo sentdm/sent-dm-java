@@ -250,7 +250,7 @@ private constructor(
     fun updatedAt(): Optional<OffsetDateTime> = updatedAt.getOptional("updated_at")
 
     /**
-     * Always 2: Svix delivers the webhook.
+     * Always 2.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -773,7 +773,7 @@ private constructor(
          */
         fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply { this.updatedAt = updatedAt }
 
-        /** Always 2: Svix delivers the webhook. */
+        /** Always 2. */
         fun webhookVersion(webhookVersion: Long) = webhookVersion(JsonField.of(webhookVersion))
 
         /**
