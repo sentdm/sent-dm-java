@@ -100,7 +100,9 @@ interface UserServiceAsync {
     /**
      * Sends an invitation to a user to join the organization or profile with a specific role.
      * Requires admin role. The user will receive an invitation email with a token to accept.
-     * Invitation tokens expire after 7 days.
+     * Invitation tokens expire after 7 days. Inviting someone whose invitation is still pending
+     * sends it again with the role given; an email that is already an active member is refused with
+     * 409, and their role is changed with PATCH /v3/users/{userId}.
      */
     fun invite(): CompletableFuture<ApiResponseOfUser> = invite(UserInviteParams.none())
 
