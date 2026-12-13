@@ -22,6 +22,7 @@ class MarketNumber
 private constructor(
     private val areaCode: JsonField<String>,
     private val campaignId: JsonField<String>,
+    private val senderId: JsonField<String>,
     private val senderValue: JsonField<String>,
     private val status: JsonField<String>,
     private val type: JsonField<String>,
@@ -34,12 +35,13 @@ private constructor(
         @JsonProperty("campaign_id")
         @ExcludeMissing
         campaignId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("sender_id") @ExcludeMissing senderId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("sender_value")
         @ExcludeMissing
         senderValue: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
-    ) : this(areaCode, campaignId, senderValue, status, type, mutableMapOf())
+    ) : this(areaCode, campaignId, senderId, senderValue, status, type, mutableMapOf())
 
     /**
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
@@ -54,6 +56,14 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun campaignId(): Optional<String> = campaignId.getOptional("campaign_id")
+
+    /**
+     * The sender row's UUID, usable in agent channels.sender_ids; null while still owed.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun senderId(): Optional<String> = senderId.getOptional("sender_id")
 
     /**
      * The number, or the sender id; null until it is assigned.
@@ -92,6 +102,13 @@ private constructor(
      * Unlike [campaignId], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("campaign_id") @ExcludeMissing fun _campaignId(): JsonField<String> = campaignId
+
+    /**
+     * Returns the raw JSON value of [senderId].
+     *
+     * Unlike [senderId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("sender_id") @ExcludeMissing fun _senderId(): JsonField<String> = senderId
 
     /**
      * Returns the raw JSON value of [senderValue].
@@ -139,6 +156,7 @@ private constructor(
 
         private var areaCode: JsonField<String> = JsonMissing.of()
         private var campaignId: JsonField<String> = JsonMissing.of()
+        private var senderId: JsonField<String> = JsonMissing.of()
         private var senderValue: JsonField<String> = JsonMissing.of()
         private var status: JsonField<String> = JsonMissing.of()
         private var type: JsonField<String> = JsonMissing.of()
@@ -148,6 +166,7 @@ private constructor(
         internal fun from(marketNumber: MarketNumber) = apply {
             areaCode = marketNumber.areaCode
             campaignId = marketNumber.campaignId
+            senderId = marketNumber.senderId
             senderValue = marketNumber.senderValue
             status = marketNumber.status
             type = marketNumber.type
@@ -181,6 +200,20 @@ private constructor(
          * value.
          */
         fun campaignId(campaignId: JsonField<String>) = apply { this.campaignId = campaignId }
+
+        /** The sender row's UUID, usable in agent channels.sender_ids; null while still owed. */
+        fun senderId(senderId: String?) = senderId(JsonField.ofNullable(senderId))
+
+        /** Alias for calling [Builder.senderId] with `senderId.orElse(null)`. */
+        fun senderId(senderId: Optional<String>) = senderId(senderId.getOrNull())
+
+        /**
+         * Sets [Builder.senderId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.senderId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun senderId(senderId: JsonField<String>) = apply { this.senderId = senderId }
 
         /** The number, or the sender id; null until it is assigned. */
         fun senderValue(senderValue: String?) = senderValue(JsonField.ofNullable(senderValue))
@@ -250,6 +283,7 @@ private constructor(
             MarketNumber(
                 areaCode,
                 campaignId,
+                senderId,
                 senderValue,
                 status,
                 type,
@@ -274,6 +308,7 @@ private constructor(
 
         areaCode()
         campaignId()
+        senderId()
         senderValue()
         status()
         type()
@@ -297,6 +332,7 @@ private constructor(
     internal fun validity(): Int =
         (if (areaCode.asKnown().isPresent) 1 else 0) +
             (if (campaignId.asKnown().isPresent) 1 else 0) +
+            (if (senderId.asKnown().isPresent) 1 else 0) +
             (if (senderValue.asKnown().isPresent) 1 else 0) +
             (if (status.asKnown().isPresent) 1 else 0) +
             (if (type.asKnown().isPresent) 1 else 0)
@@ -309,6 +345,7 @@ private constructor(
         return other is MarketNumber &&
             areaCode == other.areaCode &&
             campaignId == other.campaignId &&
+            senderId == other.senderId &&
             senderValue == other.senderValue &&
             status == other.status &&
             type == other.type &&
@@ -316,11 +353,19 @@ private constructor(
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(areaCode, campaignId, senderValue, status, type, additionalProperties)
+        Objects.hash(
+            areaCode,
+            campaignId,
+            senderId,
+            senderValue,
+            status,
+            type,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "MarketNumber{areaCode=$areaCode, campaignId=$campaignId, senderValue=$senderValue, status=$status, type=$type, additionalProperties=$additionalProperties}"
+        "MarketNumber{areaCode=$areaCode, campaignId=$campaignId, senderId=$senderId, senderValue=$senderValue, status=$status, type=$type, additionalProperties=$additionalProperties}"
 }

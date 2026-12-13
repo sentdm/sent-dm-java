@@ -27,6 +27,7 @@ private constructor(
     private val defaultForAppCalls: JsonField<Boolean>,
     private val number: JsonField<String>,
     private val routesTo: JsonField<String>,
+    private val senderId: JsonField<String>,
     private val status: JsonField<String>,
     private val updatedAt: JsonField<OffsetDateTime>,
     private val callbackSecret: JsonField<String>,
@@ -47,6 +48,7 @@ private constructor(
         defaultForAppCalls: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("number") @ExcludeMissing number: JsonField<String> = JsonMissing.of(),
         @JsonProperty("routes_to") @ExcludeMissing routesTo: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("sender_id") @ExcludeMissing senderId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
         @JsonProperty("updated_at")
         @ExcludeMissing
@@ -61,6 +63,7 @@ private constructor(
         defaultForAppCalls,
         number,
         routesTo,
+        senderId,
         status,
         updatedAt,
         callbackSecret,
@@ -75,6 +78,7 @@ private constructor(
             .defaultForAppCalls(defaultForAppCalls)
             .number(number)
             .routesTo(routesTo)
+            .senderId(senderId)
             .status(status)
             .updatedAt(updatedAt)
             .build()
@@ -133,6 +137,14 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun routesTo(): Optional<String> = routesTo.getOptional("routes_to")
+
+    /**
+     * The voice sender's UUID, usable in agent channels.sender_ids.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun senderId(): Optional<String> = senderId.getOptional("sender_id")
 
     /**
      * ACTIVE while the number carries calls, INACTIVE once it was turned off. Nothing provisions: a
@@ -209,6 +221,13 @@ private constructor(
     @JsonProperty("routes_to") @ExcludeMissing fun _routesTo(): JsonField<String> = routesTo
 
     /**
+     * Returns the raw JSON value of [senderId].
+     *
+     * Unlike [senderId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("sender_id") @ExcludeMissing fun _senderId(): JsonField<String> = senderId
+
+    /**
      * Returns the raw JSON value of [status].
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
@@ -260,6 +279,7 @@ private constructor(
         private var defaultForAppCalls: JsonField<Boolean> = JsonMissing.of()
         private var number: JsonField<String> = JsonMissing.of()
         private var routesTo: JsonField<String> = JsonMissing.of()
+        private var senderId: JsonField<String> = JsonMissing.of()
         private var status: JsonField<String> = JsonMissing.of()
         private var updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var callbackSecret: JsonField<String> = JsonMissing.of()
@@ -273,6 +293,7 @@ private constructor(
             defaultForAppCalls = voiceNumberCreated.defaultForAppCalls
             number = voiceNumberCreated.number
             routesTo = voiceNumberCreated.routesTo
+            senderId = voiceNumberCreated.senderId
             status = voiceNumberCreated.status
             updatedAt = voiceNumberCreated.updatedAt
             callbackSecret = voiceNumberCreated.callbackSecret
@@ -373,6 +394,17 @@ private constructor(
          */
         fun routesTo(routesTo: JsonField<String>) = apply { this.routesTo = routesTo }
 
+        /** The voice sender's UUID, usable in agent channels.sender_ids. */
+        fun senderId(senderId: String) = senderId(JsonField.of(senderId))
+
+        /**
+         * Sets [Builder.senderId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.senderId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun senderId(senderId: JsonField<String>) = apply { this.senderId = senderId }
+
         /**
          * ACTIVE while the number carries calls, INACTIVE once it was turned off. Nothing
          * provisions: a number the customer holds can carry calls the moment voice is turned on for
@@ -449,6 +481,7 @@ private constructor(
                 defaultForAppCalls,
                 number,
                 routesTo,
+                senderId,
                 status,
                 updatedAt,
                 callbackSecret,
@@ -477,6 +510,7 @@ private constructor(
         defaultForAppCalls()
         number()
         routesTo()
+        senderId()
         status()
         updatedAt()
         callbackSecret()
@@ -504,6 +538,7 @@ private constructor(
             (if (defaultForAppCalls.asKnown().isPresent) 1 else 0) +
             (if (number.asKnown().isPresent) 1 else 0) +
             (if (routesTo.asKnown().isPresent) 1 else 0) +
+            (if (senderId.asKnown().isPresent) 1 else 0) +
             (if (status.asKnown().isPresent) 1 else 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0) +
             (if (callbackSecret.asKnown().isPresent) 1 else 0)
@@ -520,6 +555,7 @@ private constructor(
             defaultForAppCalls == other.defaultForAppCalls &&
             number == other.number &&
             routesTo == other.routesTo &&
+            senderId == other.senderId &&
             status == other.status &&
             updatedAt == other.updatedAt &&
             callbackSecret == other.callbackSecret &&
@@ -534,6 +570,7 @@ private constructor(
             defaultForAppCalls,
             number,
             routesTo,
+            senderId,
             status,
             updatedAt,
             callbackSecret,
@@ -544,5 +581,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "VoiceNumberCreated{agentId=$agentId, callbackUrl=$callbackUrl, createdAt=$createdAt, defaultForAppCalls=$defaultForAppCalls, number=$number, routesTo=$routesTo, status=$status, updatedAt=$updatedAt, callbackSecret=$callbackSecret, additionalProperties=$additionalProperties}"
+        "VoiceNumberCreated{agentId=$agentId, callbackUrl=$callbackUrl, createdAt=$createdAt, defaultForAppCalls=$defaultForAppCalls, number=$number, routesTo=$routesTo, senderId=$senderId, status=$status, updatedAt=$updatedAt, callbackSecret=$callbackSecret, additionalProperties=$additionalProperties}"
 }
