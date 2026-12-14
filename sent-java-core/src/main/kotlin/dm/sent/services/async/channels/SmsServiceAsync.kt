@@ -160,7 +160,13 @@ interface SmsServiceAsync {
      * `US TOLL_FREE` alongside `US TEN_DLC` is the ordinary case. Two of the same type is not.
      *
      * One exception: while a market's sender type is still unassigned, adding any type to that
-     * country is `409`, because the market you have may be about to become the one you asked for.
+     * country is `409`, because the market you have may be about to become the one you asked for. A
+     * US market added without a type (from the dashboard) is not: asked for US `TEN_DLC`, this call
+     * opens the market in its place as for a customer with no US market. Only when the brand is
+     * already submitted for review and no campaign is held or inherited is the market recorded as
+     * `TEN_DLC` and answered `409` instead, naming the routes that complete it — `PATCH
+     * /v3/channels/sms/US/TEN_DLC` for the brand and `POST /v3/channels/sms/US/TEN_DLC/campaigns`
+     * for the campaign; a campaign in the request is not read then.
      *
      * Returns **the market**, in the shape `GET` and `PATCH` on `/v3/channels/sms/{country}/{type}`
      * use — so what this answers can be read back and written back without reshaping. Not every
