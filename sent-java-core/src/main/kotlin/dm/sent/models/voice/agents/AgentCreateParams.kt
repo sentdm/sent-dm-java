@@ -668,7 +668,9 @@ private constructor(
 
     /**
      * Creates a voice agent: what it takes for your agent to answer phone calls through the Sent
-     * Voice Gateway. Only name and session_type are required; every other field has a default.
+     * Voice Gateway. Only name and session_type are required; every other field has a default. An
+     * object in the body (speech, audio, limits, transcripts, a party) takes the members listed for
+     * it and no other: one it does not define is refused with 400, by name.
      */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
