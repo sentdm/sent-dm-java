@@ -21,8 +21,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Updates a user's role in the organization or profile. Requires admin role. You cannot change your
- * own role or demote the last admin.
+ * Updates a user's role in the organization or profile. Requires admin role: a signed-in admin, or
+ * an API key issued with the admin role. You cannot change your own role or demote the last admin.
  */
 class UserUpdateRoleParams
 private constructor(

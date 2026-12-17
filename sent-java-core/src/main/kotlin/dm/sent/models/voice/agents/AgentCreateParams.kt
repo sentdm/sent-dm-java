@@ -143,8 +143,9 @@ private constructor(
 
     /**
      * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public
-     * host, at most 2,048 characters. The handshake is signed with the agent's signing_secret.
-     * Leave it out and the agent dials in instead, connecting to the gateway with your API key.
+     * host, at most 2,048 characters. The host is looked up when the agent is saved and must
+     * resolve to a public address. The handshake is signed with the agent's signing_secret. Leave
+     * it out and the agent dials in instead, connecting to the gateway with your API key.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -500,7 +501,8 @@ private constructor(
 
         /**
          * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public
-         * host, at most 2,048 characters. The handshake is signed with the agent's signing_secret.
+         * host, at most 2,048 characters. The host is looked up when the agent is saved and must
+         * resolve to a public address. The handshake is signed with the agent's signing_secret.
          * Leave it out and the agent dials in instead, connecting to the gateway with your API key.
          */
         fun websocketUrl(websocketUrl: String?) = apply { body.websocketUrl(websocketUrl) }
@@ -666,7 +668,9 @@ private constructor(
 
     /**
      * Creates a voice agent: what it takes for your agent to answer phone calls through the Sent
-     * Voice Gateway. Only name and session_type are required; every other field has a default.
+     * Voice Gateway. Only name and session_type are required; every other field has a default. An
+     * object in the body (speech, audio, limits, transcripts, a party) takes the members listed for
+     * it and no other: one it does not define is refused with 400, by name.
      */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -834,7 +838,8 @@ private constructor(
 
         /**
          * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public
-         * host, at most 2,048 characters. The handshake is signed with the agent's signing_secret.
+         * host, at most 2,048 characters. The host is looked up when the agent is saved and must
+         * resolve to a public address. The handshake is signed with the agent's signing_secret.
          * Leave it out and the agent dials in instead, connecting to the gateway with your API key.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -1214,7 +1219,8 @@ private constructor(
 
             /**
              * Where the gateway connects to the agent for each call: an absolute wss:// URL on a
-             * public host, at most 2,048 characters. The handshake is signed with the agent's
+             * public host, at most 2,048 characters. The host is looked up when the agent is saved
+             * and must resolve to a public address. The handshake is signed with the agent's
              * signing_secret. Leave it out and the agent dials in instead, connecting to the
              * gateway with your API key.
              */
