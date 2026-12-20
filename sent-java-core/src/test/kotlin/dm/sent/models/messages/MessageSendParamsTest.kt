@@ -17,6 +17,7 @@ internal class MessageSendParamsTest {
             .idempotencyKey("req_abc123_retry1")
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .sandbox(false)
+            .agentId(null)
             .addChannel("sms")
             .addChannel("whatsapp")
             .channels(
@@ -64,6 +65,7 @@ internal class MessageSendParamsTest {
                 .idempotencyKey("req_abc123_retry1")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .sandbox(false)
+                .agentId(null)
                 .addChannel("sms")
                 .addChannel("whatsapp")
                 .channels(
@@ -130,6 +132,7 @@ internal class MessageSendParamsTest {
                 .idempotencyKey("req_abc123_retry1")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .sandbox(false)
+                .agentId(null)
                 .addChannel("sms")
                 .addChannel("whatsapp")
                 .channels(
@@ -172,6 +175,7 @@ internal class MessageSendParamsTest {
         val body = params._body()
 
         assertThat(body.sandbox()).contains(false)
+        assertThat(body.agentId()).isEmpty
         assertThat(body.channel().getOrNull()).containsExactly("sms", "whatsapp")
         assertThat(body.channels())
             .contains(
