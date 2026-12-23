@@ -40,8 +40,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -68,7 +68,8 @@ private constructor(
     fun category(): Optional<String> = body.category()
 
     /**
-     * Source of template creation (default: from-api)
+     * Reserved after trimming, ignoring case: from-org-template, from-inherited-template,
+     * from-agent and from-mcp.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -226,8 +227,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -276,7 +277,10 @@ private constructor(
          */
         fun category(category: JsonField<String>) = apply { body.category(category) }
 
-        /** Source of template creation (default: from-api) */
+        /**
+         * Reserved after trimming, ignoring case: from-org-template, from-inherited-template,
+         * from-agent and from-mcp.
+         */
         fun creationSource(creationSource: String?) = apply { body.creationSource(creationSource) }
 
         /** Alias for calling [Builder.creationSource] with `creationSource.orElse(null)`. */
@@ -553,8 +557,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -581,7 +585,8 @@ private constructor(
         fun category(): Optional<String> = category.getOptional("category")
 
         /**
-         * Source of template creation (default: from-api)
+         * Reserved after trimming, ignoring case: from-org-template, from-inherited-template,
+         * from-agent and from-mcp.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -733,8 +738,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -784,7 +789,10 @@ private constructor(
              */
             fun category(category: JsonField<String>) = apply { this.category = category }
 
-            /** Source of template creation (default: from-api) */
+            /**
+             * Reserved after trimming, ignoring case: from-org-template, from-inherited-template,
+             * from-agent and from-mcp.
+             */
             fun creationSource(creationSource: String?) =
                 creationSource(JsonField.ofNullable(creationSource))
 

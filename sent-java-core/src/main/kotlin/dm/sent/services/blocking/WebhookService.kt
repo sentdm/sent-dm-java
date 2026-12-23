@@ -154,7 +154,10 @@ interface WebhookService {
     fun list(requestOptions: RequestOptions): WebhookListPage =
         list(WebhookListParams.none(), requestOptions)
 
-    /** Deletes a webhook for the authenticated customer. */
+    /**
+     * Deletes a webhook you own. A sandbox request returns 204 without deleting anything. Inherited
+     * webhooks return 409 CONFLICT_016. Use the owning organization's credentials.
+     */
     fun delete(id: String) = delete(id, WebhookDeleteParams.none())
 
     /** @see delete */
@@ -198,10 +201,10 @@ interface WebhookService {
         listEventTypes(WebhookListEventTypesParams.none(), requestOptions)
 
     /**
-     * Retrieves a paginated list of delivery events for the specified webhook, newest first. If the
-     * webhook is inheritable by your sender profiles (is_inheritable), the list includes their
-     * events; read payload.account_id to tell whose event it is. A sender profile may read its
-     * organization's inheritable webhook too, and gets the events about itself.
+     * Pages through a window of up to 1,000 delivery events. Totals and `has_more` refer to that
+     * window. `event_data` can be null if the payload is no longer available. For an inheritable
+     * webhook, the organization can distinguish profiles by `payload.account_id`. Each profile sees
+     * only its own events.
      */
     fun listEvents(id: String): WebhookListEventsPage =
         listEvents(id, WebhookListEventsParams.none())
@@ -234,9 +237,9 @@ interface WebhookService {
         listEvents(id, WebhookListEventsParams.none(), requestOptions)
 
     /**
-     * Generates a new signing secret for the specified webhook. Deliveries are signed with the new
-     * secret at once, and with the old one as well for the next 24 hours, so a receiver can switch
-     * over without rejecting any; after that the old secret no longer verifies.
+     * Generates a new signing secret for a webhook you own. Update your receiver promptly and allow
+     * both secrets during the transition. Inherited webhooks return 409 CONFLICT_016. Use the
+     * owning organization's credentials.
      */
     fun rotateSecret(id: String, params: WebhookRotateSecretParams): ApiResponseOfWebhookSecret =
         rotateSecret(id, params, RequestOptions.none())
@@ -292,7 +295,10 @@ interface WebhookService {
     fun test(id: String, requestOptions: RequestOptions): ApiResponseOfWebhookTest =
         test(id, WebhookTestParams.none(), requestOptions)
 
-    /** Activates or deactivates a webhook for the authenticated customer. */
+    /**
+     * Activates or deactivates a webhook you own. Inherited webhooks return 409 CONFLICT_016. Use
+     * the owning organization's credentials.
+     */
     fun toggleStatus(id: String): ApiResponseWebhook =
         toggleStatus(id, WebhookToggleStatusParams.none())
 

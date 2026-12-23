@@ -21,7 +21,7 @@ internal class TemplateButtonTest {
                         .phoneNumber("x")
                         .quickReplyType("x")
                         .text("text")
-                        .url("url")
+                        .url("https://")
                         .urlType("x")
                         .addVariable(
                             TemplateVariable.builder()
@@ -60,7 +60,7 @@ internal class TemplateButtonTest {
                     .phoneNumber("x")
                     .quickReplyType("x")
                     .text("text")
-                    .url("url")
+                    .url("https://")
                     .urlType("x")
                     .addVariable(
                         TemplateVariable.builder()
@@ -103,7 +103,7 @@ internal class TemplateButtonTest {
                         .phoneNumber("x")
                         .quickReplyType("x")
                         .text("text")
-                        .url("url")
+                        .url("https://")
                         .urlType("x")
                         .addVariable(
                             TemplateVariable.builder()

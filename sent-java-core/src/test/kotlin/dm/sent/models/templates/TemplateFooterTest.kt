@@ -14,7 +14,7 @@ internal class TemplateFooterTest {
     fun create() {
         val templateFooter =
             TemplateFooter.builder()
-                .template("template")
+                .template("P")
                 .type("type")
                 .addVariable(
                     TemplateVariable.builder()
@@ -36,7 +36,7 @@ internal class TemplateFooterTest {
                 )
                 .build()
 
-        assertThat(templateFooter.template()).isEqualTo("template")
+        assertThat(templateFooter.template()).isEqualTo("P")
         assertThat(templateFooter.type()).contains("type")
         assertThat(templateFooter.variables().getOrNull())
             .containsExactly(
@@ -64,7 +64,7 @@ internal class TemplateFooterTest {
         val jsonMapper = jsonMapper()
         val templateFooter =
             TemplateFooter.builder()
-                .template("template")
+                .template("P")
                 .type("type")
                 .addVariable(
                     TemplateVariable.builder()

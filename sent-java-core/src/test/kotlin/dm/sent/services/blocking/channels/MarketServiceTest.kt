@@ -28,7 +28,7 @@ internal class MarketServiceTest {
                 MarketRetrieveParams.builder()
                     .channel("sms")
                     .country("US")
-                    .type("ten_dlc")
+                    .type("TEN_DLC")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .build()
             )
@@ -47,7 +47,7 @@ internal class MarketServiceTest {
                 MarketUpdateParams.builder()
                     .channel("sms")
                     .country("US")
-                    .type("ten_dlc")
+                    .type("TEN_DLC")
                     .idempotencyKey("req_abc123_retry1")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .compliance(
@@ -157,7 +157,7 @@ internal class MarketServiceTest {
             marketService.listNumbers(
                 MarketListNumbersParams.builder()
                     .channel("channel")
-                    .country("country")
+                    .country("se")
                     .type("type")
                     .campaignId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")

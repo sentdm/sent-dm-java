@@ -69,7 +69,7 @@ internal class TemplateServiceAsyncTest {
                                             .addMedia(
                                                 TemplateMediaItem.builder()
                                                     .mediaType("mediaType")
-                                                    .url("url")
+                                                    .url("https://example.com")
                                                     .build()
                                             )
                                             .subject("subject")
@@ -209,7 +209,7 @@ internal class TemplateServiceAsyncTest {
                                             .phoneNumber("x")
                                             .quickReplyType("x")
                                             .text("text")
-                                            .url("url")
+                                            .url("https://")
                                             .urlType("x")
                                             .addVariable(
                                                 TemplateVariable.builder()
@@ -242,7 +242,7 @@ internal class TemplateServiceAsyncTest {
                             .definitionVersion("1.0")
                             .footer(
                                 TemplateFooter.builder()
-                                    .template("template")
+                                    .template("P")
                                     .type("type")
                                     .addVariable(
                                         TemplateVariable.builder()
@@ -267,7 +267,7 @@ internal class TemplateServiceAsyncTest {
                             .header(
                                 TemplateHeader.builder()
                                     .template("template")
-                                    .exampleUrl("example_url")
+                                    .exampleUrl("https://example.com")
                                     .location(
                                         TemplateHeaderLocation.builder()
                                             .address("x")
@@ -371,7 +371,7 @@ internal class TemplateServiceAsyncTest {
                                             .addMedia(
                                                 TemplateMediaItem.builder()
                                                     .mediaType("mediaType")
-                                                    .url("url")
+                                                    .url("https://example.com")
                                                     .build()
                                             )
                                             .subject("subject")
@@ -491,7 +491,7 @@ internal class TemplateServiceAsyncTest {
                                             .phoneNumber("x")
                                             .quickReplyType("x")
                                             .text("text")
-                                            .url("url")
+                                            .url("https://")
                                             .urlType("x")
                                             .addVariable(
                                                 TemplateVariable.builder()
@@ -524,7 +524,7 @@ internal class TemplateServiceAsyncTest {
                             .definitionVersion("definitionVersion")
                             .footer(
                                 TemplateFooter.builder()
-                                    .template("template")
+                                    .template("P")
                                     .type("type")
                                     .addVariable(
                                         TemplateVariable.builder()
@@ -549,7 +549,7 @@ internal class TemplateServiceAsyncTest {
                             .header(
                                 TemplateHeader.builder()
                                     .template("template")
-                                    .exampleUrl("example_url")
+                                    .exampleUrl("https://example.com")
                                     .location(
                                         TemplateHeaderLocation.builder()
                                             .address("x")

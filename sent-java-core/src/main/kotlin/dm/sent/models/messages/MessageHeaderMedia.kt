@@ -31,7 +31,7 @@ private constructor(
     ) : this(type, url, mutableMapOf())
 
     /**
-     * "image", "video" or "document" — taken from the header's media variable.
+     * image, video, document, gif (legacy WhatsApp header) or animation (content template).
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -93,7 +93,7 @@ private constructor(
             additionalProperties = messageHeaderMedia.additionalProperties.toMutableMap()
         }
 
-        /** "image", "video" or "document" — taken from the header's media variable. */
+        /** image, video, document, gif (legacy WhatsApp header) or animation (content template). */
         fun type(type: String) = type(JsonField.of(type))
 
         /**

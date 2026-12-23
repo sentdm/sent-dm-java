@@ -33,16 +33,15 @@ import kotlin.jvm.optionals.getOrNull
  * `submit_for_review` on a PAUSED, DISABLED or REVOKED template is accepted and answers 200, but
  * opens no review and does not move the status — only the reviewer can reinstate it.
  *
- * Editing an APPROVED template is a live edit: the new content is stored immediately, and sending
- * `submit_for_review: true` re-opens review, which returns the affected channels to PENDING so they
- * stop sending until they are approved again. The previously approved content is never sent during
- * re-review. Watch the per-channel `templates` webhook events rather than assuming the
- * template-level status.
+ * For legacy templates, save edits first and request review separately. `submit_for_review: true`
+ * submits the stored version and can return 200 without applying other edits. Changes to approved
+ * content take effect immediately. Channels in re-review stop sending until approved again. A
+ * requested AUTHENTICATION category becomes UTILITY when the new or retained definition has a
+ * header.
  *
- * Templates provisioned by Sent (light-onboarding templates, whose names carry the reserved `sent_`
- * prefix) are read-only: every field is refused with 400 VALIDATION_001 and the detail "This
- * template is read-only. Only 'submit for review' is allowed.", and only `submit_for_review` is
- * accepted. A `name` starting with `sent_` is refused for the same reason — the prefix is reserved.
+ * On content-format templates, `definition` or `submit_for_review` can return 409 CONFLICT_026.
+ * Protected onboarding templates can return 400 BUSINESS_030. Legacy display names reserve the
+ * `sent_` prefix.
  */
 class TemplateUpdateParams
 private constructor(
@@ -61,8 +60,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -94,7 +93,8 @@ private constructor(
     fun language(): Optional<String> = body.language()
 
     /**
-     * Template display name
+     * Display name. Legacy templates reserve the sent_ prefix, ignoring leading whitespace and
+     * case.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -220,8 +220,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -279,7 +279,10 @@ private constructor(
          */
         fun language(language: JsonField<String>) = apply { body.language(language) }
 
-        /** Template display name */
+        /**
+         * Display name. Legacy templates reserve the sent_ prefix, ignoring leading whitespace and
+         * case.
+         */
         fun name(name: String?) = apply { body.name(name) }
 
         /** Alias for calling [Builder.name] with `name.orElse(null)`. */
@@ -496,8 +499,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -529,7 +532,8 @@ private constructor(
         fun language(): Optional<String> = language.getOptional("language")
 
         /**
-         * Template display name
+         * Display name. Legacy templates reserve the sent_ prefix, ignoring leading whitespace and
+         * case.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -632,8 +636,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -697,7 +701,10 @@ private constructor(
              */
             fun language(language: JsonField<String>) = apply { this.language = language }
 
-            /** Template display name */
+            /**
+             * Display name. Legacy templates reserve the sent_ prefix, ignoring leading whitespace
+             * and case.
+             */
             fun name(name: String?) = name(JsonField.ofNullable(name))
 
             /** Alias for calling [Builder.name] with `name.orElse(null)`. */

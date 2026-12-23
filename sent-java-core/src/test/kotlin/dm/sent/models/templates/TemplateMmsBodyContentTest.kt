@@ -34,7 +34,12 @@ internal class TemplateMmsBodyContentTest {
                         .id(0)
                         .build()
                 )
-                .addMedia(TemplateMediaItem.builder().mediaType("mediaType").url("url").build())
+                .addMedia(
+                    TemplateMediaItem.builder()
+                        .mediaType("mediaType")
+                        .url("https://example.com")
+                        .build()
+                )
                 .subject("subject")
                 .build()
 
@@ -60,7 +65,12 @@ internal class TemplateMmsBodyContentTest {
                     .build()
             )
         assertThat(templateMmsBodyContent.media().getOrNull())
-            .containsExactly(TemplateMediaItem.builder().mediaType("mediaType").url("url").build())
+            .containsExactly(
+                TemplateMediaItem.builder()
+                    .mediaType("mediaType")
+                    .url("https://example.com")
+                    .build()
+            )
         assertThat(templateMmsBodyContent.subject()).contains("subject")
     }
 
@@ -89,7 +99,12 @@ internal class TemplateMmsBodyContentTest {
                         .id(0)
                         .build()
                 )
-                .addMedia(TemplateMediaItem.builder().mediaType("mediaType").url("url").build())
+                .addMedia(
+                    TemplateMediaItem.builder()
+                        .mediaType("mediaType")
+                        .url("https://example.com")
+                        .build()
+                )
                 .subject("subject")
                 .build()
 

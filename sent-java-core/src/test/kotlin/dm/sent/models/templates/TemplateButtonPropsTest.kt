@@ -19,7 +19,7 @@ internal class TemplateButtonPropsTest {
                 .phoneNumber("x")
                 .quickReplyType("x")
                 .text("text")
-                .url("url")
+                .url("https://")
                 .urlType("x")
                 .addVariable(
                     TemplateVariable.builder()
@@ -51,7 +51,7 @@ internal class TemplateButtonPropsTest {
         assertThat(templateButtonProps.phoneNumber()).isEqualTo("x")
         assertThat(templateButtonProps.quickReplyType()).isEqualTo("x")
         assertThat(templateButtonProps.text()).isEqualTo("text")
-        assertThat(templateButtonProps.url()).isEqualTo("url")
+        assertThat(templateButtonProps.url()).isEqualTo("https://")
         assertThat(templateButtonProps.urlType()).isEqualTo("x")
         assertThat(templateButtonProps.variables())
             .containsExactly(
@@ -89,7 +89,7 @@ internal class TemplateButtonPropsTest {
                 .phoneNumber("x")
                 .quickReplyType("x")
                 .text("text")
-                .url("url")
+                .url("https://")
                 .urlType("x")
                 .addVariable(
                     TemplateVariable.builder()

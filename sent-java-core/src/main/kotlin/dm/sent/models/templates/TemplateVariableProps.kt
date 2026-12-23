@@ -44,6 +44,8 @@ private constructor(
     ) : this(mediaType, sample, url, variableType, alt, regex, shortUrl, mutableMapOf())
 
     /**
+     * Media format. A header media slot can supply a sample without a static URL.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
      */
@@ -193,6 +195,7 @@ private constructor(
             additionalProperties = templateVariableProps.additionalProperties.toMutableMap()
         }
 
+        /** Media format. A header media slot can supply a sample without a static URL. */
         fun mediaType(mediaType: String) = mediaType(JsonField.of(mediaType))
 
         /**

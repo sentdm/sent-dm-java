@@ -41,8 +41,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -72,6 +72,8 @@ private constructor(
     fun endpointUrl(): Optional<String> = body.endpointUrl()
 
     /**
+     * Keys must be recognized customer event parents. Values are subtype lists.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
@@ -266,8 +268,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -320,6 +322,7 @@ private constructor(
          */
         fun endpointUrl(endpointUrl: JsonField<String>) = apply { body.endpointUrl(endpointUrl) }
 
+        /** Keys must be recognized customer event parents. Values are subtype lists. */
         fun eventFilters(eventFilters: EventFilters?) = apply { body.eventFilters(eventFilters) }
 
         /** Alias for calling [Builder.eventFilters] with `eventFilters.orElse(null)`. */
@@ -663,8 +666,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -695,6 +698,8 @@ private constructor(
         fun endpointUrl(): Optional<String> = endpointUrl.getOptional("endpoint_url")
 
         /**
+         * Keys must be recognized customer event parents. Values are subtype lists.
+         *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
@@ -902,8 +907,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -962,6 +967,7 @@ private constructor(
                 this.endpointUrl = endpointUrl
             }
 
+            /** Keys must be recognized customer event parents. Values are subtype lists. */
             fun eventFilters(eventFilters: EventFilters?) =
                 eventFilters(JsonField.ofNullable(eventFilters))
 
@@ -1244,6 +1250,7 @@ private constructor(
             "Body{sandbox=$sandbox, agentId=$agentId, displayName=$displayName, endpointUrl=$endpointUrl, eventFilters=$eventFilters, eventTypes=$eventTypes, isInheritable=$isInheritable, retryCount=$retryCount, senderProfile=$senderProfile, timeoutSeconds=$timeoutSeconds, webhookVersion=$webhookVersion, additionalProperties=$additionalProperties}"
     }
 
+    /** Keys must be recognized customer event parents. Values are subtype lists. */
     class EventFilters
     @JsonCreator
     private constructor(

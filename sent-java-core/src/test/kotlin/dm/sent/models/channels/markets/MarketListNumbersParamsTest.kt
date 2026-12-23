@@ -13,7 +13,7 @@ internal class MarketListNumbersParamsTest {
     fun create() {
         MarketListNumbersParams.builder()
             .channel("channel")
-            .country("country")
+            .country("se")
             .type("type")
             .campaignId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -23,14 +23,10 @@ internal class MarketListNumbersParamsTest {
     @Test
     fun pathParams() {
         val params =
-            MarketListNumbersParams.builder()
-                .channel("channel")
-                .country("country")
-                .type("type")
-                .build()
+            MarketListNumbersParams.builder().channel("channel").country("se").type("type").build()
 
         assertThat(params._pathParam(0)).isEqualTo("channel")
-        assertThat(params._pathParam(1)).isEqualTo("country")
+        assertThat(params._pathParam(1)).isEqualTo("se")
         assertThat(params._pathParam(2)).isEqualTo("type")
         // out-of-bound path param
         assertThat(params._pathParam(3)).isEqualTo("")
@@ -41,7 +37,7 @@ internal class MarketListNumbersParamsTest {
         val params =
             MarketListNumbersParams.builder()
                 .channel("channel")
-                .country("country")
+                .country("se")
                 .type("type")
                 .campaignId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -60,11 +56,7 @@ internal class MarketListNumbersParamsTest {
     @Test
     fun headersWithoutOptionalFields() {
         val params =
-            MarketListNumbersParams.builder()
-                .channel("channel")
-                .country("country")
-                .type("type")
-                .build()
+            MarketListNumbersParams.builder().channel("channel").country("se").type("type").build()
 
         val headers = params._headers()
 
@@ -76,7 +68,7 @@ internal class MarketListNumbersParamsTest {
         val params =
             MarketListNumbersParams.builder()
                 .channel("channel")
-                .country("country")
+                .country("se")
                 .type("type")
                 .campaignId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -95,11 +87,7 @@ internal class MarketListNumbersParamsTest {
     @Test
     fun queryParamsWithoutOptionalFields() {
         val params =
-            MarketListNumbersParams.builder()
-                .channel("channel")
-                .country("country")
-                .type("type")
-                .build()
+            MarketListNumbersParams.builder().channel("channel").country("se").type("type").build()
 
         val queryParams = params._queryParams()
 

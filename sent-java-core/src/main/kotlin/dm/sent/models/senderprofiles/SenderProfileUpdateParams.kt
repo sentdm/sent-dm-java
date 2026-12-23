@@ -30,12 +30,10 @@ import kotlin.jvm.optionals.getOrNull
  * may need re-registering, a market change provisions a sender. Folding them in here would give
  * those fields two writers and no way to say which one wins.
  *
- * Omitting a field leaves it alone; sending `null` clears it. Those are different requests, so `{}`
- * changes nothing and is refused rather than silently accepted — a caller who misspelt every field
- * would otherwise get a `200` and an unchanged profile.
- *
- * `name` and `short_name` cannot be cleared: `short_name` is the SMS sender id, so a supplied value
- * must be 3–11 characters of letters, numbers and spaces with at least one letter.
+ * Supply at least one change. Omitted fields keep their values. Only `description` can be cleared
+ * with `null`. A supplied `name` must be nonblank and at most 200 characters. `notifications`
+ * cannot be cleared. `short_name` is the SMS sender ID, so a supplied value must be 3–11 characters
+ * of letters, numbers and spaces with at least one letter.
  *
  * Returns the profile as `GET /v3/sender-profiles/{id}` would, so the result of the change needs no
  * second call to see.
@@ -54,8 +52,8 @@ private constructor(
     fun idempotencyKey(): Optional<String> = Optional.ofNullable(idempotencyKey)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -188,8 +186,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -418,9 +416,8 @@ private constructor(
      * sub-resource of their own; accepting them here as well would give every one of those fields
      * two writers with different validation, and no way to say which won.
      *
-     * Every field is optional, and an omitted field is left alone. An explicit null clears the
-     * field — the two are different requests, and SuppliedFields is how the endpoint tells them
-     * apart, because a nullable property cannot.
+     * Supply at least one change. Omitted fields keep their values. Only description can be cleared
+     * with null. Name, short_name and notifications must have a value when supplied.
      */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -452,8 +449,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -567,8 +564,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 

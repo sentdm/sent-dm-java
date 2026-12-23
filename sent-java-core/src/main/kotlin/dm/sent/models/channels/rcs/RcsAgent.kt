@@ -1391,12 +1391,7 @@ private constructor(
              */
             @JvmField val ACTIVE = of("ACTIVE")
 
-            /**
-             * **It had a working sender and no longer does** — the number was released, or the
-             * campaign it carried lapsed. Distinct from `PROVISIONING`, which means it has never
-             * sent yet: the same absence of a sender, opposite news. Sends will fail until it
-             * returns to `ACTIVE`.
-             */
+            /** Legacy value retained for compatibility. */
             @JvmField val INACTIVE = of("INACTIVE")
 
             @JvmStatic fun of(value: String) = Status(JsonField.of(value))
@@ -1428,12 +1423,7 @@ private constructor(
              * `ACTIVE` too — it sends, which is what the field is about.
              */
             ACTIVE,
-            /**
-             * **It had a working sender and no longer does** — the number was released, or the
-             * campaign it carried lapsed. Distinct from `PROVISIONING`, which means it has never
-             * sent yet: the same absence of a sender, opposite news. Sends will fail until it
-             * returns to `ACTIVE`.
-             */
+            /** Legacy value retained for compatibility. */
             INACTIVE,
         }
 
@@ -1471,12 +1461,7 @@ private constructor(
              * `ACTIVE` too — it sends, which is what the field is about.
              */
             ACTIVE,
-            /**
-             * **It had a working sender and no longer does** — the number was released, or the
-             * campaign it carried lapsed. Distinct from `PROVISIONING`, which means it has never
-             * sent yet: the same absence of a sender, opposite news. Sends will fail until it
-             * returns to `ACTIVE`.
-             */
+            /** Legacy value retained for compatibility. */
             INACTIVE,
             /** An enum member indicating that [Status] was instantiated with an unknown value. */
             _UNKNOWN,

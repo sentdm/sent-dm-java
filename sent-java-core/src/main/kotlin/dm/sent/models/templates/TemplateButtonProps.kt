@@ -132,6 +132,8 @@ private constructor(
     fun text(): String = text.getRequired("text")
 
     /**
+     * Static URLs have no variables. A dynamic URL ends in its single variable placeholder.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
      */
@@ -424,6 +426,7 @@ private constructor(
          */
         fun text(text: JsonField<String>) = apply { this.text = text }
 
+        /** Static URLs have no variables. A dynamic URL ends in its single variable placeholder. */
         fun url(url: String) = url(JsonField.of(url))
 
         /**

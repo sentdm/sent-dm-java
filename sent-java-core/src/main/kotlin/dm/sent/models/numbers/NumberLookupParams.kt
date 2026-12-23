@@ -10,9 +10,10 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Retrieves detailed information about a phone number including carrier, line type, porting status,
- * and VoIP detection. Uses the customer's messaging provider for rich data, with fallback to the
- * internal index.
+ * Looks up a normalized phone number. Available fields depend on the provider: a carrier name can
+ * be available without line type, porting or VoIP data. The internal fallback can create an index
+ * contact and seed channel records for a new number, returning 200 with number, validity, line type
+ * and country code when available.
  */
 class NumberLookupParams
 private constructor(

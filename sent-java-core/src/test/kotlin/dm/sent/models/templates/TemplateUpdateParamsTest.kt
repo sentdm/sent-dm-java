@@ -45,7 +45,7 @@ internal class TemplateUpdateParamsTest {
                                     .addMedia(
                                         TemplateMediaItem.builder()
                                             .mediaType("mediaType")
-                                            .url("url")
+                                            .url("https://example.com")
                                             .build()
                                     )
                                     .subject("subject")
@@ -165,7 +165,7 @@ internal class TemplateUpdateParamsTest {
                                     .phoneNumber("x")
                                     .quickReplyType("x")
                                     .text("text")
-                                    .url("url")
+                                    .url("https://")
                                     .urlType("x")
                                     .addVariable(
                                         TemplateVariable.builder()
@@ -198,7 +198,7 @@ internal class TemplateUpdateParamsTest {
                     .definitionVersion("definitionVersion")
                     .footer(
                         TemplateFooter.builder()
-                            .template("template")
+                            .template("P")
                             .type("type")
                             .addVariable(
                                 TemplateVariable.builder()
@@ -223,7 +223,7 @@ internal class TemplateUpdateParamsTest {
                     .header(
                         TemplateHeader.builder()
                             .template("template")
-                            .exampleUrl("example_url")
+                            .exampleUrl("https://example.com")
                             .location(
                                 TemplateHeaderLocation.builder()
                                     .address("x")
@@ -310,7 +310,7 @@ internal class TemplateUpdateParamsTest {
                                         .addMedia(
                                             TemplateMediaItem.builder()
                                                 .mediaType("mediaType")
-                                                .url("url")
+                                                .url("https://example.com")
                                                 .build()
                                         )
                                         .subject("subject")
@@ -430,7 +430,7 @@ internal class TemplateUpdateParamsTest {
                                         .phoneNumber("x")
                                         .quickReplyType("x")
                                         .text("text")
-                                        .url("url")
+                                        .url("https://")
                                         .urlType("x")
                                         .addVariable(
                                             TemplateVariable.builder()
@@ -463,7 +463,7 @@ internal class TemplateUpdateParamsTest {
                         .definitionVersion("definitionVersion")
                         .footer(
                             TemplateFooter.builder()
-                                .template("template")
+                                .template("P")
                                 .type("type")
                                 .addVariable(
                                     TemplateVariable.builder()
@@ -488,7 +488,7 @@ internal class TemplateUpdateParamsTest {
                         .header(
                             TemplateHeader.builder()
                                 .template("template")
-                                .exampleUrl("example_url")
+                                .exampleUrl("https://example.com")
                                 .location(
                                     TemplateHeaderLocation.builder()
                                         .address("x")
@@ -585,7 +585,7 @@ internal class TemplateUpdateParamsTest {
                                         .addMedia(
                                             TemplateMediaItem.builder()
                                                 .mediaType("mediaType")
-                                                .url("url")
+                                                .url("https://example.com")
                                                 .build()
                                         )
                                         .subject("subject")
@@ -705,7 +705,7 @@ internal class TemplateUpdateParamsTest {
                                         .phoneNumber("x")
                                         .quickReplyType("x")
                                         .text("text")
-                                        .url("url")
+                                        .url("https://")
                                         .urlType("x")
                                         .addVariable(
                                             TemplateVariable.builder()
@@ -738,7 +738,7 @@ internal class TemplateUpdateParamsTest {
                         .definitionVersion("definitionVersion")
                         .footer(
                             TemplateFooter.builder()
-                                .template("template")
+                                .template("P")
                                 .type("type")
                                 .addVariable(
                                     TemplateVariable.builder()
@@ -763,7 +763,7 @@ internal class TemplateUpdateParamsTest {
                         .header(
                             TemplateHeader.builder()
                                 .template("template")
-                                .exampleUrl("example_url")
+                                .exampleUrl("https://example.com")
                                 .location(
                                     TemplateHeaderLocation.builder()
                                         .address("x")
@@ -835,7 +835,7 @@ internal class TemplateUpdateParamsTest {
                                     .addMedia(
                                         TemplateMediaItem.builder()
                                             .mediaType("mediaType")
-                                            .url("url")
+                                            .url("https://example.com")
                                             .build()
                                     )
                                     .subject("subject")
@@ -955,7 +955,7 @@ internal class TemplateUpdateParamsTest {
                                     .phoneNumber("x")
                                     .quickReplyType("x")
                                     .text("text")
-                                    .url("url")
+                                    .url("https://")
                                     .urlType("x")
                                     .addVariable(
                                         TemplateVariable.builder()
@@ -988,7 +988,7 @@ internal class TemplateUpdateParamsTest {
                     .definitionVersion("definitionVersion")
                     .footer(
                         TemplateFooter.builder()
-                            .template("template")
+                            .template("P")
                             .type("type")
                             .addVariable(
                                 TemplateVariable.builder()
@@ -1013,7 +1013,7 @@ internal class TemplateUpdateParamsTest {
                     .header(
                         TemplateHeader.builder()
                             .template("template")
-                            .exampleUrl("example_url")
+                            .exampleUrl("https://example.com")
                             .location(
                                 TemplateHeaderLocation.builder()
                                     .address("x")

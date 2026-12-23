@@ -10,8 +10,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Retrieves detailed information about a specific user in an organization or profile. Requires
- * developer role or higher.
+ * Retrieves detailed information about a specific user in an organization or profile. Any account
+ * role can read a member. The owner entry in the list uses the account ID and has no membership
+ * record here.
  */
 class UserRetrieveParams
 private constructor(

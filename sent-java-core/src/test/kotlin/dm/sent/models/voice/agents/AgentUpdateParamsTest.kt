@@ -22,11 +22,11 @@ internal class AgentUpdateParamsTest {
             .limits(
                 VoiceAgentLimitsSpec.builder()
                     .addAllowedCountry("string")
-                    .maxCallSeconds(0)
-                    .maxConcurrentCalls(0)
+                    .maxCallSeconds(60)
+                    .maxConcurrentCalls(1)
                     .build()
             )
-            .name("name")
+            .name("P")
             .sessionType("session_type")
             .speech(
                 VoiceAgentSpeechSpec.builder()
@@ -36,7 +36,7 @@ internal class AgentUpdateParamsTest {
                     .build()
             )
             .addTool("string")
-            .transcripts(VoiceAgentTranscriptsSpec.builder().retentionDays(0).store(true).build())
+            .transcripts(VoiceAgentTranscriptsSpec.builder().retentionDays(1).store(true).build())
             .addTransferTarget(VoiceAgentPartySpec.builder().kind("kind").value("value").build())
             .websocketUrl("websocket_url")
             .build()
@@ -65,11 +65,11 @@ internal class AgentUpdateParamsTest {
                 .limits(
                     VoiceAgentLimitsSpec.builder()
                         .addAllowedCountry("string")
-                        .maxCallSeconds(0)
-                        .maxConcurrentCalls(0)
+                        .maxCallSeconds(60)
+                        .maxConcurrentCalls(1)
                         .build()
                 )
-                .name("name")
+                .name("P")
                 .sessionType("session_type")
                 .speech(
                     VoiceAgentSpeechSpec.builder()
@@ -80,7 +80,7 @@ internal class AgentUpdateParamsTest {
                 )
                 .addTool("string")
                 .transcripts(
-                    VoiceAgentTranscriptsSpec.builder().retentionDays(0).store(true).build()
+                    VoiceAgentTranscriptsSpec.builder().retentionDays(1).store(true).build()
                 )
                 .addTransferTarget(
                     VoiceAgentPartySpec.builder().kind("kind").value("value").build()
@@ -122,11 +122,11 @@ internal class AgentUpdateParamsTest {
                 .limits(
                     VoiceAgentLimitsSpec.builder()
                         .addAllowedCountry("string")
-                        .maxCallSeconds(0)
-                        .maxConcurrentCalls(0)
+                        .maxCallSeconds(60)
+                        .maxConcurrentCalls(1)
                         .build()
                 )
-                .name("name")
+                .name("P")
                 .sessionType("session_type")
                 .speech(
                     VoiceAgentSpeechSpec.builder()
@@ -137,7 +137,7 @@ internal class AgentUpdateParamsTest {
                 )
                 .addTool("string")
                 .transcripts(
-                    VoiceAgentTranscriptsSpec.builder().retentionDays(0).store(true).build()
+                    VoiceAgentTranscriptsSpec.builder().retentionDays(1).store(true).build()
                 )
                 .addTransferTarget(
                     VoiceAgentPartySpec.builder().kind("kind").value("value").build()
@@ -156,11 +156,11 @@ internal class AgentUpdateParamsTest {
             .contains(
                 VoiceAgentLimitsSpec.builder()
                     .addAllowedCountry("string")
-                    .maxCallSeconds(0)
-                    .maxConcurrentCalls(0)
+                    .maxCallSeconds(60)
+                    .maxConcurrentCalls(1)
                     .build()
             )
-        assertThat(body.name()).contains("name")
+        assertThat(body.name()).contains("P")
         assertThat(body.sessionType()).contains("session_type")
         assertThat(body.speech())
             .contains(
@@ -172,7 +172,7 @@ internal class AgentUpdateParamsTest {
             )
         assertThat(body.tools().getOrNull()).containsExactly("string")
         assertThat(body.transcripts())
-            .contains(VoiceAgentTranscriptsSpec.builder().retentionDays(0).store(true).build())
+            .contains(VoiceAgentTranscriptsSpec.builder().retentionDays(1).store(true).build())
         assertThat(body.transferTargets().getOrNull())
             .containsExactly(VoiceAgentPartySpec.builder().kind("kind").value("value").build())
         assertThat(body.websocketUrl()).contains("websocket_url")

@@ -51,8 +51,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -117,8 +117,8 @@ private constructor(
     fun speech(): Optional<VoiceAgentSpeechSpec> = body.speech()
 
     /**
-     * What the agent may do to the call: any of transfer, hangup, send_dtmf and hold. Default
-     * ["hangup"]. transfer needs at least one transfer_targets entry.
+     * What the agent may do to the call: any of transfer, hangup, send_dtmf and hold. Defaults to
+     * hangup and send_dtmf, plus transfer when transfer_targets has entries.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -143,8 +143,9 @@ private constructor(
 
     /**
      * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public
-     * host, at most 2,048 characters. The handshake is signed with the agent's signing_secret.
-     * Leave it out and the agent dials in instead, connecting to the gateway with your API key.
+     * host, at most 2,048 characters. The host is looked up when the agent is saved and must
+     * resolve to a public address. The handshake is signed with the agent's signing_secret. Leave
+     * it out and the agent dials in instead, connecting to the gateway with your API key.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -297,8 +298,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -422,8 +423,8 @@ private constructor(
         fun speech(speech: JsonField<VoiceAgentSpeechSpec>) = apply { body.speech(speech) }
 
         /**
-         * What the agent may do to the call: any of transfer, hangup, send_dtmf and hold. Default
-         * ["hangup"]. transfer needs at least one transfer_targets entry.
+         * What the agent may do to the call: any of transfer, hangup, send_dtmf and hold. Defaults
+         * to hangup and send_dtmf, plus transfer when transfer_targets has entries.
          */
         fun tools(tools: List<String>?) = apply { body.tools(tools) }
 
@@ -500,7 +501,8 @@ private constructor(
 
         /**
          * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public
-         * host, at most 2,048 characters. The handshake is signed with the agent's signing_secret.
+         * host, at most 2,048 characters. The host is looked up when the agent is saved and must
+         * resolve to a public address. The handshake is signed with the agent's signing_secret.
          * Leave it out and the agent dials in instead, connecting to the gateway with your API key.
          */
         fun websocketUrl(websocketUrl: String?) = apply { body.websocketUrl(websocketUrl) }
@@ -666,7 +668,9 @@ private constructor(
 
     /**
      * Creates a voice agent: what it takes for your agent to answer phone calls through the Sent
-     * Voice Gateway. Only name and session_type are required; every other field has a default.
+     * Voice Gateway. Only name and session_type are required; every other field has a default. An
+     * object in the body (speech, audio, limits, transcripts, a party) takes the members listed for
+     * it and no other: one it does not define is refused with 400, by name.
      */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -740,8 +744,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -806,8 +810,8 @@ private constructor(
         fun speech(): Optional<VoiceAgentSpeechSpec> = speech.getOptional("speech")
 
         /**
-         * What the agent may do to the call: any of transfer, hangup, send_dtmf and hold. Default
-         * ["hangup"]. transfer needs at least one transfer_targets entry.
+         * What the agent may do to the call: any of transfer, hangup, send_dtmf and hold. Defaults
+         * to hangup and send_dtmf, plus transfer when transfer_targets has entries.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -834,7 +838,8 @@ private constructor(
 
         /**
          * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public
-         * host, at most 2,048 characters. The handshake is signed with the agent's signing_secret.
+         * host, at most 2,048 characters. The host is looked up when the agent is saved and must
+         * resolve to a public address. The handshake is signed with the agent's signing_secret.
          * Leave it out and the agent dials in instead, connecting to the gateway with your API key.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -995,8 +1000,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -1129,7 +1134,7 @@ private constructor(
 
             /**
              * What the agent may do to the call: any of transfer, hangup, send_dtmf and hold.
-             * Default ["hangup"]. transfer needs at least one transfer_targets entry.
+             * Defaults to hangup and send_dtmf, plus transfer when transfer_targets has entries.
              */
             fun tools(tools: List<String>?) = tools(JsonField.ofNullable(tools))
 
@@ -1214,7 +1219,8 @@ private constructor(
 
             /**
              * Where the gateway connects to the agent for each call: an absolute wss:// URL on a
-             * public host, at most 2,048 characters. The handshake is signed with the agent's
+             * public host, at most 2,048 characters. The host is looked up when the agent is saved
+             * and must resolve to a public address. The handshake is signed with the agent's
              * signing_secret. Leave it out and the agent dials in instead, connecting to the
              * gateway with your API key.
              */
