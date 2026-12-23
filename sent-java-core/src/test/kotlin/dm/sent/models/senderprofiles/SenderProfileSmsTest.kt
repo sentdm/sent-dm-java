@@ -18,7 +18,7 @@ internal class SenderProfileSmsTest {
                 .country("x")
                 .addAreaCode("string")
                 .numberType("number_type")
-                .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(0).build())
+                .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(1).build())
                 .senderValue("sender_value")
                 .build()
 
@@ -26,7 +26,7 @@ internal class SenderProfileSmsTest {
         assertThat(senderProfileSms.areaCodes().getOrNull()).containsExactly("string")
         assertThat(senderProfileSms.numberType()).contains("number_type")
         assertThat(senderProfileSms.numbers().getOrNull())
-            .containsExactly(SmsNumberRequest.builder().areaCode("area_code").quantity(0).build())
+            .containsExactly(SmsNumberRequest.builder().areaCode("area_code").quantity(1).build())
         assertThat(senderProfileSms.senderValue()).contains("sender_value")
     }
 
@@ -38,7 +38,7 @@ internal class SenderProfileSmsTest {
                 .country("x")
                 .addAreaCode("string")
                 .numberType("number_type")
-                .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(0).build())
+                .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(1).build())
                 .senderValue("sender_value")
                 .build()
 

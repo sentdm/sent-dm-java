@@ -22,8 +22,10 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Sends an invitation to a user to join the organization or profile with a specific role. Requires
- * admin role. The user will receive an invitation email with a token to accept. Invitation tokens
- * expire after 7 days.
+ * an owner, an admin or an admin API key. A successful response records the invitation; email
+ * delivery is asynchronous. Tokens expire after 7 days. Reinviting a pending member replaces the
+ * token and updates the role, keeping the original ID and creation time. An email that is already
+ * an active member is refused with 409, and their role is changed with PATCH /v3/users/{userId}.
  */
 class UserInviteParams
 private constructor(
@@ -39,8 +41,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -48,7 +50,8 @@ private constructor(
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
-     * User email address (required)
+     * One email address, up to 254 characters after trimming. No display name, internal whitespace,
+     * controls, commas or semicolons.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -64,7 +67,7 @@ private constructor(
     fun name(): Optional<String> = body.name()
 
     /**
-     * User role: admin, billing, or developer (required)
+     * Required: admin, billing or developer. Matched ignoring case.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -159,8 +162,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -172,7 +175,10 @@ private constructor(
          */
         fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
 
-        /** User email address (required) */
+        /**
+         * One email address, up to 254 characters after trimming. No display name, internal
+         * whitespace, controls, commas or semicolons.
+         */
         fun email(email: String) = apply { body.email(email) }
 
         /**
@@ -194,7 +200,7 @@ private constructor(
          */
         fun name(name: JsonField<String>) = apply { body.name(name) }
 
-        /** User role: admin, billing, or developer (required) */
+        /** Required: admin, billing or developer. Matched ignoring case. */
         fun role(role: String) = apply { body.role(role) }
 
         /**
@@ -350,7 +356,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Request to invite a user to an organization */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -373,8 +379,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -382,7 +388,8 @@ private constructor(
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
         /**
-         * User email address (required)
+         * One email address, up to 254 characters after trimming. No display name, internal
+         * whitespace, controls, commas or semicolons.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -398,7 +405,7 @@ private constructor(
         fun name(): Optional<String> = name.getOptional("name")
 
         /**
-         * User role: admin, billing, or developer (required)
+         * Required: admin, billing or developer. Matched ignoring case.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -470,8 +477,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -484,7 +491,10 @@ private constructor(
              */
             fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
 
-            /** User email address (required) */
+            /**
+             * One email address, up to 254 characters after trimming. No display name, internal
+             * whitespace, controls, commas or semicolons.
+             */
             fun email(email: String) = email(JsonField.of(email))
 
             /**
@@ -508,7 +518,7 @@ private constructor(
              */
             fun name(name: JsonField<String>) = apply { this.name = name }
 
-            /** User role: admin, billing, or developer (required) */
+            /** Required: admin, billing or developer. Matched ignoring case. */
             fun role(role: String) = role(JsonField.of(role))
 
             /**

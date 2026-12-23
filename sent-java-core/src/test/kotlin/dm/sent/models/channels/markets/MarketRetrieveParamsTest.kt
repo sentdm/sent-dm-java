@@ -13,7 +13,7 @@ internal class MarketRetrieveParamsTest {
         MarketRetrieveParams.builder()
             .channel("sms")
             .country("US")
-            .type("ten_dlc")
+            .type("TEN_DLC")
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .build()
     }
@@ -21,11 +21,11 @@ internal class MarketRetrieveParamsTest {
     @Test
     fun pathParams() {
         val params =
-            MarketRetrieveParams.builder().channel("sms").country("US").type("ten_dlc").build()
+            MarketRetrieveParams.builder().channel("sms").country("US").type("TEN_DLC").build()
 
         assertThat(params._pathParam(0)).isEqualTo("sms")
         assertThat(params._pathParam(1)).isEqualTo("US")
-        assertThat(params._pathParam(2)).isEqualTo("ten_dlc")
+        assertThat(params._pathParam(2)).isEqualTo("TEN_DLC")
         // out-of-bound path param
         assertThat(params._pathParam(3)).isEqualTo("")
     }
@@ -36,7 +36,7 @@ internal class MarketRetrieveParamsTest {
             MarketRetrieveParams.builder()
                 .channel("sms")
                 .country("US")
-                .type("ten_dlc")
+                .type("TEN_DLC")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .build()
 
@@ -53,7 +53,7 @@ internal class MarketRetrieveParamsTest {
     @Test
     fun headersWithoutOptionalFields() {
         val params =
-            MarketRetrieveParams.builder().channel("sms").country("US").type("ten_dlc").build()
+            MarketRetrieveParams.builder().channel("sms").country("US").type("TEN_DLC").build()
 
         val headers = params._headers()
 

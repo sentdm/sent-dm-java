@@ -23,8 +23,8 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * Adds voice to one of the numbers you hold, or gives you a new one. Send `number` for a number
  * that is already yours (see `GET /v3/channels`); leave it out to be given a new US number,
- * optionally in a particular `area_code`. Sending both is refused. Nothing registers, so the number
- * can carry calls as soon as this returns.
+ * optionally in a particular `area_code`. Sending both is refused. Provider changes can take time
+ * to take effect.
  *
  * A number given to you this way carries calls only: it is not on an SMS campaign and cannot send
  * messages. To call and text from the same US number, get it on one of your campaigns with `POST
@@ -39,12 +39,11 @@ import kotlin.jvm.optionals.getOrNull
  * /v3/channels/voice/{number}/test` sends a test question and reports the verdict.
  *
  * Send `agent_id` instead of `callback_url`, or with it, to have one of your voice agents (`GET
- * /v3/voice/agents`) answer calls to the number. The agent wins over the callback URL for calls to
- * the number; calls your app places from it still follow your app. `routes_to` in the response says
- * which answers, and reads `agent_pending` while the number is still being moved to the agent.
- * Calls follow the move within about an hour, as the provider applies it on its own clock. While
- * numbers cannot be bound to agents, a request with `agent_id` is refused with `502` before any
- * number is obtained or anything is written; send `callback_url` instead.
+ * /v3/voice/agents`) answer calls to the number. You can also supply a plain Sent agent UUID. A
+ * live request can provision its backing voice agent. The agent wins over the callback URL for
+ * calls to the number; calls your app places from it still follow your app. `routes_to` in the
+ * response says which answers, and reads `agent_pending` while the number is still being moved to
+ * the agent. Provider changes can take time. If binding is unavailable, use `callback_url` instead.
  *
  * Your first voice number becomes the line app-originated calls are placed from when a voice token
  * names no number; send `default_for_app_calls: true` to give that role to another number. A number
@@ -71,8 +70,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -239,8 +238,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -511,17 +510,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /**
-     * Turns phone calls on for a number: one you already hold, or a new one.
-     *
-     * Voice is per number the way SMS is per market: each number you hold can carry calls on its
-     * own, and each has its own callback URL, where Sent asks what to do with every call on it, or
-     * a voice agent that answers calls to it. The first number you turn voice on for becomes the
-     * line app-originated calls are placed from when a voice token names no number.
-     *
-     * Send number to add calls to a number you already hold, or leave it out to be given a new US
-     * number — optionally in a particular area_code. The two are alternatives, not a pair.
-     */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -562,8 +551,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -716,8 +705,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 

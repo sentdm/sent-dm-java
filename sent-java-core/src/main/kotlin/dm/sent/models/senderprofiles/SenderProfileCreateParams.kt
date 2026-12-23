@@ -222,8 +222,8 @@ private constructor(
     fun idempotencyKey(): Optional<String> = Optional.ofNullable(idempotencyKey)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -280,7 +280,7 @@ private constructor(
 
     /**
      * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`;
-     * other markets fill this map with the document keys their own requirements name.
+     * other markets use keys from their own requirements for answers. Upload files separately.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -311,8 +311,8 @@ private constructor(
     fun notifications(): Optional<String> = body.notifications()
 
     /**
-     * Short name, which is also the SMS sender id — required. 3–11 characters of letters, numbers
-     * and spaces, with at least one letter.
+     * SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least one
+     * letter.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -439,8 +439,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -537,8 +537,8 @@ private constructor(
 
         /**
          * The compliance values a market registers with. `brand` and `campaign` apply to US
-         * `TEN_DLC`; other markets fill this map with the document keys their own requirements
-         * name.
+         * `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files
+         * separately.
          */
         fun compliance(compliance: MarketCompliance) = apply { body.compliance(compliance) }
 
@@ -601,8 +601,8 @@ private constructor(
         }
 
         /**
-         * Short name, which is also the SMS sender id — required. 3–11 characters of letters,
-         * numbers and spaces, with at least one letter.
+         * SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least one
+         * letter.
          */
         fun shortName(shortName: String) = apply { body.shortName(shortName) }
 
@@ -758,15 +758,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /**
-     * Create a sender profile under the authenticated organization.
-     *
-     * How ownership is expressed. Every capability is one of two things, and the request says which
-     * without a flag per state: { "inherit": true } uses the organization's; supplying the
-     * capability's own fields creates one for the profile; omitting the block entirely means the
-     * profile has none. Ownership is one boolean — data is what owning looks like, and a second way
-     * to say it would let a request contradict itself.
-     */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -824,8 +816,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -883,8 +875,8 @@ private constructor(
 
         /**
          * The compliance values a market registers with. `brand` and `campaign` apply to US
-         * `TEN_DLC`; other markets fill this map with the document keys their own requirements
-         * name.
+         * `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files
+         * separately.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -916,8 +908,8 @@ private constructor(
         fun notifications(): Optional<String> = notifications.getOptional("notifications")
 
         /**
-         * Short name, which is also the SMS sender id — required. 3–11 characters of letters,
-         * numbers and spaces, with at least one letter.
+         * SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least one
+         * letter.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1048,8 +1040,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -1153,8 +1145,8 @@ private constructor(
 
             /**
              * The compliance values a market registers with. `brand` and `campaign` apply to US
-             * `TEN_DLC`; other markets fill this map with the document keys their own requirements
-             * name.
+             * `TEN_DLC`; other markets use keys from their own requirements for answers. Upload
+             * files separately.
              */
             fun compliance(compliance: MarketCompliance) = compliance(JsonField.of(compliance))
 
@@ -1221,8 +1213,8 @@ private constructor(
             }
 
             /**
-             * Short name, which is also the SMS sender id — required. 3–11 characters of letters,
-             * numbers and spaces, with at least one letter.
+             * SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least
+             * one letter.
              */
             fun shortName(shortName: String) = shortName(JsonField.of(shortName))
 

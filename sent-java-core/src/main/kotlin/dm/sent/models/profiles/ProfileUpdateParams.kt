@@ -22,12 +22,23 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a
- * future release. It still behaves exactly as before, so nothing needs to change today — but new
- * integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance,
- * brand, campaigns and billing explicitly.
+ * future release. New integrations should use `/v3/sender-profiles`, which models a profile's
+ * markets, compliance, brand, campaigns and billing explicitly.
  *
- * Updates a profile's configuration and settings. Requires admin role in the organization. Only
- * provided fields will be updated (partial update).
+ * Updates a profile's configuration and settings. Requires admin role in the organization: a
+ * signed-in admin, or an API key issued with the admin role. Supply at least one supported change.
+ * An SMS number can be changed on its own. Number transfers involve separate operations. If release
+ * or association fails, other profile edits may already be saved and the old number may have been
+ * released. Check assignments before retrying. Replace an existing US SMS sender with a US number.
+ * Without a US sender, a first non-US assignment adds a sender in that market and
+ * `sending_phone_number` stays null. Check `GET /v3/channels/sms` for market senders. A number
+ * being released cannot be the final sender on the other channel. A WhatsApp-only change cannot
+ * release a number used by SMS in any market, MMS or voice. Configure WhatsApp on the profile
+ * before assigning a WhatsApp number. Changing the number clears its old Meta phone number ID. The
+ * new number needs registration before it can send. An empty `sending_phone_number` releases the
+ * current US sender when paired with another supported edit. Empty input alone returns 400.
+ * Whitespace alone is ignored. Set `short_name` to `""` to clear it. Omission, null and
+ * whitespace-only input leave it unchanged.
  *
  * ## Brand Management
  *
@@ -38,10 +49,11 @@ import kotlin.jvm.optionals.getOrNull
  *
  * ## Payment Details
  *
- * When `billing_model` is `"profile"` or `"profile_and_organization"` you may include a
- * `payment_details` object containing the card number, expiry (MM/YY), CVC, and billing ZIP code.
- * Payment details are **never stored** on our servers and are forwarded directly to the payment
- * processor. Providing `payment_details` when `billing_model` is `"organization"` is not allowed.
+ * Only `billing_model` changes billing. Switching to `profile` or `profile_and_organization`
+ * requires `billing_contact`. It is validated for compatibility but does not change the invoice
+ * recipient. Sandbox checks billing transitions only for an existing profile you administer in this
+ * organization. A request with only `billing_contact` returns `400`. Do not send `payment_details`:
+ * this route does not register a card. Manage payment methods in the dashboard.
  *
  * ## Deprecated fields
  *
@@ -50,9 +62,8 @@ import kotlin.jvm.optionals.getOrNull
  * two profiles behind one sender makes an inbound reply and a delivery receipt ambiguous about
  * whose they are.
  *
- * Sending either **changes nothing and still returns `200`** — they are kept on the contract so an
- * existing integration keeps working. Reads carry both keys too and always answer `null`, which is
- * how you can confirm the value did not take.
+ * Neither field counts as a change. Sending only retired fields returns `400`. Both read back as
+ * `null`.
  *
  * Give the profile a sender of its own instead — `POST /v3/channels/sms` or `POST
  * /v3/channels/whatsapp`, sent with the `x-profile-id` header naming it.
@@ -75,8 +86,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -117,8 +128,8 @@ private constructor(
     fun allowTemplateSharing(): Optional<Boolean> = body.allowTemplateSharing()
 
     /**
-     * Billing contact information for a profile. Required when billing_model is "profile" or
-     * "profile_and_organization".
+     * Legacy contact validated on explicit profile billing selections at creation and on switches
+     * to profile billing. Supplying a contact does not update invoice delivery.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -126,12 +137,12 @@ private constructor(
     fun billingContact(): Optional<BillingContactInfo> = body.billingContact()
 
     /**
-     * Billing model: profile, organization, or profile_and_organization (optional).
+     * Billing model: profile, organization, or profile_and_organization (optional). Switching to
+     * either profile billing model requires billing_contact.
      * - "organization": the organization's billing details are used; no profile-level billing info
      *   needed.
-     * - "profile": the profile is billed independently; billing_contact is required.
-     * - "profile_and_organization": the profile is billed first with the organization as fallback;
-     *   billing_contact is required.
+     * - "profile": the profile is billed independently.
+     * - "profile_and_organization": the profile is billed first with the organization as fallback.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -155,7 +166,7 @@ private constructor(
     fun description(): Optional<String> = body.description()
 
     /**
-     * Profile icon URL (optional)
+     * HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -199,17 +210,19 @@ private constructor(
     fun name(): Optional<String> = body.name()
 
     /**
-     * Payment card details for this profile (optional). Accepted when billing_model is "profile" or
-     * "profile_and_organization". Not persisted on our servers — forwarded to the payment
-     * processor.
+     * Deprecated. Omit this field. No card is registered or forwarded to a payment processor.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
-    fun paymentDetails(): Optional<PaymentDetails> = body.paymentDetails()
+    @Deprecated("deprecated") fun paymentDetails(): Optional<PaymentDetails> = body.paymentDetails()
 
     /**
-     * Direct phone number for SMS sending (optional)
+     * Direct phone number for SMS sending (optional). Replace a US sender with another US number.
+     * With no US sender, a first non-US assignment appears in GET /v3/channels/sms and leaves the
+     * profile's US sending_phone_number null. An empty string alongside another supported edit
+     * releases the current US sender. Empty input alone returns 400. Omission, null and whitespace
+     * leave the number unchanged.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -218,18 +231,8 @@ private constructor(
 
     /**
      * Deprecated. Accepted and ignored. Sender borrowing is gone: a profile cannot send from
-     * another profile's SMS number. Supplying this changes nothing and the request still succeeds.
-     *
-     * Bound rather than dropped so the property survives on the wire and in a generated client — an
-     * SDK that assigns it keeps compiling, which is the compatibility this exists for. It is
-     * deliberately not refused: a 400 here would break an integration that is otherwise working,
-     * and the capability it asks for is gone either way.
-     *
-     * The trade-off, stated plainly. A caller asking for borrowing is told it succeeded when
-     * nothing happened. What makes that survivable is the read: sending_phone_number_profile_id
-     * comes back null on every profile, so a caller that checks its own write can see it did not
-     * take. Every request that carries one is logged, so we can tell when nobody is sending it any
-     * more and the field can go for real.
+     * another profile's SMS number. This field reads back as null. A request with only retired
+     * fields returns 400.
      *
      * Give the profile a sender of its own instead: POST /v3/channels/sms with the x-profile-id
      * header naming it.
@@ -248,8 +251,9 @@ private constructor(
     fun sendingWhatsappNumberProfileId(): Optional<String> = body.sendingWhatsappNumberProfileId()
 
     /**
-     * Profile short name/abbreviation (optional). Must be 3–11 characters, contain only letters,
-     * numbers, and spaces, and include at least one letter. Example: "SALES", "Mkt 2", "Support1".
+     * Set to an empty string to clear. Omit or send null to leave unchanged. A new name must be
+     * 3–11 ASCII letters, digits and spaces, including at least one letter. Whitespace alone is
+     * ignored.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -257,7 +261,9 @@ private constructor(
     fun shortName(): Optional<String> = body.shortName()
 
     /**
-     * Direct phone number for WhatsApp sending (optional)
+     * Direct phone number for WhatsApp sending (optional). An empty string clears it. The profile
+     * changes after the inventory transfer succeeds. A replacement needs its own Meta registration
+     * before it can send.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -375,6 +381,7 @@ private constructor(
      *
      * Unlike [paymentDetails], this method doesn't throw if the JSON field has an unexpected type.
      */
+    @Deprecated("deprecated")
     fun _paymentDetails(): JsonField<PaymentDetails> = body._paymentDetails()
 
     /**
@@ -488,8 +495,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -612,8 +619,8 @@ private constructor(
         }
 
         /**
-         * Billing contact information for a profile. Required when billing_model is "profile" or
-         * "profile_and_organization".
+         * Legacy contact validated on explicit profile billing selections at creation and on
+         * switches to profile billing. Supplying a contact does not update invoice delivery.
          */
         fun billingContact(billingContact: BillingContactInfo?) = apply {
             body.billingContact(billingContact)
@@ -635,12 +642,13 @@ private constructor(
         }
 
         /**
-         * Billing model: profile, organization, or profile_and_organization (optional).
+         * Billing model: profile, organization, or profile_and_organization (optional). Switching
+         * to either profile billing model requires billing_contact.
          * - "organization": the organization's billing details are used; no profile-level billing
          *   info needed.
-         * - "profile": the profile is billed independently; billing_contact is required.
+         * - "profile": the profile is billed independently.
          * - "profile_and_organization": the profile is billed first with the organization as
-         *   fallback; billing_contact is required.
+         *   fallback.
          */
         fun billingModel(billingModel: String?) = apply { body.billingModel(billingModel) }
 
@@ -688,7 +696,7 @@ private constructor(
          */
         fun description(description: JsonField<String>) = apply { body.description(description) }
 
-        /** Profile icon URL (optional) */
+        /** HTTP or HTTPS icon URL. On PATCH, an empty string clears it. */
         fun icon(icon: String?) = apply { body.icon(icon) }
 
         /** Alias for calling [Builder.icon] with `icon.orElse(null)`. */
@@ -835,15 +843,15 @@ private constructor(
         fun name(name: JsonField<String>) = apply { body.name(name) }
 
         /**
-         * Payment card details for this profile (optional). Accepted when billing_model is
-         * "profile" or "profile_and_organization". Not persisted on our servers — forwarded to the
-         * payment processor.
+         * Deprecated. Omit this field. No card is registered or forwarded to a payment processor.
          */
+        @Deprecated("deprecated")
         fun paymentDetails(paymentDetails: PaymentDetails?) = apply {
             body.paymentDetails(paymentDetails)
         }
 
         /** Alias for calling [Builder.paymentDetails] with `paymentDetails.orElse(null)`. */
+        @Deprecated("deprecated")
         fun paymentDetails(paymentDetails: Optional<PaymentDetails>) =
             paymentDetails(paymentDetails.getOrNull())
 
@@ -854,11 +862,18 @@ private constructor(
          * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
+        @Deprecated("deprecated")
         fun paymentDetails(paymentDetails: JsonField<PaymentDetails>) = apply {
             body.paymentDetails(paymentDetails)
         }
 
-        /** Direct phone number for SMS sending (optional) */
+        /**
+         * Direct phone number for SMS sending (optional). Replace a US sender with another US
+         * number. With no US sender, a first non-US assignment appears in GET /v3/channels/sms and
+         * leaves the profile's US sending_phone_number null. An empty string alongside another
+         * supported edit releases the current US sender. Empty input alone returns 400. Omission,
+         * null and whitespace leave the number unchanged.
+         */
         fun sendingPhoneNumber(sendingPhoneNumber: String?) = apply {
             body.sendingPhoneNumber(sendingPhoneNumber)
         }
@@ -882,19 +897,8 @@ private constructor(
 
         /**
          * Deprecated. Accepted and ignored. Sender borrowing is gone: a profile cannot send from
-         * another profile's SMS number. Supplying this changes nothing and the request still
-         * succeeds.
-         *
-         * Bound rather than dropped so the property survives on the wire and in a generated client
-         * — an SDK that assigns it keeps compiling, which is the compatibility this exists for. It
-         * is deliberately not refused: a 400 here would break an integration that is otherwise
-         * working, and the capability it asks for is gone either way.
-         *
-         * The trade-off, stated plainly. A caller asking for borrowing is told it succeeded when
-         * nothing happened. What makes that survivable is the read: sending_phone_number_profile_id
-         * comes back null on every profile, so a caller that checks its own write can see it did
-         * not take. Every request that carries one is logged, so we can tell when nobody is sending
-         * it any more and the field can go for real.
+         * another profile's SMS number. This field reads back as null. A request with only retired
+         * fields returns 400.
          *
          * Give the profile a sender of its own instead: POST /v3/channels/sms with the x-profile-id
          * header naming it.
@@ -951,9 +955,9 @@ private constructor(
             }
 
         /**
-         * Profile short name/abbreviation (optional). Must be 3–11 characters, contain only
-         * letters, numbers, and spaces, and include at least one letter. Example: "SALES", "Mkt 2",
-         * "Support1".
+         * Set to an empty string to clear. Omit or send null to leave unchanged. A new name must be
+         * 3–11 ASCII letters, digits and spaces, including at least one letter. Whitespace alone is
+         * ignored.
          */
         fun shortName(shortName: String?) = apply { body.shortName(shortName) }
 
@@ -969,7 +973,11 @@ private constructor(
          */
         fun shortName(shortName: JsonField<String>) = apply { body.shortName(shortName) }
 
-        /** Direct phone number for WhatsApp sending (optional) */
+        /**
+         * Direct phone number for WhatsApp sending (optional). An empty string clears it. The
+         * profile changes after the inventory transfer succeeds. A replacement needs its own Meta
+         * registration before it can send.
+         */
         fun whatsappPhoneNumber(whatsappPhoneNumber: String?) = apply {
             body.whatsappPhoneNumber(whatsappPhoneNumber)
         }
@@ -1143,7 +1151,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Request to update a profile */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -1254,8 +1262,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1298,8 +1306,8 @@ private constructor(
             allowTemplateSharing.getOptional("allow_template_sharing")
 
         /**
-         * Billing contact information for a profile. Required when billing_model is "profile" or
-         * "profile_and_organization".
+         * Legacy contact validated on explicit profile billing selections at creation and on
+         * switches to profile billing. Supplying a contact does not update invoice delivery.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1308,12 +1316,13 @@ private constructor(
             billingContact.getOptional("billing_contact")
 
         /**
-         * Billing model: profile, organization, or profile_and_organization (optional).
+         * Billing model: profile, organization, or profile_and_organization (optional). Switching
+         * to either profile billing model requires billing_contact.
          * - "organization": the organization's billing details are used; no profile-level billing
          *   info needed.
-         * - "profile": the profile is billed independently; billing_contact is required.
+         * - "profile": the profile is billed independently.
          * - "profile_and_organization": the profile is billed first with the organization as
-         *   fallback; billing_contact is required.
+         *   fallback.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1337,7 +1346,7 @@ private constructor(
         fun description(): Optional<String> = description.getOptional("description")
 
         /**
-         * Profile icon URL (optional)
+         * HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1385,18 +1394,21 @@ private constructor(
         fun name(): Optional<String> = name.getOptional("name")
 
         /**
-         * Payment card details for this profile (optional). Accepted when billing_model is
-         * "profile" or "profile_and_organization". Not persisted on our servers — forwarded to the
-         * payment processor.
+         * Deprecated. Omit this field. No card is registered or forwarded to a payment processor.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
+        @Deprecated("deprecated")
         fun paymentDetails(): Optional<PaymentDetails> =
             paymentDetails.getOptional("payment_details")
 
         /**
-         * Direct phone number for SMS sending (optional)
+         * Direct phone number for SMS sending (optional). Replace a US sender with another US
+         * number. With no US sender, a first non-US assignment appears in GET /v3/channels/sms and
+         * leaves the profile's US sending_phone_number null. An empty string alongside another
+         * supported edit releases the current US sender. Empty input alone returns 400. Omission,
+         * null and whitespace leave the number unchanged.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1406,19 +1418,8 @@ private constructor(
 
         /**
          * Deprecated. Accepted and ignored. Sender borrowing is gone: a profile cannot send from
-         * another profile's SMS number. Supplying this changes nothing and the request still
-         * succeeds.
-         *
-         * Bound rather than dropped so the property survives on the wire and in a generated client
-         * — an SDK that assigns it keeps compiling, which is the compatibility this exists for. It
-         * is deliberately not refused: a 400 here would break an integration that is otherwise
-         * working, and the capability it asks for is gone either way.
-         *
-         * The trade-off, stated plainly. A caller asking for borrowing is told it succeeded when
-         * nothing happened. What makes that survivable is the read: sending_phone_number_profile_id
-         * comes back null on every profile, so a caller that checks its own write can see it did
-         * not take. Every request that carries one is logged, so we can tell when nobody is sending
-         * it any more and the field can go for real.
+         * another profile's SMS number. This field reads back as null. A request with only retired
+         * fields returns 400.
          *
          * Give the profile a sender of its own instead: POST /v3/channels/sms with the x-profile-id
          * header naming it.
@@ -1439,9 +1440,9 @@ private constructor(
             sendingWhatsappNumberProfileId.getOptional("sending_whatsapp_number_profile_id")
 
         /**
-         * Profile short name/abbreviation (optional). Must be 3–11 characters, contain only
-         * letters, numbers, and spaces, and include at least one letter. Example: "SALES", "Mkt 2",
-         * "Support1".
+         * Set to an empty string to clear. Omit or send null to leave unchanged. A new name must be
+         * 3–11 ASCII letters, digits and spaces, including at least one letter. Whitespace alone is
+         * ignored.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1449,7 +1450,9 @@ private constructor(
         fun shortName(): Optional<String> = shortName.getOptional("short_name")
 
         /**
-         * Direct phone number for WhatsApp sending (optional)
+         * Direct phone number for WhatsApp sending (optional). An empty string clears it. The
+         * profile changes after the inventory transfer succeeds. A replacement needs its own Meta
+         * registration before it can send.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1595,6 +1598,7 @@ private constructor(
          * Unlike [paymentDetails], this method doesn't throw if the JSON field has an unexpected
          * type.
          */
+        @Deprecated("deprecated")
         @JsonProperty("payment_details")
         @ExcludeMissing
         fun _paymentDetails(): JsonField<PaymentDetails> = paymentDetails
@@ -1717,8 +1721,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -1843,8 +1847,8 @@ private constructor(
             }
 
             /**
-             * Billing contact information for a profile. Required when billing_model is "profile"
-             * or "profile_and_organization".
+             * Legacy contact validated on explicit profile billing selections at creation and on
+             * switches to profile billing. Supplying a contact does not update invoice delivery.
              */
             fun billingContact(billingContact: BillingContactInfo?) =
                 billingContact(JsonField.ofNullable(billingContact))
@@ -1866,11 +1870,12 @@ private constructor(
 
             /**
              * Billing model: profile, organization, or profile_and_organization (optional).
+             * Switching to either profile billing model requires billing_contact.
              * - "organization": the organization's billing details are used; no profile-level
              *   billing info needed.
-             * - "profile": the profile is billed independently; billing_contact is required.
+             * - "profile": the profile is billed independently.
              * - "profile_and_organization": the profile is billed first with the organization as
-             *   fallback; billing_contact is required.
+             *   fallback.
              */
             fun billingModel(billingModel: String?) =
                 billingModel(JsonField.ofNullable(billingModel))
@@ -1922,7 +1927,7 @@ private constructor(
                 this.description = description
             }
 
-            /** Profile icon URL (optional) */
+            /** HTTP or HTTPS icon URL. On PATCH, an empty string clears it. */
             fun icon(icon: String?) = icon(JsonField.ofNullable(icon))
 
             /** Alias for calling [Builder.icon] with `icon.orElse(null)`. */
@@ -2072,14 +2077,15 @@ private constructor(
             fun name(name: JsonField<String>) = apply { this.name = name }
 
             /**
-             * Payment card details for this profile (optional). Accepted when billing_model is
-             * "profile" or "profile_and_organization". Not persisted on our servers — forwarded to
-             * the payment processor.
+             * Deprecated. Omit this field. No card is registered or forwarded to a payment
+             * processor.
              */
+            @Deprecated("deprecated")
             fun paymentDetails(paymentDetails: PaymentDetails?) =
                 paymentDetails(JsonField.ofNullable(paymentDetails))
 
             /** Alias for calling [Builder.paymentDetails] with `paymentDetails.orElse(null)`. */
+            @Deprecated("deprecated")
             fun paymentDetails(paymentDetails: Optional<PaymentDetails>) =
                 paymentDetails(paymentDetails.getOrNull())
 
@@ -2090,11 +2096,18 @@ private constructor(
              * value instead. This method is primarily for setting the field to an undocumented or
              * not yet supported value.
              */
+            @Deprecated("deprecated")
             fun paymentDetails(paymentDetails: JsonField<PaymentDetails>) = apply {
                 this.paymentDetails = paymentDetails
             }
 
-            /** Direct phone number for SMS sending (optional) */
+            /**
+             * Direct phone number for SMS sending (optional). Replace a US sender with another US
+             * number. With no US sender, a first non-US assignment appears in GET /v3/channels/sms
+             * and leaves the profile's US sending_phone_number null. An empty string alongside
+             * another supported edit releases the current US sender. Empty input alone returns 400.
+             * Omission, null and whitespace leave the number unchanged.
+             */
             fun sendingPhoneNumber(sendingPhoneNumber: String?) =
                 sendingPhoneNumber(JsonField.ofNullable(sendingPhoneNumber))
 
@@ -2118,20 +2131,8 @@ private constructor(
 
             /**
              * Deprecated. Accepted and ignored. Sender borrowing is gone: a profile cannot send
-             * from another profile's SMS number. Supplying this changes nothing and the request
-             * still succeeds.
-             *
-             * Bound rather than dropped so the property survives on the wire and in a generated
-             * client — an SDK that assigns it keeps compiling, which is the compatibility this
-             * exists for. It is deliberately not refused: a 400 here would break an integration
-             * that is otherwise working, and the capability it asks for is gone either way.
-             *
-             * The trade-off, stated plainly. A caller asking for borrowing is told it succeeded
-             * when nothing happened. What makes that survivable is the read:
-             * sending_phone_number_profile_id comes back null on every profile, so a caller that
-             * checks its own write can see it did not take. Every request that carries one is
-             * logged, so we can tell when nobody is sending it any more and the field can go for
-             * real.
+             * from another profile's SMS number. This field reads back as null. A request with only
+             * retired fields returns 400.
              *
              * Give the profile a sender of its own instead: POST /v3/channels/sms with the
              * x-profile-id header naming it.
@@ -2187,9 +2188,9 @@ private constructor(
                 }
 
             /**
-             * Profile short name/abbreviation (optional). Must be 3–11 characters, contain only
-             * letters, numbers, and spaces, and include at least one letter. Example: "SALES", "Mkt
-             * 2", "Support1".
+             * Set to an empty string to clear. Omit or send null to leave unchanged. A new name
+             * must be 3–11 ASCII letters, digits and spaces, including at least one letter.
+             * Whitespace alone is ignored.
              */
             fun shortName(shortName: String?) = shortName(JsonField.ofNullable(shortName))
 
@@ -2205,7 +2206,11 @@ private constructor(
              */
             fun shortName(shortName: JsonField<String>) = apply { this.shortName = shortName }
 
-            /** Direct phone number for WhatsApp sending (optional) */
+            /**
+             * Direct phone number for WhatsApp sending (optional). An empty string clears it. The
+             * profile changes after the inventory transfer succeeds. A replacement needs its own
+             * Meta registration before it can send.
+             */
             fun whatsappPhoneNumber(whatsappPhoneNumber: String?) =
                 whatsappPhoneNumber(JsonField.ofNullable(whatsappPhoneNumber))
 

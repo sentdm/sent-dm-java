@@ -24,10 +24,10 @@ internal class TenDlcServiceAsyncTest {
                 TenDlcAddCampaignParams.builder()
                     .idempotencyKey("req_abc123_retry1")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .description("Appointment reminders for patients who opted in when booking.")
+                    .description("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                     .helpKeywords("help_keywords")
                     .helpMessage("xxxxxxxxxxxxxxxxxxxx")
-                    .messageFlow("Patients opt in on the booking form by checking a consent box.")
+                    .messageFlow("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                     .optInKeywords("opt_in_keywords")
                     .optInMessage("xxxxxxxxxxxxxxxxxxxx")
                     .optOutKeywords("opt_out_keywords")
@@ -36,12 +36,8 @@ internal class TenDlcServiceAsyncTest {
                     .termsAndConditionsLink("terms_and_conditions_link")
                     .addUseCase(
                         TenDlcCampaignUseCase.builder()
-                            .addSampleMessage(
-                                JsonValue.from(
-                                    "Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."
-                                )
-                            )
-                            .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
+                            .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
+                            .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
                             .build()
                     )
                     .volume("volume")
@@ -84,9 +80,7 @@ internal class TenDlcServiceAsyncTest {
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .description("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                     .helpKeywords("help_keywords")
-                    .helpMessage(
-                        "Example Clinic: for help call +1 212 555 0100. Reply STOP to opt out."
-                    )
+                    .helpMessage("xxxxxxxxxxxxxxxxxxxx")
                     .messageFlow("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                     .optInKeywords("opt_in_keywords")
                     .optInMessage("xxxxxxxxxxxxxxxxxxxx")

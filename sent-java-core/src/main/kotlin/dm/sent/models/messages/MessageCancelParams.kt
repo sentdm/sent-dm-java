@@ -28,10 +28,9 @@ import kotlin.jvm.optionals.getOrNull
  * **Cancelling is free**, and nothing was charged for the hold in the first place — a scheduled
  * message is only priced and billed at release.
  *
- * **A cancellation fires `message.cancelled`** on your webhook, exactly once, carrying the
- * `scheduled_at` that was called off so a consumer can un-record the send it was expecting.
- * Cancelling the same message again returns this same response and fires no second event.
- * `Idempotency-Key` is honoured.
+ * **The `message.cancelled` event** carries the original `scheduled_at`. Repeating the cancellation
+ * returns `200` without creating another event. Webhook delivery can retry. `Idempotency-Key` is
+ * honoured.
  *
  * A cancelled message cannot be resent — send a new one.
  *
@@ -39,10 +38,8 @@ import kotlin.jvm.optionals.getOrNull
  * `status` you read back is the one now stored on the row, and `scheduled_at` is the time it would
  * have gone out. `GET /v3/messages/{id}` keeps reporting both afterwards.
  *
- * `events` is the message lifecycle as it stood immediately before the cancellation: the CANCELLED
- * entry is written asynchronously and lands a moment later, so read `status` for the outcome. If
- * you need the entry itself, re-fetch the message after a few seconds — `GET /v3/messages/{id}` is
- * cached briefly, so an immediate re-fetch can still show the pre-cancellation state.
+ * Sent writes CANCELLED before reading the timeline, so the returned `events` includes the
+ * cancellation. A separate cached message lookup can briefly show the previous state.
  */
 class MessageCancelParams
 private constructor(
@@ -60,6 +57,7 @@ private constructor(
 
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     fun mutationRequest(): MutationRequest = mutationRequest
 
     fun _additionalBodyProperties(): Map<String, JsonValue> =
@@ -122,6 +120,7 @@ private constructor(
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
 
+        /** Base request for mutations that support sandbox mode, including DELETE. */
         fun mutationRequest(mutationRequest: MutationRequest) = apply {
             this.mutationRequest = mutationRequest
         }

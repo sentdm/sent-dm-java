@@ -14,10 +14,10 @@ internal class TenDlcAddCampaignParamsTest {
         TenDlcAddCampaignParams.builder()
             .idempotencyKey("req_abc123_retry1")
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-            .description("Appointment reminders for patients who opted in when booking.")
+            .description("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
             .helpKeywords("help_keywords")
             .helpMessage("xxxxxxxxxxxxxxxxxxxx")
-            .messageFlow("Patients opt in on the booking form by checking a consent box.")
+            .messageFlow("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
             .optInKeywords("opt_in_keywords")
             .optInMessage("xxxxxxxxxxxxxxxxxxxx")
             .optOutKeywords("opt_out_keywords")
@@ -26,12 +26,8 @@ internal class TenDlcAddCampaignParamsTest {
             .termsAndConditionsLink("terms_and_conditions_link")
             .addUseCase(
                 TenDlcCampaignUseCase.builder()
-                    .addSampleMessage(
-                        JsonValue.from(
-                            "Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."
-                        )
-                    )
-                    .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
+                    .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
+                    .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
                     .build()
             )
             .volume("volume")
@@ -45,10 +41,10 @@ internal class TenDlcAddCampaignParamsTest {
             TenDlcAddCampaignParams.builder()
                 .idempotencyKey("req_abc123_retry1")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .description("Appointment reminders for patients who opted in when booking.")
+                .description("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                 .helpKeywords("help_keywords")
                 .helpMessage("xxxxxxxxxxxxxxxxxxxx")
-                .messageFlow("Patients opt in on the booking form by checking a consent box.")
+                .messageFlow("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                 .optInKeywords("opt_in_keywords")
                 .optInMessage("xxxxxxxxxxxxxxxxxxxx")
                 .optOutKeywords("opt_out_keywords")
@@ -57,12 +53,8 @@ internal class TenDlcAddCampaignParamsTest {
                 .termsAndConditionsLink("terms_and_conditions_link")
                 .addUseCase(
                     TenDlcCampaignUseCase.builder()
-                        .addSampleMessage(
-                            JsonValue.from(
-                                "Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."
-                            )
-                        )
-                        .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
+                        .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
+                        .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
                         .build()
                 )
                 .volume("volume")
@@ -85,10 +77,10 @@ internal class TenDlcAddCampaignParamsTest {
         val params =
             TenDlcAddCampaignParams.builder()
                 .idempotencyKey("req_abc123_retry1")
-                .description("Appointment reminders for patients who opted in when booking.")
+                .description("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                 .helpKeywords("help_keywords")
                 .helpMessage("xxxxxxxxxxxxxxxxxxxx")
-                .messageFlow("Patients opt in on the booking form by checking a consent box.")
+                .messageFlow("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                 .optInKeywords("opt_in_keywords")
                 .optInMessage("xxxxxxxxxxxxxxxxxxxx")
                 .optOutKeywords("opt_out_keywords")
@@ -97,12 +89,8 @@ internal class TenDlcAddCampaignParamsTest {
                 .termsAndConditionsLink("terms_and_conditions_link")
                 .addUseCase(
                     TenDlcCampaignUseCase.builder()
-                        .addSampleMessage(
-                            JsonValue.from(
-                                "Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."
-                            )
-                        )
-                        .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
+                        .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
+                        .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
                         .build()
                 )
                 .volume("volume")
@@ -120,10 +108,10 @@ internal class TenDlcAddCampaignParamsTest {
             TenDlcAddCampaignParams.builder()
                 .idempotencyKey("req_abc123_retry1")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .description("Appointment reminders for patients who opted in when booking.")
+                .description("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                 .helpKeywords("help_keywords")
                 .helpMessage("xxxxxxxxxxxxxxxxxxxx")
-                .messageFlow("Patients opt in on the booking form by checking a consent box.")
+                .messageFlow("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                 .optInKeywords("opt_in_keywords")
                 .optInMessage("xxxxxxxxxxxxxxxxxxxx")
                 .optOutKeywords("opt_out_keywords")
@@ -132,12 +120,8 @@ internal class TenDlcAddCampaignParamsTest {
                 .termsAndConditionsLink("terms_and_conditions_link")
                 .addUseCase(
                     TenDlcCampaignUseCase.builder()
-                        .addSampleMessage(
-                            JsonValue.from(
-                                "Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."
-                            )
-                        )
-                        .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
+                        .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
+                        .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
                         .build()
                 )
                 .volume("volume")
@@ -146,12 +130,10 @@ internal class TenDlcAddCampaignParamsTest {
 
         val body = params._body()
 
-        assertThat(body.description())
-            .isEqualTo("Appointment reminders for patients who opted in when booking.")
+        assertThat(body.description()).isEqualTo("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
         assertThat(body.helpKeywords()).isEqualTo("help_keywords")
         assertThat(body.helpMessage()).isEqualTo("xxxxxxxxxxxxxxxxxxxx")
-        assertThat(body.messageFlow())
-            .isEqualTo("Patients opt in on the booking form by checking a consent box.")
+        assertThat(body.messageFlow()).isEqualTo("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
         assertThat(body.optInKeywords()).isEqualTo("opt_in_keywords")
         assertThat(body.optInMessage()).isEqualTo("xxxxxxxxxxxxxxxxxxxx")
         assertThat(body.optOutKeywords()).isEqualTo("opt_out_keywords")
@@ -161,12 +143,8 @@ internal class TenDlcAddCampaignParamsTest {
         assertThat(body.useCases())
             .containsExactly(
                 TenDlcCampaignUseCase.builder()
-                    .addSampleMessage(
-                        JsonValue.from(
-                            "Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."
-                        )
-                    )
-                    .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
+                    .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
+                    .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
                     .build()
             )
         assertThat(body.volume()).isEqualTo("volume")
@@ -178,10 +156,10 @@ internal class TenDlcAddCampaignParamsTest {
         val params =
             TenDlcAddCampaignParams.builder()
                 .idempotencyKey("req_abc123_retry1")
-                .description("Appointment reminders for patients who opted in when booking.")
+                .description("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                 .helpKeywords("help_keywords")
                 .helpMessage("xxxxxxxxxxxxxxxxxxxx")
-                .messageFlow("Patients opt in on the booking form by checking a consent box.")
+                .messageFlow("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                 .optInKeywords("opt_in_keywords")
                 .optInMessage("xxxxxxxxxxxxxxxxxxxx")
                 .optOutKeywords("opt_out_keywords")
@@ -190,12 +168,8 @@ internal class TenDlcAddCampaignParamsTest {
                 .termsAndConditionsLink("terms_and_conditions_link")
                 .addUseCase(
                     TenDlcCampaignUseCase.builder()
-                        .addSampleMessage(
-                            JsonValue.from(
-                                "Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."
-                            )
-                        )
-                        .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
+                        .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
+                        .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
                         .build()
                 )
                 .volume("volume")
@@ -203,12 +177,10 @@ internal class TenDlcAddCampaignParamsTest {
 
         val body = params._body()
 
-        assertThat(body.description())
-            .isEqualTo("Appointment reminders for patients who opted in when booking.")
+        assertThat(body.description()).isEqualTo("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
         assertThat(body.helpKeywords()).isEqualTo("help_keywords")
         assertThat(body.helpMessage()).isEqualTo("xxxxxxxxxxxxxxxxxxxx")
-        assertThat(body.messageFlow())
-            .isEqualTo("Patients opt in on the booking form by checking a consent box.")
+        assertThat(body.messageFlow()).isEqualTo("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
         assertThat(body.optInKeywords()).isEqualTo("opt_in_keywords")
         assertThat(body.optInMessage()).isEqualTo("xxxxxxxxxxxxxxxxxxxx")
         assertThat(body.optOutKeywords()).isEqualTo("opt_out_keywords")
@@ -218,12 +190,8 @@ internal class TenDlcAddCampaignParamsTest {
         assertThat(body.useCases())
             .containsExactly(
                 TenDlcCampaignUseCase.builder()
-                    .addSampleMessage(
-                        JsonValue.from(
-                            "Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."
-                        )
-                    )
-                    .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
+                    .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
+                    .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
                     .build()
             )
         assertThat(body.volume()).isEqualTo("volume")

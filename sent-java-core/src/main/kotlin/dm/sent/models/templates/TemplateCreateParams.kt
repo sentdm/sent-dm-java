@@ -40,8 +40,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -60,7 +60,7 @@ private constructor(
 
     /**
      * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not
-     * provided)
+     * provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -68,7 +68,8 @@ private constructor(
     fun category(): Optional<String> = body.category()
 
     /**
-     * Source of template creation (default: from-api)
+     * Reserved after trimming, ignoring case: from-org-template, from-inherited-template,
+     * from-agent and from-mcp.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -93,7 +94,8 @@ private constructor(
 
     /**
      * Template display name (optional). When omitted or blank, a name is generated from the
-     * template's content. It can be changed afterwards with PUT /v3/templates/{id}.
+     * template's content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255
+     * characters after trimming.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -226,8 +228,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -261,7 +263,7 @@ private constructor(
 
         /**
          * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not
-         * provided)
+         * provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
          */
         fun category(category: String?) = apply { body.category(category) }
 
@@ -276,7 +278,10 @@ private constructor(
          */
         fun category(category: JsonField<String>) = apply { body.category(category) }
 
-        /** Source of template creation (default: from-api) */
+        /**
+         * Reserved after trimming, ignoring case: from-org-template, from-inherited-template,
+         * from-agent and from-mcp.
+         */
         fun creationSource(creationSource: String?) = apply { body.creationSource(creationSource) }
 
         /** Alias for calling [Builder.creationSource] with `creationSource.orElse(null)`. */
@@ -324,7 +329,8 @@ private constructor(
 
         /**
          * Template display name (optional). When omitted or blank, a name is generated from the
-         * template's content. It can be changed afterwards with PUT /v3/templates/{id}.
+         * template's content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255
+         * characters after trimming.
          */
         fun name(name: String?) = apply { body.name(name) }
 
@@ -500,7 +506,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Request to create a new template */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -553,8 +559,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -573,7 +579,7 @@ private constructor(
 
         /**
          * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not
-         * provided)
+         * provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -581,7 +587,8 @@ private constructor(
         fun category(): Optional<String> = category.getOptional("category")
 
         /**
-         * Source of template creation (default: from-api)
+         * Reserved after trimming, ignoring case: from-org-template, from-inherited-template,
+         * from-agent and from-mcp.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -606,7 +613,8 @@ private constructor(
 
         /**
          * Template display name (optional). When omitted or blank, a name is generated from the
-         * template's content. It can be changed afterwards with PUT /v3/templates/{id}.
+         * template's content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255
+         * characters after trimming.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -733,8 +741,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -768,7 +776,7 @@ private constructor(
 
             /**
              * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not
-             * provided)
+             * provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
              */
             fun category(category: String?) = category(JsonField.ofNullable(category))
 
@@ -784,7 +792,10 @@ private constructor(
              */
             fun category(category: JsonField<String>) = apply { this.category = category }
 
-            /** Source of template creation (default: from-api) */
+            /**
+             * Reserved after trimming, ignoring case: from-org-template, from-inherited-template,
+             * from-agent and from-mcp.
+             */
             fun creationSource(creationSource: String?) =
                 creationSource(JsonField.ofNullable(creationSource))
 
@@ -836,7 +847,8 @@ private constructor(
 
             /**
              * Template display name (optional). When omitted or blank, a name is generated from the
-             * template's content. It can be changed afterwards with PUT /v3/templates/{id}.
+             * template's content. It can be changed afterwards with PUT /v3/templates/{id}. Up to
+             * 255 characters after trimming.
              */
             fun name(name: String?) = name(JsonField.ofNullable(name))
 

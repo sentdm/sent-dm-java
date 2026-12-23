@@ -103,8 +103,13 @@ import kotlin.jvm.optionals.getOrNull
  * sender_type)` pair, so a **second sender type in a country you already send in is fine** — `US
  * TOLL_FREE` alongside `US TEN_DLC` is the ordinary case. Two of the same type is not.
  *
- * One exception: while a market's sender type is still unassigned, adding any type to that country
- * is `409`, because the market you have may be about to become the one you asked for.
+ * An unassigned market normally blocks a second request in that country with `409`. US `TEN_DLC`
+ * can take over an unassigned US market. Supplying an inherited identity can return `400`.
+ * Otherwise this call opens the market in its place as for a customer with no US market. Only when
+ * the brand is already submitted for review and no campaign is held or inherited is the market
+ * recorded as `TEN_DLC` and answered `409` instead, naming the routes that complete it — `PATCH
+ * /v3/channels/sms/US/TEN_DLC` for the brand and `POST /v3/channels/sms/US/TEN_DLC/campaigns` for
+ * the campaign; a campaign in the request is not read then.
  *
  * Returns **the market**, in the shape `GET` and `PATCH` on `/v3/channels/sms/{country}/{type}` use
  * — so what this answers can be read back and written back without reshaping. Not every channel you
@@ -128,8 +133,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -179,12 +184,20 @@ private constructor(
 
     /**
      * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`;
-     * other markets fill this map with the document keys their own requirements name.
+     * other markets use keys from their own requirements for answers. Upload files separately.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
     fun compliance(): Optional<MarketCompliance> = body.compliance()
+
+    /**
+     * ISO 3166-1 alpha-2 country.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun country(): Optional<String> = body.country()
 
     /**
      * The numbers to assign, one entry per area code, e.g.
@@ -194,9 +207,10 @@ private constructor(
      *
      * Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is validated
      * against country the same way area_codes is and may appear once, and at most one entry may
-     * leave area_code out. On a LOCAL market you already hold, this adds the numbers to it. US
-     * TEN_DLC numbers are assigned when the campaign is approved, not at request time. Not
-     * available when the profile inherits the organization's campaign.
+     * leave area_code out. For an existing LOCAL market this call returns 409; add numbers at the
+     * market's /numbers route. US TEN_DLC numbers are assigned when the campaign is approved. Not
+     * available when the profile inherits the organization's campaign. The sum of all quantities
+     * must not exceed 49.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -239,6 +253,13 @@ private constructor(
      * Unlike [compliance], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _compliance(): JsonField<MarketCompliance> = body._compliance()
+
+    /**
+     * Returns the raw JSON value of [country].
+     *
+     * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _country(): JsonField<String> = body._country()
 
     /**
      * Returns the raw JSON value of [numbers].
@@ -315,14 +336,14 @@ private constructor(
          * - [numberType]
          * - [areaCodes]
          * - [compliance]
-         * - [numbers]
+         * - [country]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -400,8 +421,8 @@ private constructor(
 
         /**
          * The compliance values a market registers with. `brand` and `campaign` apply to US
-         * `TEN_DLC`; other markets fill this map with the document keys their own requirements
-         * name.
+         * `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files
+         * separately.
          */
         fun compliance(compliance: MarketCompliance) = apply { body.compliance(compliance) }
 
@@ -416,6 +437,17 @@ private constructor(
             body.compliance(compliance)
         }
 
+        /** ISO 3166-1 alpha-2 country. */
+        fun country(country: String) = apply { body.country(country) }
+
+        /**
+         * Sets [Builder.country] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.country] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun country(country: JsonField<String>) = apply { body.country(country) }
+
         /**
          * The numbers to assign, one entry per area code, e.g.
          * [{"area_code": "212", "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers
@@ -424,9 +456,10 @@ private constructor(
          *
          * Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is validated
          * against country the same way area_codes is and may appear once, and at most one entry may
-         * leave area_code out. On a LOCAL market you already hold, this adds the numbers to it. US
-         * TEN_DLC numbers are assigned when the campaign is approved, not at request time. Not
-         * available when the profile inherits the organization's campaign.
+         * leave area_code out. For an existing LOCAL market this call returns 409; add numbers at
+         * the market's /numbers route. US TEN_DLC numbers are assigned when the campaign is
+         * approved. Not available when the profile inherits the organization's campaign. The sum of
+         * all quantities must not exceed 49.
          */
         fun numbers(numbers: List<SmsNumberRequest>?) = apply { body.numbers(numbers) }
 
@@ -619,14 +652,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /**
-     * Adds an SMS market — a country and a sender type — to a customer.
-     *
-     * The same fields channels.sms takes on POST /v3/sender-profiles, because it is the same work:
-     * create is "make the profile, then add its first market", and both run one provisioning path.
-     * compliance is top-level and answers for the market this request concerns, exactly as it does
-     * there.
-     */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -634,6 +660,7 @@ private constructor(
         private val numberType: JsonField<NumberType>,
         private val areaCodes: JsonField<List<String>>,
         private val compliance: JsonField<MarketCompliance>,
+        private val country: JsonField<String>,
         private val numbers: JsonField<List<SmsNumberRequest>>,
         private val senderValue: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
@@ -651,20 +678,30 @@ private constructor(
             @JsonProperty("compliance")
             @ExcludeMissing
             compliance: JsonField<MarketCompliance> = JsonMissing.of(),
+            @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
             @JsonProperty("numbers")
             @ExcludeMissing
             numbers: JsonField<List<SmsNumberRequest>> = JsonMissing.of(),
             @JsonProperty("sender_value")
             @ExcludeMissing
             senderValue: JsonField<String> = JsonMissing.of(),
-        ) : this(sandbox, numberType, areaCodes, compliance, numbers, senderValue, mutableMapOf())
+        ) : this(
+            sandbox,
+            numberType,
+            areaCodes,
+            compliance,
+            country,
+            numbers,
+            senderValue,
+            mutableMapOf(),
+        )
 
         fun toMutationRequest(): MutationRequest =
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -715,13 +752,21 @@ private constructor(
 
         /**
          * The compliance values a market registers with. `brand` and `campaign` apply to US
-         * `TEN_DLC`; other markets fill this map with the document keys their own requirements
-         * name.
+         * `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files
+         * separately.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
         fun compliance(): Optional<MarketCompliance> = compliance.getOptional("compliance")
+
+        /**
+         * ISO 3166-1 alpha-2 country.
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun country(): Optional<String> = country.getOptional("country")
 
         /**
          * The numbers to assign, one entry per area code, e.g.
@@ -731,9 +776,10 @@ private constructor(
          *
          * Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is validated
          * against country the same way area_codes is and may appear once, and at most one entry may
-         * leave area_code out. On a LOCAL market you already hold, this adds the numbers to it. US
-         * TEN_DLC numbers are assigned when the campaign is approved, not at request time. Not
-         * available when the profile inherits the organization's campaign.
+         * leave area_code out. For an existing LOCAL market this call returns 409; add numbers at
+         * the market's /numbers route. US TEN_DLC numbers are assigned when the campaign is
+         * approved. Not available when the profile inherits the organization's campaign. The sum of
+         * all quantities must not exceed 49.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -782,6 +828,13 @@ private constructor(
         @JsonProperty("compliance")
         @ExcludeMissing
         fun _compliance(): JsonField<MarketCompliance> = compliance
+
+        /**
+         * Returns the raw JSON value of [country].
+         *
+         * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("country") @ExcludeMissing fun _country(): JsonField<String> = country
 
         /**
          * Returns the raw JSON value of [numbers].
@@ -833,6 +886,7 @@ private constructor(
             private var numberType: JsonField<NumberType>? = null
             private var areaCodes: JsonField<MutableList<String>>? = null
             private var compliance: JsonField<MarketCompliance> = JsonMissing.of()
+            private var country: JsonField<String> = JsonMissing.of()
             private var numbers: JsonField<MutableList<SmsNumberRequest>>? = null
             private var senderValue: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -843,14 +897,15 @@ private constructor(
                 numberType = body.numberType
                 areaCodes = body.areaCodes.map { it.toMutableList() }
                 compliance = body.compliance
+                country = body.country
                 numbers = body.numbers.map { it.toMutableList() }
                 senderValue = body.senderValue
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -942,8 +997,8 @@ private constructor(
 
             /**
              * The compliance values a market registers with. `brand` and `campaign` apply to US
-             * `TEN_DLC`; other markets fill this map with the document keys their own requirements
-             * name.
+             * `TEN_DLC`; other markets use keys from their own requirements for answers. Upload
+             * files separately.
              */
             fun compliance(compliance: MarketCompliance) = compliance(JsonField.of(compliance))
 
@@ -958,6 +1013,18 @@ private constructor(
                 this.compliance = compliance
             }
 
+            /** ISO 3166-1 alpha-2 country. */
+            fun country(country: String) = country(JsonField.of(country))
+
+            /**
+             * Sets [Builder.country] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.country] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun country(country: JsonField<String>) = apply { this.country = country }
+
             /**
              * The numbers to assign, one entry per area code, e.g.
              * [{"area_code": "212", "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two
@@ -966,9 +1033,10 @@ private constructor(
              *
              * Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is
              * validated against country the same way area_codes is and may appear once, and at most
-             * one entry may leave area_code out. On a LOCAL market you already hold, this adds the
-             * numbers to it. US TEN_DLC numbers are assigned when the campaign is approved, not at
-             * request time. Not available when the profile inherits the organization's campaign.
+             * one entry may leave area_code out. For an existing LOCAL market this call returns
+             * 409; add numbers at the market's /numbers route. US TEN_DLC numbers are assigned when
+             * the campaign is approved. Not available when the profile inherits the organization's
+             * campaign. The sum of all quantities must not exceed 49.
              */
             fun numbers(numbers: List<SmsNumberRequest>?) = numbers(JsonField.ofNullable(numbers))
 
@@ -1055,6 +1123,7 @@ private constructor(
                     checkRequired("numberType", numberType),
                     (areaCodes ?: JsonMissing.of()).map { it.toImmutable() },
                     compliance,
+                    country,
                     (numbers ?: JsonMissing.of()).map { it.toImmutable() },
                     senderValue,
                     additionalProperties.toMutableMap(),
@@ -1081,6 +1150,7 @@ private constructor(
             numberType().validate()
             areaCodes()
             compliance().ifPresent { it.validate() }
+            country()
             numbers().ifPresent { it.forEach { it.validate() } }
             senderValue()
             validated = true
@@ -1106,6 +1176,7 @@ private constructor(
                 (numberType.asKnown().getOrNull()?.validity() ?: 0) +
                 (areaCodes.asKnown().getOrNull()?.size ?: 0) +
                 (compliance.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (country.asKnown().isPresent) 1 else 0) +
                 (numbers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (if (senderValue.asKnown().isPresent) 1 else 0)
 
@@ -1119,6 +1190,7 @@ private constructor(
                 numberType == other.numberType &&
                 areaCodes == other.areaCodes &&
                 compliance == other.compliance &&
+                country == other.country &&
                 numbers == other.numbers &&
                 senderValue == other.senderValue &&
                 additionalProperties == other.additionalProperties
@@ -1130,6 +1202,7 @@ private constructor(
                 numberType,
                 areaCodes,
                 compliance,
+                country,
                 numbers,
                 senderValue,
                 additionalProperties,
@@ -1139,7 +1212,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{sandbox=$sandbox, numberType=$numberType, areaCodes=$areaCodes, compliance=$compliance, numbers=$numbers, senderValue=$senderValue, additionalProperties=$additionalProperties}"
+            "Body{sandbox=$sandbox, numberType=$numberType, areaCodes=$areaCodes, compliance=$compliance, country=$country, numbers=$numbers, senderValue=$senderValue, additionalProperties=$additionalProperties}"
     }
 
     /**

@@ -15,6 +15,7 @@ internal class MarketNumberTest {
             MarketNumber.builder()
                 .areaCode("area_code")
                 .campaignId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .senderId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .senderValue("sender_value")
                 .status("status")
                 .type("type")
@@ -22,6 +23,7 @@ internal class MarketNumberTest {
 
         assertThat(marketNumber.areaCode()).contains("area_code")
         assertThat(marketNumber.campaignId()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+        assertThat(marketNumber.senderId()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(marketNumber.senderValue()).contains("sender_value")
         assertThat(marketNumber.status()).contains("status")
         assertThat(marketNumber.type()).contains("type")
@@ -34,6 +36,7 @@ internal class MarketNumberTest {
             MarketNumber.builder()
                 .areaCode("area_code")
                 .campaignId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .senderId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .senderValue("sender_value")
                 .status("status")
                 .type("type")

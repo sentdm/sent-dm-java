@@ -44,12 +44,13 @@ import kotlin.jvm.optionals.getOrNull
  * { "compliance": { "brand": { "contact_phone": "+12125550123" } } }
  * ```
  *
- * | Body                           | Effect                                                       |
- * |--------------------------------|--------------------------------------------------------------|
- * | `"brand": { … }`               | supplies or corrects the identity, and takes one of your own |
- * | `"brand": { "inherit": true }` | runs on your organization's, giving up your own              |
- * | `"brand": null`                | the same thing, said the short way                           |
- * | key omitted                    | left exactly as it is                                        |
+ * |Body                          |Effect                                                                                                                 |
+ * |------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+ * |`"brand": { … }`              |supplies or corrects the identity, and takes one of your own                                                           |
+ * |`"brand": { "field": null }`  |clears that field of your own; a field the brand must have is `400`                                                    |
+ * |`"brand": { "inherit": true }`|runs on your organization's, giving up your own: `409` once it is in review or has campaigns, `400` for an organization|
+ * |`"brand": null`               |the same thing, said the short way                                                                                     |
+ * |key omitted                   |left exactly as it is                                                                                                  |
  *
  * The brand read on this path, its `id` and `vetting` included, can be sent back unchanged: both
  * are read-only and ignored.
@@ -118,7 +119,7 @@ private constructor(
 
     /**
      * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`;
-     * other markets fill this map with the document keys their own requirements name.
+     * other markets use keys from their own requirements for answers. Upload files separately.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -225,8 +226,8 @@ private constructor(
 
         /**
          * The compliance values a market registers with. `brand` and `campaign` apply to US
-         * `TEN_DLC`; other markets fill this map with the document keys their own requirements
-         * name.
+         * `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files
+         * separately.
          */
         fun compliance(compliance: MarketCompliance) = apply { body.compliance(compliance) }
 
@@ -415,6 +416,12 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
+    /**
+     * Base for v3 request DTOs. The API key is not bound here: CustomerV3AuthenticationHandler
+     * reads it from the headers and endpoints read the customer from the CustomerId claim. An
+     * endpoint that takes no input uses FastEndpoints' EmptyRequest, because a request DTO with
+     * nothing to bind fails on its first request.
+     */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -433,8 +440,8 @@ private constructor(
 
         /**
          * The compliance values a market registers with. `brand` and `campaign` apply to US
-         * `TEN_DLC`; other markets fill this map with the document keys their own requirements
-         * name.
+         * `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files
+         * separately.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -497,8 +504,8 @@ private constructor(
 
             /**
              * The compliance values a market registers with. `brand` and `campaign` apply to US
-             * `TEN_DLC`; other markets fill this map with the document keys their own requirements
-             * name.
+             * `TEN_DLC`; other markets use keys from their own requirements for answers. Upload
+             * files separately.
              */
             fun compliance(compliance: MarketCompliance) = compliance(JsonField.of(compliance))
 

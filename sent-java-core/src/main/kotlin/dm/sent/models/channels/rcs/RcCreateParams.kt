@@ -67,10 +67,8 @@ import kotlin.jvm.optionals.getOrNull
  * Returns **the agent** — the form as stored, plus `id` and `status`. Not your other channels,
  * which this call cannot have changed.
  *
- * `status` is `PROVISIONING` until the agent is handed to the carriers and approved. **`GET
- * /v3/channels` reports `rcs: null` until then** — a channel row is what routing reads to decide
- * you are sendable, and writing one for an unapproved agent would claim a channel that cannot carry
- * traffic.
+ * The agent starts in `PROVISIONING`. It can appear in `GET /v3/channels` at carrier handoff, with
+ * `PENDING_REVIEW` during verification or launch. Wait for `ACTIVE` before sending.
  *
  * Send `x-profile-id` with an organization key to ask for one of your profiles' agents.
  */
@@ -88,8 +86,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -139,8 +137,8 @@ private constructor(
     fun brandName(): Optional<String> = body.brandName()
 
     /**
-     * The brand's own number. Also becomes the agent's canonical sending number for routing, which
-     * is why it is normalised to E.164 rather than stored as sent.
+     * Brand number with surrounding whitespace trimmed. The routing phone_number also gets a
+     * leading plus when missing. Embedded spaces and punctuation are preserved.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -215,7 +213,8 @@ private constructor(
     fun logoUrl(): Optional<String> = body.logoUrl()
 
     /**
-     * The registered address of the company behind the agent.
+     * For a new application supply street, city, state, postal_code and country. Older records may
+     * omit address fields.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -533,8 +532,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -619,8 +618,8 @@ private constructor(
         fun brandName(brandName: JsonField<String>) = apply { body.brandName(brandName) }
 
         /**
-         * The brand's own number. Also becomes the agent's canonical sending number for routing,
-         * which is why it is normalised to E.164 rather than stored as sent.
+         * Brand number with surrounding whitespace trimmed. The routing phone_number also gets a
+         * leading plus when missing. Embedded spaces and punctuation are preserved.
          */
         fun brandPhoneNumber(brandPhoneNumber: String) = apply {
             body.brandPhoneNumber(brandPhoneNumber)
@@ -768,7 +767,10 @@ private constructor(
          */
         fun logoUrl(logoUrl: JsonField<String>) = apply { body.logoUrl(logoUrl) }
 
-        /** The registered address of the company behind the agent. */
+        /**
+         * For a new application supply street, city, state, postal_code and country. Older records
+         * may omit address fields.
+         */
         fun officialAddress(officialAddress: RcsAddress) = apply {
             body.officialAddress(officialAddress)
         }
@@ -1057,25 +1059,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /**
-     * The RCS Agent Order Form, as a customer sends it.
-     *
-     * The same form the admin side takes — POST /customers/{customerId}/rcs-senders and
-     * CreateRcsSenderRequest — rather than a reduced one. It was three fields for a while, which
-     * recorded a hosting region and a logo into a config blob and left everything a carrier
-     * actually asks about to be collected by hand later. A customer can answer all of this; nobody
-     * else can answer any of it.
-     *
-     * Named in this API's own casing. Every v3 body is snake_case, so the fields are mapped rather
-     * than shared: logo_url, banner_url, brand_color.
-     *
-     * No customer_id. The internal form carries one because an admin names the customer it is
-     * acting for; here the key does, and accepting one from the body would let a caller file an
-     * agent against somebody else.
-     *
-     * All fields except opt_in_screenshot_url are required. The full order form must be submitted
-     * in one go so the carrier review has everything it needs.
-     */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -1218,8 +1202,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1269,8 +1253,8 @@ private constructor(
         fun brandName(): Optional<String> = brandName.getOptional("brand_name")
 
         /**
-         * The brand's own number. Also becomes the agent's canonical sending number for routing,
-         * which is why it is normalised to E.164 rather than stored as sent.
+         * Brand number with surrounding whitespace trimmed. The routing phone_number also gets a
+         * leading plus when missing. Embedded spaces and punctuation are preserved.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1350,7 +1334,8 @@ private constructor(
         fun logoUrl(): Optional<String> = logoUrl.getOptional("logo_url")
 
         /**
-         * The registered address of the company behind the agent.
+         * For a new application supply street, city, state, postal_code and country. Older records
+         * may omit address fields.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1740,8 +1725,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -1827,8 +1812,8 @@ private constructor(
             fun brandName(brandName: JsonField<String>) = apply { this.brandName = brandName }
 
             /**
-             * The brand's own number. Also becomes the agent's canonical sending number for
-             * routing, which is why it is normalised to E.164 rather than stored as sent.
+             * Brand number with surrounding whitespace trimmed. The routing phone_number also gets
+             * a leading plus when missing. Embedded spaces and punctuation are preserved.
              */
             fun brandPhoneNumber(brandPhoneNumber: String) =
                 brandPhoneNumber(JsonField.of(brandPhoneNumber))
@@ -1978,7 +1963,10 @@ private constructor(
              */
             fun logoUrl(logoUrl: JsonField<String>) = apply { this.logoUrl = logoUrl }
 
-            /** The registered address of the company behind the agent. */
+            /**
+             * For a new application supply street, city, state, postal_code and country. Older
+             * records may omit address fields.
+             */
             fun officialAddress(officialAddress: RcsAddress) =
                 officialAddress(JsonField.of(officialAddress))
 

@@ -7,6 +7,7 @@ import dm.sent.core.Params
 import dm.sent.core.checkRequired
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
+import dm.sent.core.immutableEmptyMap
 import dm.sent.models.webhooks.MutationRequest
 import java.util.Objects
 import java.util.Optional
@@ -14,12 +15,13 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a
- * future release. It still behaves exactly as before, so nothing needs to change today — but new
- * integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance,
- * brand, campaigns and billing explicitly.
+ * future release. New integrations should use `/v3/sender-profiles`, which models a profile's
+ * markets, compliance, brand, campaigns and billing explicitly.
  *
- * Deletes a campaign by ID from the brand of the specified profile. The profile must belong to the
- * authenticated organization.
+ * Deletes a campaign from the profile's own brand. A profile with only an inherited brand can list
+ * campaigns but gets 404 here. Numbers are detached before deregistration. If some remain bound,
+ * the campaign stays and the request can return 400 with other numbers already detached. Check
+ * assignments before retrying.
  */
 @Deprecated("deprecated")
 class CampaignDeleteParams
@@ -27,7 +29,7 @@ private constructor(
     private val profileId: String,
     private val campaignId: String?,
     private val xProfileId: String?,
-    private val mutationRequest: MutationRequest,
+    private val mutationRequest: MutationRequest?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
@@ -38,10 +40,11 @@ private constructor(
 
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
-    fun mutationRequest(): MutationRequest = mutationRequest
+    /** Base request for mutations that support sandbox mode, including DELETE. */
+    fun mutationRequest(): Optional<MutationRequest> = Optional.ofNullable(mutationRequest)
 
     fun _additionalBodyProperties(): Map<String, JsonValue> =
-        mutationRequest._additionalProperties()
+        mutationRequest?._additionalProperties() ?: immutableEmptyMap()
 
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): Headers = additionalHeaders
@@ -59,7 +62,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .profileId()
-         * .mutationRequest()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -97,9 +99,14 @@ private constructor(
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
 
-        fun mutationRequest(mutationRequest: MutationRequest) = apply {
+        /** Base request for mutations that support sandbox mode, including DELETE. */
+        fun mutationRequest(mutationRequest: MutationRequest?) = apply {
             this.mutationRequest = mutationRequest
         }
+
+        /** Alias for calling [Builder.mutationRequest] with `mutationRequest.orElse(null)`. */
+        fun mutationRequest(mutationRequest: Optional<MutationRequest>) =
+            mutationRequest(mutationRequest.getOrNull())
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {
             this.additionalHeaders.clear()
@@ -207,7 +214,6 @@ private constructor(
          * The following fields are required:
          * ```java
          * .profileId()
-         * .mutationRequest()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -217,13 +223,13 @@ private constructor(
                 checkRequired("profileId", profileId),
                 campaignId,
                 xProfileId,
-                checkRequired("mutationRequest", mutationRequest),
+                mutationRequest,
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
             )
     }
 
-    fun _body(): MutationRequest = mutationRequest
+    fun _body(): Optional<MutationRequest> = Optional.ofNullable(mutationRequest)
 
     fun _pathParam(index: Int): String =
         when (index) {
