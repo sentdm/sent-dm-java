@@ -377,7 +377,10 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
          * Treat the list as open. New families are added over time, and a handler that rejects an
          * envelope it does not recognise will break on the next addition rather than ignore it.
          */
-        fun eventData(eventData: EventData) = eventData(JsonField.of(eventData))
+        fun eventData(eventData: EventData?) = eventData(JsonField.ofNullable(eventData))
+
+        /** Alias for calling [Builder.eventData] with `eventData.orElse(null)`. */
+        fun eventData(eventData: Optional<EventData>) = eventData(eventData.getOrNull())
 
         /**
          * Sets [Builder.eventData] to an arbitrary JSON value.

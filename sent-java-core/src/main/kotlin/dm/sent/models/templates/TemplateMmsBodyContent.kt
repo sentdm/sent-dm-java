@@ -11,7 +11,6 @@ import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
-import dm.sent.core.checkRequired
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.templates.TemplateBodyContent
@@ -22,6 +21,20 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
+/**
+ * MMS-specific body content.
+ *
+ * Why MMS needs its own type when the other channels share one: it is the only channel
+ * with a subject line and the only one with attachments. Every other channel's body is text and
+ * variables, which is exactly what TemplateBodyContent already is. Putting
+ * Subject and Media on the shared type instead would give sms, whatsapp and rcs two
+ * members none of them can ever use.
+ *
+ * Derives from TemplateBodyContent so that every existing consumer of a body slot —
+ * MessageUtils.ConvertVariableToReadable, TemplateDefinition.GetRequiredVariables,
+ * TemplateDefinitionValidator.ApplyBodyContentRules — reads it with no change. The two extra
+ * members are what the MMS strategy and the provider request need on top.
+ */
 class TemplateMmsBodyContent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val template: JsonField<String>,
     private val type: JsonField<String>,
@@ -74,9 +87,9 @@ class TemplateMmsBodyContent @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
      * board." — two variables, so at least five words are required, and the copy after the final
      * variable contains letters.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun template(): String = template.getRequired("template")
+    fun template(): Optional<String> = template.getOptional("template")
 
     /**
      * The type of body content. Defaults to "text" when omitted, which also fills it in when reading
@@ -170,15 +183,7 @@ class TemplateMmsBodyContent @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [TemplateMmsBodyContent].
-         *
-         * The following fields are required:
-         *
-         * ```java
-         * .template()
-         * ```
-         */
+        /** Returns a mutable builder for constructing an instance of [TemplateMmsBodyContent]. */
         @JvmStatic
         fun builder() = Builder()
     }
@@ -186,7 +191,7 @@ class TemplateMmsBodyContent @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
     /** A builder for [TemplateMmsBodyContent]. */
     class Builder internal constructor() {
 
-        private var template: JsonField<String>? = null
+        private var template: JsonField<String> = JsonMissing.of()
         private var type: JsonField<String> = JsonMissing.of()
         private var variables: JsonField<MutableList<TemplateVariable>>? = null
         private var media: JsonField<MutableList<TemplateMediaItem>>? = null
@@ -370,20 +375,10 @@ class TemplateMmsBodyContent @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
          * Returns an immutable instance of [TemplateMmsBodyContent].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         *
-         * ```java
-         * .template()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): TemplateMmsBodyContent =
             TemplateMmsBodyContent(
-              checkRequired(
-                "template", template
-              ),
+              template,
               type,
               (variables?: JsonMissing.of()).map { it.toImmutable() },
               (media?: JsonMissing.of()).map { it.toImmutable() },

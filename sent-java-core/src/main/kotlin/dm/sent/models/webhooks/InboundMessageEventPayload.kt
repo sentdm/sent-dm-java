@@ -6,23 +6,12 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.allMaxBy
 import dm.sent.core.checkKnown
 import dm.sent.core.checkRequired
-import dm.sent.core.getOrThrow
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.webhooks.InboundMedia
@@ -128,8 +117,7 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
     fun currency(): Optional<String> = currency.getOptional("currency")
 
     /**
-     * WhatsApp only: what the contact submitted in a Flow. Omitted on every other message, so their payloads keep the
-     * shape they have always had.
+     * The answers to a WhatsApp Flow and the message whose Flow was submitted.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
@@ -510,10 +498,7 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
                 this.currency = currency
             }
 
-        /**
-         * WhatsApp only: what the contact submitted in a Flow. Omitted on every other message, so their payloads keep the
-         * shape they have always had.
-         */
+        /** The answers to a WhatsApp Flow and the message whose Flow was submitted. */
         fun flowResponse(flowResponse: FlowResponse?) = flowResponse(JsonField.ofNullable(flowResponse))
 
         /** Alias for calling [Builder.flowResponse] with `flowResponse.orElse(null)`. */
@@ -529,12 +514,6 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
             apply {
                 this.flowResponse = flowResponse
             }
-
-        /** Alias for calling [flowResponse] with `FlowResponse.ofSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload)`. */
-        fun flowResponse(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload: FlowResponse.SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload) = flowResponse(FlowResponse.ofSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload))
-
-        /** Alias for calling [flowResponse] with `FlowResponse.ofJsonValue(jsonValue)`. */
-        fun flowResponse(jsonValue: JsonValue) = flowResponse(FlowResponse.ofJsonValue(jsonValue))
 
         /**
          * Attachments the contact sent, present only on channels that carry them (mms today) and
@@ -862,71 +841,214 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
     @JvmSynthetic
     internal fun validity(): Int = (if (inboundNumber.asKnown().isPresent) 1 else 0) + (if (receivedAt.asKnown().isPresent) 1 else 0) + (if (accountId.asKnown().isPresent) 1 else 0) + (if (channel.asKnown().isPresent) 1 else 0) + (if (currency.asKnown().isPresent) 1 else 0) + (flowResponse.asKnown().getOrNull()?.validity() ?: 0) + (media.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (messageId.asKnown().isPresent) 1 else 0) + (if (outboundNumber.asKnown().isPresent) 1 else 0) + (if (price.asKnown().isPresent) 1 else 0) + (if (segments.asKnown().isPresent) 1 else 0) + (if (sentAgentId.asKnown().isPresent) 1 else 0) + (if (sentInstanceId.asKnown().isPresent) 1 else 0) + (if (text.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0)
 
-    /**
-     * WhatsApp only: what the contact submitted in a Flow. Omitted on every other message, so their payloads keep the
-     * shape they have always had.
-     */
-    @JsonDeserialize(using = FlowResponse.Deserializer::class)
-    @JsonSerialize(using = FlowResponse.Serializer::class)
-    class FlowResponse private constructor(
-        private val sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload: SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
+    /** The answers to a WhatsApp Flow and the message whose Flow was submitted. */
+    class FlowResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+        private val answers: JsonValue,
+        private val flowId: JsonField<String>,
+        private val inReplyTo: JsonField<String>,
+        private val templateId: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
 
     ) {
 
-        /** The answers to a WhatsApp Flow and the message whose Flow was submitted. */
-        fun sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(): Optional<SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload> = Optional.ofNullable(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(): Boolean = sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /** The answers to a WhatsApp Flow and the message whose Flow was submitted. */
-        fun asSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(): SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload = sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload.getOrThrow("sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
+        @JsonCreator
+        private constructor(
+            @JsonProperty("answers") @ExcludeMissing answers: JsonValue = JsonMissing.of(),
+            @JsonProperty("flow_id") @ExcludeMissing flowId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("in_reply_to") @ExcludeMissing inReplyTo: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("template_id") @ExcludeMissing templateId: JsonField<String> = JsonMissing.of()
+        ) : this(
+          answers,
+          flowId,
+          inReplyTo,
+          templateId,
+          mutableMapOf(),
+        )
 
         /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
+         * The answers as WhatsApp returns them, keyed by the Flow's own field names.
          *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
+         * This arbitrary value can be deserialized into a custom type using the `convert` method:
          * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = flowResponse.accept(new FlowResponse.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload) {
-         *         return Optional.of(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
+         * MyClass myObject = flowResponse.answers().convert(MyClass.class);
          * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
          */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload != null -> visitor.visitSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
+        @JsonProperty("answers")
+        @ExcludeMissing
+        fun _answers(): JsonValue = answers
+
+        /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+        fun flowId(): Optional<String> = flowId.getOptional("flow_id")
+
+        /**
+         * The Sent message whose Flow was submitted; null when the reply names none this account sent.
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         */
+        fun inReplyTo(): Optional<String> = inReplyTo.getOptional("in_reply_to")
+
+        /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+        fun templateId(): Optional<String> = templateId.getOptional("template_id")
+
+        /**
+         * Returns the raw JSON value of [flowId].
+         *
+         * Unlike [flowId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("flow_id")
+        @ExcludeMissing
+        fun _flowId(): JsonField<String> = flowId
+
+        /**
+         * Returns the raw JSON value of [inReplyTo].
+         *
+         * Unlike [inReplyTo], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("in_reply_to")
+        @ExcludeMissing
+        fun _inReplyTo(): JsonField<String> = inReplyTo
+
+        /**
+         * Returns the raw JSON value of [templateId].
+         *
+         * Unlike [templateId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("template_id")
+        @ExcludeMissing
+        fun _templateId(): JsonField<String> = templateId
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+          additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [FlowResponse]. */
+            @JvmStatic
+            fun builder() = Builder()
+        }
+
+        /** A builder for [FlowResponse]. */
+        class Builder internal constructor() {
+
+            private var answers: JsonValue = JsonMissing.of()
+            private var flowId: JsonField<String> = JsonMissing.of()
+            private var inReplyTo: JsonField<String> = JsonMissing.of()
+            private var templateId: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(flowResponse: FlowResponse) =
+                apply {
+                    answers = flowResponse.answers
+                    flowId = flowResponse.flowId
+                    inReplyTo = flowResponse.inReplyTo
+                    templateId = flowResponse.templateId
+                    additionalProperties = flowResponse.additionalProperties.toMutableMap()
+                }
+
+            /** The answers as WhatsApp returns them, keyed by the Flow's own field names. */
+            fun answers(answers: JsonValue) =
+                apply {
+                    this.answers = answers
+                }
+
+            fun flowId(flowId: String?) = flowId(JsonField.ofNullable(flowId))
+
+            /** Alias for calling [Builder.flowId] with `flowId.orElse(null)`. */
+            fun flowId(flowId: Optional<String>) = flowId(flowId.getOrNull())
+
+            /**
+             * Sets [Builder.flowId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.flowId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun flowId(flowId: JsonField<String>) =
+                apply {
+                    this.flowId = flowId
+                }
+
+            /** The Sent message whose Flow was submitted; null when the reply names none this account sent. */
+            fun inReplyTo(inReplyTo: String?) = inReplyTo(JsonField.ofNullable(inReplyTo))
+
+            /** Alias for calling [Builder.inReplyTo] with `inReplyTo.orElse(null)`. */
+            fun inReplyTo(inReplyTo: Optional<String>) = inReplyTo(inReplyTo.getOrNull())
+
+            /**
+             * Sets [Builder.inReplyTo] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.inReplyTo] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun inReplyTo(inReplyTo: JsonField<String>) =
+                apply {
+                    this.inReplyTo = inReplyTo
+                }
+
+            fun templateId(templateId: String?) = templateId(JsonField.ofNullable(templateId))
+
+            /** Alias for calling [Builder.templateId] with `templateId.orElse(null)`. */
+            fun templateId(templateId: Optional<String>) = templateId(templateId.getOrNull())
+
+            /**
+             * Sets [Builder.templateId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.templateId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun templateId(templateId: JsonField<String>) =
+                apply {
+                    this.templateId = templateId
+                }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) =
+                apply {
+                    additionalProperties.put(key, value)
+                }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                apply {
+                    this.additionalProperties.putAll(additionalProperties)
+                }
+
+            fun removeAdditionalProperty(key: String) =
+                apply {
+                    additionalProperties.remove(key)
+                }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) =
+                apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+            /**
+             * Returns an immutable instance of [FlowResponse].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): FlowResponse =
+                FlowResponse(
+                  answers,
+                  flowId,
+                  inReplyTo,
+                  templateId,
+                  additionalProperties.toMutableMap(),
+                )
+        }
 
         private var validated: Boolean = false
 
@@ -944,15 +1066,9 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
                   return@apply
                 }
 
-                accept(object : Visitor<Unit> {
-                    override fun visitSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload: SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload) {
-                      sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
+                flowId()
+                inReplyTo()
+                templateId()
                 validated = true
             }
 
@@ -970,366 +1086,21 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload: SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload) = sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
+        internal fun validity(): Int = (if (flowId.asKnown().isPresent) 1 else 0) + (if (inReplyTo.asKnown().isPresent) 1 else 0) + (if (templateId.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
           if (this === other) {
               return true
           }
 
-          return other is FlowResponse && sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload == other.sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload && jsonValue == other.jsonValue
+          return other is FlowResponse && answers == other.answers && flowId == other.flowId && inReplyTo == other.inReplyTo && templateId == other.templateId && additionalProperties == other.additionalProperties
         }
 
-        override fun hashCode(): Int = Objects.hash(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload, jsonValue)
+        private val hashCode: Int by lazy { Objects.hash(answers, flowId, inReplyTo, templateId, additionalProperties) }
 
-        override fun toString(): String =
-            when {
-                sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload != null -> "FlowResponse{sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload=$sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload}"
-                jsonValue != null -> "FlowResponse{jsonValue=$jsonValue}"
-                _json != null -> "FlowResponse{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid FlowResponse")
-            }
+        override fun hashCode(): Int = hashCode
 
-        companion object {
-
-            /** The answers to a WhatsApp Flow and the message whose Flow was submitted. */
-            @JvmStatic
-            fun ofSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload: SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload) = FlowResponse(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload = sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = FlowResponse(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [FlowResponse] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /** The answers to a WhatsApp Flow and the message whose Flow was submitted. */
-            fun visitSentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload: SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [FlowResponse] to a value of type [T].
-             *
-             * An instance of [FlowResponse] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown FlowResponse: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<FlowResponse>(FlowResponse::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): FlowResponse {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload>())
-                          ?.let {
-                              FlowResponse(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              FlowResponse(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> FlowResponse(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<FlowResponse>(FlowResponse::class) {
-
-            override fun serialize(value: FlowResponse, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload != null -> generator.writeObject(value.sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid FlowResponse")
-              }
-            }
-        }
-
-        /** The answers to a WhatsApp Flow and the message whose Flow was submitted. */
-        class SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
-            private val answers: JsonValue,
-            private val flowId: JsonField<String>,
-            private val inReplyTo: JsonField<String>,
-            private val templateId: JsonField<String>,
-            private val additionalProperties: MutableMap<String, JsonValue>,
-
-        ) {
-
-            @JsonCreator
-            private constructor(
-                @JsonProperty("answers") @ExcludeMissing answers: JsonValue = JsonMissing.of(),
-                @JsonProperty("flow_id") @ExcludeMissing flowId: JsonField<String> = JsonMissing.of(),
-                @JsonProperty("in_reply_to") @ExcludeMissing inReplyTo: JsonField<String> = JsonMissing.of(),
-                @JsonProperty("template_id") @ExcludeMissing templateId: JsonField<String> = JsonMissing.of()
-            ) : this(
-              answers,
-              flowId,
-              inReplyTo,
-              templateId,
-              mutableMapOf(),
-            )
-
-            /**
-             * The answers as WhatsApp returns them, keyed by the Flow's own field names.
-             *
-             * This arbitrary value can be deserialized into a custom type using the `convert` method:
-             * ```java
-             * MyClass myObject = sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload.answers().convert(MyClass.class);
-             * ```
-             */
-            @JsonProperty("answers")
-            @ExcludeMissing
-            fun _answers(): JsonValue = answers
-
-            /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-            fun flowId(): Optional<String> = flowId.getOptional("flow_id")
-
-            /**
-             * The Sent message whose Flow was submitted; null when the reply names none this account sent.
-             *
-             * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
-             */
-            fun inReplyTo(): Optional<String> = inReplyTo.getOptional("in_reply_to")
-
-            /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-            fun templateId(): Optional<String> = templateId.getOptional("template_id")
-
-            /**
-             * Returns the raw JSON value of [flowId].
-             *
-             * Unlike [flowId], this method doesn't throw if the JSON field has an unexpected type.
-             */
-            @JsonProperty("flow_id")
-            @ExcludeMissing
-            fun _flowId(): JsonField<String> = flowId
-
-            /**
-             * Returns the raw JSON value of [inReplyTo].
-             *
-             * Unlike [inReplyTo], this method doesn't throw if the JSON field has an unexpected type.
-             */
-            @JsonProperty("in_reply_to")
-            @ExcludeMissing
-            fun _inReplyTo(): JsonField<String> = inReplyTo
-
-            /**
-             * Returns the raw JSON value of [templateId].
-             *
-             * Unlike [templateId], this method doesn't throw if the JSON field has an unexpected type.
-             */
-            @JsonProperty("template_id")
-            @ExcludeMissing
-            fun _templateId(): JsonField<String> = templateId
-
-            @JsonAnySetter
-            private fun putAdditionalProperty(key: String, value: JsonValue) {
-              additionalProperties.put(key, value)
-            }
-
-            @JsonAnyGetter
-            @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
-
-            fun toBuilder() = Builder().from(this)
-
-            companion object {
-
-                /** Returns a mutable builder for constructing an instance of [SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload]. */
-                @JvmStatic
-                fun builder() = Builder()
-            }
-
-            /** A builder for [SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload]. */
-            class Builder internal constructor() {
-
-                private var answers: JsonValue = JsonMissing.of()
-                private var flowId: JsonField<String> = JsonMissing.of()
-                private var inReplyTo: JsonField<String> = JsonMissing.of()
-                private var templateId: JsonField<String> = JsonMissing.of()
-                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
-
-                @JvmSynthetic
-                internal fun from(sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload: SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload) =
-                    apply {
-                        answers = sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload.answers
-                        flowId = sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload.flowId
-                        inReplyTo = sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload.inReplyTo
-                        templateId = sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload.templateId
-                        additionalProperties = sentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload.additionalProperties.toMutableMap()
-                    }
-
-                /** The answers as WhatsApp returns them, keyed by the Flow's own field names. */
-                fun answers(answers: JsonValue) =
-                    apply {
-                        this.answers = answers
-                    }
-
-                fun flowId(flowId: String?) = flowId(JsonField.ofNullable(flowId))
-
-                /** Alias for calling [Builder.flowId] with `flowId.orElse(null)`. */
-                fun flowId(flowId: Optional<String>) = flowId(flowId.getOrNull())
-
-                /**
-                 * Sets [Builder.flowId] to an arbitrary JSON value.
-                 *
-                 * You should usually call [Builder.flowId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-                 * supported value.
-                 */
-                fun flowId(flowId: JsonField<String>) =
-                    apply {
-                        this.flowId = flowId
-                    }
-
-                /** The Sent message whose Flow was submitted; null when the reply names none this account sent. */
-                fun inReplyTo(inReplyTo: String?) = inReplyTo(JsonField.ofNullable(inReplyTo))
-
-                /** Alias for calling [Builder.inReplyTo] with `inReplyTo.orElse(null)`. */
-                fun inReplyTo(inReplyTo: Optional<String>) = inReplyTo(inReplyTo.getOrNull())
-
-                /**
-                 * Sets [Builder.inReplyTo] to an arbitrary JSON value.
-                 *
-                 * You should usually call [Builder.inReplyTo] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-                 * supported value.
-                 */
-                fun inReplyTo(inReplyTo: JsonField<String>) =
-                    apply {
-                        this.inReplyTo = inReplyTo
-                    }
-
-                fun templateId(templateId: String?) = templateId(JsonField.ofNullable(templateId))
-
-                /** Alias for calling [Builder.templateId] with `templateId.orElse(null)`. */
-                fun templateId(templateId: Optional<String>) = templateId(templateId.getOrNull())
-
-                /**
-                 * Sets [Builder.templateId] to an arbitrary JSON value.
-                 *
-                 * You should usually call [Builder.templateId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-                 * supported value.
-                 */
-                fun templateId(templateId: JsonField<String>) =
-                    apply {
-                        this.templateId = templateId
-                    }
-
-                fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-                    apply {
-                        this.additionalProperties.clear()
-                        putAllAdditionalProperties(additionalProperties)
-                    }
-
-                fun putAdditionalProperty(key: String, value: JsonValue) =
-                    apply {
-                        additionalProperties.put(key, value)
-                    }
-
-                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                    apply {
-                        this.additionalProperties.putAll(additionalProperties)
-                    }
-
-                fun removeAdditionalProperty(key: String) =
-                    apply {
-                        additionalProperties.remove(key)
-                    }
-
-                fun removeAllAdditionalProperties(keys: Set<String>) =
-                    apply {
-                        keys.forEach(::removeAdditionalProperty)
-                    }
-
-                /**
-                 * Returns an immutable instance of [SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload].
-                 *
-                 * Further updates to this [Builder] will not mutate the returned instance.
-                 */
-                fun build(): SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload =
-                    SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload(
-                      answers,
-                      flowId,
-                      inReplyTo,
-                      templateId,
-                      additionalProperties.toMutableMap(),
-                    )
-            }
-
-            private var validated: Boolean = false
-
-            /**
-             * Validates that the types of all values in this object match their expected types recursively.
-             *
-             * This method is _not_ forwards compatible with new types from the API for existing fields.
-             *
-             * @throws SentInvalidDataException if any value type in this object doesn't match its
-             *   expected type.
-             */
-            fun validate(): SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload =
-                apply {
-                    if (validated) {
-                      return@apply
-                    }
-
-                    flowId()
-                    inReplyTo()
-                    templateId()
-                    validated = true
-                }
-
-            fun isValid(): Boolean =
-                try {
-                    validate()
-                    true
-                } catch (e: SentInvalidDataException) {
-                    false
-                }
-
-            /**
-             * Returns a score indicating how many valid values are contained in this object recursively.
-             *
-             * Used for best match union deserialization.
-             */
-            @JvmSynthetic
-            internal fun validity(): Int = (if (flowId.asKnown().isPresent) 1 else 0) + (if (inReplyTo.asKnown().isPresent) 1 else 0) + (if (templateId.asKnown().isPresent) 1 else 0)
-
-            override fun equals(other: Any?): Boolean {
-              if (this === other) {
-                  return true
-              }
-
-              return other is SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload && answers == other.answers && flowId == other.flowId && inReplyTo == other.inReplyTo && templateId == other.templateId && additionalProperties == other.additionalProperties
-            }
-
-            private val hashCode: Int by lazy { Objects.hash(answers, flowId, inReplyTo, templateId, additionalProperties) }
-
-            override fun hashCode(): Int = hashCode
-
-            override fun toString() = "SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload{answers=$answers, flowId=$flowId, inReplyTo=$inReplyTo, templateId=$templateId, additionalProperties=$additionalProperties}"
-        }
+        override fun toString() = "FlowResponse{answers=$answers, flowId=$flowId, inReplyTo=$inReplyTo, templateId=$templateId, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

@@ -49,7 +49,7 @@ interface ProfileService {
     fun campaigns(): CampaignService
 
     /**
-     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
+     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
      * Creates a new sender profile within an organization. Profiles represent different brands, departments, or use cases, each with their own messaging configuration and settings. Requires admin role in the organization: a signed-in admin, or an API key issued with the admin role.
      *
@@ -89,7 +89,7 @@ interface ProfileService {
         )
 
     /**
-     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
+     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
      * Retrieves detailed information about a specific sender profile within an organization, including brand and KYC information if a brand has been configured.
      */
@@ -138,7 +138,7 @@ interface ProfileService {
         )
 
     /**
-     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
+     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
      * Updates a profile's configuration and settings. Requires admin role in the organization: a signed-in admin, or an API key issued with the admin role. Supply at least one supported change. An SMS number can be changed on its own. Number transfers involve separate operations. If release or association fails, other profile edits may already be saved and the old number may have been released. Check assignments before retrying. Replace an existing US SMS sender with a US number. Blank SMS input is ignored. Set `short_name` to `""` to clear it. Omission, null and whitespace-only input leave it unchanged.
      *
@@ -203,7 +203,7 @@ interface ProfileService {
         )
 
     /**
-     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
+     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
      * Retrieves all sender profiles within an organization, including brand information for each profile. Profiles represent different brands, departments, or use cases within an organization, each with their own messaging configuration.
      */
@@ -229,7 +229,7 @@ interface ProfileService {
         )
 
     /**
-     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
+     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
      * Soft deletes a sender profile. The profile will be marked as deleted but data is retained. Resource cleanup is best effort. Numbers may remain assigned. WhatsApp deregistration is attempted only for the last live account using the number. Requires admin role in the organization: a signed-in admin, or an API key issued with the admin role.
      *
@@ -280,7 +280,7 @@ interface ProfileService {
         )
 
     /**
-     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
+     * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
      *
      * Checks setup prerequisites in order. A failure returns 400 at that step; correct it and retry to check the remaining steps. An already onboarded profile that passes the initial checks returns 200. Otherwise a successful request returns 202 and starts background provisioning. Sent attempts to report the outcome to `webHookUrl`. A 202 does not guarantee activation or callback delivery.
      *

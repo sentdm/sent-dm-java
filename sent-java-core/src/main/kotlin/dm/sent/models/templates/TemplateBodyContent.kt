@@ -11,7 +11,6 @@ import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
-import dm.sent.core.checkRequired
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.templates.TemplateVariable
@@ -59,9 +58,9 @@ class TemplateBodyContent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
      * board." — two variables, so at least five words are required, and the copy after the final
      * variable contains letters.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun template(): String = template.getRequired("template")
+    fun template(): Optional<String> = template.getOptional("template")
 
     /**
      * The type of body content. Defaults to "text" when omitted, which also fills it in when reading
@@ -118,15 +117,7 @@ class TemplateBodyContent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [TemplateBodyContent].
-         *
-         * The following fields are required:
-         *
-         * ```java
-         * .template()
-         * ```
-         */
+        /** Returns a mutable builder for constructing an instance of [TemplateBodyContent]. */
         @JvmStatic
         fun builder() = Builder()
     }
@@ -134,7 +125,7 @@ class TemplateBodyContent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
     /** A builder for [TemplateBodyContent]. */
     class Builder internal constructor() {
 
-        private var template: JsonField<String>? = null
+        private var template: JsonField<String> = JsonMissing.of()
         private var type: JsonField<String> = JsonMissing.of()
         private var variables: JsonField<MutableList<TemplateVariable>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -259,20 +250,10 @@ class TemplateBodyContent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
          * Returns an immutable instance of [TemplateBodyContent].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         *
-         * ```java
-         * .template()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): TemplateBodyContent =
             TemplateBodyContent(
-              checkRequired(
-                "template", template
-              ),
+              template,
               type,
               (variables?: JsonMissing.of()).map { it.toImmutable() },
               additionalProperties.toMutableMap(),

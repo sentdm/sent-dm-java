@@ -13,35 +13,35 @@ internal class TemplateVariablePropsTest {
     @Test
     fun create() {
       val templateVariableProps = TemplateVariableProps.builder()
+          .alt("alt")
           .mediaType("x")
+          .regex("regex")
           .sample("x")
+          .shortUrl("shortUrl")
           .url("x")
           .variableType("x")
-          .alt("alt")
-          .regex("regex")
-          .shortUrl("shortUrl")
           .build()
 
-      assertThat(templateVariableProps.mediaType()).isEqualTo("x")
-      assertThat(templateVariableProps.sample()).isEqualTo("x")
-      assertThat(templateVariableProps.url()).isEqualTo("x")
-      assertThat(templateVariableProps.variableType()).isEqualTo("x")
       assertThat(templateVariableProps.alt()).contains("alt")
+      assertThat(templateVariableProps.mediaType()).contains("x")
       assertThat(templateVariableProps.regex()).contains("regex")
+      assertThat(templateVariableProps.sample()).contains("x")
       assertThat(templateVariableProps.shortUrl()).contains("shortUrl")
+      assertThat(templateVariableProps.url()).contains("x")
+      assertThat(templateVariableProps.variableType()).contains("x")
     }
 
     @Test
     fun roundtrip() {
       val jsonMapper = jsonMapper()
       val templateVariableProps = TemplateVariableProps.builder()
+          .alt("alt")
           .mediaType("x")
+          .regex("regex")
           .sample("x")
+          .shortUrl("shortUrl")
           .url("x")
           .variableType("x")
-          .alt("alt")
-          .regex("regex")
-          .shortUrl("shortUrl")
           .build()
 
       val roundtrippedTemplateVariableProps = jsonMapper.readValue(jsonMapper.writeValueAsString(templateVariableProps), jacksonTypeRef<TemplateVariableProps>())

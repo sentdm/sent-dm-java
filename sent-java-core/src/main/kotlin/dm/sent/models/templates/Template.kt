@@ -6,23 +6,12 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.allMaxBy
 import dm.sent.core.checkKnown
 import dm.sent.core.checkRequired
-import dm.sent.core.getOrThrow
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.templates.Template
@@ -218,8 +207,7 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
     fun name(): Optional<String> = name.getOptional("name")
 
     /**
-     * List and detail reads can return a newer version awaiting review (PENDING) or rejected
-     * (REJECTED). Null otherwise, including on creation and update.
+     * An edit of a template that is not what the template sends yet.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
@@ -762,10 +750,7 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
                 this.name = name
             }
 
-        /**
-         * List and detail reads can return a newer version awaiting review (PENDING) or rejected
-         * (REJECTED). Null otherwise, including on creation and update.
-         */
+        /** An edit of a template that is not what the template sends yet. */
         fun pending(pending: Pending?) = pending(JsonField.ofNullable(pending))
 
         /** Alias for calling [Builder.pending] with `pending.orElse(null)`. */
@@ -781,12 +766,6 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
             apply {
                 this.pending = pending
             }
-
-        /** Alias for calling [pending] with `Pending.ofSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse)`. */
-        fun pending(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse: Pending.SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse) = pending(Pending.ofSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse))
-
-        /** Alias for calling [pending] with `Pending.ofJsonValue(jsonValue)`. */
-        fun pending(jsonValue: JsonValue) = pending(Pending.ofJsonValue(jsonValue))
 
         /**
          * The template's slug: a stable, URL-safe name a send can use in place of the id (template.slug on
@@ -995,71 +974,194 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
     @JvmSynthetic
     internal fun validity(): Int = (if (customerId.asKnown().isPresent) 1 else 0) + (if (id.asKnown().isPresent) 1 else 0) + (if (autoReplyAction.asKnown().isPresent) 1 else 0) + (if (autoReplyChannel.asKnown().isPresent) 1 else 0) + (if (autoReplyNumberType.asKnown().isPresent) 1 else 0) + (if (autoReplySender.asKnown().isPresent) 1 else 0) + (if (category.asKnown().isPresent) 1 else 0) + (channels.asKnown().getOrNull()?.size ?: 0) + (if (contentFormat.asKnown().isPresent) 1 else 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (definition.asKnown().getOrNull()?.validity() ?: 0) + (if (isPublished.asKnown().isPresent) 1 else 0) + (if (language.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (pending.asKnown().getOrNull()?.validity() ?: 0) + (if (slug.asKnown().isPresent) 1 else 0) + (if (status.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0) + (variables.asKnown().getOrNull()?.size ?: 0)
 
-    /**
-     * List and detail reads can return a newer version awaiting review (PENDING) or rejected
-     * (REJECTED). Null otherwise, including on creation and update.
-     */
-    @JsonDeserialize(using = Pending.Deserializer::class)
-    @JsonSerialize(using = Pending.Serializer::class)
-    class Pending private constructor(
-        private val sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse: SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
+    /** An edit of a template that is not what the template sends yet. */
+    class Pending @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+        private val reason: JsonField<String>,
+        private val status: JsonField<String>,
+        private val version: JsonField<Int>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
 
     ) {
 
-        /** An edit of a template that is not what the template sends yet. */
-        fun sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(): Optional<SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse> = Optional.ofNullable(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(): Boolean = sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /** An edit of a template that is not what the template sends yet. */
-        fun asSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(): SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse = sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse.getOrThrow("sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
+        @JsonCreator
+        private constructor(
+            @JsonProperty("reason") @ExcludeMissing reason: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("version") @ExcludeMissing version: JsonField<Int> = JsonMissing.of()
+        ) : this(
+          reason,
+          status,
+          version,
+          mutableMapOf(),
+        )
 
         /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
+         * Why it was rejected
          *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = pending.accept(new Pending.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse) {
-         *         return Optional.of(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse != null -> visitor.visitSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
+        fun reason(): Optional<String> = reason.getOptional("reason")
+
+        /**
+         * PENDING while it is in review, REJECTED once it was rejected
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         */
+        fun status(): Optional<String> = status.getOptional("status")
+
+        /**
+         * The edit's version number
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         */
+        fun version(): Optional<Int> = version.getOptional("version")
+
+        /**
+         * Returns the raw JSON value of [reason].
+         *
+         * Unlike [reason], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("reason")
+        @ExcludeMissing
+        fun _reason(): JsonField<String> = reason
+
+        /**
+         * Returns the raw JSON value of [status].
+         *
+         * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("status")
+        @ExcludeMissing
+        fun _status(): JsonField<String> = status
+
+        /**
+         * Returns the raw JSON value of [version].
+         *
+         * Unlike [version], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("version")
+        @ExcludeMissing
+        fun _version(): JsonField<Int> = version
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+          additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [Pending]. */
+            @JvmStatic
+            fun builder() = Builder()
+        }
+
+        /** A builder for [Pending]. */
+        class Builder internal constructor() {
+
+            private var reason: JsonField<String> = JsonMissing.of()
+            private var status: JsonField<String> = JsonMissing.of()
+            private var version: JsonField<Int> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(pending: Pending) =
+                apply {
+                    reason = pending.reason
+                    status = pending.status
+                    version = pending.version
+                    additionalProperties = pending.additionalProperties.toMutableMap()
+                }
+
+            /** Why it was rejected */
+            fun reason(reason: String?) = reason(JsonField.ofNullable(reason))
+
+            /** Alias for calling [Builder.reason] with `reason.orElse(null)`. */
+            fun reason(reason: Optional<String>) = reason(reason.getOrNull())
+
+            /**
+             * Sets [Builder.reason] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.reason] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun reason(reason: JsonField<String>) =
+                apply {
+                    this.reason = reason
+                }
+
+            /** PENDING while it is in review, REJECTED once it was rejected */
+            fun status(status: String) = status(JsonField.of(status))
+
+            /**
+             * Sets [Builder.status] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.status] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun status(status: JsonField<String>) =
+                apply {
+                    this.status = status
+                }
+
+            /** The edit's version number */
+            fun version(version: Int) = version(JsonField.of(version))
+
+            /**
+             * Sets [Builder.version] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.version] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun version(version: JsonField<Int>) =
+                apply {
+                    this.version = version
+                }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) =
+                apply {
+                    additionalProperties.put(key, value)
+                }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                apply {
+                    this.additionalProperties.putAll(additionalProperties)
+                }
+
+            fun removeAdditionalProperty(key: String) =
+                apply {
+                    additionalProperties.remove(key)
+                }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) =
+                apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+            /**
+             * Returns an immutable instance of [Pending].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): Pending =
+                Pending(
+                  reason,
+                  status,
+                  version,
+                  additionalProperties.toMutableMap(),
+                )
+        }
 
         private var validated: Boolean = false
 
@@ -1077,15 +1179,9 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
                   return@apply
                 }
 
-                accept(object : Visitor<Unit> {
-                    override fun visitSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse: SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse) {
-                      sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
+                reason()
+                status()
+                version()
                 validated = true
             }
 
@@ -1103,346 +1199,21 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse: SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse) = sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
+        internal fun validity(): Int = (if (reason.asKnown().isPresent) 1 else 0) + (if (status.asKnown().isPresent) 1 else 0) + (if (version.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
           if (this === other) {
               return true
           }
 
-          return other is Pending && sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse == other.sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse && jsonValue == other.jsonValue
+          return other is Pending && reason == other.reason && status == other.status && version == other.version && additionalProperties == other.additionalProperties
         }
 
-        override fun hashCode(): Int = Objects.hash(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse, jsonValue)
+        private val hashCode: Int by lazy { Objects.hash(reason, status, version, additionalProperties) }
 
-        override fun toString(): String =
-            when {
-                sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse != null -> "Pending{sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse=$sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse}"
-                jsonValue != null -> "Pending{jsonValue=$jsonValue}"
-                _json != null -> "Pending{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Pending")
-            }
+        override fun hashCode(): Int = hashCode
 
-        companion object {
-
-            /** An edit of a template that is not what the template sends yet. */
-            @JvmStatic
-            fun ofSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse: SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse) = Pending(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse = sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Pending(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Pending] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /** An edit of a template that is not what the template sends yet. */
-            fun visitSentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse: SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Pending] to a value of type [T].
-             *
-             * An instance of [Pending] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Pending: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Pending>(Pending::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Pending {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse>())
-                          ?.let {
-                              Pending(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Pending(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Pending(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Pending>(Pending::class) {
-
-            override fun serialize(value: Pending, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse != null -> generator.writeObject(value.sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Pending")
-              }
-            }
-        }
-
-        /** An edit of a template that is not what the template sends yet. */
-        class SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
-            private val reason: JsonField<String>,
-            private val status: JsonField<String>,
-            private val version: JsonField<Int>,
-            private val additionalProperties: MutableMap<String, JsonValue>,
-
-        ) {
-
-            @JsonCreator
-            private constructor(
-                @JsonProperty("reason") @ExcludeMissing reason: JsonField<String> = JsonMissing.of(),
-                @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
-                @JsonProperty("version") @ExcludeMissing version: JsonField<Int> = JsonMissing.of()
-            ) : this(
-              reason,
-              status,
-              version,
-              mutableMapOf(),
-            )
-
-            /**
-             * Why it was rejected
-             *
-             * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
-             */
-            fun reason(): Optional<String> = reason.getOptional("reason")
-
-            /**
-             * PENDING while it is in review, REJECTED once it was rejected
-             *
-             * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
-             */
-            fun status(): Optional<String> = status.getOptional("status")
-
-            /**
-             * The edit's version number
-             *
-             * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
-             */
-            fun version(): Optional<Int> = version.getOptional("version")
-
-            /**
-             * Returns the raw JSON value of [reason].
-             *
-             * Unlike [reason], this method doesn't throw if the JSON field has an unexpected type.
-             */
-            @JsonProperty("reason")
-            @ExcludeMissing
-            fun _reason(): JsonField<String> = reason
-
-            /**
-             * Returns the raw JSON value of [status].
-             *
-             * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
-             */
-            @JsonProperty("status")
-            @ExcludeMissing
-            fun _status(): JsonField<String> = status
-
-            /**
-             * Returns the raw JSON value of [version].
-             *
-             * Unlike [version], this method doesn't throw if the JSON field has an unexpected type.
-             */
-            @JsonProperty("version")
-            @ExcludeMissing
-            fun _version(): JsonField<Int> = version
-
-            @JsonAnySetter
-            private fun putAdditionalProperty(key: String, value: JsonValue) {
-              additionalProperties.put(key, value)
-            }
-
-            @JsonAnyGetter
-            @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
-
-            fun toBuilder() = Builder().from(this)
-
-            companion object {
-
-                /** Returns a mutable builder for constructing an instance of [SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse]. */
-                @JvmStatic
-                fun builder() = Builder()
-            }
-
-            /** A builder for [SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse]. */
-            class Builder internal constructor() {
-
-                private var reason: JsonField<String> = JsonMissing.of()
-                private var status: JsonField<String> = JsonMissing.of()
-                private var version: JsonField<Int> = JsonMissing.of()
-                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
-
-                @JvmSynthetic
-                internal fun from(sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse: SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse) =
-                    apply {
-                        reason = sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse.reason
-                        status = sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse.status
-                        version = sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse.version
-                        additionalProperties = sentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse.additionalProperties.toMutableMap()
-                    }
-
-                /** Why it was rejected */
-                fun reason(reason: String?) = reason(JsonField.ofNullable(reason))
-
-                /** Alias for calling [Builder.reason] with `reason.orElse(null)`. */
-                fun reason(reason: Optional<String>) = reason(reason.getOrNull())
-
-                /**
-                 * Sets [Builder.reason] to an arbitrary JSON value.
-                 *
-                 * You should usually call [Builder.reason] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-                 * supported value.
-                 */
-                fun reason(reason: JsonField<String>) =
-                    apply {
-                        this.reason = reason
-                    }
-
-                /** PENDING while it is in review, REJECTED once it was rejected */
-                fun status(status: String) = status(JsonField.of(status))
-
-                /**
-                 * Sets [Builder.status] to an arbitrary JSON value.
-                 *
-                 * You should usually call [Builder.status] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-                 * supported value.
-                 */
-                fun status(status: JsonField<String>) =
-                    apply {
-                        this.status = status
-                    }
-
-                /** The edit's version number */
-                fun version(version: Int) = version(JsonField.of(version))
-
-                /**
-                 * Sets [Builder.version] to an arbitrary JSON value.
-                 *
-                 * You should usually call [Builder.version] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
-                 * supported value.
-                 */
-                fun version(version: JsonField<Int>) =
-                    apply {
-                        this.version = version
-                    }
-
-                fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-                    apply {
-                        this.additionalProperties.clear()
-                        putAllAdditionalProperties(additionalProperties)
-                    }
-
-                fun putAdditionalProperty(key: String, value: JsonValue) =
-                    apply {
-                        additionalProperties.put(key, value)
-                    }
-
-                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                    apply {
-                        this.additionalProperties.putAll(additionalProperties)
-                    }
-
-                fun removeAdditionalProperty(key: String) =
-                    apply {
-                        additionalProperties.remove(key)
-                    }
-
-                fun removeAllAdditionalProperties(keys: Set<String>) =
-                    apply {
-                        keys.forEach(::removeAdditionalProperty)
-                    }
-
-                /**
-                 * Returns an immutable instance of [SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse].
-                 *
-                 * Further updates to this [Builder] will not mutate the returned instance.
-                 */
-                fun build(): SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse =
-                    SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse(
-                      reason,
-                      status,
-                      version,
-                      additionalProperties.toMutableMap(),
-                    )
-            }
-
-            private var validated: Boolean = false
-
-            /**
-             * Validates that the types of all values in this object match their expected types recursively.
-             *
-             * This method is _not_ forwards compatible with new types from the API for existing fields.
-             *
-             * @throws SentInvalidDataException if any value type in this object doesn't match its
-             *   expected type.
-             */
-            fun validate(): SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse =
-                apply {
-                    if (validated) {
-                      return@apply
-                    }
-
-                    reason()
-                    status()
-                    version()
-                    validated = true
-                }
-
-            fun isValid(): Boolean =
-                try {
-                    validate()
-                    true
-                } catch (e: SentInvalidDataException) {
-                    false
-                }
-
-            /**
-             * Returns a score indicating how many valid values are contained in this object recursively.
-             *
-             * Used for best match union deserialization.
-             */
-            @JvmSynthetic
-            internal fun validity(): Int = (if (reason.asKnown().isPresent) 1 else 0) + (if (status.asKnown().isPresent) 1 else 0) + (if (version.asKnown().isPresent) 1 else 0)
-
-            override fun equals(other: Any?): Boolean {
-              if (this === other) {
-                  return true
-              }
-
-              return other is SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse && reason == other.reason && status == other.status && version == other.version && additionalProperties == other.additionalProperties
-            }
-
-            private val hashCode: Int by lazy { Objects.hash(reason, status, version, additionalProperties) }
-
-            override fun hashCode(): Int = hashCode
-
-            override fun toString() = "SentDmServicesEndpointsCustomerApIv3TemplatesResponsesTemplatePendingVersionResponse{reason=$reason, status=$status, version=$version, additionalProperties=$additionalProperties}"
-        }
+        override fun toString() = "Pending{reason=$reason, status=$status, version=$version, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

@@ -22,7 +22,7 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
+ * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
  *
  * Checks setup prerequisites in order. A failure returns 400 at that step; correct it and retry to check the remaining steps. An already onboarded profile that passes the initial checks returns 200. Otherwise a successful request returns 202 and starts background provisioning. Sent attempts to report the outcome to `webHookUrl`. A 202 does not guarantee activation or callback delivery.
  *

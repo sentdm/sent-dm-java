@@ -17,6 +17,7 @@ import dm.sent.models.senderprofiles.SenderProfileRetrieveParams
 import dm.sent.models.senderprofiles.SenderProfileSms
 import dm.sent.models.senderprofiles.SenderProfileUpdateParams
 import dm.sent.models.senderprofiles.SenderProfileWhatsapp
+import dm.sent.models.webhooks.MutationRequest
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
@@ -39,7 +40,6 @@ internal class SenderProfileServiceTest {
               .build())
           .channels(SenderProfileChannels.builder()
               .rcs(SenderProfileRcs.builder()
-                  .description("P")
                   .agentUseCase("P")
                   .bannerUrl("https://")
                   .billingCategory("billing_category")
@@ -52,6 +52,7 @@ internal class SenderProfileServiceTest {
                   .contactNameAndTitle("P")
                   .customerSupportEmail("P")
                   .customerSupportPhoneNumber("P")
+                  .description("P")
                   .displayName("P")
                   .entityType("P")
                   .helpMessage("P")
@@ -190,6 +191,11 @@ internal class SenderProfileServiceTest {
           .build()
       val senderProfileService = client.senderProfiles()
 
-      senderProfileService.delete("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+      senderProfileService.delete(SenderProfileDeleteParams.builder()
+          .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .mutationRequest(MutationRequest.builder()
+              .sandbox(false)
+              .build())
+          .build())
     }
 }

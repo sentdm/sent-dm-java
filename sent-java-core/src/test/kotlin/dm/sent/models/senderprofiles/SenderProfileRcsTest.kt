@@ -15,7 +15,6 @@ internal class SenderProfileRcsTest {
     @Test
     fun create() {
       val senderProfileRcs = SenderProfileRcs.builder()
-          .description("P")
           .agentUseCase("P")
           .bannerUrl("https://")
           .billingCategory("billing_category")
@@ -28,6 +27,7 @@ internal class SenderProfileRcsTest {
           .contactNameAndTitle("P")
           .customerSupportEmail("P")
           .customerSupportPhoneNumber("P")
+          .description("P")
           .displayName("P")
           .entityType("P")
           .helpMessage("P")
@@ -50,7 +50,6 @@ internal class SenderProfileRcsTest {
           .websiteUrl("https://")
           .build()
 
-      assertThat(senderProfileRcs.description()).isEqualTo("P")
       assertThat(senderProfileRcs.agentUseCase()).contains("P")
       assertThat(senderProfileRcs.bannerUrl()).contains("https://")
       assertThat(senderProfileRcs.billingCategory()).contains("billing_category")
@@ -63,6 +62,7 @@ internal class SenderProfileRcsTest {
       assertThat(senderProfileRcs.contactNameAndTitle()).contains("P")
       assertThat(senderProfileRcs.customerSupportEmail()).contains("P")
       assertThat(senderProfileRcs.customerSupportPhoneNumber()).contains("P")
+      assertThat(senderProfileRcs.description()).contains("P")
       assertThat(senderProfileRcs.displayName()).contains("P")
       assertThat(senderProfileRcs.entityType()).contains("P")
       assertThat(senderProfileRcs.helpMessage()).contains("P")
@@ -89,7 +89,6 @@ internal class SenderProfileRcsTest {
     fun roundtrip() {
       val jsonMapper = jsonMapper()
       val senderProfileRcs = SenderProfileRcs.builder()
-          .description("P")
           .agentUseCase("P")
           .bannerUrl("https://")
           .billingCategory("billing_category")
@@ -102,6 +101,7 @@ internal class SenderProfileRcsTest {
           .contactNameAndTitle("P")
           .customerSupportEmail("P")
           .customerSupportPhoneNumber("P")
+          .description("P")
           .displayName("P")
           .entityType("P")
           .helpMessage("P")
