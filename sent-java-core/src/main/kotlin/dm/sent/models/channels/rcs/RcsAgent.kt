@@ -1241,6 +1241,9 @@ class RcsAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
             /** Can carry traffic now. A channel a sender profile runs on its organization's reads `ACTIVE` too — it sends, which is what the field is about. */
             @JvmField val ACTIVE = of("ACTIVE")
 
+            /** **It had a working sender and no longer does** — the number was released, or the campaign it carried lapsed. Distinct from `PROVISIONING`, which means it has never sent yet: the same absence of a sender, opposite news. Sends will fail until it returns to `ACTIVE`. */
+            @JvmField val INACTIVE = of("INACTIVE")
+
             @JvmStatic fun of(value: String) = Status(JsonField.of(value))
         }
 
@@ -1254,6 +1257,8 @@ class RcsAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
             PENDING_REVIEW,
             /** Can carry traffic now. A channel a sender profile runs on its organization's reads `ACTIVE` too — it sends, which is what the field is about. */
             ACTIVE,
+            /** **It had a working sender and no longer does** — the number was released, or the campaign it carried lapsed. Distinct from `PROVISIONING`, which means it has never sent yet: the same absence of a sender, opposite news. Sends will fail until it returns to `ACTIVE`. */
+            INACTIVE,
         }
 
         /**
@@ -1276,6 +1281,8 @@ class RcsAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
             PENDING_REVIEW,
             /** Can carry traffic now. A channel a sender profile runs on its organization's reads `ACTIVE` too — it sends, which is what the field is about. */
             ACTIVE,
+            /** **It had a working sender and no longer does** — the number was released, or the campaign it carried lapsed. Distinct from `PROVISIONING`, which means it has never sent yet: the same absence of a sender, opposite news. Sends will fail until it returns to `ACTIVE`. */
+            INACTIVE,
             /** An enum member indicating that [Status] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -1293,6 +1300,7 @@ class RcsAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
                 ACTION_NEEDED -> Value.ACTION_NEEDED
                 PENDING_REVIEW -> Value.PENDING_REVIEW
                 ACTIVE -> Value.ACTIVE
+                INACTIVE -> Value.INACTIVE
                 else -> Value._UNKNOWN
             }
 
@@ -1310,6 +1318,7 @@ class RcsAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
                 ACTION_NEEDED -> Known.ACTION_NEEDED
                 PENDING_REVIEW -> Known.PENDING_REVIEW
                 ACTIVE -> Known.ACTIVE
+                INACTIVE -> Known.INACTIVE
                 else -> throw SentInvalidDataException("Unknown Status: $value")
             }
 

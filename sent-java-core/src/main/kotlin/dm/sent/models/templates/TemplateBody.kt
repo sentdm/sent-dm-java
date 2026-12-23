@@ -11,6 +11,7 @@ import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
+import dm.sent.core.checkRequired
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.templates.TemplateBody
@@ -414,9 +415,9 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
          * board." — two variables, so at least five words are required, and the copy after the final
          * variable contains letters.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
-        fun template(): Optional<String> = template.getOptional("template")
+        fun template(): String = template.getRequired("template")
 
         /**
          * The type of body content. Defaults to "text" when omitted, which also fills it in when reading
@@ -473,7 +474,15 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
 
         companion object {
 
-            /** Returns a mutable builder for constructing an instance of [MultiChannel]. */
+            /**
+             * Returns a mutable builder for constructing an instance of [MultiChannel].
+             *
+             * The following fields are required:
+             *
+             * ```java
+             * .template()
+             * ```
+             */
             @JvmStatic
             fun builder() = Builder()
         }
@@ -481,7 +490,7 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
         /** A builder for [MultiChannel]. */
         class Builder internal constructor() {
 
-            private var template: JsonField<String> = JsonMissing.of()
+            private var template: JsonField<String>? = null
             private var type: JsonField<String> = JsonMissing.of()
             private var variables: JsonField<MutableList<TemplateVariable>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -606,10 +615,20 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
              * Returns an immutable instance of [MultiChannel].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             *
+             * ```java
+             * .template()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
              */
             fun build(): MultiChannel =
                 MultiChannel(
-                  template,
+                  checkRequired(
+                    "template", template
+                  ),
                   type,
                   (variables?: JsonMissing.of()).map { it.toImmutable() },
                   additionalProperties.toMutableMap(),
@@ -720,9 +739,9 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
          * board." — two variables, so at least five words are required, and the copy after the final
          * variable contains letters.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
-        fun template(): Optional<String> = template.getOptional("template")
+        fun template(): String = template.getRequired("template")
 
         /**
          * The type of body content. Defaults to "text" when omitted, which also fills it in when reading
@@ -779,7 +798,15 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
 
         companion object {
 
-            /** Returns a mutable builder for constructing an instance of [Rcs]. */
+            /**
+             * Returns a mutable builder for constructing an instance of [Rcs].
+             *
+             * The following fields are required:
+             *
+             * ```java
+             * .template()
+             * ```
+             */
             @JvmStatic
             fun builder() = Builder()
         }
@@ -787,7 +814,7 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
         /** A builder for [Rcs]. */
         class Builder internal constructor() {
 
-            private var template: JsonField<String> = JsonMissing.of()
+            private var template: JsonField<String>? = null
             private var type: JsonField<String> = JsonMissing.of()
             private var variables: JsonField<MutableList<TemplateVariable>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -912,10 +939,20 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
              * Returns an immutable instance of [Rcs].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             *
+             * ```java
+             * .template()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Rcs =
                 Rcs(
-                  template,
+                  checkRequired(
+                    "template", template
+                  ),
                   type,
                   (variables?: JsonMissing.of()).map { it.toImmutable() },
                   additionalProperties.toMutableMap(),
@@ -1022,9 +1059,9 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
          * board." — two variables, so at least five words are required, and the copy after the final
          * variable contains letters.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
-        fun template(): Optional<String> = template.getOptional("template")
+        fun template(): String = template.getRequired("template")
 
         /**
          * The type of body content. Defaults to "text" when omitted, which also fills it in when reading
@@ -1081,7 +1118,15 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
 
         companion object {
 
-            /** Returns a mutable builder for constructing an instance of [Sms]. */
+            /**
+             * Returns a mutable builder for constructing an instance of [Sms].
+             *
+             * The following fields are required:
+             *
+             * ```java
+             * .template()
+             * ```
+             */
             @JvmStatic
             fun builder() = Builder()
         }
@@ -1089,7 +1134,7 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
         /** A builder for [Sms]. */
         class Builder internal constructor() {
 
-            private var template: JsonField<String> = JsonMissing.of()
+            private var template: JsonField<String>? = null
             private var type: JsonField<String> = JsonMissing.of()
             private var variables: JsonField<MutableList<TemplateVariable>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -1214,10 +1259,20 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
              * Returns an immutable instance of [Sms].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             *
+             * ```java
+             * .template()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Sms =
                 Sms(
-                  template,
+                  checkRequired(
+                    "template", template
+                  ),
                   type,
                   (variables?: JsonMissing.of()).map { it.toImmutable() },
                   additionalProperties.toMutableMap(),
@@ -1324,9 +1379,9 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
          * board." — two variables, so at least five words are required, and the copy after the final
          * variable contains letters.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
-        fun template(): Optional<String> = template.getOptional("template")
+        fun template(): String = template.getRequired("template")
 
         /**
          * The type of body content. Defaults to "text" when omitted, which also fills it in when reading
@@ -1383,7 +1438,15 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
 
         companion object {
 
-            /** Returns a mutable builder for constructing an instance of [Whatsapp]. */
+            /**
+             * Returns a mutable builder for constructing an instance of [Whatsapp].
+             *
+             * The following fields are required:
+             *
+             * ```java
+             * .template()
+             * ```
+             */
             @JvmStatic
             fun builder() = Builder()
         }
@@ -1391,7 +1454,7 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
         /** A builder for [Whatsapp]. */
         class Builder internal constructor() {
 
-            private var template: JsonField<String> = JsonMissing.of()
+            private var template: JsonField<String>? = null
             private var type: JsonField<String> = JsonMissing.of()
             private var variables: JsonField<MutableList<TemplateVariable>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -1516,10 +1579,20 @@ class TemplateBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constr
              * Returns an immutable instance of [Whatsapp].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             *
+             * ```java
+             * .template()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Whatsapp =
                 Whatsapp(
-                  template,
+                  checkRequired(
+                    "template", template
+                  ),
                   type,
                   (variables?: JsonMissing.of()).map { it.toImmutable() },
                   additionalProperties.toMutableMap(),
