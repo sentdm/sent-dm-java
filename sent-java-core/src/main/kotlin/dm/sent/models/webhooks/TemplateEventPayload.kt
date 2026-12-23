@@ -17,10 +17,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * Body of a template status event. Delivered when a template's review outcome changes, so you can
- * react without polling.
- */
+/** Template review, category change, quality change or deletion. */
 class TemplateEventPayload
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -34,6 +31,7 @@ private constructor(
     private val reason: JsonField<String>,
     private val templateId: JsonField<String>,
     private val templateName: JsonField<String>,
+    private val version: JsonField<Int>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -57,6 +55,7 @@ private constructor(
         @JsonProperty("template_name")
         @ExcludeMissing
         templateName: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("version") @ExcludeMissing version: JsonField<Int> = JsonMissing.of(),
     ) : this(
         status,
         whatsappTemplateId,
@@ -68,11 +67,12 @@ private constructor(
         reason,
         templateId,
         templateName,
+        version,
         mutableMapOf(),
     )
 
     /**
-     * The review status the template just reached, for example APPROVED or REJECTED.
+     * Review outcome such as APPROVED or REJECTED, or CATEGORY_UPDATED, QUALITY_UPDATED or DELETED.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -100,9 +100,9 @@ private constructor(
      * OPT_OUT, HELP, or OTHER for a customer-defined keyword.
      *
      * Omitted for an ordinary template, so its presence is the answer to "is this an auto-reply".
-     * Sent creates the three compliance auto-replies at signup and they go through review like any
-     * other template, so their events arrive mixed in with the customer's own with nothing else to
-     * tell them apart.
+     * Sent creates the three compliance auto-replies at onboarding and they go through review like
+     * any other template, so their events arrive mixed in with the customer's own with nothing else
+     * to tell them apart.
      *
      * Named for the reader rather than after Template.OptAction, which it is mapped from. The MCP
      * tool result deliberately keeps OptAction, OptKeywords and IsOpt: it mirrors the internal
@@ -145,7 +145,7 @@ private constructor(
     fun language(): Optional<String> = language.getOptional("language")
 
     /**
-     * Why the template reached Status, when a reason was given. Populated on a rejection.
+     * Explanation when available, including rejection reasons and category or quality changes.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -167,6 +167,16 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun templateName(): Optional<String> = templateName.getOptional("template_name")
+
+    /**
+     * The template version the event is about: the edit a review decided, while an approved version
+     * keeps sending until each channel approves the edit. Omitted when the event is not about a
+     * version.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun version(): Optional<Int> = version.getOptional("version")
 
     /**
      * Returns the raw JSON value of [status].
@@ -245,6 +255,13 @@ private constructor(
     @ExcludeMissing
     fun _templateName(): JsonField<String> = templateName
 
+    /**
+     * Returns the raw JSON value of [version].
+     *
+     * Unlike [version], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("version") @ExcludeMissing fun _version(): JsonField<Int> = version
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -284,6 +301,7 @@ private constructor(
         private var reason: JsonField<String> = JsonMissing.of()
         private var templateId: JsonField<String> = JsonMissing.of()
         private var templateName: JsonField<String> = JsonMissing.of()
+        private var version: JsonField<Int> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -298,10 +316,14 @@ private constructor(
             reason = templateEventPayload.reason
             templateId = templateEventPayload.templateId
             templateName = templateEventPayload.templateName
+            version = templateEventPayload.version
             additionalProperties = templateEventPayload.additionalProperties.toMutableMap()
         }
 
-        /** The review status the template just reached, for example APPROVED or REJECTED. */
+        /**
+         * Review outcome such as APPROVED or REJECTED, or CATEGORY_UPDATED, QUALITY_UPDATED or
+         * DELETED.
+         */
         fun status(status: String) = status(JsonField.of(status))
 
         /**
@@ -346,9 +368,9 @@ private constructor(
          * OPT_IN, OPT_OUT, HELP, or OTHER for a customer-defined keyword.
          *
          * Omitted for an ordinary template, so its presence is the answer to "is this an
-         * auto-reply". Sent creates the three compliance auto-replies at signup and they go through
-         * review like any other template, so their events arrive mixed in with the customer's own
-         * with nothing else to tell them apart.
+         * auto-reply". Sent creates the three compliance auto-replies at onboarding and they go
+         * through review like any other template, so their events arrive mixed in with the
+         * customer's own with nothing else to tell them apart.
          *
          * Named for the reader rather than after Template.OptAction, which it is mapped from. The
          * MCP tool result deliberately keeps OptAction, OptKeywords and IsOpt: it mirrors the
@@ -418,7 +440,9 @@ private constructor(
          */
         fun language(language: JsonField<String>) = apply { this.language = language }
 
-        /** Why the template reached Status, when a reason was given. Populated on a rejection. */
+        /**
+         * Explanation when available, including rejection reasons and category or quality changes.
+         */
         fun reason(reason: String?) = reason(JsonField.ofNullable(reason))
 
         /** Alias for calling [Builder.reason] with `reason.orElse(null)`. */
@@ -457,6 +481,31 @@ private constructor(
         fun templateName(templateName: JsonField<String>) = apply {
             this.templateName = templateName
         }
+
+        /**
+         * The template version the event is about: the edit a review decided, while an approved
+         * version keeps sending until each channel approves the edit. Omitted when the event is not
+         * about a version.
+         */
+        fun version(version: Int?) = version(JsonField.ofNullable(version))
+
+        /**
+         * Alias for [Builder.version].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun version(version: Int) = version(version as Int?)
+
+        /** Alias for calling [Builder.version] with `version.orElse(null)`. */
+        fun version(version: Optional<Int>) = version(version.getOrNull())
+
+        /**
+         * Sets [Builder.version] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.version] with a well-typed [Int] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun version(version: JsonField<Int>) = apply { this.version = version }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -502,6 +551,7 @@ private constructor(
                 reason,
                 templateId,
                 templateName,
+                version,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -531,6 +581,7 @@ private constructor(
         reason()
         templateId()
         templateName()
+        version()
         validated = true
     }
 
@@ -558,7 +609,8 @@ private constructor(
             (if (language.asKnown().isPresent) 1 else 0) +
             (if (reason.asKnown().isPresent) 1 else 0) +
             (if (templateId.asKnown().isPresent) 1 else 0) +
-            (if (templateName.asKnown().isPresent) 1 else 0)
+            (if (templateName.asKnown().isPresent) 1 else 0) +
+            (if (version.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -576,6 +628,7 @@ private constructor(
             reason == other.reason &&
             templateId == other.templateId &&
             templateName == other.templateName &&
+            version == other.version &&
             additionalProperties == other.additionalProperties
     }
 
@@ -591,6 +644,7 @@ private constructor(
             reason,
             templateId,
             templateName,
+            version,
             additionalProperties,
         )
     }
@@ -598,5 +652,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "TemplateEventPayload{status=$status, whatsappTemplateId=$whatsappTemplateId, accountId=$accountId, autoReplyAction=$autoReplyAction, category=$category, channel=$channel, language=$language, reason=$reason, templateId=$templateId, templateName=$templateName, additionalProperties=$additionalProperties}"
+        "TemplateEventPayload{status=$status, whatsappTemplateId=$whatsappTemplateId, accountId=$accountId, autoReplyAction=$autoReplyAction, category=$category, channel=$channel, language=$language, reason=$reason, templateId=$templateId, templateName=$templateName, version=$version, additionalProperties=$additionalProperties}"
 }

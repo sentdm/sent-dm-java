@@ -219,7 +219,7 @@ internal class TemplateCreateParamsTest {
                     .definitionVersion("1.0")
                     .footer(
                         TemplateFooter.builder()
-                            .template("template")
+                            .template("P")
                             .type("type")
                             .addVariable(
                                 TemplateVariable.builder()
@@ -495,7 +495,7 @@ internal class TemplateCreateParamsTest {
                         .definitionVersion("1.0")
                         .footer(
                             TemplateFooter.builder()
-                                .template("template")
+                                .template("P")
                                 .type("type")
                                 .addVariable(
                                     TemplateVariable.builder()
@@ -790,7 +790,7 @@ internal class TemplateCreateParamsTest {
                         .definitionVersion("1.0")
                         .footer(
                             TemplateFooter.builder()
-                                .template("template")
+                                .template("P")
                                 .type("type")
                                 .addVariable(
                                     TemplateVariable.builder()
@@ -1062,7 +1062,7 @@ internal class TemplateCreateParamsTest {
                     .definitionVersion("1.0")
                     .footer(
                         TemplateFooter.builder()
-                            .template("template")
+                            .template("P")
                             .type("type")
                             .addVariable(
                                 TemplateVariable.builder()
