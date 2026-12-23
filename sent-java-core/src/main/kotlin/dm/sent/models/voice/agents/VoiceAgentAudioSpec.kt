@@ -16,23 +16,23 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-class VoiceAgentAudioSpec
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class VoiceAgentAudioSpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val sampleRate: JsonField<Int>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("sample_rate") @ExcludeMissing sampleRate: JsonField<Int> = JsonMissing.of()
-    ) : this(sampleRate, mutableMapOf())
+    ) : this(
+      sampleRate, mutableMapOf()
+    )
 
     /**
      * Samples per second of the audio exchanged: 8000, 16000 or 24000. Default 16000.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun sampleRate(): Optional<Int> = sampleRate.getOptional("sample_rate")
 
@@ -41,24 +41,26 @@ private constructor(
      *
      * Unlike [sampleRate], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("sample_rate") @ExcludeMissing fun _sampleRate(): JsonField<Int> = sampleRate
+    @JsonProperty("sample_rate")
+    @ExcludeMissing
+    fun _sampleRate(): JsonField<Int> = sampleRate
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [VoiceAgentAudioSpec]. */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [VoiceAgentAudioSpec]. */
@@ -68,10 +70,11 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(voiceAgentAudioSpec: VoiceAgentAudioSpec) = apply {
-            sampleRate = voiceAgentAudioSpec.sampleRate
-            additionalProperties = voiceAgentAudioSpec.additionalProperties.toMutableMap()
-        }
+        internal fun from(voiceAgentAudioSpec: VoiceAgentAudioSpec) =
+            apply {
+                sampleRate = voiceAgentAudioSpec.sampleRate
+                additionalProperties = voiceAgentAudioSpec.additionalProperties.toMutableMap()
+            }
 
         /** Samples per second of the audio exchanged: 8000, 16000 or 24000. Default 16000. */
         fun sampleRate(sampleRate: Int?) = sampleRate(JsonField.ofNullable(sampleRate))
@@ -89,29 +92,39 @@ private constructor(
         /**
          * Sets [Builder.sampleRate] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sampleRate] with a well-typed [Int] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.sampleRate] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun sampleRate(sampleRate: JsonField<Int>) = apply { this.sampleRate = sampleRate }
+        fun sampleRate(sampleRate: JsonField<Int>) =
+            apply {
+                this.sampleRate = sampleRate
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [VoiceAgentAudioSpec].
@@ -119,7 +132,9 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): VoiceAgentAudioSpec =
-            VoiceAgentAudioSpec(sampleRate, additionalProperties.toMutableMap())
+            VoiceAgentAudioSpec(
+              sampleRate, additionalProperties.toMutableMap()
+            )
     }
 
     private var validated: Boolean = false
@@ -129,17 +144,18 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): VoiceAgentAudioSpec = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): VoiceAgentAudioSpec =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        sampleRate()
-        validated = true
-    }
+            sampleRate()
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -154,22 +170,20 @@ private constructor(
      *
      * Used for best match union deserialization.
      */
-    @JvmSynthetic internal fun validity(): Int = (if (sampleRate.asKnown().isPresent) 1 else 0)
+    @JvmSynthetic
+    internal fun validity(): Int = (if (sampleRate.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is VoiceAgentAudioSpec &&
-            sampleRate == other.sampleRate &&
-            additionalProperties == other.additionalProperties
+      return other is VoiceAgentAudioSpec && sampleRate == other.sampleRate && additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(sampleRate, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "VoiceAgentAudioSpec{sampleRate=$sampleRate, additionalProperties=$additionalProperties}"
+    override fun toString() = "VoiceAgentAudioSpec{sampleRate=$sampleRate, additionalProperties=$additionalProperties}"
 }

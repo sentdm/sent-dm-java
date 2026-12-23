@@ -16,9 +16,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-class BrandContact
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class BrandContact @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val businessName: JsonField<String>,
     private val email: JsonField<String>,
     private val name: JsonField<String>,
@@ -26,67 +24,66 @@ private constructor(
     private val phoneCountryCode: JsonField<String>,
     private val role: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("business_name")
-        @ExcludeMissing
-        businessName: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("business_name") @ExcludeMissing businessName: JsonField<String> = JsonMissing.of(),
         @JsonProperty("email") @ExcludeMissing email: JsonField<String> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
         @JsonProperty("phone") @ExcludeMissing phone: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("phone_country_code")
-        @ExcludeMissing
-        phoneCountryCode: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("role") @ExcludeMissing role: JsonField<String> = JsonMissing.of(),
-    ) : this(businessName, email, name, phone, phoneCountryCode, role, mutableMapOf())
+        @JsonProperty("phone_country_code") @ExcludeMissing phoneCountryCode: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("role") @ExcludeMissing role: JsonField<String> = JsonMissing.of()
+    ) : this(
+      businessName,
+      email,
+      name,
+      phone,
+      phoneCountryCode,
+      role,
+      mutableMapOf(),
+    )
 
     /**
      * Business/brand name
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun businessName(): Optional<String> = businessName.getOptional("business_name")
 
     /**
      * Contact email address
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun email(): Optional<String> = email.getOptional("email")
 
     /**
      * Primary contact name
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun name(): Optional<String> = name.getOptional("name")
 
     /**
-     * Contact phone number in E.164 format
+     * Contact phone as submitted. No specific format is enforced.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun phone(): Optional<String> = phone.getOptional("phone")
 
     /**
      * Contact phone country code (e.g., "1" for US)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun phoneCountryCode(): Optional<String> = phoneCountryCode.getOptional("phone_country_code")
 
     /**
      * Contact's role in the business
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun role(): Optional<String> = role.getOptional("role")
 
@@ -104,27 +101,32 @@ private constructor(
      *
      * Unlike [email], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("email") @ExcludeMissing fun _email(): JsonField<String> = email
+    @JsonProperty("email")
+    @ExcludeMissing
+    fun _email(): JsonField<String> = email
 
     /**
      * Returns the raw JSON value of [name].
      *
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+    @JsonProperty("name")
+    @ExcludeMissing
+    fun _name(): JsonField<String> = name
 
     /**
      * Returns the raw JSON value of [phone].
      *
      * Unlike [phone], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("phone") @ExcludeMissing fun _phone(): JsonField<String> = phone
+    @JsonProperty("phone")
+    @ExcludeMissing
+    fun _phone(): JsonField<String> = phone
 
     /**
      * Returns the raw JSON value of [phoneCountryCode].
      *
-     * Unlike [phoneCountryCode], this method doesn't throw if the JSON field has an unexpected
-     * type.
+     * Unlike [phoneCountryCode], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("phone_country_code")
     @ExcludeMissing
@@ -135,24 +137,26 @@ private constructor(
      *
      * Unlike [role], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("role") @ExcludeMissing fun _role(): JsonField<String> = role
+    @JsonProperty("role")
+    @ExcludeMissing
+    fun _role(): JsonField<String> = role
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [BrandContact]. */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [BrandContact]. */
@@ -167,15 +171,16 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(brandContact: BrandContact) = apply {
-            businessName = brandContact.businessName
-            email = brandContact.email
-            name = brandContact.name
-            phone = brandContact.phone
-            phoneCountryCode = brandContact.phoneCountryCode
-            role = brandContact.role
-            additionalProperties = brandContact.additionalProperties.toMutableMap()
-        }
+        internal fun from(brandContact: BrandContact) =
+            apply {
+                businessName = brandContact.businessName
+                email = brandContact.email
+                name = brandContact.name
+                phone = brandContact.phone
+                phoneCountryCode = brandContact.phoneCountryCode
+                role = brandContact.role
+                additionalProperties = brandContact.additionalProperties.toMutableMap()
+            }
 
         /** Business/brand name */
         fun businessName(businessName: String?) = businessName(JsonField.ofNullable(businessName))
@@ -186,13 +191,13 @@ private constructor(
         /**
          * Sets [Builder.businessName] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.businessName] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.businessName] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun businessName(businessName: JsonField<String>) = apply {
-            this.businessName = businessName
-        }
+        fun businessName(businessName: JsonField<String>) =
+            apply {
+                this.businessName = businessName
+            }
 
         /** Contact email address */
         fun email(email: String?) = email(JsonField.ofNullable(email))
@@ -203,10 +208,13 @@ private constructor(
         /**
          * Sets [Builder.email] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.email] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.email] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun email(email: JsonField<String>) = apply { this.email = email }
+        fun email(email: JsonField<String>) =
+            apply {
+                this.email = email
+            }
 
         /** Primary contact name */
         fun name(name: String) = name(JsonField.of(name))
@@ -214,12 +222,15 @@ private constructor(
         /**
          * Sets [Builder.name] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.name] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.name] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun name(name: JsonField<String>) = apply { this.name = name }
+        fun name(name: JsonField<String>) =
+            apply {
+                this.name = name
+            }
 
-        /** Contact phone number in E.164 format */
+        /** Contact phone as submitted. No specific format is enforced. */
         fun phone(phone: String?) = phone(JsonField.ofNullable(phone))
 
         /** Alias for calling [Builder.phone] with `phone.orElse(null)`. */
@@ -228,29 +239,30 @@ private constructor(
         /**
          * Sets [Builder.phone] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.phone] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.phone] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun phone(phone: JsonField<String>) = apply { this.phone = phone }
+        fun phone(phone: JsonField<String>) =
+            apply {
+                this.phone = phone
+            }
 
         /** Contact phone country code (e.g., "1" for US) */
-        fun phoneCountryCode(phoneCountryCode: String?) =
-            phoneCountryCode(JsonField.ofNullable(phoneCountryCode))
+        fun phoneCountryCode(phoneCountryCode: String?) = phoneCountryCode(JsonField.ofNullable(phoneCountryCode))
 
         /** Alias for calling [Builder.phoneCountryCode] with `phoneCountryCode.orElse(null)`. */
-        fun phoneCountryCode(phoneCountryCode: Optional<String>) =
-            phoneCountryCode(phoneCountryCode.getOrNull())
+        fun phoneCountryCode(phoneCountryCode: Optional<String>) = phoneCountryCode(phoneCountryCode.getOrNull())
 
         /**
          * Sets [Builder.phoneCountryCode] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.phoneCountryCode] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.phoneCountryCode] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun phoneCountryCode(phoneCountryCode: JsonField<String>) = apply {
-            this.phoneCountryCode = phoneCountryCode
-        }
+        fun phoneCountryCode(phoneCountryCode: JsonField<String>) =
+            apply {
+                this.phoneCountryCode = phoneCountryCode
+            }
 
         /** Contact's role in the business */
         fun role(role: String?) = role(JsonField.ofNullable(role))
@@ -261,29 +273,39 @@ private constructor(
         /**
          * Sets [Builder.role] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.role] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.role] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun role(role: JsonField<String>) = apply { this.role = role }
+        fun role(role: JsonField<String>) =
+            apply {
+                this.role = role
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [BrandContact].
@@ -292,13 +314,13 @@ private constructor(
          */
         fun build(): BrandContact =
             BrandContact(
-                businessName,
-                email,
-                name,
-                phone,
-                phoneCountryCode,
-                role,
-                additionalProperties.toMutableMap(),
+              businessName,
+              email,
+              name,
+              phone,
+              phoneCountryCode,
+              role,
+              additionalProperties.toMutableMap(),
             )
     }
 
@@ -309,22 +331,23 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): BrandContact = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): BrandContact =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        businessName()
-        email()
-        name()
-        phone()
-        phoneCountryCode()
-        role()
-        validated = true
-    }
+            businessName()
+            email()
+            name()
+            phone()
+            phoneCountryCode()
+            role()
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -340,35 +363,19 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int =
-        (if (businessName.asKnown().isPresent) 1 else 0) +
-            (if (email.asKnown().isPresent) 1 else 0) +
-            (if (name.asKnown().isPresent) 1 else 0) +
-            (if (phone.asKnown().isPresent) 1 else 0) +
-            (if (phoneCountryCode.asKnown().isPresent) 1 else 0) +
-            (if (role.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (if (businessName.asKnown().isPresent) 1 else 0) + (if (email.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (phone.asKnown().isPresent) 1 else 0) + (if (phoneCountryCode.asKnown().isPresent) 1 else 0) + (if (role.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is BrandContact &&
-            businessName == other.businessName &&
-            email == other.email &&
-            name == other.name &&
-            phone == other.phone &&
-            phoneCountryCode == other.phoneCountryCode &&
-            role == other.role &&
-            additionalProperties == other.additionalProperties
+      return other is BrandContact && businessName == other.businessName && email == other.email && name == other.name && phone == other.phone && phoneCountryCode == other.phoneCountryCode && role == other.role && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy {
-        Objects.hash(businessName, email, name, phone, phoneCountryCode, role, additionalProperties)
-    }
+    private val hashCode: Int by lazy { Objects.hash(businessName, email, name, phone, phoneCountryCode, role, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "BrandContact{businessName=$businessName, email=$email, name=$name, phone=$phone, phoneCountryCode=$phoneCountryCode, role=$role, additionalProperties=$additionalProperties}"
+    override fun toString() = "BrandContact{businessName=$businessName, email=$email, name=$name, phone=$phone, phoneCountryCode=$phoneCountryCode, role=$role, additionalProperties=$additionalProperties}"
 }

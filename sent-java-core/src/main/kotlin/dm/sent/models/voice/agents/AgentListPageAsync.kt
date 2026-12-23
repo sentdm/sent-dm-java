@@ -5,6 +5,9 @@ package dm.sent.models.voice.agents
 import dm.sent.core.AutoPagerAsync
 import dm.sent.core.PageAsync
 import dm.sent.core.checkRequired
+import dm.sent.models.voice.agents.AgentListParams
+import dm.sent.models.voice.agents.ApiResponseOfVoiceAgentsList
+import dm.sent.models.voice.agents.VoiceAgent
 import dm.sent.services.async.voice.AgentServiceAsync
 import java.util.Objects
 import java.util.Optional
@@ -14,12 +17,12 @@ import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrNull
 
 /** @see AgentServiceAsync.list */
-class AgentListPageAsync
-private constructor(
+class AgentListPageAsync private constructor(
     private val service: AgentServiceAsync,
     private val streamHandlerExecutor: Executor,
     private val params: AgentListParams,
     private val response: ApiResponseOfVoiceAgentsList,
+
 ) : PageAsync<VoiceAgent> {
 
     /**
@@ -27,20 +30,25 @@ private constructor(
      *
      * @see ApiResponseOfVoiceAgentsList.data
      */
-    fun data(): Optional<VoiceAgentsList> = response._data().getOptional("data")
+    fun data(): Optional<ApiResponseOfVoiceAgentsList.Data> = response._data().getOptional("data")
 
     override fun items(): List<VoiceAgent> = response.agents().getOrNull() ?: emptyList()
 
     override fun hasNextPage(): Boolean = items().isNotEmpty()
 
     fun nextPageParams(): AgentListParams {
-        val pageNumber = params.page().getOrDefault(1)
-        return params.toBuilder().page(pageNumber + 1).build()
+      val pageNumber = params.page().getOrDefault(1)
+      return params.toBuilder()
+          .page(pageNumber + 1)
+          .build()
     }
 
     override fun nextPage(): CompletableFuture<AgentListPageAsync> = service.list(nextPageParams())
 
-    fun autoPager(): AutoPagerAsync<VoiceAgent> = AutoPagerAsync.from(this, streamHandlerExecutor)
+    fun autoPager(): AutoPagerAsync<VoiceAgent> =
+        AutoPagerAsync.from(
+          this, streamHandlerExecutor
+        )
 
     /** The parameters that were used to request this page. */
     fun params(): AgentListParams = params
@@ -56,6 +64,7 @@ private constructor(
          * Returns a mutable builder for constructing an instance of [AgentListPageAsync].
          *
          * The following fields are required:
+         *
          * ```java
          * .service()
          * .streamHandlerExecutor()
@@ -63,7 +72,8 @@ private constructor(
          * .response()
          * ```
          */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [AgentListPageAsync]. */
@@ -75,24 +85,35 @@ private constructor(
         private var response: ApiResponseOfVoiceAgentsList? = null
 
         @JvmSynthetic
-        internal fun from(agentListPageAsync: AgentListPageAsync) = apply {
-            service = agentListPageAsync.service
-            streamHandlerExecutor = agentListPageAsync.streamHandlerExecutor
-            params = agentListPageAsync.params
-            response = agentListPageAsync.response
-        }
+        internal fun from(agentListPageAsync: AgentListPageAsync) =
+            apply {
+                service = agentListPageAsync.service
+                streamHandlerExecutor = agentListPageAsync.streamHandlerExecutor
+                params = agentListPageAsync.params
+                response = agentListPageAsync.response
+            }
 
-        fun service(service: AgentServiceAsync) = apply { this.service = service }
+        fun service(service: AgentServiceAsync) =
+            apply {
+                this.service = service
+            }
 
-        fun streamHandlerExecutor(streamHandlerExecutor: Executor) = apply {
-            this.streamHandlerExecutor = streamHandlerExecutor
-        }
+        fun streamHandlerExecutor(streamHandlerExecutor: Executor) =
+            apply {
+                this.streamHandlerExecutor = streamHandlerExecutor
+            }
 
         /** The parameters that were used to request this page. */
-        fun params(params: AgentListParams) = apply { this.params = params }
+        fun params(params: AgentListParams) =
+            apply {
+                this.params = params
+            }
 
         /** The response that this page was parsed from. */
-        fun response(response: ApiResponseOfVoiceAgentsList) = apply { this.response = response }
+        fun response(response: ApiResponseOfVoiceAgentsList) =
+            apply {
+                this.response = response
+            }
 
         /**
          * Returns an immutable instance of [AgentListPageAsync].
@@ -100,6 +121,7 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
+         *
          * ```java
          * .service()
          * .streamHandlerExecutor()
@@ -111,27 +133,30 @@ private constructor(
          */
         fun build(): AgentListPageAsync =
             AgentListPageAsync(
-                checkRequired("service", service),
-                checkRequired("streamHandlerExecutor", streamHandlerExecutor),
-                checkRequired("params", params),
-                checkRequired("response", response),
+              checkRequired(
+                "service", service
+              ),
+              checkRequired(
+                "streamHandlerExecutor", streamHandlerExecutor
+              ),
+              checkRequired(
+                "params", params
+              ),
+              checkRequired(
+                "response", response
+              ),
             )
     }
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is AgentListPageAsync &&
-            service == other.service &&
-            streamHandlerExecutor == other.streamHandlerExecutor &&
-            params == other.params &&
-            response == other.response
+      return other is AgentListPageAsync && service == other.service && streamHandlerExecutor == other.streamHandlerExecutor && params == other.params && response == other.response
     }
 
     override fun hashCode(): Int = Objects.hash(service, streamHandlerExecutor, params, response)
 
-    override fun toString() =
-        "AgentListPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, response=$response}"
+    override fun toString() = "AgentListPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, response=$response}"
 }

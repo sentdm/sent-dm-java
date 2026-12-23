@@ -3,143 +3,215 @@
 package dm.sent.models.senderprofiles
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import dm.sent.core.JsonValue
 import dm.sent.core.jsonMapper
+import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.channels.rcs.RcsAddress
-import kotlin.jvm.optionals.getOrNull
+import dm.sent.models.senderprofiles.SenderProfileRcs
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 
 internal class SenderProfileRcsTest {
 
     @Test
-    fun create() {
-        val senderProfileRcs =
-            SenderProfileRcs.builder()
-                .description("description")
-                .agentUseCase("agent_use_case")
-                .bannerUrl("banner_url")
-                .billingCategory("billing_category")
-                .brandColor("brand_color")
-                .brandEmail("brand_email")
-                .brandName("brand_name")
-                .brandPhoneNumber("brand_phone_number")
-                .briefCompanyDescription("brief_company_description")
-                .companyEin("company_ein")
-                .contactNameAndTitle("contact_name_and_title")
-                .customerSupportEmail("customer_support_email")
-                .customerSupportPhoneNumber("customer_support_phone_number")
-                .displayName("display_name")
-                .entityType("entity_type")
-                .helpMessage("help_message")
-                .hostingRegion("hosting_region")
-                .logoUrl("logo_url")
-                .officialAddress(
-                    RcsAddress.builder()
-                        .city("city")
-                        .country("country")
-                        .postalCode("postal_code")
-                        .state("state")
-                        .street("street")
-                        .build()
-                )
-                .optInProcessDescription("opt_in_process_description")
-                .optInScreenshotUrl("opt_in_screenshot_url")
-                .privacyPolicyUrl("privacy_policy_url")
-                .addSampleMessage("string")
-                .startMessage("start_message")
-                .stopMessage("stop_message")
-                .termsAndConditionsUrl("terms_and_conditions_url")
-                .websiteUrl("website_url")
-                .build()
+    fun ofUnionMember0() {
+      val unionMember0 = SenderProfileRcs.UnionMember0.builder()
+          .agentUseCase(SenderProfileRcs.UnionMember0.AgentUseCase.VERIFICATION)
+          .bannerUrl("https://")
+          .billingCategory(SenderProfileRcs.UnionMember0.BillingCategory.CONVERSATIONAL)
+          .brandColor("#e1cb97")
+          .brandEmail("P")
+          .brandName("P")
+          .brandPhoneNumber("P")
+          .briefCompanyDescription("P")
+          .companyEin("P")
+          .contactNameAndTitle("P")
+          .customerSupportEmail("P")
+          .customerSupportPhoneNumber("P")
+          .description("P")
+          .displayName("P")
+          .entityType("P")
+          .helpMessage("P")
+          .hostingRegion(SenderProfileRcs.UnionMember0.HostingRegion.US)
+          .logoUrl("https://")
+          .officialAddress(RcsAddress.builder()
+              .city("city")
+              .country("country")
+              .postalCode("postal_code")
+              .state("state")
+              .street("street")
+              .build())
+          .optInProcessDescription("P")
+          .optInScreenshotUrl("opt_in_screenshot_url")
+          .privacyPolicyUrl("https://")
+          .addSampleMessage("string")
+          .startMessage("P")
+          .stopMessage("P")
+          .termsAndConditionsUrl("https://")
+          .websiteUrl("https://")
+          .build()
 
-        assertThat(senderProfileRcs.description()).isEqualTo("description")
-        assertThat(senderProfileRcs.agentUseCase()).contains("agent_use_case")
-        assertThat(senderProfileRcs.bannerUrl()).contains("banner_url")
-        assertThat(senderProfileRcs.billingCategory()).contains("billing_category")
-        assertThat(senderProfileRcs.brandColor()).contains("brand_color")
-        assertThat(senderProfileRcs.brandEmail()).contains("brand_email")
-        assertThat(senderProfileRcs.brandName()).contains("brand_name")
-        assertThat(senderProfileRcs.brandPhoneNumber()).contains("brand_phone_number")
-        assertThat(senderProfileRcs.briefCompanyDescription()).contains("brief_company_description")
-        assertThat(senderProfileRcs.companyEin()).contains("company_ein")
-        assertThat(senderProfileRcs.contactNameAndTitle()).contains("contact_name_and_title")
-        assertThat(senderProfileRcs.customerSupportEmail()).contains("customer_support_email")
-        assertThat(senderProfileRcs.customerSupportPhoneNumber())
-            .contains("customer_support_phone_number")
-        assertThat(senderProfileRcs.displayName()).contains("display_name")
-        assertThat(senderProfileRcs.entityType()).contains("entity_type")
-        assertThat(senderProfileRcs.helpMessage()).contains("help_message")
-        assertThat(senderProfileRcs.hostingRegion()).contains("hosting_region")
-        assertThat(senderProfileRcs.logoUrl()).contains("logo_url")
-        assertThat(senderProfileRcs.officialAddress())
-            .contains(
-                RcsAddress.builder()
-                    .city("city")
-                    .country("country")
-                    .postalCode("postal_code")
-                    .state("state")
-                    .street("street")
-                    .build()
-            )
-        assertThat(senderProfileRcs.optInProcessDescription())
-            .contains("opt_in_process_description")
-        assertThat(senderProfileRcs.optInScreenshotUrl()).contains("opt_in_screenshot_url")
-        assertThat(senderProfileRcs.privacyPolicyUrl()).contains("privacy_policy_url")
-        assertThat(senderProfileRcs.sampleMessages().getOrNull()).containsExactly("string")
-        assertThat(senderProfileRcs.startMessage()).contains("start_message")
-        assertThat(senderProfileRcs.stopMessage()).contains("stop_message")
-        assertThat(senderProfileRcs.termsAndConditionsUrl()).contains("terms_and_conditions_url")
-        assertThat(senderProfileRcs.websiteUrl()).contains("website_url")
+      val senderProfileRcs = SenderProfileRcs.ofUnionMember0(unionMember0)
+
+      assertThat(senderProfileRcs.unionMember0()).contains(unionMember0)
+      assertThat(senderProfileRcs.unionMember1()).isEmpty
     }
 
     @Test
-    fun roundtrip() {
-        val jsonMapper = jsonMapper()
-        val senderProfileRcs =
-            SenderProfileRcs.builder()
-                .description("description")
-                .agentUseCase("agent_use_case")
-                .bannerUrl("banner_url")
-                .billingCategory("billing_category")
-                .brandColor("brand_color")
-                .brandEmail("brand_email")
-                .brandName("brand_name")
-                .brandPhoneNumber("brand_phone_number")
-                .briefCompanyDescription("brief_company_description")
-                .companyEin("company_ein")
-                .contactNameAndTitle("contact_name_and_title")
-                .customerSupportEmail("customer_support_email")
-                .customerSupportPhoneNumber("customer_support_phone_number")
-                .displayName("display_name")
-                .entityType("entity_type")
-                .helpMessage("help_message")
-                .hostingRegion("hosting_region")
-                .logoUrl("logo_url")
-                .officialAddress(
-                    RcsAddress.builder()
-                        .city("city")
-                        .country("country")
-                        .postalCode("postal_code")
-                        .state("state")
-                        .street("street")
-                        .build()
-                )
-                .optInProcessDescription("opt_in_process_description")
-                .optInScreenshotUrl("opt_in_screenshot_url")
-                .privacyPolicyUrl("privacy_policy_url")
-                .addSampleMessage("string")
-                .startMessage("start_message")
-                .stopMessage("stop_message")
-                .termsAndConditionsUrl("terms_and_conditions_url")
-                .websiteUrl("website_url")
-                .build()
+    fun ofUnionMember0Roundtrip() {
+      val jsonMapper = jsonMapper()
+      val senderProfileRcs = SenderProfileRcs.ofUnionMember0(SenderProfileRcs.UnionMember0.builder()
+          .agentUseCase(SenderProfileRcs.UnionMember0.AgentUseCase.VERIFICATION)
+          .bannerUrl("https://")
+          .billingCategory(SenderProfileRcs.UnionMember0.BillingCategory.CONVERSATIONAL)
+          .brandColor("#e1cb97")
+          .brandEmail("P")
+          .brandName("P")
+          .brandPhoneNumber("P")
+          .briefCompanyDescription("P")
+          .companyEin("P")
+          .contactNameAndTitle("P")
+          .customerSupportEmail("P")
+          .customerSupportPhoneNumber("P")
+          .description("P")
+          .displayName("P")
+          .entityType("P")
+          .helpMessage("P")
+          .hostingRegion(SenderProfileRcs.UnionMember0.HostingRegion.US)
+          .logoUrl("https://")
+          .officialAddress(RcsAddress.builder()
+              .city("city")
+              .country("country")
+              .postalCode("postal_code")
+              .state("state")
+              .street("street")
+              .build())
+          .optInProcessDescription("P")
+          .optInScreenshotUrl("opt_in_screenshot_url")
+          .privacyPolicyUrl("https://")
+          .addSampleMessage("string")
+          .startMessage("P")
+          .stopMessage("P")
+          .termsAndConditionsUrl("https://")
+          .websiteUrl("https://")
+          .build())
 
-        val roundtrippedSenderProfileRcs =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(senderProfileRcs),
-                jacksonTypeRef<SenderProfileRcs>(),
-            )
+      val roundtrippedSenderProfileRcs = jsonMapper.readValue(jsonMapper.writeValueAsString(senderProfileRcs), jacksonTypeRef<SenderProfileRcs>())
 
-        assertThat(roundtrippedSenderProfileRcs).isEqualTo(senderProfileRcs)
+      assertThat(roundtrippedSenderProfileRcs).isEqualTo(senderProfileRcs)
+    }
+
+    @Test
+    fun ofUnionMember1() {
+      val unionMember1 = SenderProfileRcs.UnionMember1.builder()
+          .agentUseCase(SenderProfileRcs.UnionMember1.AgentUseCase.VERIFICATION)
+          .bannerUrl("https://")
+          .brandColor("#e1cb97")
+          .brandEmail("P")
+          .brandName("P")
+          .brandPhoneNumber("P")
+          .briefCompanyDescription("P")
+          .companyEin("P")
+          .contactNameAndTitle("P")
+          .customerSupportEmail("P")
+          .customerSupportPhoneNumber("P")
+          .description("P")
+          .displayName("P")
+          .entityType("P")
+          .helpMessage("P")
+          .logoUrl("https://")
+          .officialAddress(RcsAddress.builder()
+              .city("city")
+              .country("country")
+              .postalCode("postal_code")
+              .state("state")
+              .street("street")
+              .build())
+          .optInProcessDescription("P")
+          .privacyPolicyUrl("https://")
+          .addSampleMessage("string")
+          .startMessage("P")
+          .stopMessage("P")
+          .termsAndConditionsUrl("https://")
+          .websiteUrl("https://")
+          .billingCategory(SenderProfileRcs.UnionMember1.BillingCategory.CONVERSATIONAL)
+          .hostingRegion(SenderProfileRcs.UnionMember1.HostingRegion.US)
+          .optInScreenshotUrl("opt_in_screenshot_url")
+          .build()
+
+      val senderProfileRcs = SenderProfileRcs.ofUnionMember1(unionMember1)
+
+      assertThat(senderProfileRcs.unionMember0()).isEmpty
+      assertThat(senderProfileRcs.unionMember1()).contains(unionMember1)
+    }
+
+    @Test
+    fun ofUnionMember1Roundtrip() {
+      val jsonMapper = jsonMapper()
+      val senderProfileRcs = SenderProfileRcs.ofUnionMember1(SenderProfileRcs.UnionMember1.builder()
+          .agentUseCase(SenderProfileRcs.UnionMember1.AgentUseCase.VERIFICATION)
+          .bannerUrl("https://")
+          .brandColor("#e1cb97")
+          .brandEmail("P")
+          .brandName("P")
+          .brandPhoneNumber("P")
+          .briefCompanyDescription("P")
+          .companyEin("P")
+          .contactNameAndTitle("P")
+          .customerSupportEmail("P")
+          .customerSupportPhoneNumber("P")
+          .description("P")
+          .displayName("P")
+          .entityType("P")
+          .helpMessage("P")
+          .logoUrl("https://")
+          .officialAddress(RcsAddress.builder()
+              .city("city")
+              .country("country")
+              .postalCode("postal_code")
+              .state("state")
+              .street("street")
+              .build())
+          .optInProcessDescription("P")
+          .privacyPolicyUrl("https://")
+          .addSampleMessage("string")
+          .startMessage("P")
+          .stopMessage("P")
+          .termsAndConditionsUrl("https://")
+          .websiteUrl("https://")
+          .billingCategory(SenderProfileRcs.UnionMember1.BillingCategory.CONVERSATIONAL)
+          .hostingRegion(SenderProfileRcs.UnionMember1.HostingRegion.US)
+          .optInScreenshotUrl("opt_in_screenshot_url")
+          .build())
+
+      val roundtrippedSenderProfileRcs = jsonMapper.readValue(jsonMapper.writeValueAsString(senderProfileRcs), jacksonTypeRef<SenderProfileRcs>())
+
+      assertThat(roundtrippedSenderProfileRcs).isEqualTo(senderProfileRcs)
+    }
+
+    enum class IncompatibleJsonShapeTestCase(
+        val value: JsonValue
+    ) {
+        BOOLEAN(JsonValue.from(false)),
+        STRING(JsonValue.from("invalid")),
+        INTEGER(JsonValue.from(-1)),
+        FLOAT(JsonValue.from(3.14)),
+        ARRAY(JsonValue.from(listOf(
+          "invalid", "array"
+        ))),
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    fun incompatibleJsonShapeDeserializesToUnknown(testCase: IncompatibleJsonShapeTestCase) {
+      val senderProfileRcs = jsonMapper().convertValue(testCase.value, jacksonTypeRef<SenderProfileRcs>())
+
+      val e = assertThrows<SentInvalidDataException> {
+        senderProfileRcs.validate()
+      }
+      assertThat(e).hasMessageStartingWith("Unknown ")
     }
 }

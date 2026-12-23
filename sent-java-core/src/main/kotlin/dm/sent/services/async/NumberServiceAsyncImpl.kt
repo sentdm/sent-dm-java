@@ -17,6 +17,8 @@ import dm.sent.core.http.parseable
 import dm.sent.core.prepareAsync
 import dm.sent.models.numbers.ApiResponseOfNumberLookupResult
 import dm.sent.models.numbers.NumberLookupParams
+import dm.sent.services.async.NumberServiceAsync
+import dm.sent.services.async.NumberServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
@@ -24,73 +26,59 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * What a phone number actually is, before you send to it.
  *
- * A lookup returns the number's country, line type and carrier, which is what decides whether it is
- * reachable on a channel and what it costs. Worth doing on import rather than on send: a landline
- * in a contact list is a message that can never be delivered.
+ * A lookup returns the number's country, line type and carrier, which is what decides whether it is reachable on a channel and what it costs. Worth doing on import rather than on send: a landline in a contact list is a message that can never be delivered.
  */
-class NumberServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
-    NumberServiceAsync {
+class NumberServiceAsyncImpl internal constructor(
+    private val clientOptions: ClientOptions,
 
-    private val withRawResponse: NumberServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+) : NumberServiceAsync {
+
+    private val withRawResponse: NumberServiceAsync.WithRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): NumberServiceAsync.WithRawResponse = withRawResponse
 
-    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): NumberServiceAsync =
-        NumberServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): NumberServiceAsync = NumberServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
-    override fun lookup(
-        params: NumberLookupParams,
-        requestOptions: RequestOptions,
-    ): CompletableFuture<ApiResponseOfNumberLookupResult> =
+    override fun lookup(params: NumberLookupParams, requestOptions: RequestOptions): CompletableFuture<ApiResponseOfNumberLookupResult> =
         // get /v3/numbers/lookup/{phoneNumber}
         withRawResponse().lookup(params, requestOptions).thenApply { it.parse() }
 
-    class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
-        NumberServiceAsync.WithRawResponse {
+    class WithRawResponseImpl internal constructor(
+        private val clientOptions: ClientOptions,
 
-        private val errorHandler: Handler<HttpResponse> =
-            errorHandler(errorBodyHandler(clientOptions.jsonMapper))
+    ) : NumberServiceAsync.WithRawResponse {
 
-        override fun withOptions(
-            modifier: Consumer<ClientOptions.Builder>
-        ): NumberServiceAsync.WithRawResponse =
-            NumberServiceAsyncImpl.WithRawResponseImpl(
-                clientOptions.toBuilder().apply(modifier::accept).build()
+        private val errorHandler: Handler<HttpResponse> = errorHandler(errorBodyHandler(clientOptions.jsonMapper))
+
+        override fun withOptions(modifier: Consumer<ClientOptions.Builder>): NumberServiceAsync.WithRawResponse = NumberServiceAsyncImpl.WithRawResponseImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+        private val lookupHandler: Handler<ApiResponseOfNumberLookupResult> = jsonHandler<ApiResponseOfNumberLookupResult>(clientOptions.jsonMapper)
+
+        override fun lookup(params: NumberLookupParams, requestOptions: RequestOptions): CompletableFuture<HttpResponseFor<ApiResponseOfNumberLookupResult>> {
+          // We check here instead of in the params builder because this can be specified positionally or in the params class.
+          checkRequired("phoneNumber", params.phoneNumber().getOrNull())
+          val request = HttpRequest.builder()
+            .method(HttpMethod.GET)
+            .baseUrl(clientOptions.baseUrl())
+            .addPathSegments("v3", "numbers", "lookup", params._pathParam(0))
+            .build()
+            .prepareAsync(
+              clientOptions, params
             )
-
-        private val lookupHandler: Handler<ApiResponseOfNumberLookupResult> =
-            jsonHandler<ApiResponseOfNumberLookupResult>(clientOptions.jsonMapper)
-
-        override fun lookup(
-            params: NumberLookupParams,
-            requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<ApiResponseOfNumberLookupResult>> {
-            // We check here instead of in the params builder because this can be specified
-            // positionally or in the params class.
-            checkRequired("phoneNumber", params.phoneNumber().getOrNull())
-            val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.GET)
-                    .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v3", "numbers", "lookup", params._pathParam(0))
-                    .build()
-                    .prepareAsync(clientOptions, params)
-            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return request
-                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
-                .thenApply { response ->
-                    errorHandler.handle(response).parseable {
-                        response
-                            .use { lookupHandler.handle(it) }
-                            .also {
-                                if (requestOptions.responseValidation!!) {
-                                    it.validate()
-                                }
-                            }
-                    }
-                }
+          val requestOptions = requestOptions
+              .applyDefaults(RequestOptions.from(clientOptions))
+          return request.thenComposeAsync { clientOptions.httpClient.executeAsync(
+            it, requestOptions
+          ) }.thenApply { response -> errorHandler.handle(response).parseable {
+              response.use {
+                  lookupHandler.handle(it)
+              }
+              .also {
+                  if (requestOptions.responseValidation!!) {
+                    it.validate()
+                  }
+              }
+          } }
         }
     }
 }

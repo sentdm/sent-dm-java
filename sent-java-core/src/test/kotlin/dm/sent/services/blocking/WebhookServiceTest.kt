@@ -8,9 +8,10 @@ import dm.sent.models.webhooks.MutationRequest
 import dm.sent.models.webhooks.WebhookCreateParams
 import dm.sent.models.webhooks.WebhookDeleteParams
 import dm.sent.models.webhooks.WebhookListEventTypesParams
+import dm.sent.models.webhooks.WebhookListEventsParams
+import dm.sent.models.webhooks.WebhookListParams
 import dm.sent.models.webhooks.WebhookRetrieveParams
 import dm.sent.models.webhooks.WebhookRotateSecretParams
-import dm.sent.models.webhooks.WebhookSenderProfileConfig
 import dm.sent.models.webhooks.WebhookTestParams
 import dm.sent.models.webhooks.WebhookToggleStatusParams
 import dm.sent.models.webhooks.WebhookUpdateParams
@@ -22,219 +23,204 @@ internal class WebhookServiceTest {
     @Disabled("Mock server tests are disabled")
     @Test
     fun create() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val webhookService = client.webhooks()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val webhookService = client.webhooks()
 
-        val apiResponseWebhook =
-            webhookService.create(
-                WebhookCreateParams.builder()
-                    .idempotencyKey("req_abc123_retry1")
-                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .sandbox(false)
-                    .agentId(null)
-                    .displayName("Order Notifications")
-                    .endpointUrl("https://example.com/webhooks/orders")
-                    .eventFilters(
-                        WebhookCreateParams.EventFilters.builder()
-                            .putAdditionalProperty(
-                                "message",
-                                JsonValue.from(listOf("delivered", "failed")),
-                            )
-                            .putAdditionalProperty(
-                                "templates",
-                                JsonValue.from(listOf("approved", "rejected")),
-                            )
-                            .build()
-                    )
-                    .eventTypes(listOf("contact", "message", "templates"))
-                    .isInheritable(false)
-                    .retryCount(3)
-                    .senderProfile(
-                        WebhookSenderProfileConfig.builder()
-                            .eventFilters(
-                                WebhookSenderProfileConfig.EventFilters.builder()
-                                    .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
-                                    .build()
-                            )
-                            .addEventType("string")
-                            .build()
-                    )
-                    .timeoutSeconds(30)
-                    .webhookVersion(null)
-                    .build()
-            )
+      val apiResponseWebhook = webhookService.create(WebhookCreateParams.builder()
+          .idempotencyKey("req_abc123_retry1")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .sandbox(false)
+          .agentId(null)
+          .displayName("Order Notifications")
+          .endpointUrl("https://example.com/webhooks/orders")
+          .eventFilters(WebhookCreateParams.EventFilters.builder()
+              .putAdditionalProperty("message", JsonValue.from(listOf(
+                "delivered", "failed"
+              )))
+              .putAdditionalProperty("templates", JsonValue.from(listOf(
+                "approved", "rejected"
+              )))
+              .build())
+          .eventTypes(listOf(
+            WebhookCreateParams.EventType.CONTACT,
+            WebhookCreateParams.EventType.MESSAGE,
+            WebhookCreateParams.EventType.TEMPLATES,
+          ))
+          .isInheritable(false)
+          .retryCount(3)
+          .senderProfile(null)
+          .timeoutSeconds(30)
+          .webhookVersion(null)
+          .build())
 
-        apiResponseWebhook.validate()
+      apiResponseWebhook.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun retrieve() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val webhookService = client.webhooks()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val webhookService = client.webhooks()
 
-        val apiResponseWebhook =
-            webhookService.retrieve(
-                WebhookRetrieveParams.builder()
-                    .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
-                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .build()
-            )
+      val apiResponseWebhook = webhookService.retrieve(WebhookRetrieveParams.builder()
+          .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build())
 
-        apiResponseWebhook.validate()
+      apiResponseWebhook.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun update() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val webhookService = client.webhooks()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val webhookService = client.webhooks()
 
-        val apiResponseWebhook =
-            webhookService.update(
-                WebhookUpdateParams.builder()
-                    .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
-                    .idempotencyKey("req_abc123_retry1")
-                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .sandbox(false)
-                    .displayName("Updated Order Notifications")
-                    .endpointUrl("https://example.com/webhooks/orders-v2")
-                    .eventFilters(
-                        WebhookUpdateParams.EventFilters.builder()
-                            .putAdditionalProperty(
-                                "message",
-                                JsonValue.from(listOf("delivered", "failed")),
-                            )
-                            .build()
-                    )
-                    .eventTypes(listOf("contact", "message", "templates"))
-                    .isInheritable(null)
-                    .retryCount(5)
-                    .senderProfile(
-                        WebhookSenderProfileConfig.builder()
-                            .eventFilters(
-                                WebhookSenderProfileConfig.EventFilters.builder()
-                                    .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
-                                    .build()
-                            )
-                            .addEventType("string")
-                            .build()
-                    )
-                    .timeoutSeconds(60)
-                    .build()
-            )
+      val apiResponseWebhook = webhookService.update(WebhookUpdateParams.builder()
+          .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
+          .idempotencyKey("req_abc123_retry1")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .sandbox(false)
+          .displayName("Updated Order Notifications")
+          .endpointUrl("https://example.com/webhooks/orders-v2")
+          .eventFilters(WebhookUpdateParams.EventFilters.builder()
+              .putAdditionalProperty("message", JsonValue.from(listOf(
+                "delivered", "failed"
+              )))
+              .build())
+          .eventTypes(listOf(
+            WebhookUpdateParams.EventType.CONTACT,
+            WebhookUpdateParams.EventType.MESSAGE,
+            WebhookUpdateParams.EventType.TEMPLATES,
+          ))
+          .isInheritable(null)
+          .retryCount(5)
+          .senderProfile(null)
+          .timeoutSeconds(60)
+          .build())
 
-        apiResponseWebhook.validate()
+      apiResponseWebhook.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun list() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val webhookService = client.webhooks()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val webhookService = client.webhooks()
 
-        val page = webhookService.list()
+      val page = webhookService.list()
 
-        page.response().validate()
+      page.response().validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun delete() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val webhookService = client.webhooks()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val webhookService = client.webhooks()
 
-        webhookService.delete(
-            WebhookDeleteParams.builder()
-                .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
-                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .build()
-        )
+      webhookService.delete(WebhookDeleteParams.builder()
+          .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .mutationRequest(MutationRequest.builder()
+              .sandbox(false)
+              .build())
+          .build())
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun listEventTypes() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val webhookService = client.webhooks()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val webhookService = client.webhooks()
 
-        val apiResponseOfWebhookEventTypesList =
-            webhookService.listEventTypes(
-                WebhookListEventTypesParams.builder()
-                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .build()
-            )
+      val apiResponseOfWebhookEventTypesList = webhookService.listEventTypes(WebhookListEventTypesParams.builder()
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build())
 
-        apiResponseOfWebhookEventTypesList.validate()
+      apiResponseOfWebhookEventTypesList.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun listEvents() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val webhookService = client.webhooks()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val webhookService = client.webhooks()
 
-        val page = webhookService.listEvents("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
+      val page = webhookService.listEvents("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
 
-        page.response().validate()
+      page.response().validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun rotateSecret() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val webhookService = client.webhooks()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val webhookService = client.webhooks()
 
-        val apiResponseOfWebhookSecret =
-            webhookService.rotateSecret(
-                WebhookRotateSecretParams.builder()
-                    .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
-                    .idempotencyKey("req_abc123_retry1")
-                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .mutationRequest(MutationRequest.builder().sandbox(false).build())
-                    .build()
-            )
+      val apiResponseOfWebhookSecret = webhookService.rotateSecret(WebhookRotateSecretParams.builder()
+          .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
+          .idempotencyKey("req_abc123_retry1")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .mutationRequest(MutationRequest.builder()
+              .sandbox(false)
+              .build())
+          .build())
 
-        apiResponseOfWebhookSecret.validate()
+      apiResponseOfWebhookSecret.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun test() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val webhookService = client.webhooks()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val webhookService = client.webhooks()
 
-        val apiResponseOfWebhookTest =
-            webhookService.test(
-                WebhookTestParams.builder()
-                    .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
-                    .idempotencyKey("req_abc123_retry1")
-                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .sandbox(false)
-                    .eventType("message.sent")
-                    .build()
-            )
+      val apiResponseOfWebhookTest = webhookService.test(WebhookTestParams.builder()
+          .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
+          .idempotencyKey("req_abc123_retry1")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .sandbox(false)
+          .eventType("message.sent")
+          .build())
 
-        apiResponseOfWebhookTest.validate()
+      apiResponseOfWebhookTest.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun toggleStatus() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val webhookService = client.webhooks()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val webhookService = client.webhooks()
 
-        val apiResponseWebhook =
-            webhookService.toggleStatus(
-                WebhookToggleStatusParams.builder()
-                    .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
-                    .idempotencyKey("req_abc123_retry1")
-                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .sandbox(false)
-                    .isActive(false)
-                    .build()
-            )
+      val apiResponseWebhook = webhookService.toggleStatus(WebhookToggleStatusParams.builder()
+          .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
+          .idempotencyKey("req_abc123_retry1")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .sandbox(false)
+          .isActive(false)
+          .build())
 
-        apiResponseWebhook.validate()
+      apiResponseWebhook.validate()
     }
 }
