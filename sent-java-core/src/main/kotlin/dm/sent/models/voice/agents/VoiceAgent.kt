@@ -6,25 +6,13 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.allMaxBy
 import dm.sent.core.checkKnown
-import dm.sent.core.getOrThrow
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.voice.agents.VoiceAgent
 import dm.sent.models.voice.agents.VoiceAgentAudio
 import dm.sent.models.voice.agents.VoiceAgentLimits
 import dm.sent.models.voice.agents.VoiceAgentParty
@@ -42,15 +30,15 @@ import kotlin.jvm.optionals.getOrNull
  */
 class VoiceAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val id: JsonField<String>,
-    private val audio: JsonField<Audio>,
+    private val audio: JsonField<VoiceAgentAudio>,
     private val createdAt: JsonField<OffsetDateTime>,
-    private val fallback: JsonField<Fallback>,
+    private val fallback: JsonField<VoiceAgentParty>,
     private val greeting: JsonField<String>,
     private val limits: JsonField<VoiceAgentLimits>,
     private val name: JsonField<String>,
     private val sessionType: JsonField<String>,
     private val signingSecret: JsonField<String>,
-    private val speech: JsonField<Speech>,
+    private val speech: JsonField<VoiceAgentSpeech>,
     private val tools: JsonField<List<String>>,
     private val transcripts: JsonField<VoiceAgentTranscripts>,
     private val transferTargets: JsonField<List<VoiceAgentParty>>,
@@ -63,15 +51,15 @@ class VoiceAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("audio") @ExcludeMissing audio: JsonField<Audio> = JsonMissing.of(),
+        @JsonProperty("audio") @ExcludeMissing audio: JsonField<VoiceAgentAudio> = JsonMissing.of(),
         @JsonProperty("created_at") @ExcludeMissing createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("fallback") @ExcludeMissing fallback: JsonField<Fallback> = JsonMissing.of(),
+        @JsonProperty("fallback") @ExcludeMissing fallback: JsonField<VoiceAgentParty> = JsonMissing.of(),
         @JsonProperty("greeting") @ExcludeMissing greeting: JsonField<String> = JsonMissing.of(),
         @JsonProperty("limits") @ExcludeMissing limits: JsonField<VoiceAgentLimits> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
         @JsonProperty("session_type") @ExcludeMissing sessionType: JsonField<String> = JsonMissing.of(),
         @JsonProperty("signing_secret") @ExcludeMissing signingSecret: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("speech") @ExcludeMissing speech: JsonField<Speech> = JsonMissing.of(),
+        @JsonProperty("speech") @ExcludeMissing speech: JsonField<VoiceAgentSpeech> = JsonMissing.of(),
         @JsonProperty("tools") @ExcludeMissing tools: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("transcripts") @ExcludeMissing transcripts: JsonField<VoiceAgentTranscripts> = JsonMissing.of(),
         @JsonProperty("transfer_targets") @ExcludeMissing transferTargets: JsonField<List<VoiceAgentParty>> = JsonMissing.of(),
@@ -108,13 +96,13 @@ class VoiceAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun audio(): Optional<Audio> = audio.getOptional("audio")
+    fun audio(): Optional<VoiceAgentAudio> = audio.getOptional("audio")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("created_at")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun fallback(): Optional<Fallback> = fallback.getOptional("fallback")
+    fun fallback(): Optional<VoiceAgentParty> = fallback.getOptional("fallback")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun greeting(): Optional<String> = greeting.getOptional("greeting")
@@ -145,7 +133,7 @@ class VoiceAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun speech(): Optional<Speech> = speech.getOptional("speech")
+    fun speech(): Optional<VoiceAgentSpeech> = speech.getOptional("speech")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun tools(): Optional<List<String>> = tools.getOptional("tools")
@@ -182,7 +170,7 @@ class VoiceAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
      */
     @JsonProperty("audio")
     @ExcludeMissing
-    fun _audio(): JsonField<Audio> = audio
+    fun _audio(): JsonField<VoiceAgentAudio> = audio
 
     /**
      * Returns the raw JSON value of [createdAt].
@@ -200,7 +188,7 @@ class VoiceAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
      */
     @JsonProperty("fallback")
     @ExcludeMissing
-    fun _fallback(): JsonField<Fallback> = fallback
+    fun _fallback(): JsonField<VoiceAgentParty> = fallback
 
     /**
      * Returns the raw JSON value of [greeting].
@@ -254,7 +242,7 @@ class VoiceAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
      */
     @JsonProperty("speech")
     @ExcludeMissing
-    fun _speech(): JsonField<Speech> = speech
+    fun _speech(): JsonField<VoiceAgentSpeech> = speech
 
     /**
      * Returns the raw JSON value of [tools].
@@ -323,15 +311,15 @@ class VoiceAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
     class Builder internal constructor() {
 
         private var id: JsonField<String> = JsonMissing.of()
-        private var audio: JsonField<Audio> = JsonMissing.of()
+        private var audio: JsonField<VoiceAgentAudio> = JsonMissing.of()
         private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
-        private var fallback: JsonField<Fallback> = JsonMissing.of()
+        private var fallback: JsonField<VoiceAgentParty> = JsonMissing.of()
         private var greeting: JsonField<String> = JsonMissing.of()
         private var limits: JsonField<VoiceAgentLimits> = JsonMissing.of()
         private var name: JsonField<String> = JsonMissing.of()
         private var sessionType: JsonField<String> = JsonMissing.of()
         private var signingSecret: JsonField<String> = JsonMissing.of()
-        private var speech: JsonField<Speech> = JsonMissing.of()
+        private var speech: JsonField<VoiceAgentSpeech> = JsonMissing.of()
         private var tools: JsonField<MutableList<String>>? = null
         private var transcripts: JsonField<VoiceAgentTranscripts> = JsonMissing.of()
         private var transferTargets: JsonField<MutableList<VoiceAgentParty>>? = null
@@ -375,27 +363,21 @@ class VoiceAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
             }
 
         /** Audio sessions: the sample rate in use. */
-        fun audio(audio: Audio?) = audio(JsonField.ofNullable(audio))
+        fun audio(audio: VoiceAgentAudio?) = audio(JsonField.ofNullable(audio))
 
         /** Alias for calling [Builder.audio] with `audio.orElse(null)`. */
-        fun audio(audio: Optional<Audio>) = audio(audio.getOrNull())
+        fun audio(audio: Optional<VoiceAgentAudio>) = audio(audio.getOrNull())
 
         /**
          * Sets [Builder.audio] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.audio] with a well-typed [Audio] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.audio] with a well-typed [VoiceAgentAudio] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun audio(audio: JsonField<Audio>) =
+        fun audio(audio: JsonField<VoiceAgentAudio>) =
             apply {
                 this.audio = audio
             }
-
-        /** Alias for calling [audio] with `Audio.ofVoiceAgent(voiceAgent)`. */
-        fun audio(voiceAgent: VoiceAgentAudio) = audio(Audio.ofVoiceAgent(voiceAgent))
-
-        /** Alias for calling [audio] with `Audio.ofJsonValue(jsonValue)`. */
-        fun audio(jsonValue: JsonValue) = audio(Audio.ofJsonValue(jsonValue))
 
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
 
@@ -410,27 +392,21 @@ class VoiceAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
                 this.createdAt = createdAt
             }
 
-        fun fallback(fallback: Fallback?) = fallback(JsonField.ofNullable(fallback))
+        fun fallback(fallback: VoiceAgentParty?) = fallback(JsonField.ofNullable(fallback))
 
         /** Alias for calling [Builder.fallback] with `fallback.orElse(null)`. */
-        fun fallback(fallback: Optional<Fallback>) = fallback(fallback.getOrNull())
+        fun fallback(fallback: Optional<VoiceAgentParty>) = fallback(fallback.getOrNull())
 
         /**
          * Sets [Builder.fallback] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.fallback] with a well-typed [Fallback] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.fallback] with a well-typed [VoiceAgentParty] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun fallback(fallback: JsonField<Fallback>) =
+        fun fallback(fallback: JsonField<VoiceAgentParty>) =
             apply {
                 this.fallback = fallback
             }
-
-        /** Alias for calling [fallback] with `Fallback.ofVoiceAgentParty(voiceAgentParty)`. */
-        fun fallback(voiceAgentParty: VoiceAgentParty) = fallback(Fallback.ofVoiceAgentParty(voiceAgentParty))
-
-        /** Alias for calling [fallback] with `Fallback.ofJsonValue(jsonValue)`. */
-        fun fallback(jsonValue: JsonValue) = fallback(Fallback.ofJsonValue(jsonValue))
 
         fun greeting(greeting: String?) = greeting(JsonField.ofNullable(greeting))
 
@@ -509,27 +485,21 @@ class VoiceAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
             }
 
         /** Text sessions: the speech setting, voice and language in use. */
-        fun speech(speech: Speech?) = speech(JsonField.ofNullable(speech))
+        fun speech(speech: VoiceAgentSpeech?) = speech(JsonField.ofNullable(speech))
 
         /** Alias for calling [Builder.speech] with `speech.orElse(null)`. */
-        fun speech(speech: Optional<Speech>) = speech(speech.getOrNull())
+        fun speech(speech: Optional<VoiceAgentSpeech>) = speech(speech.getOrNull())
 
         /**
          * Sets [Builder.speech] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.speech] with a well-typed [Speech] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.speech] with a well-typed [VoiceAgentSpeech] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun speech(speech: JsonField<Speech>) =
+        fun speech(speech: JsonField<VoiceAgentSpeech>) =
             apply {
                 this.speech = speech
             }
-
-        /** Alias for calling [speech] with `Speech.ofVoiceAgent(voiceAgent)`. */
-        fun speech(voiceAgent: VoiceAgentSpeech) = speech(Speech.ofVoiceAgent(voiceAgent))
-
-        /** Alias for calling [speech] with `Speech.ofJsonValue(jsonValue)`. */
-        fun speech(jsonValue: JsonValue) = speech(Speech.ofJsonValue(jsonValue))
 
         fun tools(tools: List<String>) = tools(JsonField.of(tools))
 
@@ -728,608 +698,6 @@ class VoiceAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
      */
     @JvmSynthetic
     internal fun validity(): Int = (if (id.asKnown().isPresent) 1 else 0) + (audio.asKnown().getOrNull()?.validity() ?: 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (fallback.asKnown().getOrNull()?.validity() ?: 0) + (if (greeting.asKnown().isPresent) 1 else 0) + (limits.asKnown().getOrNull()?.validity() ?: 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (sessionType.asKnown().isPresent) 1 else 0) + (if (signingSecret.asKnown().isPresent) 1 else 0) + (speech.asKnown().getOrNull()?.validity() ?: 0) + (tools.asKnown().getOrNull()?.size ?: 0) + (transcripts.asKnown().getOrNull()?.validity() ?: 0) + (transferTargets.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (updatedAt.asKnown().isPresent) 1 else 0) + (if (websocketUrl.asKnown().isPresent) 1 else 0)
-
-    /** Audio sessions: the sample rate in use. */
-    @JsonDeserialize(using = Audio.Deserializer::class)
-    @JsonSerialize(using = Audio.Serializer::class)
-    class Audio private constructor(
-        private val voiceAgent: VoiceAgentAudio? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        fun voiceAgent(): Optional<VoiceAgentAudio> = Optional.ofNullable(voiceAgent)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isVoiceAgent(): Boolean = voiceAgent != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        fun asVoiceAgent(): VoiceAgentAudio = voiceAgent.getOrThrow("voiceAgent")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = audio.accept(new Audio.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitVoiceAgent(VoiceAgentAudio voiceAgent) {
-         *         return Optional.of(voiceAgent.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                voiceAgent != null -> visitor.visitVoiceAgent(voiceAgent)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Audio =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitVoiceAgent(voiceAgent: VoiceAgentAudio) {
-                      voiceAgent.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitVoiceAgent(voiceAgent: VoiceAgentAudio) = voiceAgent.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Audio && voiceAgent == other.voiceAgent && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(voiceAgent, jsonValue)
-
-        override fun toString(): String =
-            when {
-                voiceAgent != null -> "Audio{voiceAgent=$voiceAgent}"
-                jsonValue != null -> "Audio{jsonValue=$jsonValue}"
-                _json != null -> "Audio{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Audio")
-            }
-
-        companion object {
-
-            @JvmStatic
-            fun ofVoiceAgent(voiceAgent: VoiceAgentAudio) = Audio(voiceAgent = voiceAgent)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Audio(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Audio] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            fun visitVoiceAgent(voiceAgent: VoiceAgentAudio): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Audio] to a value of type [T].
-             *
-             * An instance of [Audio] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Audio: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Audio>(Audio::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Audio {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<VoiceAgentAudio>())
-                          ?.let {
-                              Audio(voiceAgent = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Audio(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Audio(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Audio>(Audio::class) {
-
-            override fun serialize(value: Audio, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.voiceAgent != null -> generator.writeObject(value.voiceAgent)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Audio")
-              }
-            }
-        }
-    }
-
-    @JsonDeserialize(using = Fallback.Deserializer::class)
-    @JsonSerialize(using = Fallback.Serializer::class)
-    class Fallback private constructor(
-        private val voiceAgentParty: VoiceAgentParty? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        fun voiceAgentParty(): Optional<VoiceAgentParty> = Optional.ofNullable(voiceAgentParty)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isVoiceAgentParty(): Boolean = voiceAgentParty != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        fun asVoiceAgentParty(): VoiceAgentParty = voiceAgentParty.getOrThrow("voiceAgentParty")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = fallback.accept(new Fallback.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitVoiceAgentParty(VoiceAgentParty voiceAgentParty) {
-         *         return Optional.of(voiceAgentParty.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                voiceAgentParty != null -> visitor.visitVoiceAgentParty(voiceAgentParty)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Fallback =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitVoiceAgentParty(voiceAgentParty: VoiceAgentParty) {
-                      voiceAgentParty.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitVoiceAgentParty(voiceAgentParty: VoiceAgentParty) = voiceAgentParty.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Fallback && voiceAgentParty == other.voiceAgentParty && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(voiceAgentParty, jsonValue)
-
-        override fun toString(): String =
-            when {
-                voiceAgentParty != null -> "Fallback{voiceAgentParty=$voiceAgentParty}"
-                jsonValue != null -> "Fallback{jsonValue=$jsonValue}"
-                _json != null -> "Fallback{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Fallback")
-            }
-
-        companion object {
-
-            @JvmStatic
-            fun ofVoiceAgentParty(voiceAgentParty: VoiceAgentParty) = Fallback(voiceAgentParty = voiceAgentParty)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Fallback(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Fallback] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            fun visitVoiceAgentParty(voiceAgentParty: VoiceAgentParty): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Fallback] to a value of type [T].
-             *
-             * An instance of [Fallback] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Fallback: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Fallback>(Fallback::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Fallback {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<VoiceAgentParty>())
-                          ?.let {
-                              Fallback(voiceAgentParty = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Fallback(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Fallback(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Fallback>(Fallback::class) {
-
-            override fun serialize(value: Fallback, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.voiceAgentParty != null -> generator.writeObject(value.voiceAgentParty)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Fallback")
-              }
-            }
-        }
-    }
-
-    /** Text sessions: the speech setting, voice and language in use. */
-    @JsonDeserialize(using = Speech.Deserializer::class)
-    @JsonSerialize(using = Speech.Serializer::class)
-    class Speech private constructor(
-        private val voiceAgent: VoiceAgentSpeech? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        fun voiceAgent(): Optional<VoiceAgentSpeech> = Optional.ofNullable(voiceAgent)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isVoiceAgent(): Boolean = voiceAgent != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        fun asVoiceAgent(): VoiceAgentSpeech = voiceAgent.getOrThrow("voiceAgent")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = speech.accept(new Speech.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitVoiceAgent(VoiceAgentSpeech voiceAgent) {
-         *         return Optional.of(voiceAgent.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                voiceAgent != null -> visitor.visitVoiceAgent(voiceAgent)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Speech =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitVoiceAgent(voiceAgent: VoiceAgentSpeech) {
-                      voiceAgent.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitVoiceAgent(voiceAgent: VoiceAgentSpeech) = voiceAgent.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Speech && voiceAgent == other.voiceAgent && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(voiceAgent, jsonValue)
-
-        override fun toString(): String =
-            when {
-                voiceAgent != null -> "Speech{voiceAgent=$voiceAgent}"
-                jsonValue != null -> "Speech{jsonValue=$jsonValue}"
-                _json != null -> "Speech{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Speech")
-            }
-
-        companion object {
-
-            @JvmStatic
-            fun ofVoiceAgent(voiceAgent: VoiceAgentSpeech) = Speech(voiceAgent = voiceAgent)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Speech(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Speech] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            fun visitVoiceAgent(voiceAgent: VoiceAgentSpeech): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Speech] to a value of type [T].
-             *
-             * An instance of [Speech] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Speech: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Speech>(Speech::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Speech {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<VoiceAgentSpeech>())
-                          ?.let {
-                              Speech(voiceAgent = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Speech(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Speech(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Speech>(Speech::class) {
-
-            override fun serialize(value: Speech, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.voiceAgent != null -> generator.writeObject(value.voiceAgent)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Speech")
-              }
-            }
-        }
-    }
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

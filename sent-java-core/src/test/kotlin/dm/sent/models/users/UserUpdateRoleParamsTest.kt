@@ -16,7 +16,7 @@ internal class UserUpdateRoleParamsTest {
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
-          .role(UserUpdateRoleParams.Role.BILLING)
+          .role("billing")
           .build()
     }
 
@@ -38,7 +38,7 @@ internal class UserUpdateRoleParamsTest {
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
-          .role(UserUpdateRoleParams.Role.BILLING)
+          .role("billing")
           .build()
 
       val headers = params._headers()
@@ -67,13 +67,13 @@ internal class UserUpdateRoleParamsTest {
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
-          .role(UserUpdateRoleParams.Role.BILLING)
+          .role("billing")
           .build()
 
       val body = params._body()
 
       assertThat(body.sandbox()).contains(false)
-      assertThat(body.role()).contains(UserUpdateRoleParams.Role.BILLING)
+      assertThat(body.role()).contains("billing")
     }
 
     @Test

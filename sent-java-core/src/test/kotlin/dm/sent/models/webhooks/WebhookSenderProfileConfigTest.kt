@@ -18,13 +18,13 @@ internal class WebhookSenderProfileConfigTest {
           .eventFilters(WebhookSenderProfileConfig.EventFilters.builder()
               .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
               .build())
-          .addEventType(WebhookSenderProfileConfig.EventType.AGENT)
+          .addEventType("string")
           .build()
 
       assertThat(webhookSenderProfileConfig.eventFilters()).contains(WebhookSenderProfileConfig.EventFilters.builder()
           .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
           .build())
-      assertThat(webhookSenderProfileConfig.eventTypes().getOrNull()).containsExactly(WebhookSenderProfileConfig.EventType.AGENT)
+      assertThat(webhookSenderProfileConfig.eventTypes().getOrNull()).containsExactly("string")
     }
 
     @Test
@@ -34,7 +34,7 @@ internal class WebhookSenderProfileConfigTest {
           .eventFilters(WebhookSenderProfileConfig.EventFilters.builder()
               .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
               .build())
-          .addEventType(WebhookSenderProfileConfig.EventType.AGENT)
+          .addEventType("string")
           .build()
 
       val roundtrippedWebhookSenderProfileConfig = jsonMapper.readValue(jsonMapper.writeValueAsString(webhookSenderProfileConfig), jacksonTypeRef<WebhookSenderProfileConfig>())

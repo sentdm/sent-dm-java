@@ -44,7 +44,7 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
     private val messageId: JsonField<String>,
     private val outboundNumber: JsonField<String>,
     private val price: JsonField<Double>,
-    private val referral: JsonField<Referral>,
+    private val referral: JsonValue,
     private val segments: JsonField<Int>,
     private val sentAgentId: JsonField<String>,
     private val sentInstanceId: JsonField<String>,
@@ -66,7 +66,7 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
         @JsonProperty("message_id") @ExcludeMissing messageId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("outbound_number") @ExcludeMissing outboundNumber: JsonField<String> = JsonMissing.of(),
         @JsonProperty("price") @ExcludeMissing price: JsonField<Double> = JsonMissing.of(),
-        @JsonProperty("referral") @ExcludeMissing referral: JsonField<Referral> = JsonMissing.of(),
+        @JsonProperty("referral") @ExcludeMissing referral: JsonValue = JsonMissing.of(),
         @JsonProperty("segments") @ExcludeMissing segments: JsonField<Int> = JsonMissing.of(),
         @JsonProperty("sent_agent_id") @ExcludeMissing sentAgentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("sent_instance_id") @ExcludeMissing sentInstanceId: JsonField<String> = JsonMissing.of(),
@@ -183,9 +183,14 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
      * ctwa_clid in particular is not sent for ads shown in WhatsApp Status, so treat every field
      * as optional.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * This arbitrary value can be deserialized into a custom type using the `convert` method:
+     * ```java
+     * MyClass myObject = inboundMessageEventPayload.referral().convert(MyClass.class);
+     * ```
      */
-    fun referral(): Optional<Referral> = referral.getOptional("referral")
+    @JsonProperty("referral")
+    @ExcludeMissing
+    fun _referral(): JsonValue = referral
 
     /**
      * The segments Price was charged for: always 1 for a received message. Omitted with
@@ -318,15 +323,6 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
     fun _price(): JsonField<Double> = price
 
     /**
-     * Returns the raw JSON value of [referral].
-     *
-     * Unlike [referral], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("referral")
-    @ExcludeMissing
-    fun _referral(): JsonField<Referral> = referral
-
-    /**
      * Returns the raw JSON value of [segments].
      *
      * Unlike [segments], this method doesn't throw if the JSON field has an unexpected type.
@@ -411,7 +407,7 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
         private var messageId: JsonField<String> = JsonMissing.of()
         private var outboundNumber: JsonField<String> = JsonMissing.of()
         private var price: JsonField<Double> = JsonMissing.of()
-        private var referral: JsonField<Referral> = JsonMissing.of()
+        private var referral: JsonValue = JsonMissing.of()
         private var segments: JsonField<Int> = JsonMissing.of()
         private var sentAgentId: JsonField<String> = JsonMissing.of()
         private var sentInstanceId: JsonField<String> = JsonMissing.of()
@@ -643,27 +639,10 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
          * ctwa_clid in particular is not sent for ads shown in WhatsApp Status, so treat every field
          * as optional.
          */
-        fun referral(referral: Referral?) = referral(JsonField.ofNullable(referral))
-
-        /** Alias for calling [Builder.referral] with `referral.orElse(null)`. */
-        fun referral(referral: Optional<Referral>) = referral(referral.getOrNull())
-
-        /**
-         * Sets [Builder.referral] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.referral] with a well-typed [Referral] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun referral(referral: JsonField<Referral>) =
+        fun referral(referral: JsonValue) =
             apply {
                 this.referral = referral
             }
-
-        /** Alias for calling [referral] with `Referral.ofSystemTextJsonJsonElement(systemTextJsonJsonElement)`. */
-        fun referral(systemTextJsonJsonElement: JsonValue) = referral(Referral.ofSystemTextJsonJsonElement(systemTextJsonJsonElement))
-
-        /** Alias for calling [referral] with `Referral.ofJsonValue(jsonValue)`. */
-        fun referral(jsonValue: JsonValue) = referral(Referral.ofJsonValue(jsonValue))
 
         /**
          * The segments Price was charged for: always 1 for a received message. Omitted with
@@ -859,7 +838,6 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
             messageId()
             outboundNumber()
             price()
-            referral().ifPresent { it.validate() }
             segments()
             sentAgentId()
             sentInstanceId()
@@ -882,7 +860,7 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (inboundNumber.asKnown().isPresent) 1 else 0) + (if (receivedAt.asKnown().isPresent) 1 else 0) + (if (accountId.asKnown().isPresent) 1 else 0) + (if (channel.asKnown().isPresent) 1 else 0) + (if (currency.asKnown().isPresent) 1 else 0) + (flowResponse.asKnown().getOrNull()?.validity() ?: 0) + (media.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (messageId.asKnown().isPresent) 1 else 0) + (if (outboundNumber.asKnown().isPresent) 1 else 0) + (if (price.asKnown().isPresent) 1 else 0) + (referral.asKnown().getOrNull()?.validity() ?: 0) + (if (segments.asKnown().isPresent) 1 else 0) + (if (sentAgentId.asKnown().isPresent) 1 else 0) + (if (sentInstanceId.asKnown().isPresent) 1 else 0) + (if (text.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (if (inboundNumber.asKnown().isPresent) 1 else 0) + (if (receivedAt.asKnown().isPresent) 1 else 0) + (if (accountId.asKnown().isPresent) 1 else 0) + (if (channel.asKnown().isPresent) 1 else 0) + (if (currency.asKnown().isPresent) 1 else 0) + (flowResponse.asKnown().getOrNull()?.validity() ?: 0) + (media.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (messageId.asKnown().isPresent) 1 else 0) + (if (outboundNumber.asKnown().isPresent) 1 else 0) + (if (price.asKnown().isPresent) 1 else 0) + (if (segments.asKnown().isPresent) 1 else 0) + (if (sentAgentId.asKnown().isPresent) 1 else 0) + (if (sentInstanceId.asKnown().isPresent) 1 else 0) + (if (text.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0)
 
     /**
      * WhatsApp only: what the contact submitted in a Flow. Omitted on every other message, so their payloads keep the
@@ -1351,217 +1329,6 @@ class InboundMessageEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
             override fun hashCode(): Int = hashCode
 
             override fun toString() = "SentDmServicesCommonServicesWebhooksContractsInboundFlowResponseWebhookPayload{answers=$answers, flowId=$flowId, inReplyTo=$inReplyTo, templateId=$templateId, additionalProperties=$additionalProperties}"
-        }
-    }
-
-    /**
-     * The ad the contact tapped to start the conversation, present only on whatsapp
-     * messages sent from a Click to WhatsApp ad and omitted entirely otherwise.
-     *
-     * This is Meta's referral object passed through unchanged, with Meta's field names and
-     * nesting: source_url, source_id, source_type, headline, body,
-     * media_type, image_url (image ads), video_url and thumbnail_url (video
-     * ads), ctwa_clid and welcome_message.text. Which fields appear is Meta's decision:
-     * ctwa_clid in particular is not sent for ads shown in WhatsApp Status, so treat every field
-     * as optional.
-     */
-    @JsonDeserialize(using = Referral.Deserializer::class)
-    @JsonSerialize(using = Referral.Serializer::class)
-    class Referral private constructor(
-        private val systemTextJsonJsonElement: JsonValue? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        fun systemTextJsonJsonElement(): Optional<JsonValue> = Optional.ofNullable(systemTextJsonJsonElement)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isSystemTextJsonJsonElement(): Boolean = systemTextJsonJsonElement != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        fun asSystemTextJsonJsonElement(): JsonValue = systemTextJsonJsonElement.getOrThrow("systemTextJsonJsonElement")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = referral.accept(new Referral.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitSystemTextJsonJsonElement(JsonValue systemTextJsonJsonElement) {
-         *         return Optional.of(systemTextJsonJsonElement.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                systemTextJsonJsonElement != null -> visitor.visitSystemTextJsonJsonElement(systemTextJsonJsonElement)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Referral =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitSystemTextJsonJsonElement(systemTextJsonJsonElement: JsonValue) {
-
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitSystemTextJsonJsonElement(systemTextJsonJsonElement: JsonValue) = 1
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Referral && systemTextJsonJsonElement == other.systemTextJsonJsonElement && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(systemTextJsonJsonElement, jsonValue)
-
-        override fun toString(): String =
-            when {
-                systemTextJsonJsonElement != null -> "Referral{systemTextJsonJsonElement=$systemTextJsonJsonElement}"
-                jsonValue != null -> "Referral{jsonValue=$jsonValue}"
-                _json != null -> "Referral{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Referral")
-            }
-
-        companion object {
-
-            @JvmStatic
-            fun ofSystemTextJsonJsonElement(systemTextJsonJsonElement: JsonValue) = Referral(systemTextJsonJsonElement = systemTextJsonJsonElement)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Referral(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Referral] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            fun visitSystemTextJsonJsonElement(systemTextJsonJsonElement: JsonValue): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Referral] to a value of type [T].
-             *
-             * An instance of [Referral] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Referral: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Referral>(Referral::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Referral {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Referral(systemTextJsonJsonElement = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Referral(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Referral(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Referral>(Referral::class) {
-
-            override fun serialize(value: Referral, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.systemTextJsonJsonElement != null -> generator.writeObject(value.systemTextJsonJsonElement)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Referral")
-              }
-            }
         }
     }
 

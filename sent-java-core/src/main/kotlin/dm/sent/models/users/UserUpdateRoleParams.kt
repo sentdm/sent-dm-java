@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
@@ -15,7 +14,6 @@ import dm.sent.core.Params
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.users.UserUpdateRoleParams
 import dm.sent.models.webhooks.MutationRequest
 import java.util.Collections
 import java.util.Objects
@@ -51,7 +49,7 @@ class UserUpdateRoleParams private constructor(
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun role(): Optional<Role> = body.role()
+    fun role(): Optional<String> = body.role()
 
     /**
      * Returns the raw JSON value of [sandbox].
@@ -65,7 +63,7 @@ class UserUpdateRoleParams private constructor(
      *
      * Unlike [role], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _role(): JsonField<Role> = body._role()
+    fun _role(): JsonField<String> = body._role()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -163,7 +161,7 @@ class UserUpdateRoleParams private constructor(
             }
 
         /** User role: admin, billing, or developer (required) */
-        fun role(role: Role) =
+        fun role(role: String) =
             apply {
                 body.role(role)
             }
@@ -171,10 +169,10 @@ class UserUpdateRoleParams private constructor(
         /**
          * Sets [Builder.role] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.role] with a well-typed [Role] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.role] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun role(role: JsonField<Role>) =
+        fun role(role: JsonField<String>) =
             apply {
                 body.role(role)
             }
@@ -368,7 +366,7 @@ class UserUpdateRoleParams private constructor(
     /** Request to update a user's role */
     class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         private val sandbox: JsonField<Boolean>,
-        private val role: JsonField<Role>,
+        private val role: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
 
     ) {
@@ -376,7 +374,7 @@ class UserUpdateRoleParams private constructor(
         @JsonCreator
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("role") @ExcludeMissing role: JsonField<Role> = JsonMissing.of()
+            @JsonProperty("role") @ExcludeMissing role: JsonField<String> = JsonMissing.of()
         ) : this(
           sandbox,
           role,
@@ -400,7 +398,7 @@ class UserUpdateRoleParams private constructor(
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
-        fun role(): Optional<Role> = role.getOptional("role")
+        fun role(): Optional<String> = role.getOptional("role")
 
         /**
          * Returns the raw JSON value of [sandbox].
@@ -418,7 +416,7 @@ class UserUpdateRoleParams private constructor(
          */
         @JsonProperty("role")
         @ExcludeMissing
-        fun _role(): JsonField<Role> = role
+        fun _role(): JsonField<String> = role
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -442,7 +440,7 @@ class UserUpdateRoleParams private constructor(
         class Builder internal constructor() {
 
             private var sandbox: JsonField<Boolean> = JsonMissing.of()
-            private var role: JsonField<Role> = JsonMissing.of()
+            private var role: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -468,15 +466,15 @@ class UserUpdateRoleParams private constructor(
                 }
 
             /** User role: admin, billing, or developer (required) */
-            fun role(role: Role) = role(JsonField.of(role))
+            fun role(role: String) = role(JsonField.of(role))
 
             /**
              * Sets [Builder.role] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.role] with a well-typed [Role] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.role] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun role(role: JsonField<Role>) =
+            fun role(role: JsonField<String>) =
                 apply {
                     this.role = role
                 }
@@ -537,7 +535,7 @@ class UserUpdateRoleParams private constructor(
                 }
 
                 sandbox()
-                role().ifPresent { it.validate() }
+                role()
                 validated = true
             }
 
@@ -555,7 +553,7 @@ class UserUpdateRoleParams private constructor(
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (role.asKnown().getOrNull()?.validity() ?: 0)
+        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (role.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
           if (this === other) {
@@ -570,150 +568,6 @@ class UserUpdateRoleParams private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() = "Body{sandbox=$sandbox, role=$role, additionalProperties=$additionalProperties}"
-    }
-
-    /** User role: admin, billing, or developer (required) */
-    class Role @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val ADMIN = of("admin")
-
-            @JvmField val BILLING = of("billing")
-
-            @JvmField val DEVELOPER = of("developer")
-
-            @JvmStatic fun of(value: String) = Role(JsonField.of(value))
-        }
-
-        /** An enum containing [Role]'s known values. */
-        enum class Known {
-            ADMIN,
-            BILLING,
-            DEVELOPER,
-        }
-
-        /**
-         * An enum containing [Role]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Role] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            ADMIN,
-            BILLING,
-            DEVELOPER,
-            /** An enum member indicating that [Role] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                ADMIN -> Value.ADMIN
-                BILLING -> Value.BILLING
-                DEVELOPER -> Value.DEVELOPER
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                ADMIN -> Known.ADMIN
-                BILLING -> Known.BILLING
-                DEVELOPER -> Known.DEVELOPER
-                else -> throw SentInvalidDataException("Unknown Role: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Role =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Role && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
     }
 
     override fun equals(other: Any?): Boolean {

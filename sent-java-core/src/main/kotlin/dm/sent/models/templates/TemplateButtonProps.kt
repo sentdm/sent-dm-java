@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
@@ -14,7 +13,6 @@ import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.templates.TemplateButtonProps
 import dm.sent.models.templates.TemplateVariable
 import java.util.Collections
 import java.util.Objects
@@ -29,11 +27,11 @@ class TemplateButtonProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
     private val otpType: JsonField<String>,
     private val packageName: JsonField<String>,
     private val phoneNumber: JsonField<String>,
-    private val quickReplyType: JsonField<QuickReplyType>,
+    private val quickReplyType: JsonField<String>,
     private val signatureHash: JsonField<String>,
     private val text: JsonField<String>,
     private val url: JsonField<String>,
-    private val urlType: JsonField<UrlType>,
+    private val urlType: JsonField<String>,
     private val variables: JsonField<List<TemplateVariable>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 
@@ -48,11 +46,11 @@ class TemplateButtonProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
         @JsonProperty("otpType") @ExcludeMissing otpType: JsonField<String> = JsonMissing.of(),
         @JsonProperty("packageName") @ExcludeMissing packageName: JsonField<String> = JsonMissing.of(),
         @JsonProperty("phoneNumber") @ExcludeMissing phoneNumber: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("quickReplyType") @ExcludeMissing quickReplyType: JsonField<QuickReplyType> = JsonMissing.of(),
+        @JsonProperty("quickReplyType") @ExcludeMissing quickReplyType: JsonField<String> = JsonMissing.of(),
         @JsonProperty("signatureHash") @ExcludeMissing signatureHash: JsonField<String> = JsonMissing.of(),
         @JsonProperty("text") @ExcludeMissing text: JsonField<String> = JsonMissing.of(),
         @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("urlType") @ExcludeMissing urlType: JsonField<UrlType> = JsonMissing.of(),
+        @JsonProperty("urlType") @ExcludeMissing urlType: JsonField<String> = JsonMissing.of(),
         @JsonProperty("variables") @ExcludeMissing variables: JsonField<List<TemplateVariable>> = JsonMissing.of()
     ) : this(
       activeFor,
@@ -93,7 +91,7 @@ class TemplateButtonProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
     fun phoneNumber(): Optional<String> = phoneNumber.getOptional("phoneNumber")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun quickReplyType(): Optional<QuickReplyType> = quickReplyType.getOptional("quickReplyType")
+    fun quickReplyType(): Optional<String> = quickReplyType.getOptional("quickReplyType")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun signatureHash(): Optional<String> = signatureHash.getOptional("signatureHash")
@@ -123,7 +121,7 @@ class TemplateButtonProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
     fun url(): Optional<String> = url.getOptional("url")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun urlType(): Optional<UrlType> = urlType.getOptional("urlType")
+    fun urlType(): Optional<String> = urlType.getOptional("urlType")
 
     /**
      * Variables embedded in a dynamic URL button (only when UrlType = dynamic).
@@ -204,7 +202,7 @@ class TemplateButtonProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
      */
     @JsonProperty("quickReplyType")
     @ExcludeMissing
-    fun _quickReplyType(): JsonField<QuickReplyType> = quickReplyType
+    fun _quickReplyType(): JsonField<String> = quickReplyType
 
     /**
      * Returns the raw JSON value of [signatureHash].
@@ -240,7 +238,7 @@ class TemplateButtonProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
      */
     @JsonProperty("urlType")
     @ExcludeMissing
-    fun _urlType(): JsonField<UrlType> = urlType
+    fun _urlType(): JsonField<String> = urlType
 
     /**
      * Returns the raw JSON value of [variables].
@@ -279,11 +277,11 @@ class TemplateButtonProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
         private var otpType: JsonField<String> = JsonMissing.of()
         private var packageName: JsonField<String> = JsonMissing.of()
         private var phoneNumber: JsonField<String> = JsonMissing.of()
-        private var quickReplyType: JsonField<QuickReplyType> = JsonMissing.of()
+        private var quickReplyType: JsonField<String> = JsonMissing.of()
         private var signatureHash: JsonField<String> = JsonMissing.of()
         private var text: JsonField<String> = JsonMissing.of()
         private var url: JsonField<String> = JsonMissing.of()
-        private var urlType: JsonField<UrlType> = JsonMissing.of()
+        private var urlType: JsonField<String> = JsonMissing.of()
         private var variables: JsonField<MutableList<TemplateVariable>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -406,15 +404,15 @@ class TemplateButtonProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
                 this.phoneNumber = phoneNumber
             }
 
-        fun quickReplyType(quickReplyType: QuickReplyType) = quickReplyType(JsonField.of(quickReplyType))
+        fun quickReplyType(quickReplyType: String) = quickReplyType(JsonField.of(quickReplyType))
 
         /**
          * Sets [Builder.quickReplyType] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.quickReplyType] with a well-typed [QuickReplyType] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.quickReplyType] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun quickReplyType(quickReplyType: JsonField<QuickReplyType>) =
+        fun quickReplyType(quickReplyType: JsonField<String>) =
             apply {
                 this.quickReplyType = quickReplyType
             }
@@ -475,15 +473,15 @@ class TemplateButtonProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
                 this.url = url
             }
 
-        fun urlType(urlType: UrlType) = urlType(JsonField.of(urlType))
+        fun urlType(urlType: String) = urlType(JsonField.of(urlType))
 
         /**
          * Sets [Builder.urlType] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.urlType] with a well-typed [UrlType] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.urlType] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun urlType(urlType: JsonField<UrlType>) =
+        fun urlType(urlType: JsonField<String>) =
             apply {
                 this.urlType = urlType
             }
@@ -517,15 +515,6 @@ class TemplateButtonProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
                     checkKnown("variables", it).add(variable)
                 }
             }
-
-        /** Alias for calling [addVariable] with `TemplateVariable.ofUnionMember0(unionMember0)`. */
-        fun addVariable(unionMember0: TemplateVariable.UnionMember0) = addVariable(TemplateVariable.ofUnionMember0(unionMember0))
-
-        /** Alias for calling [addVariable] with `TemplateVariable.ofUnionMember1(unionMember1)`. */
-        fun addVariable(unionMember1: TemplateVariable.UnionMember1) = addVariable(TemplateVariable.ofUnionMember1(unionMember1))
-
-        /** Alias for calling [addVariable] with `TemplateVariable.ofUnionMember2(unionMember2)`. */
-        fun addVariable(unionMember2: TemplateVariable.UnionMember2) = addVariable(TemplateVariable.ofUnionMember2(unionMember2))
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
             apply {
@@ -600,11 +589,11 @@ class TemplateButtonProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
             otpType()
             packageName()
             phoneNumber()
-            quickReplyType().ifPresent { it.validate() }
+            quickReplyType()
             signatureHash()
             text()
             url()
-            urlType().ifPresent { it.validate() }
+            urlType()
             variables().ifPresent { it.forEach { it.validate() } }
             validated = true
         }
@@ -623,281 +612,7 @@ class TemplateButtonProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (activeFor.asKnown().isPresent) 1 else 0) + (if (autofillText.asKnown().isPresent) 1 else 0) + (if (countryCode.asKnown().isPresent) 1 else 0) + (if (offerCode.asKnown().isPresent) 1 else 0) + (if (otpType.asKnown().isPresent) 1 else 0) + (if (packageName.asKnown().isPresent) 1 else 0) + (if (phoneNumber.asKnown().isPresent) 1 else 0) + (quickReplyType.asKnown().getOrNull()?.validity() ?: 0) + (if (signatureHash.asKnown().isPresent) 1 else 0) + (if (text.asKnown().isPresent) 1 else 0) + (if (url.asKnown().isPresent) 1 else 0) + (urlType.asKnown().getOrNull()?.validity() ?: 0) + (variables.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
-
-    class QuickReplyType @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val CUSTOM = of("custom")
-
-            @JvmField val PRE_CONFIGURED = of("pre-configured")
-
-            @JvmStatic fun of(value: String) = QuickReplyType(JsonField.of(value))
-        }
-
-        /** An enum containing [QuickReplyType]'s known values. */
-        enum class Known {
-            CUSTOM,
-            PRE_CONFIGURED,
-        }
-
-        /**
-         * An enum containing [QuickReplyType]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [QuickReplyType] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            CUSTOM,
-            PRE_CONFIGURED,
-            /** An enum member indicating that [QuickReplyType] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                CUSTOM -> Value.CUSTOM
-                PRE_CONFIGURED -> Value.PRE_CONFIGURED
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                CUSTOM -> Known.CUSTOM
-                PRE_CONFIGURED -> Known.PRE_CONFIGURED
-                else -> throw SentInvalidDataException("Unknown QuickReplyType: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): QuickReplyType =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is QuickReplyType && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
-
-    class UrlType @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val STATIC = of("static")
-
-            @JvmField val DYNAMIC = of("dynamic")
-
-            @JvmStatic fun of(value: String) = UrlType(JsonField.of(value))
-        }
-
-        /** An enum containing [UrlType]'s known values. */
-        enum class Known {
-            STATIC,
-            DYNAMIC,
-        }
-
-        /**
-         * An enum containing [UrlType]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [UrlType] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            STATIC,
-            DYNAMIC,
-            /** An enum member indicating that [UrlType] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                STATIC -> Value.STATIC
-                DYNAMIC -> Value.DYNAMIC
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                STATIC -> Known.STATIC
-                DYNAMIC -> Known.DYNAMIC
-                else -> throw SentInvalidDataException("Unknown UrlType: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): UrlType =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is UrlType && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
+    internal fun validity(): Int = (if (activeFor.asKnown().isPresent) 1 else 0) + (if (autofillText.asKnown().isPresent) 1 else 0) + (if (countryCode.asKnown().isPresent) 1 else 0) + (if (offerCode.asKnown().isPresent) 1 else 0) + (if (otpType.asKnown().isPresent) 1 else 0) + (if (packageName.asKnown().isPresent) 1 else 0) + (if (phoneNumber.asKnown().isPresent) 1 else 0) + (if (quickReplyType.asKnown().isPresent) 1 else 0) + (if (signatureHash.asKnown().isPresent) 1 else 0) + (if (text.asKnown().isPresent) 1 else 0) + (if (url.asKnown().isPresent) 1 else 0) + (if (urlType.asKnown().isPresent) 1 else 0) + (variables.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

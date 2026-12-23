@@ -10,10 +10,11 @@ import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.checkRequired
 import dm.sent.errors.SentInvalidDataException
 import java.util.Collections
 import java.util.Objects
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 
 /** The registered address of the company behind the agent. */
 class RcsAddress @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
@@ -42,20 +43,20 @@ class RcsAddress @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
       mutableMapOf(),
     )
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value). */
-    fun city(): String = city.getRequired("city")
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    fun city(): Optional<String> = city.getOptional("city")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value). */
-    fun country(): String = country.getRequired("country")
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    fun country(): Optional<String> = country.getOptional("country")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value). */
-    fun postalCode(): String = postalCode.getRequired("postal_code")
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    fun postalCode(): Optional<String> = postalCode.getOptional("postal_code")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value). */
-    fun state(): String = state.getRequired("state")
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    fun state(): Optional<String> = state.getOptional("state")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value). */
-    fun street(): String = street.getRequired("street")
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    fun street(): Optional<String> = street.getOptional("street")
 
     /**
      * Returns the raw JSON value of [city].
@@ -115,19 +116,7 @@ class RcsAddress @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [RcsAddress].
-         *
-         * The following fields are required:
-         *
-         * ```java
-         * .city()
-         * .country()
-         * .postalCode()
-         * .state()
-         * .street()
-         * ```
-         */
+        /** Returns a mutable builder for constructing an instance of [RcsAddress]. */
         @JvmStatic
         fun builder() = Builder()
     }
@@ -135,11 +124,11 @@ class RcsAddress @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
     /** A builder for [RcsAddress]. */
     class Builder internal constructor() {
 
-        private var city: JsonField<String>? = null
-        private var country: JsonField<String>? = null
-        private var postalCode: JsonField<String>? = null
-        private var state: JsonField<String>? = null
-        private var street: JsonField<String>? = null
+        private var city: JsonField<String> = JsonMissing.of()
+        private var country: JsonField<String> = JsonMissing.of()
+        private var postalCode: JsonField<String> = JsonMissing.of()
+        private var state: JsonField<String> = JsonMissing.of()
+        private var street: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -153,7 +142,10 @@ class RcsAddress @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
                 additionalProperties = rcsAddress.additionalProperties.toMutableMap()
             }
 
-        fun city(city: String) = city(JsonField.of(city))
+        fun city(city: String?) = city(JsonField.ofNullable(city))
+
+        /** Alias for calling [Builder.city] with `city.orElse(null)`. */
+        fun city(city: Optional<String>) = city(city.getOrNull())
 
         /**
          * Sets [Builder.city] to an arbitrary JSON value.
@@ -166,7 +158,10 @@ class RcsAddress @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
                 this.city = city
             }
 
-        fun country(country: String) = country(JsonField.of(country))
+        fun country(country: String?) = country(JsonField.ofNullable(country))
+
+        /** Alias for calling [Builder.country] with `country.orElse(null)`. */
+        fun country(country: Optional<String>) = country(country.getOrNull())
 
         /**
          * Sets [Builder.country] to an arbitrary JSON value.
@@ -179,7 +174,10 @@ class RcsAddress @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
                 this.country = country
             }
 
-        fun postalCode(postalCode: String) = postalCode(JsonField.of(postalCode))
+        fun postalCode(postalCode: String?) = postalCode(JsonField.ofNullable(postalCode))
+
+        /** Alias for calling [Builder.postalCode] with `postalCode.orElse(null)`. */
+        fun postalCode(postalCode: Optional<String>) = postalCode(postalCode.getOrNull())
 
         /**
          * Sets [Builder.postalCode] to an arbitrary JSON value.
@@ -192,7 +190,10 @@ class RcsAddress @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
                 this.postalCode = postalCode
             }
 
-        fun state(state: String) = state(JsonField.of(state))
+        fun state(state: String?) = state(JsonField.ofNullable(state))
+
+        /** Alias for calling [Builder.state] with `state.orElse(null)`. */
+        fun state(state: Optional<String>) = state(state.getOrNull())
 
         /**
          * Sets [Builder.state] to an arbitrary JSON value.
@@ -205,7 +206,10 @@ class RcsAddress @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
                 this.state = state
             }
 
-        fun street(street: String) = street(JsonField.of(street))
+        fun street(street: String?) = street(JsonField.ofNullable(street))
+
+        /** Alias for calling [Builder.street] with `street.orElse(null)`. */
+        fun street(street: Optional<String>) = street(street.getOrNull())
 
         /**
          * Sets [Builder.street] to an arbitrary JSON value.
@@ -248,36 +252,14 @@ class RcsAddress @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construc
          * Returns an immutable instance of [RcsAddress].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         *
-         * ```java
-         * .city()
-         * .country()
-         * .postalCode()
-         * .state()
-         * .street()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): RcsAddress =
             RcsAddress(
-              checkRequired(
-                "city", city
-              ),
-              checkRequired(
-                "country", country
-              ),
-              checkRequired(
-                "postalCode", postalCode
-              ),
-              checkRequired(
-                "state", state
-              ),
-              checkRequired(
-                "street", street
-              ),
+              city,
+              country,
+              postalCode,
+              state,
+              street,
               additionalProperties.toMutableMap(),
             )
     }

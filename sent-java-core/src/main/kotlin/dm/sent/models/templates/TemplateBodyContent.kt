@@ -220,15 +220,6 @@ class TemplateBodyContent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
                 }
             }
 
-        /** Alias for calling [addVariable] with `TemplateVariable.ofUnionMember0(unionMember0)`. */
-        fun addVariable(unionMember0: TemplateVariable.UnionMember0) = addVariable(TemplateVariable.ofUnionMember0(unionMember0))
-
-        /** Alias for calling [addVariable] with `TemplateVariable.ofUnionMember1(unionMember1)`. */
-        fun addVariable(unionMember1: TemplateVariable.UnionMember1) = addVariable(TemplateVariable.ofUnionMember1(unionMember1))
-
-        /** Alias for calling [addVariable] with `TemplateVariable.ofUnionMember2(unionMember2)`. */
-        fun addVariable(unionMember2: TemplateVariable.UnionMember2) = addVariable(TemplateVariable.ofUnionMember2(unionMember2))
-
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
             apply {
                 this.additionalProperties.clear()

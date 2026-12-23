@@ -7,6 +7,7 @@ import dm.sent.core.PageAsync
 import dm.sent.core.checkRequired
 import dm.sent.models.conversations.ApiResponseOfConversationMessagesList
 import dm.sent.models.conversations.ConversationListParams
+import dm.sent.models.conversations.ConversationMessagesList
 import dm.sent.models.messages.Message
 import dm.sent.services.async.ConversationServiceAsync
 import java.util.Objects
@@ -30,7 +31,7 @@ class ConversationListPageAsync private constructor(
      *
      * @see ApiResponseOfConversationMessagesList.data
      */
-    fun data(): Optional<ApiResponseOfConversationMessagesList.Data> = response._data().getOptional("data")
+    fun data(): Optional<ConversationMessagesList> = response._data().getOptional("data")
 
     override fun items(): List<Message> = response.messages().getOrNull() ?: emptyList()
 

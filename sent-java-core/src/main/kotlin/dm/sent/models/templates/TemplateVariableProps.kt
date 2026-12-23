@@ -6,13 +6,11 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.templates.TemplateVariableProps
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -25,7 +23,7 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
     private val sample: JsonField<String>,
     private val shortUrl: JsonField<String>,
     private val url: JsonField<String>,
-    private val variableType: JsonField<VariableType>,
+    private val variableType: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 
 ) {
@@ -38,7 +36,7 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
         @JsonProperty("sample") @ExcludeMissing sample: JsonField<String> = JsonMissing.of(),
         @JsonProperty("shortUrl") @ExcludeMissing shortUrl: JsonField<String> = JsonMissing.of(),
         @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("variableType") @ExcludeMissing variableType: JsonField<VariableType> = JsonMissing.of()
+        @JsonProperty("variableType") @ExcludeMissing variableType: JsonField<String> = JsonMissing.of()
     ) : this(
       alt,
       mediaType,
@@ -80,7 +78,7 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
     fun url(): Optional<String> = url.getOptional("url")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun variableType(): Optional<VariableType> = variableType.getOptional("variableType")
+    fun variableType(): Optional<String> = variableType.getOptional("variableType")
 
     /**
      * Returns the raw JSON value of [alt].
@@ -143,7 +141,7 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
      */
     @JsonProperty("variableType")
     @ExcludeMissing
-    fun _variableType(): JsonField<VariableType> = variableType
+    fun _variableType(): JsonField<String> = variableType
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -172,7 +170,7 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
         private var sample: JsonField<String> = JsonMissing.of()
         private var shortUrl: JsonField<String> = JsonMissing.of()
         private var url: JsonField<String> = JsonMissing.of()
-        private var variableType: JsonField<VariableType> = JsonMissing.of()
+        private var variableType: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -282,15 +280,15 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
                 this.url = url
             }
 
-        fun variableType(variableType: VariableType) = variableType(JsonField.of(variableType))
+        fun variableType(variableType: String) = variableType(JsonField.of(variableType))
 
         /**
          * Sets [Builder.variableType] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.variableType] with a well-typed [VariableType] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.variableType] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun variableType(variableType: JsonField<VariableType>) =
+        fun variableType(variableType: JsonField<String>) =
             apply {
                 this.variableType = variableType
             }
@@ -361,7 +359,7 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
             sample()
             shortUrl()
             url()
-            variableType().ifPresent { it.validate() }
+            variableType()
             validated = true
         }
 
@@ -379,156 +377,7 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (alt.asKnown().isPresent) 1 else 0) + (if (mediaType.asKnown().isPresent) 1 else 0) + (if (regex.asKnown().isPresent) 1 else 0) + (if (sample.asKnown().isPresent) 1 else 0) + (if (shortUrl.asKnown().isPresent) 1 else 0) + (if (url.asKnown().isPresent) 1 else 0) + (variableType.asKnown().getOrNull()?.validity() ?: 0)
-
-    class VariableType @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val TEXT = of("text")
-
-            @JvmField val LINK = of("link")
-
-            @JvmField val IMAGE = of("image")
-
-            @JvmField val FILE = of("file")
-
-            @JvmStatic fun of(value: String) = VariableType(JsonField.of(value))
-        }
-
-        /** An enum containing [VariableType]'s known values. */
-        enum class Known {
-            TEXT,
-            LINK,
-            IMAGE,
-            FILE,
-        }
-
-        /**
-         * An enum containing [VariableType]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [VariableType] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            TEXT,
-            LINK,
-            IMAGE,
-            FILE,
-            /** An enum member indicating that [VariableType] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                TEXT -> Value.TEXT
-                LINK -> Value.LINK
-                IMAGE -> Value.IMAGE
-                FILE -> Value.FILE
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                TEXT -> Known.TEXT
-                LINK -> Known.LINK
-                IMAGE -> Known.IMAGE
-                FILE -> Known.FILE
-                else -> throw SentInvalidDataException("Unknown VariableType: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): VariableType =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is VariableType && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
+    internal fun validity(): Int = (if (alt.asKnown().isPresent) 1 else 0) + (if (mediaType.asKnown().isPresent) 1 else 0) + (if (regex.asKnown().isPresent) 1 else 0) + (if (sample.asKnown().isPresent) 1 else 0) + (if (shortUrl.asKnown().isPresent) 1 else 0) + (if (url.asKnown().isPresent) 1 else 0) + (if (variableType.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

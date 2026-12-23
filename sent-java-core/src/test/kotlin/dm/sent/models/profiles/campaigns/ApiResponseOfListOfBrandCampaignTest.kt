@@ -5,6 +5,7 @@ package dm.sent.models.profiles.campaigns
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import dm.sent.core.JsonValue
 import dm.sent.core.jsonMapper
+import dm.sent.models.profiles.TcrCampaignStatus
 import dm.sent.models.profiles.campaigns.ApiResponseOfListOfBrandCampaign
 import dm.sent.models.profiles.campaigns.BrandCampaign
 import dm.sent.models.profiles.campaigns.CampaignUseCase
@@ -42,7 +43,7 @@ internal class ApiResponseOfListOfBrandCampaignTest {
               .optoutKeywords("optoutKeywords")
               .optoutMessage("optoutMessage")
               .privacyPolicyLink("privacyPolicyLink")
-              .status(BrandCampaign.Status.SENT_CREATED)
+              .status(TcrCampaignStatus.SENT_CREATED)
               .submittedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
               .submittedToTcr(true)
               .tcrCampaignId("tcrCampaignId")
@@ -98,7 +99,7 @@ internal class ApiResponseOfListOfBrandCampaignTest {
           .optoutKeywords("optoutKeywords")
           .optoutMessage("optoutMessage")
           .privacyPolicyLink("privacyPolicyLink")
-          .status(BrandCampaign.Status.SENT_CREATED)
+          .status(TcrCampaignStatus.SENT_CREATED)
           .submittedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
           .submittedToTcr(true)
           .tcrCampaignId("tcrCampaignId")
@@ -117,14 +118,14 @@ internal class ApiResponseOfListOfBrandCampaignTest {
               .build())
           .volume("volume")
           .build())
-      assertThat(apiResponseOfListOfBrandCampaign.error()).contains(ApiResponseOfListOfBrandCampaign.Error.ofDetail(ErrorDetail.builder()
+      assertThat(apiResponseOfListOfBrandCampaign.error()).contains(ErrorDetail.builder()
           .code("code")
           .details(ErrorDetail.Details.builder()
               .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
               .build())
           .docUrl("doc_url")
           .message("message")
-          .build()))
+          .build())
       assertThat(apiResponseOfListOfBrandCampaign.meta()).contains(ApiMeta.builder()
           .requestId("request_id")
           .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -158,7 +159,7 @@ internal class ApiResponseOfListOfBrandCampaignTest {
               .optoutKeywords("optoutKeywords")
               .optoutMessage("optoutMessage")
               .privacyPolicyLink("privacyPolicyLink")
-              .status(BrandCampaign.Status.SENT_CREATED)
+              .status(TcrCampaignStatus.SENT_CREATED)
               .submittedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
               .submittedToTcr(true)
               .tcrCampaignId("tcrCampaignId")

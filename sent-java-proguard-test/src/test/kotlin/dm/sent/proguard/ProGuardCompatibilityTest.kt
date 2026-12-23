@@ -14,7 +14,6 @@ import dm.sent.models.messages.MessageHeaderMedia
 import dm.sent.models.messages.MessageMedia
 import dm.sent.models.messages.MessageStatusEvent
 import dm.sent.models.profiles.EntityType
-import dm.sent.models.templates.TemplateButton
 import dm.sent.models.webhooks.ApiMeta
 import dm.sent.models.webhooks.ErrorDetail
 import java.time.OffsetDateTime
@@ -177,20 +176,6 @@ internal class ProGuardCompatibilityTest {
       val roundtrippedApiResponseOfCancelledMessage = jsonMapper.readValue(jsonMapper.writeValueAsString(apiResponseOfCancelledMessage), jacksonTypeRef<ApiResponseOfCancelledMessage>())
 
       assertThat(roundtrippedApiResponseOfCancelledMessage).isEqualTo(apiResponseOfCancelledMessage)
-    }
-
-    @Test
-    fun templateButtonRoundtrip() {
-      val jsonMapper = jsonMapper()
-      val templateButton = TemplateButton.ofUnionMember0(TemplateButton.UnionMember0.builder()
-          .props(JsonValue.from(mapOf<String, Any>()))
-          .type(TemplateButton.UnionMember0.Type.QUICK_REPLY)
-          .id(0)
-          .build())
-
-      val roundtrippedTemplateButton = jsonMapper.readValue(jsonMapper.writeValueAsString(templateButton), jacksonTypeRef<TemplateButton>())
-
-      assertThat(roundtrippedTemplateButton).isEqualTo(templateButton)
     }
 
     @Test

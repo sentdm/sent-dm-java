@@ -6,25 +6,13 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.allMaxBy
 import dm.sent.core.checkKnown
-import dm.sent.core.getOrThrow
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.me.Account
 import dm.sent.models.me.AccountChannels
 import dm.sent.models.me.AccountProfile
 import dm.sent.models.me.ProfileSettings
@@ -52,7 +40,7 @@ class Account @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor
     private val profiles: JsonField<List<AccountProfile>>,
     private val sendingPhoneNumber: JsonField<String>,
     private val sendingPhoneNumberProfileId: JsonField<String>,
-    private val settings: JsonField<Settings>,
+    private val settings: JsonField<ProfileSettings>,
     private val shortName: JsonField<String>,
     private val status: JsonField<String>,
     private val type: JsonField<String>,
@@ -74,7 +62,7 @@ class Account @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor
         @JsonProperty("profiles") @ExcludeMissing profiles: JsonField<List<AccountProfile>> = JsonMissing.of(),
         @JsonProperty("sending_phone_number") @ExcludeMissing sendingPhoneNumber: JsonField<String> = JsonMissing.of(),
         @JsonProperty("sending_phone_number_profile_id") @ExcludeMissing sendingPhoneNumberProfileId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("settings") @ExcludeMissing settings: JsonField<Settings> = JsonMissing.of(),
+        @JsonProperty("settings") @ExcludeMissing settings: JsonField<ProfileSettings> = JsonMissing.of(),
         @JsonProperty("short_name") @ExcludeMissing shortName: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of()
@@ -204,11 +192,11 @@ class Account @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor
     fun sendingPhoneNumberProfileId(): Optional<String> = sendingPhoneNumberProfileId.getOptional("sending_phone_number_profile_id")
 
     /**
-     * Profile settings (only for profile type)
+     * Profile configuration settings
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun settings(): Optional<Settings> = settings.getOptional("settings")
+    fun settings(): Optional<ProfileSettings> = settings.getOptional("settings")
 
     /**
      * Short name / abbreviation (only for profile type)
@@ -346,7 +334,7 @@ class Account @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor
      */
     @JsonProperty("settings")
     @ExcludeMissing
-    fun _settings(): JsonField<Settings> = settings
+    fun _settings(): JsonField<ProfileSettings> = settings
 
     /**
      * Returns the raw JSON value of [shortName].
@@ -408,7 +396,7 @@ class Account @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor
         private var profiles: JsonField<MutableList<AccountProfile>>? = null
         private var sendingPhoneNumber: JsonField<String> = JsonMissing.of()
         private var sendingPhoneNumberProfileId: JsonField<String> = JsonMissing.of()
-        private var settings: JsonField<Settings> = JsonMissing.of()
+        private var settings: JsonField<ProfileSettings> = JsonMissing.of()
         private var shortName: JsonField<String> = JsonMissing.of()
         private var status: JsonField<String> = JsonMissing.of()
         private var type: JsonField<String> = JsonMissing.of()
@@ -663,28 +651,22 @@ class Account @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor
                 this.sendingPhoneNumberProfileId = sendingPhoneNumberProfileId
             }
 
-        /** Profile settings (only for profile type) */
-        fun settings(settings: Settings?) = settings(JsonField.ofNullable(settings))
+        /** Profile configuration settings */
+        fun settings(settings: ProfileSettings?) = settings(JsonField.ofNullable(settings))
 
         /** Alias for calling [Builder.settings] with `settings.orElse(null)`. */
-        fun settings(settings: Optional<Settings>) = settings(settings.getOrNull())
+        fun settings(settings: Optional<ProfileSettings>) = settings(settings.getOrNull())
 
         /**
          * Sets [Builder.settings] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.settings] with a well-typed [Settings] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.settings] with a well-typed [ProfileSettings] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun settings(settings: JsonField<Settings>) =
+        fun settings(settings: JsonField<ProfileSettings>) =
             apply {
                 this.settings = settings
             }
-
-        /** Alias for calling [settings] with `Settings.ofProfile(profile)`. */
-        fun settings(profile: ProfileSettings) = settings(Settings.ofProfile(profile))
-
-        /** Alias for calling [settings] with `Settings.ofJsonValue(jsonValue)`. */
-        fun settings(jsonValue: JsonValue) = settings(Settings.ofJsonValue(jsonValue))
 
         /** Short name / abbreviation (only for profile type) */
         fun shortName(shortName: String?) = shortName(JsonField.ofNullable(shortName))
@@ -837,211 +819,6 @@ class Account @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor
      */
     @JvmSynthetic
     internal fun validity(): Int = (if (id.asKnown().isPresent) 1 else 0) + (channels.asKnown().getOrNull()?.validity() ?: 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (email.asKnown().isPresent) 1 else 0) + (if (enableTemplateAutoCreationForSp.asKnown().isPresent) 1 else 0) + (if (icon.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (organizationId.asKnown().isPresent) 1 else 0) + (profiles.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (sendingPhoneNumber.asKnown().isPresent) 1 else 0) + (if (sendingPhoneNumberProfileId.asKnown().isPresent) 1 else 0) + (settings.asKnown().getOrNull()?.validity() ?: 0) + (if (shortName.asKnown().isPresent) 1 else 0) + (if (status.asKnown().isPresent) 1 else 0) + (if (type.asKnown().isPresent) 1 else 0)
-
-    /** Profile settings (only for profile type) */
-    @JsonDeserialize(using = Settings.Deserializer::class)
-    @JsonSerialize(using = Settings.Serializer::class)
-    class Settings private constructor(
-        private val profile: ProfileSettings? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /** Profile configuration settings */
-        fun profile(): Optional<ProfileSettings> = Optional.ofNullable(profile)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isProfile(): Boolean = profile != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /** Profile configuration settings */
-        fun asProfile(): ProfileSettings = profile.getOrThrow("profile")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = settings.accept(new Settings.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitProfile(ProfileSettings profile) {
-         *         return Optional.of(profile.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                profile != null -> visitor.visitProfile(profile)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Settings =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitProfile(profile: ProfileSettings) {
-                      profile.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitProfile(profile: ProfileSettings) = profile.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Settings && profile == other.profile && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(profile, jsonValue)
-
-        override fun toString(): String =
-            when {
-                profile != null -> "Settings{profile=$profile}"
-                jsonValue != null -> "Settings{jsonValue=$jsonValue}"
-                _json != null -> "Settings{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Settings")
-            }
-
-        companion object {
-
-            /** Profile configuration settings */
-            @JvmStatic
-            fun ofProfile(profile: ProfileSettings) = Settings(profile = profile)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Settings(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Settings] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /** Profile configuration settings */
-            fun visitProfile(profile: ProfileSettings): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Settings] to a value of type [T].
-             *
-             * An instance of [Settings] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Settings: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Settings>(Settings::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Settings {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<ProfileSettings>())
-                          ?.let {
-                              Settings(profile = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Settings(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Settings(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Settings>(Settings::class) {
-
-            override fun serialize(value: Settings, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.profile != null -> generator.writeObject(value.profile)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Settings")
-              }
-            }
-        }
-    }
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

@@ -2,15 +2,10 @@
 
 package dm.sent.models.channels.markets
 
-import com.fasterxml.jackson.annotation.JsonCreator
-import dm.sent.core.Enum
-import dm.sent.core.JsonField
 import dm.sent.core.Params
 import dm.sent.core.checkRequired
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
-import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.channels.markets.MarketListNumbersParams
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
@@ -21,9 +16,9 @@ import kotlin.jvm.optionals.getOrNull
  * A market you do not hold is `404`. Add numbers with `POST` on the same path.
  */
 class MarketListNumbersParams private constructor(
-    private val channel: Channel,
+    private val channel: String,
     private val country: String,
-    private val type: Type?,
+    private val type: String?,
     private val campaignId: String?,
     private val xProfileId: String?,
     private val additionalHeaders: Headers,
@@ -31,11 +26,11 @@ class MarketListNumbersParams private constructor(
 
 ) : Params {
 
-    fun channel(): Channel = channel
+    fun channel(): String = channel
 
     fun country(): String = country
 
-    fun type(): Optional<Type> = Optional.ofNullable(type)
+    fun type(): Optional<String> = Optional.ofNullable(type)
 
     /** Only the numbers of this campaign (US TEN_DLC); all of the market's when absent. */
     fun campaignId(): Optional<String> = Optional.ofNullable(campaignId)
@@ -69,9 +64,9 @@ class MarketListNumbersParams private constructor(
     /** A builder for [MarketListNumbersParams]. */
     class Builder internal constructor() {
 
-        private var channel: Channel? = null
+        private var channel: String? = null
         private var country: String? = null
-        private var type: Type? = null
+        private var type: String? = null
         private var campaignId: String? = null
         private var xProfileId: String? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
@@ -89,7 +84,7 @@ class MarketListNumbersParams private constructor(
                 additionalQueryParams = marketListNumbersParams.additionalQueryParams.toBuilder()
             }
 
-        fun channel(channel: Channel) =
+        fun channel(channel: String) =
             apply {
                 this.channel = channel
             }
@@ -99,13 +94,13 @@ class MarketListNumbersParams private constructor(
                 this.country = country
             }
 
-        fun type(type: Type?) =
+        fun type(type: String?) =
             apply {
                 this.type = type
             }
 
         /** Alias for calling [Builder.type] with `type.orElse(null)`. */
-        fun type(type: Optional<Type>) = type(type.getOrNull())
+        fun type(type: Optional<String>) = type(type.getOrNull())
 
         /** Only the numbers of this campaign (US TEN_DLC); all of the market's when absent. */
         fun campaignId(campaignId: String?) =
@@ -280,9 +275,9 @@ class MarketListNumbersParams private constructor(
 
     fun _pathParam(index: Int): String =
         when (index) {
-            0 -> channel.toString()
+            0 -> channel
             1 -> country
-            2 -> type?.toString() ?: ""
+            2 -> type ?: ""
             else -> ""
         }
 
@@ -301,304 +296,6 @@ class MarketListNumbersParams private constructor(
                 putAll(additionalQueryParams)
             }
             .build()
-
-    class Channel @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val SMS = of("sms")
-
-            @JvmStatic fun of(value: String) = Channel(JsonField.of(value))
-        }
-
-        /** An enum containing [Channel]'s known values. */
-        enum class Known {
-            SMS,
-        }
-
-        /**
-         * An enum containing [Channel]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Channel] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            SMS,
-            /** An enum member indicating that [Channel] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                SMS -> Value.SMS
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                SMS -> Known.SMS
-                else -> throw SentInvalidDataException("Unknown Channel: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Channel =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Channel && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
-
-    class Type @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val LOCAL = of("LOCAL")
-
-            @JvmField val TOLL_FREE = of("TOLL_FREE")
-
-            @JvmField val SHORT_CODE = of("SHORT_CODE")
-
-            @JvmField val ALPHANUMERIC = of("ALPHANUMERIC")
-
-            @JvmField val TEN_DLC = of("TEN_DLC")
-
-            @JvmField val MOBILE = of("MOBILE")
-
-            @JvmField val _10_DLC = of("10DLC")
-
-            @JvmStatic fun of(value: String) = Type(JsonField.of(value))
-        }
-
-        /** An enum containing [Type]'s known values. */
-        enum class Known {
-            LOCAL,
-            TOLL_FREE,
-            SHORT_CODE,
-            ALPHANUMERIC,
-            TEN_DLC,
-            MOBILE,
-            _10_DLC,
-        }
-
-        /**
-         * An enum containing [Type]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Type] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            LOCAL,
-            TOLL_FREE,
-            SHORT_CODE,
-            ALPHANUMERIC,
-            TEN_DLC,
-            MOBILE,
-            _10_DLC,
-            /** An enum member indicating that [Type] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                LOCAL -> Value.LOCAL
-                TOLL_FREE -> Value.TOLL_FREE
-                SHORT_CODE -> Value.SHORT_CODE
-                ALPHANUMERIC -> Value.ALPHANUMERIC
-                TEN_DLC -> Value.TEN_DLC
-                MOBILE -> Value.MOBILE
-                _10_DLC -> Value._10_DLC
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                LOCAL -> Known.LOCAL
-                TOLL_FREE -> Known.TOLL_FREE
-                SHORT_CODE -> Known.SHORT_CODE
-                ALPHANUMERIC -> Known.ALPHANUMERIC
-                TEN_DLC -> Known.TEN_DLC
-                MOBILE -> Known.MOBILE
-                _10_DLC -> Known._10_DLC
-                else -> throw SentInvalidDataException("Unknown Type: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Type =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Type && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

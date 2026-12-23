@@ -64,7 +64,7 @@ internal class InboundMessageEventPayloadTest {
       assertThat(inboundMessageEventPayload.messageId()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
       assertThat(inboundMessageEventPayload.outboundNumber()).contains("outbound_number")
       assertThat(inboundMessageEventPayload.price()).contains(0.0)
-      assertThat(inboundMessageEventPayload.referral()).contains(InboundMessageEventPayload.Referral.ofSystemTextJsonJsonElement(JsonValue.from(mapOf<String, Any>())))
+      assertThat(inboundMessageEventPayload._referral()).isEqualTo(JsonValue.from(mapOf<String, Any>()))
       assertThat(inboundMessageEventPayload.segments()).contains(0)
       assertThat(inboundMessageEventPayload.sentAgentId()).contains("sent_agent_id")
       assertThat(inboundMessageEventPayload.sentInstanceId()).contains("sent_instance_id")

@@ -58,8 +58,8 @@ import dm.sent.models.templates.TemplateRef;
 SentClient client = SentOkHttpClient.fromEnv();
 
 MessageSendParams params = MessageSendParams.builder()
-    .addChannel(MessageSendParams.Channel.SMS)
-    .addChannel(MessageSendParams.Channel.WHATSAPP)
+    .addChannel("sms")
+    .addChannel("whatsapp")
     .template(TemplateRef.builder()
         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
         .name("order_confirmation")
@@ -172,8 +172,8 @@ import java.util.concurrent.CompletableFuture;
 SentClient client = SentOkHttpClient.fromEnv();
 
 MessageSendParams params = MessageSendParams.builder()
-    .addChannel(MessageSendParams.Channel.SMS)
-    .addChannel(MessageSendParams.Channel.WHATSAPP)
+    .addChannel("sms")
+    .addChannel("whatsapp")
     .template(TemplateRef.builder()
         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
         .name("order_confirmation")
@@ -204,8 +204,8 @@ import java.util.concurrent.CompletableFuture;
 SentClientAsync client = SentOkHttpClientAsync.fromEnv();
 
 MessageSendParams params = MessageSendParams.builder()
-    .addChannel(MessageSendParams.Channel.SMS)
-    .addChannel(MessageSendParams.Channel.WHATSAPP)
+    .addChannel("sms")
+    .addChannel("whatsapp")
     .template(TemplateRef.builder()
         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
         .name("order_confirmation")
@@ -237,7 +237,7 @@ import dm.sent.models.messages.MessageSendResponse;
 import dm.sent.models.templates.TemplateRef;
 
 MessageSendParams params = MessageSendParams.builder()
-    .addChannel(MessageSendParams.Channel.SMS)
+    .addChannel("sms")
     .template(TemplateRef.builder()
         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
         .name("order_confirmation")
@@ -622,11 +622,11 @@ To set undocumented parameters on _nested_ headers, query params, or body classe
 
 ```java
 import dm.sent.core.JsonValue;
-import dm.sent.models.templates.TemplateCreateParams;
-import dm.sent.models.templates.TemplateDefinition;
+import dm.sent.models.messages.MessageSendParams;
+import dm.sent.models.templates.TemplateRef;
 
-TemplateCreateParams params = TemplateCreateParams.builder()
-    .definition(TemplateDefinition.builder()
+MessageSendParams params = MessageSendParams.builder()
+    .template(TemplateRef.builder()
         .putAdditionalProperty("secretProperty", JsonValue.from("42"))
         .build())
     .build();

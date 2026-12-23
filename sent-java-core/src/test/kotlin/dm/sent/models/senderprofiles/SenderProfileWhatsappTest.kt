@@ -13,20 +13,20 @@ internal class SenderProfileWhatsappTest {
     @Test
     fun create() {
       val senderProfileWhatsapp = SenderProfileWhatsapp.builder()
-          .wabaId("P")
           .phoneNumberId("x")
+          .wabaId("P")
           .build()
 
-      assertThat(senderProfileWhatsapp.wabaId()).isEqualTo("P")
       assertThat(senderProfileWhatsapp.phoneNumberId()).contains("x")
+      assertThat(senderProfileWhatsapp.wabaId()).contains("P")
     }
 
     @Test
     fun roundtrip() {
       val jsonMapper = jsonMapper()
       val senderProfileWhatsapp = SenderProfileWhatsapp.builder()
-          .wabaId("P")
           .phoneNumberId("x")
+          .wabaId("P")
           .build()
 
       val roundtrippedSenderProfileWhatsapp = jsonMapper.readValue(jsonMapper.writeValueAsString(senderProfileWhatsapp), jacksonTypeRef<SenderProfileWhatsapp>())

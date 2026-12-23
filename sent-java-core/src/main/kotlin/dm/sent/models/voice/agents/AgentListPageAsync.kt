@@ -8,6 +8,7 @@ import dm.sent.core.checkRequired
 import dm.sent.models.voice.agents.AgentListParams
 import dm.sent.models.voice.agents.ApiResponseOfVoiceAgentsList
 import dm.sent.models.voice.agents.VoiceAgent
+import dm.sent.models.voice.agents.VoiceAgentsList
 import dm.sent.services.async.voice.AgentServiceAsync
 import java.util.Objects
 import java.util.Optional
@@ -30,7 +31,7 @@ class AgentListPageAsync private constructor(
      *
      * @see ApiResponseOfVoiceAgentsList.data
      */
-    fun data(): Optional<ApiResponseOfVoiceAgentsList.Data> = response._data().getOptional("data")
+    fun data(): Optional<VoiceAgentsList> = response._data().getOptional("data")
 
     override fun items(): List<VoiceAgent> = response.agents().getOrNull() ?: emptyList()
 

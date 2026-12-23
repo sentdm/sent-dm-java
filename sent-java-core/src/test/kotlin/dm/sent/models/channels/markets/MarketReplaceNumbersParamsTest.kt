@@ -13,9 +13,9 @@ internal class MarketReplaceNumbersParamsTest {
     @Test
     fun create() {
       MarketReplaceNumbersParams.builder()
-          .channel(MarketReplaceNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketReplaceNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
@@ -34,9 +34,9 @@ internal class MarketReplaceNumbersParamsTest {
     @Test
     fun pathParams() {
       val params = MarketReplaceNumbersParams.builder()
-          .channel(MarketReplaceNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketReplaceNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .addNumber(SmsNumberRequest.builder().build())
           .addNumber(SmsNumberRequest.builder().build())
           .build()
@@ -51,9 +51,9 @@ internal class MarketReplaceNumbersParamsTest {
     @Test
     fun headers() {
       val params = MarketReplaceNumbersParams.builder()
-          .channel(MarketReplaceNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketReplaceNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
@@ -79,9 +79,9 @@ internal class MarketReplaceNumbersParamsTest {
     @Test
     fun headersWithoutOptionalFields() {
       val params = MarketReplaceNumbersParams.builder()
-          .channel(MarketReplaceNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketReplaceNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .addNumber(SmsNumberRequest.builder().build())
           .addNumber(SmsNumberRequest.builder().build())
           .build()
@@ -94,9 +94,9 @@ internal class MarketReplaceNumbersParamsTest {
     @Test
     fun body() {
       val params = MarketReplaceNumbersParams.builder()
-          .channel(MarketReplaceNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketReplaceNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
@@ -127,9 +127,9 @@ internal class MarketReplaceNumbersParamsTest {
     @Test
     fun bodyWithoutOptionalFields() {
       val params = MarketReplaceNumbersParams.builder()
-          .channel(MarketReplaceNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketReplaceNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .addNumber(SmsNumberRequest.builder().build())
           .addNumber(SmsNumberRequest.builder().build())
           .build()

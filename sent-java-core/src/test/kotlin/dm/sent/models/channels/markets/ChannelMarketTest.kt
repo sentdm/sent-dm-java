@@ -49,7 +49,7 @@ internal class ChannelMarketTest {
           .status(ChannelMarket.Status.PROVISIONING)
           .build()
 
-      assertThat(channelMarket.compliance()).contains(ChannelMarket.Compliance.ofSupplied(SuppliedCompliance.builder()
+      assertThat(channelMarket.compliance()).contains(SuppliedCompliance.builder()
           .brand(SuppliedCompliance.Brand.builder()
               .putAdditionalProperty("foo", JsonValue.from("bar"))
               .build())
@@ -64,7 +64,7 @@ internal class ChannelMarketTest {
               .fileName("file_name")
               .key("key")
               .build())
-          .build()))
+          .build())
       assertThat(channelMarket.country()).contains("country")
       assertThat(channelMarket.numberType()).contains("number_type")
       assertThat(channelMarket.numbers().getOrNull()).containsExactly(SmsNumber.builder()

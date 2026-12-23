@@ -6,24 +6,12 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.Params
-import dm.sent.core.allMaxBy
 import dm.sent.core.checkKnown
-import dm.sent.core.getOrThrow
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.core.toImmutable
@@ -79,7 +67,7 @@ class MessageSendParams private constructor(
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun channel(): Optional<List<Channel>> = body.channel()
+    fun channel(): Optional<List<String>> = body.channel()
 
     /**
      * Which of your own numbers to send from, keyed by channel, each channel holding a list of entries:
@@ -152,11 +140,11 @@ class MessageSendParams private constructor(
     fun subject(): Optional<String> = body.subject()
 
     /**
-     * Supply exactly one of template and text. Identify a template by exactly one of id, slug or name.
+     * SDK-style template reference: resolve by id, by slug or by name (exactly one), with optional parameters.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun template(): Optional<Template> = body.template()
+    fun template(): Optional<TemplateRef> = body.template()
 
     /**
      * Plain-text (free-form) message body. Provide either Template or this.
@@ -191,7 +179,7 @@ class MessageSendParams private constructor(
      *
      * Unlike [channel], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _channel(): JsonField<List<Channel>> = body._channel()
+    fun _channel(): JsonField<List<String>> = body._channel()
 
     /**
      * Returns the raw JSON value of [channels].
@@ -226,7 +214,7 @@ class MessageSendParams private constructor(
      *
      * Unlike [template], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _template(): JsonField<Template> = body._template()
+    fun _template(): JsonField<TemplateRef> = body._template()
 
     /**
      * Returns the raw JSON value of [text].
@@ -365,31 +353,31 @@ class MessageSendParams private constructor(
          * "sent" = auto-detect.
          * Defaults to ["sent"] (auto-detect) if omitted.
          */
-        fun channel(channel: List<Channel>?) =
+        fun channel(channel: List<String>?) =
             apply {
                 body.channel(channel)
             }
 
         /** Alias for calling [Builder.channel] with `channel.orElse(null)`. */
-        fun channel(channel: Optional<List<Channel>>) = channel(channel.getOrNull())
+        fun channel(channel: Optional<List<String>>) = channel(channel.getOrNull())
 
         /**
          * Sets [Builder.channel] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.channel] with a well-typed `List<Channel>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.channel] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun channel(channel: JsonField<List<Channel>>) =
+        fun channel(channel: JsonField<List<String>>) =
             apply {
                 body.channel(channel)
             }
 
         /**
-         * Adds a single [Channel] to [Builder.channel].
+         * Adds a single [String] to [Builder.channel].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addChannel(channel: Channel) =
+        fun addChannel(channel: String) =
             apply {
                 body.addChannel(channel)
             }
@@ -534,36 +522,24 @@ class MessageSendParams private constructor(
                 body.subject(subject)
             }
 
-        /** Supply exactly one of template and text. Identify a template by exactly one of id, slug or name. */
-        fun template(template: Template?) =
+        /** SDK-style template reference: resolve by id, by slug or by name (exactly one), with optional parameters. */
+        fun template(template: TemplateRef?) =
             apply {
                 body.template(template)
             }
 
         /** Alias for calling [Builder.template] with `template.orElse(null)`. */
-        fun template(template: Optional<Template>) = template(template.getOrNull())
+        fun template(template: Optional<TemplateRef>) = template(template.getOrNull())
 
         /**
          * Sets [Builder.template] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.template] with a well-typed [Template] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.template] with a well-typed [TemplateRef] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun template(template: JsonField<Template>) =
+        fun template(template: JsonField<TemplateRef>) =
             apply {
                 body.template(template)
-            }
-
-        /** Alias for calling [template] with `Template.ofRef(ref)`. */
-        fun template(ref: TemplateRef) =
-            apply {
-                body.template(ref)
-            }
-
-        /** Alias for calling [template] with `Template.ofJsonValue(jsonValue)`. */
-        fun template(jsonValue: JsonValue) =
-            apply {
-                body.template(jsonValue)
             }
 
         /** Plain-text (free-form) message body. Provide either Template or this. */
@@ -796,12 +772,12 @@ class MessageSendParams private constructor(
     class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         private val sandbox: JsonField<Boolean>,
         private val agentId: JsonField<String>,
-        private val channel: JsonField<List<Channel>>,
+        private val channel: JsonField<List<String>>,
         private val channels: JsonField<Channels>,
         private val mediaUrls: JsonField<List<String>>,
         private val scheduledAt: JsonField<OffsetDateTime>,
         private val subject: JsonField<String>,
-        private val template: JsonField<Template>,
+        private val template: JsonField<TemplateRef>,
         private val text: JsonField<String>,
         private val to: JsonField<List<String>>,
         private val additionalProperties: MutableMap<String, JsonValue>,
@@ -812,12 +788,12 @@ class MessageSendParams private constructor(
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("channel") @ExcludeMissing channel: JsonField<List<Channel>> = JsonMissing.of(),
+            @JsonProperty("channel") @ExcludeMissing channel: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("channels") @ExcludeMissing channels: JsonField<Channels> = JsonMissing.of(),
             @JsonProperty("media_urls") @ExcludeMissing mediaUrls: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("scheduled_at") @ExcludeMissing scheduledAt: JsonField<OffsetDateTime> = JsonMissing.of(),
             @JsonProperty("subject") @ExcludeMissing subject: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("template") @ExcludeMissing template: JsonField<Template> = JsonMissing.of(),
+            @JsonProperty("template") @ExcludeMissing template: JsonField<TemplateRef> = JsonMissing.of(),
             @JsonProperty("text") @ExcludeMissing text: JsonField<String> = JsonMissing.of(),
             @JsonProperty("to") @ExcludeMissing to: JsonField<List<String>> = JsonMissing.of()
         ) : this(
@@ -867,7 +843,7 @@ class MessageSendParams private constructor(
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
-        fun channel(): Optional<List<Channel>> = channel.getOptional("channel")
+        fun channel(): Optional<List<String>> = channel.getOptional("channel")
 
         /**
          * Which of your own numbers to send from, keyed by channel, each channel holding a list of entries:
@@ -940,11 +916,11 @@ class MessageSendParams private constructor(
         fun subject(): Optional<String> = subject.getOptional("subject")
 
         /**
-         * Supply exactly one of template and text. Identify a template by exactly one of id, slug or name.
+         * SDK-style template reference: resolve by id, by slug or by name (exactly one), with optional parameters.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
-        fun template(): Optional<Template> = template.getOptional("template")
+        fun template(): Optional<TemplateRef> = template.getOptional("template")
 
         /**
          * Plain-text (free-form) message body. Provide either Template or this.
@@ -985,7 +961,7 @@ class MessageSendParams private constructor(
          */
         @JsonProperty("channel")
         @ExcludeMissing
-        fun _channel(): JsonField<List<Channel>> = channel
+        fun _channel(): JsonField<List<String>> = channel
 
         /**
          * Returns the raw JSON value of [channels].
@@ -1030,7 +1006,7 @@ class MessageSendParams private constructor(
          */
         @JsonProperty("template")
         @ExcludeMissing
-        fun _template(): JsonField<Template> = template
+        fun _template(): JsonField<TemplateRef> = template
 
         /**
          * Returns the raw JSON value of [text].
@@ -1073,12 +1049,12 @@ class MessageSendParams private constructor(
 
             private var sandbox: JsonField<Boolean> = JsonMissing.of()
             private var agentId: JsonField<String> = JsonMissing.of()
-            private var channel: JsonField<MutableList<Channel>>? = null
+            private var channel: JsonField<MutableList<String>>? = null
             private var channels: JsonField<Channels> = JsonMissing.of()
             private var mediaUrls: JsonField<MutableList<String>>? = null
             private var scheduledAt: JsonField<OffsetDateTime> = JsonMissing.of()
             private var subject: JsonField<String> = JsonMissing.of()
-            private var template: JsonField<Template> = JsonMissing.of()
+            private var template: JsonField<TemplateRef> = JsonMissing.of()
             private var text: JsonField<String> = JsonMissing.of()
             private var to: JsonField<MutableList<String>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -1144,28 +1120,28 @@ class MessageSendParams private constructor(
              * "sent" = auto-detect.
              * Defaults to ["sent"] (auto-detect) if omitted.
              */
-            fun channel(channel: List<Channel>?) = channel(JsonField.ofNullable(channel))
+            fun channel(channel: List<String>?) = channel(JsonField.ofNullable(channel))
 
             /** Alias for calling [Builder.channel] with `channel.orElse(null)`. */
-            fun channel(channel: Optional<List<Channel>>) = channel(channel.getOrNull())
+            fun channel(channel: Optional<List<String>>) = channel(channel.getOrNull())
 
             /**
              * Sets [Builder.channel] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.channel] with a well-typed `List<Channel>` value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.channel] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun channel(channel: JsonField<List<Channel>>) =
+            fun channel(channel: JsonField<List<String>>) =
                 apply {
                     this.channel = channel.map { it.toMutableList() }
                 }
 
             /**
-             * Adds a single [Channel] to [Builder.channel].
+             * Adds a single [String] to [Builder.channel].
              *
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
-            fun addChannel(channel: Channel) =
+            fun addChannel(channel: String) =
                 apply {
                     this.channel = (this.channel ?: JsonField.of(mutableListOf())).also {
                         checkKnown("channel", it).add(channel)
@@ -1302,28 +1278,22 @@ class MessageSendParams private constructor(
                     this.subject = subject
                 }
 
-            /** Supply exactly one of template and text. Identify a template by exactly one of id, slug or name. */
-            fun template(template: Template?) = template(JsonField.ofNullable(template))
+            /** SDK-style template reference: resolve by id, by slug or by name (exactly one), with optional parameters. */
+            fun template(template: TemplateRef?) = template(JsonField.ofNullable(template))
 
             /** Alias for calling [Builder.template] with `template.orElse(null)`. */
-            fun template(template: Optional<Template>) = template(template.getOrNull())
+            fun template(template: Optional<TemplateRef>) = template(template.getOrNull())
 
             /**
              * Sets [Builder.template] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.template] with a well-typed [Template] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.template] with a well-typed [TemplateRef] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun template(template: JsonField<Template>) =
+            fun template(template: JsonField<TemplateRef>) =
                 apply {
                     this.template = template
                 }
-
-            /** Alias for calling [template] with `Template.ofRef(ref)`. */
-            fun template(ref: TemplateRef) = template(Template.ofRef(ref))
-
-            /** Alias for calling [template] with `Template.ofJsonValue(jsonValue)`. */
-            fun template(jsonValue: JsonValue) = template(Template.ofJsonValue(jsonValue))
 
             /** Plain-text (free-form) message body. Provide either Template or this. */
             fun text(text: String?) = text(JsonField.ofNullable(text))
@@ -1433,7 +1403,7 @@ class MessageSendParams private constructor(
 
                 sandbox()
                 agentId()
-                channel().ifPresent { it.forEach { it.validate() } }
+                channel()
                 channels().ifPresent { it.validate() }
                 mediaUrls()
                 scheduledAt()
@@ -1458,7 +1428,7 @@ class MessageSendParams private constructor(
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (agentId.asKnown().isPresent) 1 else 0) + (channel.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (channels.asKnown().getOrNull()?.validity() ?: 0) + (mediaUrls.asKnown().getOrNull()?.size ?: 0) + (if (scheduledAt.asKnown().isPresent) 1 else 0) + (if (subject.asKnown().isPresent) 1 else 0) + (template.asKnown().getOrNull()?.validity() ?: 0) + (if (text.asKnown().isPresent) 1 else 0) + (to.asKnown().getOrNull()?.size ?: 0)
+        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (agentId.asKnown().isPresent) 1 else 0) + (channel.asKnown().getOrNull()?.size ?: 0) + (channels.asKnown().getOrNull()?.validity() ?: 0) + (mediaUrls.asKnown().getOrNull()?.size ?: 0) + (if (scheduledAt.asKnown().isPresent) 1 else 0) + (if (subject.asKnown().isPresent) 1 else 0) + (template.asKnown().getOrNull()?.validity() ?: 0) + (if (text.asKnown().isPresent) 1 else 0) + (to.asKnown().getOrNull()?.size ?: 0)
 
         override fun equals(other: Any?): Boolean {
           if (this === other) {
@@ -1473,161 +1443,6 @@ class MessageSendParams private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() = "Body{sandbox=$sandbox, agentId=$agentId, channel=$channel, channels=$channels, mediaUrls=$mediaUrls, scheduledAt=$scheduledAt, subject=$subject, template=$template, text=$text, to=$to, additionalProperties=$additionalProperties}"
-    }
-
-    class Channel @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val SENT = of("sent")
-
-            @JvmField val SMS = of("sms")
-
-            @JvmField val WHATSAPP = of("whatsapp")
-
-            @JvmField val RCS = of("rcs")
-
-            @JvmField val MMS = of("mms")
-
-            @JvmStatic fun of(value: String) = Channel(JsonField.of(value))
-        }
-
-        /** An enum containing [Channel]'s known values. */
-        enum class Known {
-            SENT,
-            SMS,
-            WHATSAPP,
-            RCS,
-            MMS,
-        }
-
-        /**
-         * An enum containing [Channel]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Channel] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            SENT,
-            SMS,
-            WHATSAPP,
-            RCS,
-            MMS,
-            /** An enum member indicating that [Channel] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                SENT -> Value.SENT
-                SMS -> Value.SMS
-                WHATSAPP -> Value.WHATSAPP
-                RCS -> Value.RCS
-                MMS -> Value.MMS
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                SENT -> Known.SENT
-                SMS -> Known.SMS
-                WHATSAPP -> Known.WHATSAPP
-                RCS -> Known.RCS
-                MMS -> Known.MMS
-                else -> throw SentInvalidDataException("Unknown Channel: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Channel =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Channel && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
     }
 
     /**
@@ -1765,211 +1580,6 @@ class MessageSendParams private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() = "Channels{additionalProperties=$additionalProperties}"
-    }
-
-    /** Supply exactly one of template and text. Identify a template by exactly one of id, slug or name. */
-    @JsonDeserialize(using = Template.Deserializer::class)
-    @JsonSerialize(using = Template.Serializer::class)
-    class Template private constructor(
-        private val ref: TemplateRef? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /** SDK-style template reference: resolve by id, by slug or by name (exactly one), with optional parameters. */
-        fun ref(): Optional<TemplateRef> = Optional.ofNullable(ref)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isRef(): Boolean = ref != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /** SDK-style template reference: resolve by id, by slug or by name (exactly one), with optional parameters. */
-        fun asRef(): TemplateRef = ref.getOrThrow("ref")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = template.accept(new Template.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitRef(TemplateRef ref) {
-         *         return Optional.of(ref.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                ref != null -> visitor.visitRef(ref)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Template =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitRef(ref: TemplateRef) {
-                      ref.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitRef(ref: TemplateRef) = ref.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Template && ref == other.ref && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(ref, jsonValue)
-
-        override fun toString(): String =
-            when {
-                ref != null -> "Template{ref=$ref}"
-                jsonValue != null -> "Template{jsonValue=$jsonValue}"
-                _json != null -> "Template{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Template")
-            }
-
-        companion object {
-
-            /** SDK-style template reference: resolve by id, by slug or by name (exactly one), with optional parameters. */
-            @JvmStatic
-            fun ofRef(ref: TemplateRef) = Template(ref = ref)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Template(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Template] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /** SDK-style template reference: resolve by id, by slug or by name (exactly one), with optional parameters. */
-            fun visitRef(ref: TemplateRef): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Template] to a value of type [T].
-             *
-             * An instance of [Template] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Template: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Template>(Template::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Template {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<TemplateRef>())
-                          ?.let {
-                              Template(ref = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Template(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Template(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Template>(Template::class) {
-
-            override fun serialize(value: Template, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.ref != null -> generator.writeObject(value.ref)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Template")
-              }
-            }
-        }
     }
 
     override fun equals(other: Any?): Boolean {

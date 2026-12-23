@@ -3,6 +3,7 @@
 package dm.sent.services.async.channels
 
 import dm.sent.client.okhttp.SentOkHttpClientAsync
+import dm.sent.core.JsonValue
 import dm.sent.models.channels.sms.MarketCompliance
 import dm.sent.models.channels.sms.SmsCreateParams
 import dm.sent.models.channels.sms.SmsNumberRequest
@@ -23,7 +24,6 @@ internal class SmsServiceAsyncTest {
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
-          .country("US")
           .numberType(SmsCreateParams.NumberType.TEN_DLC)
           .addAreaCode("415")
           .addAreaCode("628")
@@ -59,12 +59,13 @@ internal class SmsServiceAsyncTest {
                   .privacyPolicyLink("privacy_policy_link")
                   .termsAndConditionsLink("terms_and_conditions_link")
                   .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                      .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                      .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                       .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                       .build())
                   .volume("volume")
                   .build())
               .build())
+          .country("US")
           .addNumber(SmsNumberRequest.builder()
               .areaCode("area_code")
               .quantity(1)

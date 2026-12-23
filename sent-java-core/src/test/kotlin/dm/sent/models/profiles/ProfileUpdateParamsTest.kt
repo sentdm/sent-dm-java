@@ -3,11 +3,14 @@
 package dm.sent.models.profiles
 
 import dm.sent.core.http.Headers
+import dm.sent.models.profiles.BillingContactInfo
 import dm.sent.models.profiles.BrandBusinessInfo
 import dm.sent.models.profiles.BrandComplianceInfo
 import dm.sent.models.profiles.BrandContactInfo
 import dm.sent.models.profiles.BrandsBrandData
 import dm.sent.models.profiles.DestinationCountry
+import dm.sent.models.profiles.EntityType
+import dm.sent.models.profiles.PaymentDetails
 import dm.sent.models.profiles.ProfileUpdateParams
 import dm.sent.models.profiles.TcrBrandRelationship
 import dm.sent.models.profiles.TcrVertical
@@ -26,8 +29,13 @@ internal class ProfileUpdateParamsTest {
           .allowContactSharing(null)
           .allowNumberChangeDuringOnboarding(null)
           .allowTemplateSharing(null)
-          .billingContact(null)
-          .billingModel(ProfileUpdateParams.BillingModel.ORGANIZATION)
+          .billingContact(BillingContactInfo.builder()
+              .email("dev@stainless.com")
+              .name("x")
+              .address("address")
+              .phone("phone")
+              .build())
+          .billingModel("organization")
           .brand(BrandsBrandData.builder()
               .compliance(BrandComplianceInfo.builder()
                   .brandRelationship(TcrBrandRelationship.SMALL_ACCOUNT)
@@ -52,7 +60,7 @@ internal class ProfileUpdateParamsTest {
                   .city("New York")
                   .country("US")
                   .countryOfRegistration("US")
-                  .entityType(BrandBusinessInfo.EntityType.PRIVATE_PROFIT)
+                  .entityType(EntityType.PRIVATE_PROFIT)
                   .legalName("Acme Corporation LLC")
                   .postalCode("10001")
                   .state("NY")
@@ -69,7 +77,12 @@ internal class ProfileUpdateParamsTest {
           .inheritTcrCampaign(null)
           .inheritTemplates(null)
           .name("Sales Team - Updated")
-          .paymentDetails(null)
+          .paymentDetails(PaymentDetails.builder()
+              .cardNumber("3216699102256101")
+              .cvc("3216")
+              .expiry("11/66")
+              .zipCode("x")
+              .build())
           .sendingPhoneNumber(null)
           .sendingPhoneNumberProfileId(null)
           .sendingWhatsappNumberProfileId(null)
@@ -99,8 +112,13 @@ internal class ProfileUpdateParamsTest {
           .allowContactSharing(null)
           .allowNumberChangeDuringOnboarding(null)
           .allowTemplateSharing(null)
-          .billingContact(null)
-          .billingModel(ProfileUpdateParams.BillingModel.ORGANIZATION)
+          .billingContact(BillingContactInfo.builder()
+              .email("dev@stainless.com")
+              .name("x")
+              .address("address")
+              .phone("phone")
+              .build())
+          .billingModel("organization")
           .brand(BrandsBrandData.builder()
               .compliance(BrandComplianceInfo.builder()
                   .brandRelationship(TcrBrandRelationship.SMALL_ACCOUNT)
@@ -125,7 +143,7 @@ internal class ProfileUpdateParamsTest {
                   .city("New York")
                   .country("US")
                   .countryOfRegistration("US")
-                  .entityType(BrandBusinessInfo.EntityType.PRIVATE_PROFIT)
+                  .entityType(EntityType.PRIVATE_PROFIT)
                   .legalName("Acme Corporation LLC")
                   .postalCode("10001")
                   .state("NY")
@@ -142,7 +160,12 @@ internal class ProfileUpdateParamsTest {
           .inheritTcrCampaign(null)
           .inheritTemplates(null)
           .name("Sales Team - Updated")
-          .paymentDetails(null)
+          .paymentDetails(PaymentDetails.builder()
+              .cardNumber("3216699102256101")
+              .cvc("3216")
+              .expiry("11/66")
+              .zipCode("x")
+              .build())
           .sendingPhoneNumber(null)
           .sendingPhoneNumberProfileId(null)
           .sendingWhatsappNumberProfileId(null)
@@ -179,8 +202,13 @@ internal class ProfileUpdateParamsTest {
           .allowContactSharing(null)
           .allowNumberChangeDuringOnboarding(null)
           .allowTemplateSharing(null)
-          .billingContact(null)
-          .billingModel(ProfileUpdateParams.BillingModel.ORGANIZATION)
+          .billingContact(BillingContactInfo.builder()
+              .email("dev@stainless.com")
+              .name("x")
+              .address("address")
+              .phone("phone")
+              .build())
+          .billingModel("organization")
           .brand(BrandsBrandData.builder()
               .compliance(BrandComplianceInfo.builder()
                   .brandRelationship(TcrBrandRelationship.SMALL_ACCOUNT)
@@ -205,7 +233,7 @@ internal class ProfileUpdateParamsTest {
                   .city("New York")
                   .country("US")
                   .countryOfRegistration("US")
-                  .entityType(BrandBusinessInfo.EntityType.PRIVATE_PROFIT)
+                  .entityType(EntityType.PRIVATE_PROFIT)
                   .legalName("Acme Corporation LLC")
                   .postalCode("10001")
                   .state("NY")
@@ -222,7 +250,12 @@ internal class ProfileUpdateParamsTest {
           .inheritTcrCampaign(null)
           .inheritTemplates(null)
           .name("Sales Team - Updated")
-          .paymentDetails(null)
+          .paymentDetails(PaymentDetails.builder()
+              .cardNumber("3216699102256101")
+              .cvc("3216")
+              .expiry("11/66")
+              .zipCode("x")
+              .build())
           .sendingPhoneNumber(null)
           .sendingPhoneNumberProfileId(null)
           .sendingWhatsappNumberProfileId(null)
@@ -236,9 +269,14 @@ internal class ProfileUpdateParamsTest {
       assertThat(body.allowContactSharing()).isEmpty
       assertThat(body.allowNumberChangeDuringOnboarding()).isEmpty
       assertThat(body.allowTemplateSharing()).isEmpty
-      assertThat(body.billingContact()).isEmpty
-      assertThat(body.billingModel()).contains(ProfileUpdateParams.BillingModel.ORGANIZATION)
-      assertThat(body.brand()).contains(ProfileUpdateParams.Brand.ofBrandsBrandData(BrandsBrandData.builder()
+      assertThat(body.billingContact()).contains(BillingContactInfo.builder()
+          .email("dev@stainless.com")
+          .name("x")
+          .address("address")
+          .phone("phone")
+          .build())
+      assertThat(body.billingModel()).contains("organization")
+      assertThat(body.brand()).contains(BrandsBrandData.builder()
           .compliance(BrandComplianceInfo.builder()
               .brandRelationship(TcrBrandRelationship.SMALL_ACCOUNT)
               .vertical(TcrVertical.PROFESSIONAL)
@@ -262,7 +300,7 @@ internal class ProfileUpdateParamsTest {
               .city("New York")
               .country("US")
               .countryOfRegistration("US")
-              .entityType(BrandBusinessInfo.EntityType.PRIVATE_PROFIT)
+              .entityType(EntityType.PRIVATE_PROFIT)
               .legalName("Acme Corporation LLC")
               .postalCode("10001")
               .state("NY")
@@ -271,7 +309,7 @@ internal class ProfileUpdateParamsTest {
               .taxIdType("us_ein")
               .url("https://acmecorp.com")
               .build())
-          .build()))
+          .build())
       assertThat(body.description()).contains("Updated sales department sender profile")
       assertThat(body.icon()).isEmpty
       assertThat(body.inheritContacts()).isEmpty
@@ -279,7 +317,12 @@ internal class ProfileUpdateParamsTest {
       assertThat(body.inheritTcrCampaign()).isEmpty
       assertThat(body.inheritTemplates()).isEmpty
       assertThat(body.name()).contains("Sales Team - Updated")
-      assertThat(body.paymentDetails()).isEmpty
+      assertThat(body.paymentDetails()).contains(PaymentDetails.builder()
+          .cardNumber("3216699102256101")
+          .cvc("3216")
+          .expiry("11/66")
+          .zipCode("x")
+          .build())
       assertThat(body.sendingPhoneNumber()).isEmpty
       assertThat(body.sendingPhoneNumberProfileId()).isEmpty
       assertThat(body.sendingWhatsappNumberProfileId()).isEmpty

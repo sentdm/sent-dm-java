@@ -72,7 +72,7 @@ interface MarketService {
      *
      * Send `x-profile-id` with an organization key to read one of your profiles' markets.
      */
-    fun retrieve(type: MarketRetrieveParams.Type, params: MarketRetrieveParams): ApiResponseOfChannelMarket =
+    fun retrieve(type: String, params: MarketRetrieveParams): ApiResponseOfChannelMarket =
         retrieve(
           type,
           params,
@@ -80,7 +80,7 @@ interface MarketService {
         )
 
     /** @see retrieve */
-    fun retrieve(type: MarketRetrieveParams.Type, params: MarketRetrieveParams, requestOptions: RequestOptions = RequestOptions.none()): ApiResponseOfChannelMarket =
+    fun retrieve(type: String, params: MarketRetrieveParams, requestOptions: RequestOptions = RequestOptions.none()): ApiResponseOfChannelMarket =
         retrieve(
           params.toBuilder()
               .type(type)
@@ -150,7 +150,7 @@ interface MarketService {
      *
      * Nothing is submitted to a regime here. Send `x-profile-id` with an organization key to write one of your profiles' markets.
      */
-    fun update(type: MarketUpdateParams.Type, params: MarketUpdateParams): ApiResponseOfChannelMarket =
+    fun update(type: String, params: MarketUpdateParams): ApiResponseOfChannelMarket =
         update(
           type,
           params,
@@ -158,7 +158,7 @@ interface MarketService {
         )
 
     /** @see update */
-    fun update(type: MarketUpdateParams.Type, params: MarketUpdateParams, requestOptions: RequestOptions = RequestOptions.none()): ApiResponseOfChannelMarket =
+    fun update(type: String, params: MarketUpdateParams, requestOptions: RequestOptions = RequestOptions.none()): ApiResponseOfChannelMarket =
         update(
           params.toBuilder()
               .type(type)
@@ -181,13 +181,13 @@ interface MarketService {
      *
      * Send `x-profile-id` with an organization key to list one of your profiles' markets.
      */
-    fun list(channel: MarketListParams.Channel): ApiResponseOfListOfChannelMarket =
+    fun list(channel: String): ApiResponseOfListOfChannelMarket =
         list(
           channel, MarketListParams.none()
         )
 
     /** @see list */
-    fun list(channel: MarketListParams.Channel, params: MarketListParams = MarketListParams.none(), requestOptions: RequestOptions = RequestOptions.none()): ApiResponseOfListOfChannelMarket =
+    fun list(channel: String, params: MarketListParams = MarketListParams.none(), requestOptions: RequestOptions = RequestOptions.none()): ApiResponseOfListOfChannelMarket =
         list(
           params.toBuilder()
               .channel(channel)
@@ -195,7 +195,7 @@ interface MarketService {
         )
 
     /** @see list */
-    fun list(channel: MarketListParams.Channel, params: MarketListParams = MarketListParams.none()): ApiResponseOfListOfChannelMarket =
+    fun list(channel: String, params: MarketListParams = MarketListParams.none()): ApiResponseOfListOfChannelMarket =
         list(
           channel,
           params,
@@ -212,7 +212,7 @@ interface MarketService {
         )
 
     /** @see list */
-    fun list(channel: MarketListParams.Channel, requestOptions: RequestOptions): ApiResponseOfListOfChannelMarket =
+    fun list(channel: String, requestOptions: RequestOptions): ApiResponseOfListOfChannelMarket =
         list(
           channel,
           MarketListParams.none(),
@@ -234,7 +234,7 @@ interface MarketService {
      *
      * Until a number is assigned it reads as `PROVISIONING` in the market's `numbers`, with the area code it was asked for. Returns **the market**, in the shape `GET /v3/channels/sms/{country}/{type}` returns, with `202`.
      */
-    fun addNumbers(type: MarketAddNumbersParams.Type, params: MarketAddNumbersParams): ApiResponseOfChannelMarket =
+    fun addNumbers(type: String, params: MarketAddNumbersParams): ApiResponseOfChannelMarket =
         addNumbers(
           type,
           params,
@@ -242,7 +242,7 @@ interface MarketService {
         )
 
     /** @see addNumbers */
-    fun addNumbers(type: MarketAddNumbersParams.Type, params: MarketAddNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): ApiResponseOfChannelMarket =
+    fun addNumbers(type: String, params: MarketAddNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): ApiResponseOfChannelMarket =
         addNumbers(
           params.toBuilder()
               .type(type)
@@ -263,7 +263,7 @@ interface MarketService {
      *
      * A market you do not hold is `404`. Add numbers with `POST` on the same path.
      */
-    fun listNumbers(type: MarketListNumbersParams.Type, params: MarketListNumbersParams): ApiResponseOfMarketNumbers =
+    fun listNumbers(type: String, params: MarketListNumbersParams): ApiResponseOfMarketNumbers =
         listNumbers(
           type,
           params,
@@ -271,7 +271,7 @@ interface MarketService {
         )
 
     /** @see listNumbers */
-    fun listNumbers(type: MarketListNumbersParams.Type, params: MarketListNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): ApiResponseOfMarketNumbers =
+    fun listNumbers(type: String, params: MarketListNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): ApiResponseOfMarketNumbers =
         listNumbers(
           params.toBuilder()
               .type(type)
@@ -304,7 +304,7 @@ interface MarketService {
      *
      * Until a number is assigned it reads as `PROVISIONING` in the market's `numbers`, with the area code it was asked for. Returns **the market**, in the shape `GET /v3/channels/sms/{country}/{type}` returns.
      */
-    fun replaceNumbers(type: MarketReplaceNumbersParams.Type, params: MarketReplaceNumbersParams): ApiResponseOfChannelMarket =
+    fun replaceNumbers(type: String, params: MarketReplaceNumbersParams): ApiResponseOfChannelMarket =
         replaceNumbers(
           type,
           params,
@@ -312,7 +312,7 @@ interface MarketService {
         )
 
     /** @see replaceNumbers */
-    fun replaceNumbers(type: MarketReplaceNumbersParams.Type, params: MarketReplaceNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): ApiResponseOfChannelMarket =
+    fun replaceNumbers(type: String, params: MarketReplaceNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): ApiResponseOfChannelMarket =
         replaceNumbers(
           params.toBuilder()
               .type(type)
@@ -340,7 +340,7 @@ interface MarketService {
 
         /** Returns a raw HTTP response for `get /v3/channels/{channel}/{country}/{type}`, but is otherwise the             same as [MarketService.retrieve]. */
         @MustBeClosed
-        fun retrieve(type: MarketRetrieveParams.Type, params: MarketRetrieveParams): HttpResponseFor<ApiResponseOfChannelMarket> =
+        fun retrieve(type: String, params: MarketRetrieveParams): HttpResponseFor<ApiResponseOfChannelMarket> =
             retrieve(
               type,
               params,
@@ -349,7 +349,7 @@ interface MarketService {
 
         /** @see retrieve */
         @MustBeClosed
-        fun retrieve(type: MarketRetrieveParams.Type, params: MarketRetrieveParams, requestOptions: RequestOptions = RequestOptions.none()): HttpResponseFor<ApiResponseOfChannelMarket> =
+        fun retrieve(type: String, params: MarketRetrieveParams, requestOptions: RequestOptions = RequestOptions.none()): HttpResponseFor<ApiResponseOfChannelMarket> =
             retrieve(
               params.toBuilder()
                   .type(type)
@@ -369,7 +369,7 @@ interface MarketService {
 
         /** Returns a raw HTTP response for `patch /v3/channels/{channel}/{country}/{type}`, but is otherwise the             same as [MarketService.update]. */
         @MustBeClosed
-        fun update(type: MarketUpdateParams.Type, params: MarketUpdateParams): HttpResponseFor<ApiResponseOfChannelMarket> =
+        fun update(type: String, params: MarketUpdateParams): HttpResponseFor<ApiResponseOfChannelMarket> =
             update(
               type,
               params,
@@ -378,7 +378,7 @@ interface MarketService {
 
         /** @see update */
         @MustBeClosed
-        fun update(type: MarketUpdateParams.Type, params: MarketUpdateParams, requestOptions: RequestOptions = RequestOptions.none()): HttpResponseFor<ApiResponseOfChannelMarket> =
+        fun update(type: String, params: MarketUpdateParams, requestOptions: RequestOptions = RequestOptions.none()): HttpResponseFor<ApiResponseOfChannelMarket> =
             update(
               params.toBuilder()
                   .type(type)
@@ -398,14 +398,14 @@ interface MarketService {
 
         /** Returns a raw HTTP response for `get /v3/channels/{channel}`, but is otherwise the             same as [MarketService.list]. */
         @MustBeClosed
-        fun list(channel: MarketListParams.Channel): HttpResponseFor<ApiResponseOfListOfChannelMarket> =
+        fun list(channel: String): HttpResponseFor<ApiResponseOfListOfChannelMarket> =
             list(
               channel, MarketListParams.none()
             )
 
         /** @see list */
         @MustBeClosed
-        fun list(channel: MarketListParams.Channel, params: MarketListParams = MarketListParams.none(), requestOptions: RequestOptions = RequestOptions.none()): HttpResponseFor<ApiResponseOfListOfChannelMarket> =
+        fun list(channel: String, params: MarketListParams = MarketListParams.none(), requestOptions: RequestOptions = RequestOptions.none()): HttpResponseFor<ApiResponseOfListOfChannelMarket> =
             list(
               params.toBuilder()
                   .channel(channel)
@@ -414,7 +414,7 @@ interface MarketService {
 
         /** @see list */
         @MustBeClosed
-        fun list(channel: MarketListParams.Channel, params: MarketListParams = MarketListParams.none()): HttpResponseFor<ApiResponseOfListOfChannelMarket> =
+        fun list(channel: String, params: MarketListParams = MarketListParams.none()): HttpResponseFor<ApiResponseOfListOfChannelMarket> =
             list(
               channel,
               params,
@@ -434,7 +434,7 @@ interface MarketService {
 
         /** @see list */
         @MustBeClosed
-        fun list(channel: MarketListParams.Channel, requestOptions: RequestOptions): HttpResponseFor<ApiResponseOfListOfChannelMarket> =
+        fun list(channel: String, requestOptions: RequestOptions): HttpResponseFor<ApiResponseOfListOfChannelMarket> =
             list(
               channel,
               MarketListParams.none(),
@@ -443,7 +443,7 @@ interface MarketService {
 
         /** Returns a raw HTTP response for `post /v3/channels/{channel}/{country}/{type}/numbers`, but is otherwise the             same as [MarketService.addNumbers]. */
         @MustBeClosed
-        fun addNumbers(type: MarketAddNumbersParams.Type, params: MarketAddNumbersParams): HttpResponseFor<ApiResponseOfChannelMarket> =
+        fun addNumbers(type: String, params: MarketAddNumbersParams): HttpResponseFor<ApiResponseOfChannelMarket> =
             addNumbers(
               type,
               params,
@@ -452,7 +452,7 @@ interface MarketService {
 
         /** @see addNumbers */
         @MustBeClosed
-        fun addNumbers(type: MarketAddNumbersParams.Type, params: MarketAddNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): HttpResponseFor<ApiResponseOfChannelMarket> =
+        fun addNumbers(type: String, params: MarketAddNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): HttpResponseFor<ApiResponseOfChannelMarket> =
             addNumbers(
               params.toBuilder()
                   .type(type)
@@ -472,7 +472,7 @@ interface MarketService {
 
         /** Returns a raw HTTP response for `get /v3/channels/{channel}/{country}/{type}/numbers`, but is otherwise the             same as [MarketService.listNumbers]. */
         @MustBeClosed
-        fun listNumbers(type: MarketListNumbersParams.Type, params: MarketListNumbersParams): HttpResponseFor<ApiResponseOfMarketNumbers> =
+        fun listNumbers(type: String, params: MarketListNumbersParams): HttpResponseFor<ApiResponseOfMarketNumbers> =
             listNumbers(
               type,
               params,
@@ -481,7 +481,7 @@ interface MarketService {
 
         /** @see listNumbers */
         @MustBeClosed
-        fun listNumbers(type: MarketListNumbersParams.Type, params: MarketListNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): HttpResponseFor<ApiResponseOfMarketNumbers> =
+        fun listNumbers(type: String, params: MarketListNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): HttpResponseFor<ApiResponseOfMarketNumbers> =
             listNumbers(
               params.toBuilder()
                   .type(type)
@@ -501,7 +501,7 @@ interface MarketService {
 
         /** Returns a raw HTTP response for `patch /v3/channels/{channel}/{country}/{type}/numbers`, but is otherwise the             same as [MarketService.replaceNumbers]. */
         @MustBeClosed
-        fun replaceNumbers(type: MarketReplaceNumbersParams.Type, params: MarketReplaceNumbersParams): HttpResponseFor<ApiResponseOfChannelMarket> =
+        fun replaceNumbers(type: String, params: MarketReplaceNumbersParams): HttpResponseFor<ApiResponseOfChannelMarket> =
             replaceNumbers(
               type,
               params,
@@ -510,7 +510,7 @@ interface MarketService {
 
         /** @see replaceNumbers */
         @MustBeClosed
-        fun replaceNumbers(type: MarketReplaceNumbersParams.Type, params: MarketReplaceNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): HttpResponseFor<ApiResponseOfChannelMarket> =
+        fun replaceNumbers(type: String, params: MarketReplaceNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): HttpResponseFor<ApiResponseOfChannelMarket> =
             replaceNumbers(
               params.toBuilder()
                   .type(type)

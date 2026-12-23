@@ -6,24 +6,12 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.Params
-import dm.sent.core.allMaxBy
 import dm.sent.core.checkKnown
-import dm.sent.core.getOrThrow
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.core.toImmutable
@@ -74,7 +62,7 @@ class WebhookUpdateParams private constructor(
     fun eventFilters(): Optional<EventFilters> = body.eventFilters()
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun eventTypes(): Optional<List<EventType>> = body.eventTypes()
+    fun eventTypes(): Optional<List<String>> = body.eventTypes()
 
     /**
      * Makes this webhook inheritable by the organization's sender profiles (see create), or stops it being
@@ -89,12 +77,11 @@ class WebhookUpdateParams private constructor(
     fun retryCount(): Optional<Int> = body.retryCount()
 
     /**
-     * Accepted and ignored. A version 1 webhook keeps the sender profile selection and the copies it already
-     * has, and other changes to it are still copied onto them. To reach sender profiles, set is_inheritable.
+     * Request-only, accepted and ignored: the selection sender profile copies of a webhook once received.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun senderProfile(): Optional<SenderProfile> = body.senderProfile()
+    fun senderProfile(): Optional<WebhookSenderProfileConfig> = body.senderProfile()
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun timeoutSeconds(): Optional<Int> = body.timeoutSeconds()
@@ -132,7 +119,7 @@ class WebhookUpdateParams private constructor(
      *
      * Unlike [eventTypes], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _eventTypes(): JsonField<List<EventType>> = body._eventTypes()
+    fun _eventTypes(): JsonField<List<String>> = body._eventTypes()
 
     /**
      * Returns the raw JSON value of [isInheritable].
@@ -153,7 +140,7 @@ class WebhookUpdateParams private constructor(
      *
      * Unlike [senderProfile], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _senderProfile(): JsonField<SenderProfile> = body._senderProfile()
+    fun _senderProfile(): JsonField<WebhookSenderProfileConfig> = body._senderProfile()
 
     /**
      * Returns the raw JSON value of [timeoutSeconds].
@@ -313,7 +300,7 @@ class WebhookUpdateParams private constructor(
                 body.eventFilters(eventFilters)
             }
 
-        fun eventTypes(eventTypes: List<EventType>) =
+        fun eventTypes(eventTypes: List<String>) =
             apply {
                 body.eventTypes(eventTypes)
             }
@@ -321,20 +308,20 @@ class WebhookUpdateParams private constructor(
         /**
          * Sets [Builder.eventTypes] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.eventTypes] with a well-typed `List<EventType>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.eventTypes] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun eventTypes(eventTypes: JsonField<List<EventType>>) =
+        fun eventTypes(eventTypes: JsonField<List<String>>) =
             apply {
                 body.eventTypes(eventTypes)
             }
 
         /**
-         * Adds a single [EventType] to [eventTypes].
+         * Adds a single [String] to [eventTypes].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addEventType(eventType: EventType) =
+        fun addEventType(eventType: String) =
             apply {
                 body.addEventType(eventType)
             }
@@ -386,39 +373,24 @@ class WebhookUpdateParams private constructor(
                 body.retryCount(retryCount)
             }
 
-        /**
-         * Accepted and ignored. A version 1 webhook keeps the sender profile selection and the copies it already
-         * has, and other changes to it are still copied onto them. To reach sender profiles, set is_inheritable.
-         */
-        fun senderProfile(senderProfile: SenderProfile?) =
+        /** Request-only, accepted and ignored: the selection sender profile copies of a webhook once received. */
+        fun senderProfile(senderProfile: WebhookSenderProfileConfig?) =
             apply {
                 body.senderProfile(senderProfile)
             }
 
         /** Alias for calling [Builder.senderProfile] with `senderProfile.orElse(null)`. */
-        fun senderProfile(senderProfile: Optional<SenderProfile>) = senderProfile(senderProfile.getOrNull())
+        fun senderProfile(senderProfile: Optional<WebhookSenderProfileConfig>) = senderProfile(senderProfile.getOrNull())
 
         /**
          * Sets [Builder.senderProfile] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.senderProfile] with a well-typed [SenderProfile] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.senderProfile] with a well-typed [WebhookSenderProfileConfig] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun senderProfile(senderProfile: JsonField<SenderProfile>) =
+        fun senderProfile(senderProfile: JsonField<WebhookSenderProfileConfig>) =
             apply {
                 body.senderProfile(senderProfile)
-            }
-
-        /** Alias for calling [senderProfile] with `SenderProfile.ofWebhookSenderProfileConfig(webhookSenderProfileConfig)`. */
-        fun senderProfile(webhookSenderProfileConfig: WebhookSenderProfileConfig) =
-            apply {
-                body.senderProfile(webhookSenderProfileConfig)
-            }
-
-        /** Alias for calling [senderProfile] with `SenderProfile.ofJsonValue(jsonValue)`. */
-        fun senderProfile(jsonValue: JsonValue) =
-            apply {
-                body.senderProfile(jsonValue)
             }
 
         fun timeoutSeconds(timeoutSeconds: Int) =
@@ -628,10 +600,10 @@ class WebhookUpdateParams private constructor(
         private val displayName: JsonField<String>,
         private val endpointUrl: JsonField<String>,
         private val eventFilters: JsonField<EventFilters>,
-        private val eventTypes: JsonField<List<EventType>>,
+        private val eventTypes: JsonField<List<String>>,
         private val isInheritable: JsonField<Boolean>,
         private val retryCount: JsonField<Int>,
-        private val senderProfile: JsonField<SenderProfile>,
+        private val senderProfile: JsonField<WebhookSenderProfileConfig>,
         private val timeoutSeconds: JsonField<Int>,
         private val additionalProperties: MutableMap<String, JsonValue>,
 
@@ -643,10 +615,10 @@ class WebhookUpdateParams private constructor(
             @JsonProperty("display_name") @ExcludeMissing displayName: JsonField<String> = JsonMissing.of(),
             @JsonProperty("endpoint_url") @ExcludeMissing endpointUrl: JsonField<String> = JsonMissing.of(),
             @JsonProperty("event_filters") @ExcludeMissing eventFilters: JsonField<EventFilters> = JsonMissing.of(),
-            @JsonProperty("event_types") @ExcludeMissing eventTypes: JsonField<List<EventType>> = JsonMissing.of(),
+            @JsonProperty("event_types") @ExcludeMissing eventTypes: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("is_inheritable") @ExcludeMissing isInheritable: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("retry_count") @ExcludeMissing retryCount: JsonField<Int> = JsonMissing.of(),
-            @JsonProperty("sender_profile") @ExcludeMissing senderProfile: JsonField<SenderProfile> = JsonMissing.of(),
+            @JsonProperty("sender_profile") @ExcludeMissing senderProfile: JsonField<WebhookSenderProfileConfig> = JsonMissing.of(),
             @JsonProperty("timeout_seconds") @ExcludeMissing timeoutSeconds: JsonField<Int> = JsonMissing.of()
         ) : this(
           sandbox,
@@ -687,7 +659,7 @@ class WebhookUpdateParams private constructor(
         fun eventFilters(): Optional<EventFilters> = eventFilters.getOptional("event_filters")
 
         /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-        fun eventTypes(): Optional<List<EventType>> = eventTypes.getOptional("event_types")
+        fun eventTypes(): Optional<List<String>> = eventTypes.getOptional("event_types")
 
         /**
          * Makes this webhook inheritable by the organization's sender profiles (see create), or stops it being
@@ -702,12 +674,11 @@ class WebhookUpdateParams private constructor(
         fun retryCount(): Optional<Int> = retryCount.getOptional("retry_count")
 
         /**
-         * Accepted and ignored. A version 1 webhook keeps the sender profile selection and the copies it already
-         * has, and other changes to it are still copied onto them. To reach sender profiles, set is_inheritable.
+         * Request-only, accepted and ignored: the selection sender profile copies of a webhook once received.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
-        fun senderProfile(): Optional<SenderProfile> = senderProfile.getOptional("sender_profile")
+        fun senderProfile(): Optional<WebhookSenderProfileConfig> = senderProfile.getOptional("sender_profile")
 
         /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
         fun timeoutSeconds(): Optional<Int> = timeoutSeconds.getOptional("timeout_seconds")
@@ -755,7 +726,7 @@ class WebhookUpdateParams private constructor(
          */
         @JsonProperty("event_types")
         @ExcludeMissing
-        fun _eventTypes(): JsonField<List<EventType>> = eventTypes
+        fun _eventTypes(): JsonField<List<String>> = eventTypes
 
         /**
          * Returns the raw JSON value of [isInheritable].
@@ -782,7 +753,7 @@ class WebhookUpdateParams private constructor(
          */
         @JsonProperty("sender_profile")
         @ExcludeMissing
-        fun _senderProfile(): JsonField<SenderProfile> = senderProfile
+        fun _senderProfile(): JsonField<WebhookSenderProfileConfig> = senderProfile
 
         /**
          * Returns the raw JSON value of [timeoutSeconds].
@@ -818,10 +789,10 @@ class WebhookUpdateParams private constructor(
             private var displayName: JsonField<String> = JsonMissing.of()
             private var endpointUrl: JsonField<String> = JsonMissing.of()
             private var eventFilters: JsonField<EventFilters> = JsonMissing.of()
-            private var eventTypes: JsonField<MutableList<EventType>>? = null
+            private var eventTypes: JsonField<MutableList<String>>? = null
             private var isInheritable: JsonField<Boolean> = JsonMissing.of()
             private var retryCount: JsonField<Int> = JsonMissing.of()
-            private var senderProfile: JsonField<SenderProfile> = JsonMissing.of()
+            private var senderProfile: JsonField<WebhookSenderProfileConfig> = JsonMissing.of()
             private var timeoutSeconds: JsonField<Int> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -897,25 +868,25 @@ class WebhookUpdateParams private constructor(
                     this.eventFilters = eventFilters
                 }
 
-            fun eventTypes(eventTypes: List<EventType>) = eventTypes(JsonField.of(eventTypes))
+            fun eventTypes(eventTypes: List<String>) = eventTypes(JsonField.of(eventTypes))
 
             /**
              * Sets [Builder.eventTypes] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.eventTypes] with a well-typed `List<EventType>` value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.eventTypes] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun eventTypes(eventTypes: JsonField<List<EventType>>) =
+            fun eventTypes(eventTypes: JsonField<List<String>>) =
                 apply {
                     this.eventTypes = eventTypes.map { it.toMutableList() }
                 }
 
             /**
-             * Adds a single [EventType] to [eventTypes].
+             * Adds a single [String] to [eventTypes].
              *
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
-            fun addEventType(eventType: EventType) =
+            fun addEventType(eventType: String) =
                 apply {
                     eventTypes = (eventTypes ?: JsonField.of(mutableListOf())).also {
                         checkKnown("eventTypes", it).add(eventType)
@@ -963,31 +934,22 @@ class WebhookUpdateParams private constructor(
                     this.retryCount = retryCount
                 }
 
-            /**
-             * Accepted and ignored. A version 1 webhook keeps the sender profile selection and the copies it already
-             * has, and other changes to it are still copied onto them. To reach sender profiles, set is_inheritable.
-             */
-            fun senderProfile(senderProfile: SenderProfile?) = senderProfile(JsonField.ofNullable(senderProfile))
+            /** Request-only, accepted and ignored: the selection sender profile copies of a webhook once received. */
+            fun senderProfile(senderProfile: WebhookSenderProfileConfig?) = senderProfile(JsonField.ofNullable(senderProfile))
 
             /** Alias for calling [Builder.senderProfile] with `senderProfile.orElse(null)`. */
-            fun senderProfile(senderProfile: Optional<SenderProfile>) = senderProfile(senderProfile.getOrNull())
+            fun senderProfile(senderProfile: Optional<WebhookSenderProfileConfig>) = senderProfile(senderProfile.getOrNull())
 
             /**
              * Sets [Builder.senderProfile] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.senderProfile] with a well-typed [SenderProfile] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.senderProfile] with a well-typed [WebhookSenderProfileConfig] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun senderProfile(senderProfile: JsonField<SenderProfile>) =
+            fun senderProfile(senderProfile: JsonField<WebhookSenderProfileConfig>) =
                 apply {
                     this.senderProfile = senderProfile
                 }
-
-            /** Alias for calling [senderProfile] with `SenderProfile.ofWebhookSenderProfileConfig(webhookSenderProfileConfig)`. */
-            fun senderProfile(webhookSenderProfileConfig: WebhookSenderProfileConfig) = senderProfile(SenderProfile.ofWebhookSenderProfileConfig(webhookSenderProfileConfig))
-
-            /** Alias for calling [senderProfile] with `SenderProfile.ofJsonValue(jsonValue)`. */
-            fun senderProfile(jsonValue: JsonValue) = senderProfile(SenderProfile.ofJsonValue(jsonValue))
 
             fun timeoutSeconds(timeoutSeconds: Int) = timeoutSeconds(JsonField.of(timeoutSeconds))
 
@@ -1068,7 +1030,7 @@ class WebhookUpdateParams private constructor(
                 displayName()
                 endpointUrl()
                 eventFilters().ifPresent { it.validate() }
-                eventTypes().ifPresent { it.forEach { it.validate() } }
+                eventTypes()
                 isInheritable()
                 retryCount()
                 senderProfile().ifPresent { it.validate() }
@@ -1090,7 +1052,7 @@ class WebhookUpdateParams private constructor(
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (displayName.asKnown().isPresent) 1 else 0) + (if (endpointUrl.asKnown().isPresent) 1 else 0) + (eventFilters.asKnown().getOrNull()?.validity() ?: 0) + (eventTypes.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (isInheritable.asKnown().isPresent) 1 else 0) + (if (retryCount.asKnown().isPresent) 1 else 0) + (senderProfile.asKnown().getOrNull()?.validity() ?: 0) + (if (timeoutSeconds.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (displayName.asKnown().isPresent) 1 else 0) + (if (endpointUrl.asKnown().isPresent) 1 else 0) + (eventFilters.asKnown().getOrNull()?.validity() ?: 0) + (eventTypes.asKnown().getOrNull()?.size ?: 0) + (if (isInheritable.asKnown().isPresent) 1 else 0) + (if (retryCount.asKnown().isPresent) 1 else 0) + (senderProfile.asKnown().getOrNull()?.validity() ?: 0) + (if (timeoutSeconds.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
           if (this === other) {
@@ -1219,381 +1181,6 @@ class WebhookUpdateParams private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() = "EventFilters{additionalProperties=$additionalProperties}"
-    }
-
-    class EventType @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val AGENT = of("agent")
-
-            @JvmField val CALL = of("call")
-
-            @JvmField val CHANNEL = of("channel")
-
-            @JvmField val CONTACT = of("contact")
-
-            @JvmField val LINK = of("link")
-
-            @JvmField val MESSAGE = of("message")
-
-            @JvmField val TEMPLATES = of("templates")
-
-            @JvmStatic fun of(value: String) = EventType(JsonField.of(value))
-        }
-
-        /** An enum containing [EventType]'s known values. */
-        enum class Known {
-            AGENT,
-            CALL,
-            CHANNEL,
-            CONTACT,
-            LINK,
-            MESSAGE,
-            TEMPLATES,
-        }
-
-        /**
-         * An enum containing [EventType]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [EventType] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            AGENT,
-            CALL,
-            CHANNEL,
-            CONTACT,
-            LINK,
-            MESSAGE,
-            TEMPLATES,
-            /** An enum member indicating that [EventType] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                AGENT -> Value.AGENT
-                CALL -> Value.CALL
-                CHANNEL -> Value.CHANNEL
-                CONTACT -> Value.CONTACT
-                LINK -> Value.LINK
-                MESSAGE -> Value.MESSAGE
-                TEMPLATES -> Value.TEMPLATES
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                AGENT -> Known.AGENT
-                CALL -> Known.CALL
-                CHANNEL -> Known.CHANNEL
-                CONTACT -> Known.CONTACT
-                LINK -> Known.LINK
-                MESSAGE -> Known.MESSAGE
-                TEMPLATES -> Known.TEMPLATES
-                else -> throw SentInvalidDataException("Unknown EventType: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): EventType =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is EventType && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
-
-    /**
-     * Accepted and ignored. A version 1 webhook keeps the sender profile selection and the copies it already
-     * has, and other changes to it are still copied onto them. To reach sender profiles, set is_inheritable.
-     */
-    @JsonDeserialize(using = SenderProfile.Deserializer::class)
-    @JsonSerialize(using = SenderProfile.Serializer::class)
-    class SenderProfile private constructor(
-        private val webhookSenderProfileConfig: WebhookSenderProfileConfig? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /** Request-only, accepted and ignored: the selection sender profile copies of a webhook once received. */
-        fun webhookSenderProfileConfig(): Optional<WebhookSenderProfileConfig> = Optional.ofNullable(webhookSenderProfileConfig)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isWebhookSenderProfileConfig(): Boolean = webhookSenderProfileConfig != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /** Request-only, accepted and ignored: the selection sender profile copies of a webhook once received. */
-        fun asWebhookSenderProfileConfig(): WebhookSenderProfileConfig = webhookSenderProfileConfig.getOrThrow("webhookSenderProfileConfig")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = senderProfile.accept(new SenderProfile.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitWebhookSenderProfileConfig(WebhookSenderProfileConfig webhookSenderProfileConfig) {
-         *         return Optional.of(webhookSenderProfileConfig.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                webhookSenderProfileConfig != null -> visitor.visitWebhookSenderProfileConfig(webhookSenderProfileConfig)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): SenderProfile =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitWebhookSenderProfileConfig(webhookSenderProfileConfig: WebhookSenderProfileConfig) {
-                      webhookSenderProfileConfig.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitWebhookSenderProfileConfig(webhookSenderProfileConfig: WebhookSenderProfileConfig) = webhookSenderProfileConfig.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is SenderProfile && webhookSenderProfileConfig == other.webhookSenderProfileConfig && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(webhookSenderProfileConfig, jsonValue)
-
-        override fun toString(): String =
-            when {
-                webhookSenderProfileConfig != null -> "SenderProfile{webhookSenderProfileConfig=$webhookSenderProfileConfig}"
-                jsonValue != null -> "SenderProfile{jsonValue=$jsonValue}"
-                _json != null -> "SenderProfile{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid SenderProfile")
-            }
-
-        companion object {
-
-            /** Request-only, accepted and ignored: the selection sender profile copies of a webhook once received. */
-            @JvmStatic
-            fun ofWebhookSenderProfileConfig(webhookSenderProfileConfig: WebhookSenderProfileConfig) = SenderProfile(webhookSenderProfileConfig = webhookSenderProfileConfig)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = SenderProfile(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [SenderProfile] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /** Request-only, accepted and ignored: the selection sender profile copies of a webhook once received. */
-            fun visitWebhookSenderProfileConfig(webhookSenderProfileConfig: WebhookSenderProfileConfig): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [SenderProfile] to a value of type [T].
-             *
-             * An instance of [SenderProfile] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown SenderProfile: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<SenderProfile>(SenderProfile::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): SenderProfile {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<WebhookSenderProfileConfig>())
-                          ?.let {
-                              SenderProfile(webhookSenderProfileConfig = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              SenderProfile(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> SenderProfile(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<SenderProfile>(SenderProfile::class) {
-
-            override fun serialize(value: SenderProfile, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.webhookSenderProfileConfig != null -> generator.writeObject(value.webhookSenderProfileConfig)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid SenderProfile")
-              }
-            }
-        }
     }
 
     override fun equals(other: Any?): Boolean {

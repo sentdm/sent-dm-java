@@ -61,7 +61,7 @@ internal class UserServiceAsyncTest {
           .sandbox(false)
           .email("newuser@example.com")
           .name("New User")
-          .role(UserInviteParams.Role.DEVELOPER)
+          .role("developer")
           .build())
 
       val apiResponseOfUser = apiResponseOfUserFuture.get()
@@ -100,7 +100,7 @@ internal class UserServiceAsyncTest {
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
-          .role(UserUpdateRoleParams.Role.BILLING)
+          .role("billing")
           .build())
 
       val apiResponseOfUser = apiResponseOfUserFuture.get()

@@ -19,7 +19,7 @@ internal class TemplateVariablePropsTest {
           .sample("x")
           .shortUrl("shortUrl")
           .url("x")
-          .variableType(TemplateVariableProps.VariableType.TEXT)
+          .variableType("x")
           .build()
 
       assertThat(templateVariableProps.alt()).contains("alt")
@@ -28,7 +28,7 @@ internal class TemplateVariablePropsTest {
       assertThat(templateVariableProps.sample()).contains("x")
       assertThat(templateVariableProps.shortUrl()).contains("shortUrl")
       assertThat(templateVariableProps.url()).contains("x")
-      assertThat(templateVariableProps.variableType()).contains(TemplateVariableProps.VariableType.TEXT)
+      assertThat(templateVariableProps.variableType()).contains("x")
     }
 
     @Test
@@ -41,7 +41,7 @@ internal class TemplateVariablePropsTest {
           .sample("x")
           .shortUrl("shortUrl")
           .url("x")
-          .variableType(TemplateVariableProps.VariableType.TEXT)
+          .variableType("x")
           .build()
 
       val roundtrippedTemplateVariableProps = jsonMapper.readValue(jsonMapper.writeValueAsString(templateVariableProps), jacksonTypeRef<TemplateVariableProps>())

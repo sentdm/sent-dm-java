@@ -3,6 +3,7 @@
 package dm.sent.models.channels.sms
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import dm.sent.core.JsonValue
 import dm.sent.core.jsonMapper
 import dm.sent.models.channels.sms.MarketCompliance
 import org.assertj.core.api.Assertions.assertThat
@@ -44,7 +45,7 @@ internal class MarketComplianceTest {
               .privacyPolicyLink("privacy_policy_link")
               .termsAndConditionsLink("terms_and_conditions_link")
               .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                  .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                  .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                   .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                   .build())
               .volume("volume")
@@ -82,7 +83,7 @@ internal class MarketComplianceTest {
           .privacyPolicyLink("privacy_policy_link")
           .termsAndConditionsLink("terms_and_conditions_link")
           .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-              .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+              .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
               .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
               .build())
           .volume("volume")
@@ -124,7 +125,7 @@ internal class MarketComplianceTest {
               .privacyPolicyLink("privacy_policy_link")
               .termsAndConditionsLink("terms_and_conditions_link")
               .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                  .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                  .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                   .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                   .build())
               .volume("volume")

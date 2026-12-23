@@ -10,10 +10,11 @@ import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.checkRequired
 import dm.sent.errors.SentInvalidDataException
 import java.util.Collections
 import java.util.Objects
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 
 class VoiceAgentPartySpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val kind: JsonField<String>,
@@ -35,16 +36,16 @@ class VoiceAgentPartySpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
     /**
      * number, user or agent.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun kind(): String = kind.getRequired("kind")
+    fun kind(): Optional<String> = kind.getOptional("kind")
 
     /**
      * The E.164 number, the app user's identity, or the agent id (agent_…).
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun value(): String = value.getRequired("value")
+    fun value(): Optional<String> = value.getOptional("value")
 
     /**
      * Returns the raw JSON value of [kind].
@@ -77,16 +78,7 @@ class VoiceAgentPartySpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [VoiceAgentPartySpec].
-         *
-         * The following fields are required:
-         *
-         * ```java
-         * .kind()
-         * .value()
-         * ```
-         */
+        /** Returns a mutable builder for constructing an instance of [VoiceAgentPartySpec]. */
         @JvmStatic
         fun builder() = Builder()
     }
@@ -94,8 +86,8 @@ class VoiceAgentPartySpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
     /** A builder for [VoiceAgentPartySpec]. */
     class Builder internal constructor() {
 
-        private var kind: JsonField<String>? = null
-        private var value: JsonField<String>? = null
+        private var kind: JsonField<String> = JsonMissing.of()
+        private var value: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -107,7 +99,10 @@ class VoiceAgentPartySpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
             }
 
         /** number, user or agent. */
-        fun kind(kind: String) = kind(JsonField.of(kind))
+        fun kind(kind: String?) = kind(JsonField.ofNullable(kind))
+
+        /** Alias for calling [Builder.kind] with `kind.orElse(null)`. */
+        fun kind(kind: Optional<String>) = kind(kind.getOrNull())
 
         /**
          * Sets [Builder.kind] to an arbitrary JSON value.
@@ -121,7 +116,10 @@ class VoiceAgentPartySpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
             }
 
         /** The E.164 number, the app user's identity, or the agent id (agent_…). */
-        fun value(value: String) = value(JsonField.of(value))
+        fun value(value: String?) = value(JsonField.ofNullable(value))
+
+        /** Alias for calling [Builder.value] with `value.orElse(null)`. */
+        fun value(value: Optional<String>) = value(value.getOrNull())
 
         /**
          * Sets [Builder.value] to an arbitrary JSON value.
@@ -164,24 +162,11 @@ class VoiceAgentPartySpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
          * Returns an immutable instance of [VoiceAgentPartySpec].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         *
-         * ```java
-         * .kind()
-         * .value()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): VoiceAgentPartySpec =
             VoiceAgentPartySpec(
-              checkRequired(
-                "kind", kind
-              ),
-              checkRequired(
-                "value", value
-              ),
+              kind,
+              value,
               additionalProperties.toMutableMap(),
             )
     }

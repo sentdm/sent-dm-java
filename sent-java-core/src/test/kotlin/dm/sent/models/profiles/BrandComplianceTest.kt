@@ -6,6 +6,8 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import dm.sent.core.jsonMapper
 import dm.sent.models.profiles.BrandCompliance
 import dm.sent.models.profiles.DestinationCountry
+import dm.sent.models.profiles.TcrBrandRelationship
+import dm.sent.models.profiles.TcrVertical
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -15,7 +17,7 @@ internal class BrandComplianceTest {
     @Test
     fun create() {
       val brandCompliance = BrandCompliance.builder()
-          .brandRelationship(BrandCompliance.BrandRelationship.BASIC_ACCOUNT)
+          .brandRelationship(TcrBrandRelationship.BASIC_ACCOUNT)
           .addDestinationCountry(DestinationCountry.builder()
               .id("id")
               .isMain(true)
@@ -24,10 +26,10 @@ internal class BrandComplianceTest {
           .notes("notes")
           .phoneNumberPrefix("phone_number_prefix")
           .primaryUseCase("primary_use_case")
-          .vertical(BrandCompliance.Vertical.PROFESSIONAL)
+          .vertical(TcrVertical.PROFESSIONAL)
           .build()
 
-      assertThat(brandCompliance.brandRelationship()).contains(BrandCompliance.BrandRelationship.BASIC_ACCOUNT)
+      assertThat(brandCompliance.brandRelationship()).contains(TcrBrandRelationship.BASIC_ACCOUNT)
       assertThat(brandCompliance.destinationCountries().getOrNull()).containsExactly(DestinationCountry.builder()
           .id("id")
           .isMain(true)
@@ -36,14 +38,14 @@ internal class BrandComplianceTest {
       assertThat(brandCompliance.notes()).contains("notes")
       assertThat(brandCompliance.phoneNumberPrefix()).contains("phone_number_prefix")
       assertThat(brandCompliance.primaryUseCase()).contains("primary_use_case")
-      assertThat(brandCompliance.vertical()).contains(BrandCompliance.Vertical.PROFESSIONAL)
+      assertThat(brandCompliance.vertical()).contains(TcrVertical.PROFESSIONAL)
     }
 
     @Test
     fun roundtrip() {
       val jsonMapper = jsonMapper()
       val brandCompliance = BrandCompliance.builder()
-          .brandRelationship(BrandCompliance.BrandRelationship.BASIC_ACCOUNT)
+          .brandRelationship(TcrBrandRelationship.BASIC_ACCOUNT)
           .addDestinationCountry(DestinationCountry.builder()
               .id("id")
               .isMain(true)
@@ -52,7 +54,7 @@ internal class BrandComplianceTest {
           .notes("notes")
           .phoneNumberPrefix("phone_number_prefix")
           .primaryUseCase("primary_use_case")
-          .vertical(BrandCompliance.Vertical.PROFESSIONAL)
+          .vertical(TcrVertical.PROFESSIONAL)
           .build()
 
       val roundtrippedBrandCompliance = jsonMapper.readValue(jsonMapper.writeValueAsString(brandCompliance), jacksonTypeRef<BrandCompliance>())

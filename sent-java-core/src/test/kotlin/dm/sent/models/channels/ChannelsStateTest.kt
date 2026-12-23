@@ -128,7 +128,7 @@ internal class ChannelsStateTest {
           .senderValue("sender_value")
           .status("status")
           .build())
-      assertThat(channelsState.rcs()).contains(ChannelsState.Rcs.ofAgent(RcsAgent.builder()
+      assertThat(channelsState.rcs()).contains(RcsAgent.builder()
           .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .agentUseCase("agent_use_case")
           .brandColor("brand_color")
@@ -163,7 +163,7 @@ internal class ChannelsStateTest {
           .stopMessage("stop_message")
           .termsAndConditionsUrl("terms_and_conditions_url")
           .websiteUrl("website_url")
-          .build()))
+          .build())
       assertThat(channelsState.sms().getOrNull()).containsExactly(ChannelMarket.builder()
           .compliance(SuppliedCompliance.builder()
               .brand(SuppliedCompliance.Brand.builder()
@@ -205,7 +205,7 @@ internal class ChannelsStateTest {
           .status("status")
           .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
           .build())
-      assertThat(channelsState.whatsapp()).contains(ChannelsState.Whatsapp.ofChannel(WhatsappChannel.builder()
+      assertThat(channelsState.whatsapp()).contains(WhatsappChannel.builder()
           .ownerBusinessId("owner_business_id")
           .phoneNumberId("phone_number_id")
           .reason("reason")
@@ -213,7 +213,7 @@ internal class ChannelsStateTest {
           .solutionId("solution_id")
           .status(WhatsappChannel.Status.PROVISIONING)
           .wabaId("waba_id")
-          .build()))
+          .build())
     }
 
     @Test

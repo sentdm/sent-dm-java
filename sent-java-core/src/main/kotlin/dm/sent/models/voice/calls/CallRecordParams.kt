@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
@@ -15,7 +14,6 @@ import dm.sent.core.Params
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.voice.calls.CallRecordParams
 import dm.sent.models.webhooks.MutationRequest
 import java.util.Collections
 import java.util.Objects
@@ -51,7 +49,7 @@ class CallRecordParams private constructor(
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun action(): Optional<Action> = body.action()
+    fun action(): Optional<String> = body.action()
 
     /**
      * Returns the raw JSON value of [sandbox].
@@ -65,7 +63,7 @@ class CallRecordParams private constructor(
      *
      * Unlike [action], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _action(): JsonField<Action> = body._action()
+    fun _action(): JsonField<String> = body._action()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -163,7 +161,7 @@ class CallRecordParams private constructor(
             }
 
         /** start or stop, trimmed and matched ignoring case. */
-        fun action(action: Action) =
+        fun action(action: String) =
             apply {
                 body.action(action)
             }
@@ -171,10 +169,10 @@ class CallRecordParams private constructor(
         /**
          * Sets [Builder.action] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.action] with a well-typed [Action] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.action] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun action(action: JsonField<Action>) =
+        fun action(action: JsonField<String>) =
             apply {
                 body.action(action)
             }
@@ -368,7 +366,7 @@ class CallRecordParams private constructor(
     /** Request to start or stop recording one of your live calls */
     class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         private val sandbox: JsonField<Boolean>,
-        private val action: JsonField<Action>,
+        private val action: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
 
     ) {
@@ -376,7 +374,7 @@ class CallRecordParams private constructor(
         @JsonCreator
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("action") @ExcludeMissing action: JsonField<Action> = JsonMissing.of()
+            @JsonProperty("action") @ExcludeMissing action: JsonField<String> = JsonMissing.of()
         ) : this(
           sandbox,
           action,
@@ -400,7 +398,7 @@ class CallRecordParams private constructor(
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
-        fun action(): Optional<Action> = action.getOptional("action")
+        fun action(): Optional<String> = action.getOptional("action")
 
         /**
          * Returns the raw JSON value of [sandbox].
@@ -418,7 +416,7 @@ class CallRecordParams private constructor(
          */
         @JsonProperty("action")
         @ExcludeMissing
-        fun _action(): JsonField<Action> = action
+        fun _action(): JsonField<String> = action
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -442,7 +440,7 @@ class CallRecordParams private constructor(
         class Builder internal constructor() {
 
             private var sandbox: JsonField<Boolean> = JsonMissing.of()
-            private var action: JsonField<Action> = JsonMissing.of()
+            private var action: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -468,15 +466,15 @@ class CallRecordParams private constructor(
                 }
 
             /** start or stop, trimmed and matched ignoring case. */
-            fun action(action: Action) = action(JsonField.of(action))
+            fun action(action: String) = action(JsonField.of(action))
 
             /**
              * Sets [Builder.action] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.action] with a well-typed [Action] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.action] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun action(action: JsonField<Action>) =
+            fun action(action: JsonField<String>) =
                 apply {
                     this.action = action
                 }
@@ -537,7 +535,7 @@ class CallRecordParams private constructor(
                 }
 
                 sandbox()
-                action().ifPresent { it.validate() }
+                action()
                 validated = true
             }
 
@@ -555,7 +553,7 @@ class CallRecordParams private constructor(
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (action.asKnown().getOrNull()?.validity() ?: 0)
+        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (action.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
           if (this === other) {
@@ -570,144 +568,6 @@ class CallRecordParams private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() = "Body{sandbox=$sandbox, action=$action, additionalProperties=$additionalProperties}"
-    }
-
-    /** start or stop, trimmed and matched ignoring case. */
-    class Action @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val START = of("start")
-
-            @JvmField val STOP = of("stop")
-
-            @JvmStatic fun of(value: String) = Action(JsonField.of(value))
-        }
-
-        /** An enum containing [Action]'s known values. */
-        enum class Known {
-            START,
-            STOP,
-        }
-
-        /**
-         * An enum containing [Action]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Action] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            START,
-            STOP,
-            /** An enum member indicating that [Action] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                START -> Value.START
-                STOP -> Value.STOP
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                START -> Known.START
-                STOP -> Known.STOP
-                else -> throw SentInvalidDataException("Unknown Action: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Action =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Action && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
     }
 
     override fun equals(other: Any?): Boolean {

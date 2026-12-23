@@ -10,7 +10,6 @@ import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.checkRequired
 import dm.sent.errors.SentInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -41,29 +40,21 @@ import kotlin.jvm.optionals.getOrNull
  * revoked.
  */
 class SenderProfileWhatsapp @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
-    private val wabaId: JsonField<String>,
     private val phoneNumberId: JsonField<String>,
+    private val wabaId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("waba_id") @ExcludeMissing wabaId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("phone_number_id") @ExcludeMissing phoneNumberId: JsonField<String> = JsonMissing.of()
+        @JsonProperty("phone_number_id") @ExcludeMissing phoneNumberId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("waba_id") @ExcludeMissing wabaId: JsonField<String> = JsonMissing.of()
     ) : this(
-      wabaId,
       phoneNumberId,
+      wabaId,
       mutableMapOf(),
     )
-
-    /**
-     * WhatsApp Business Account id — one of the accounts shared into your organization. Required: the
-     * organization holds one per client, and nothing but the caller says which belongs to this profile.
-     *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun wabaId(): String = wabaId.getRequired("waba_id")
 
     /**
      * The Meta phone-number id this profile sends from. Must already be registered under
@@ -78,13 +69,12 @@ class SenderProfileWhatsapp @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
     fun phoneNumberId(): Optional<String> = phoneNumberId.getOptional("phone_number_id")
 
     /**
-     * Returns the raw JSON value of [wabaId].
+     * WhatsApp Business Account id — one of the accounts shared into your organization. Required: the
+     * organization holds one per client, and nothing but the caller says which belongs to this profile.
      *
-     * Unlike [wabaId], this method doesn't throw if the JSON field has an unexpected type.
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    @JsonProperty("waba_id")
-    @ExcludeMissing
-    fun _wabaId(): JsonField<String> = wabaId
+    fun wabaId(): Optional<String> = wabaId.getOptional("waba_id")
 
     /**
      * Returns the raw JSON value of [phoneNumberId].
@@ -94,6 +84,15 @@ class SenderProfileWhatsapp @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
     @JsonProperty("phone_number_id")
     @ExcludeMissing
     fun _phoneNumberId(): JsonField<String> = phoneNumberId
+
+    /**
+     * Returns the raw JSON value of [wabaId].
+     *
+     * Unlike [wabaId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("waba_id")
+    @ExcludeMissing
+    fun _wabaId(): JsonField<String> = wabaId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -108,15 +107,7 @@ class SenderProfileWhatsapp @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [SenderProfileWhatsapp].
-         *
-         * The following fields are required:
-         *
-         * ```java
-         * .wabaId()
-         * ```
-         */
+        /** Returns a mutable builder for constructing an instance of [SenderProfileWhatsapp]. */
         @JvmStatic
         fun builder() = Builder()
     }
@@ -124,33 +115,16 @@ class SenderProfileWhatsapp @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
     /** A builder for [SenderProfileWhatsapp]. */
     class Builder internal constructor() {
 
-        private var wabaId: JsonField<String>? = null
         private var phoneNumberId: JsonField<String> = JsonMissing.of()
+        private var wabaId: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(senderProfileWhatsapp: SenderProfileWhatsapp) =
             apply {
-                wabaId = senderProfileWhatsapp.wabaId
                 phoneNumberId = senderProfileWhatsapp.phoneNumberId
+                wabaId = senderProfileWhatsapp.wabaId
                 additionalProperties = senderProfileWhatsapp.additionalProperties.toMutableMap()
-            }
-
-        /**
-         * WhatsApp Business Account id — one of the accounts shared into your organization. Required: the
-         * organization holds one per client, and nothing but the caller says which belongs to this profile.
-         */
-        fun wabaId(wabaId: String) = wabaId(JsonField.of(wabaId))
-
-        /**
-         * Sets [Builder.wabaId] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.wabaId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun wabaId(wabaId: JsonField<String>) =
-            apply {
-                this.wabaId = wabaId
             }
 
         /**
@@ -175,6 +149,26 @@ class SenderProfileWhatsapp @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
         fun phoneNumberId(phoneNumberId: JsonField<String>) =
             apply {
                 this.phoneNumberId = phoneNumberId
+            }
+
+        /**
+         * WhatsApp Business Account id — one of the accounts shared into your organization. Required: the
+         * organization holds one per client, and nothing but the caller says which belongs to this profile.
+         */
+        fun wabaId(wabaId: String?) = wabaId(JsonField.ofNullable(wabaId))
+
+        /** Alias for calling [Builder.wabaId] with `wabaId.orElse(null)`. */
+        fun wabaId(wabaId: Optional<String>) = wabaId(wabaId.getOrNull())
+
+        /**
+         * Sets [Builder.wabaId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.wabaId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun wabaId(wabaId: JsonField<String>) =
+            apply {
+                this.wabaId = wabaId
             }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
@@ -207,21 +201,11 @@ class SenderProfileWhatsapp @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
          * Returns an immutable instance of [SenderProfileWhatsapp].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         *
-         * ```java
-         * .wabaId()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): SenderProfileWhatsapp =
             SenderProfileWhatsapp(
-              checkRequired(
-                "wabaId", wabaId
-              ),
               phoneNumberId,
+              wabaId,
               additionalProperties.toMutableMap(),
             )
     }
@@ -242,8 +226,8 @@ class SenderProfileWhatsapp @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
               return@apply
             }
 
-            wabaId()
             phoneNumberId()
+            wabaId()
             validated = true
         }
 
@@ -261,19 +245,19 @@ class SenderProfileWhatsapp @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (wabaId.asKnown().isPresent) 1 else 0) + (if (phoneNumberId.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (if (phoneNumberId.asKnown().isPresent) 1 else 0) + (if (wabaId.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {
           return true
       }
 
-      return other is SenderProfileWhatsapp && wabaId == other.wabaId && phoneNumberId == other.phoneNumberId && additionalProperties == other.additionalProperties
+      return other is SenderProfileWhatsapp && phoneNumberId == other.phoneNumberId && wabaId == other.wabaId && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(wabaId, phoneNumberId, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(phoneNumberId, wabaId, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "SenderProfileWhatsapp{wabaId=$wabaId, phoneNumberId=$phoneNumberId, additionalProperties=$additionalProperties}"
+    override fun toString() = "SenderProfileWhatsapp{phoneNumberId=$phoneNumberId, wabaId=$wabaId, additionalProperties=$additionalProperties}"
 }

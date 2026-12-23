@@ -8,6 +8,7 @@ import dm.sent.core.checkRequired
 import dm.sent.models.voice.calls.ApiResponseOfCallsList
 import dm.sent.models.voice.calls.Call
 import dm.sent.models.voice.calls.CallListParams
+import dm.sent.models.voice.calls.CallsList
 import dm.sent.services.blocking.voice.CallService
 import java.util.Objects
 import java.util.Optional
@@ -27,7 +28,7 @@ class CallListPage private constructor(
      *
      * @see ApiResponseOfCallsList.data
      */
-    fun data(): Optional<ApiResponseOfCallsList.Data> = response._data().getOptional("data")
+    fun data(): Optional<CallsList> = response._data().getOptional("data")
 
     override fun items(): List<Call> = response.calls().getOrNull() ?: emptyList()
 

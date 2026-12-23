@@ -6,23 +6,12 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
 import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.allMaxBy
 import dm.sent.core.checkKnown
-import dm.sent.core.getOrThrow
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.channels.rcs.RcsAddress
@@ -63,7 +52,7 @@ class RcsAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
     private val displayName: JsonField<String>,
     private val entityType: JsonField<String>,
     private val helpMessage: JsonField<String>,
-    private val officialAddress: JsonField<OfficialAddress>,
+    private val officialAddress: JsonField<RcsAddress>,
     private val optInProcessDescription: JsonField<String>,
     private val phoneNumber: JsonField<String>,
     private val privacyPolicyUrl: JsonField<String>,
@@ -97,7 +86,7 @@ class RcsAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         @JsonProperty("display_name") @ExcludeMissing displayName: JsonField<String> = JsonMissing.of(),
         @JsonProperty("entity_type") @ExcludeMissing entityType: JsonField<String> = JsonMissing.of(),
         @JsonProperty("help_message") @ExcludeMissing helpMessage: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("official_address") @ExcludeMissing officialAddress: JsonField<OfficialAddress> = JsonMissing.of(),
+        @JsonProperty("official_address") @ExcludeMissing officialAddress: JsonField<RcsAddress> = JsonMissing.of(),
         @JsonProperty("opt_in_process_description") @ExcludeMissing optInProcessDescription: JsonField<String> = JsonMissing.of(),
         @JsonProperty("phone_number") @ExcludeMissing phoneNumber: JsonField<String> = JsonMissing.of(),
         @JsonProperty("privacy_policy_url") @ExcludeMissing privacyPolicyUrl: JsonField<String> = JsonMissing.of(),
@@ -206,7 +195,7 @@ class RcsAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun officialAddress(): Optional<OfficialAddress> = officialAddress.getOptional("official_address")
+    fun officialAddress(): Optional<RcsAddress> = officialAddress.getOptional("official_address")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun optInProcessDescription(): Optional<String> = optInProcessDescription.getOptional("opt_in_process_description")
@@ -416,7 +405,7 @@ class RcsAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
      */
     @JsonProperty("official_address")
     @ExcludeMissing
-    fun _officialAddress(): JsonField<OfficialAddress> = officialAddress
+    fun _officialAddress(): JsonField<RcsAddress> = officialAddress
 
     /**
      * Returns the raw JSON value of [optInProcessDescription].
@@ -554,7 +543,7 @@ class RcsAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         private var displayName: JsonField<String> = JsonMissing.of()
         private var entityType: JsonField<String> = JsonMissing.of()
         private var helpMessage: JsonField<String> = JsonMissing.of()
-        private var officialAddress: JsonField<OfficialAddress> = JsonMissing.of()
+        private var officialAddress: JsonField<RcsAddress> = JsonMissing.of()
         private var optInProcessDescription: JsonField<String> = JsonMissing.of()
         private var phoneNumber: JsonField<String> = JsonMissing.of()
         private var privacyPolicyUrl: JsonField<String> = JsonMissing.of()
@@ -867,27 +856,21 @@ class RcsAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
             }
 
         /** The registered address of the company behind the agent. */
-        fun officialAddress(officialAddress: OfficialAddress?) = officialAddress(JsonField.ofNullable(officialAddress))
+        fun officialAddress(officialAddress: RcsAddress?) = officialAddress(JsonField.ofNullable(officialAddress))
 
         /** Alias for calling [Builder.officialAddress] with `officialAddress.orElse(null)`. */
-        fun officialAddress(officialAddress: Optional<OfficialAddress>) = officialAddress(officialAddress.getOrNull())
+        fun officialAddress(officialAddress: Optional<RcsAddress>) = officialAddress(officialAddress.getOrNull())
 
         /**
          * Sets [Builder.officialAddress] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.officialAddress] with a well-typed [OfficialAddress] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.officialAddress] with a well-typed [RcsAddress] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun officialAddress(officialAddress: JsonField<OfficialAddress>) =
+        fun officialAddress(officialAddress: JsonField<RcsAddress>) =
             apply {
                 this.officialAddress = officialAddress
             }
-
-        /** Alias for calling [officialAddress] with `OfficialAddress.ofRcs(rcs)`. */
-        fun officialAddress(rcs: RcsAddress) = officialAddress(OfficialAddress.ofRcs(rcs))
-
-        /** Alias for calling [officialAddress] with `OfficialAddress.ofJsonValue(jsonValue)`. */
-        fun officialAddress(jsonValue: JsonValue) = officialAddress(OfficialAddress.ofJsonValue(jsonValue))
 
         fun optInProcessDescription(optInProcessDescription: String?) = optInProcessDescription(JsonField.ofNullable(optInProcessDescription))
 
@@ -1220,211 +1203,6 @@ class RcsAgent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
      */
     @JvmSynthetic
     internal fun validity(): Int = (if (id.asKnown().isPresent) 1 else 0) + (if (agentUseCase.asKnown().isPresent) 1 else 0) + (if (brandColor.asKnown().isPresent) 1 else 0) + (if (brandEmail.asKnown().isPresent) 1 else 0) + (if (brandName.asKnown().isPresent) 1 else 0) + (if (brandPhoneNumber.asKnown().isPresent) 1 else 0) + (if (briefCompanyDescription.asKnown().isPresent) 1 else 0) + (if (companyEin.asKnown().isPresent) 1 else 0) + (if (contactNameAndTitle.asKnown().isPresent) 1 else 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (if (customerSupportEmail.asKnown().isPresent) 1 else 0) + (if (customerSupportPhoneNumber.asKnown().isPresent) 1 else 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (displayName.asKnown().isPresent) 1 else 0) + (if (entityType.asKnown().isPresent) 1 else 0) + (if (helpMessage.asKnown().isPresent) 1 else 0) + (officialAddress.asKnown().getOrNull()?.validity() ?: 0) + (if (optInProcessDescription.asKnown().isPresent) 1 else 0) + (if (phoneNumber.asKnown().isPresent) 1 else 0) + (if (privacyPolicyUrl.asKnown().isPresent) 1 else 0) + (if (reason.asKnown().isPresent) 1 else 0) + (if (reasonCode.asKnown().isPresent) 1 else 0) + (sampleMessages.asKnown().getOrNull()?.size ?: 0) + (if (startMessage.asKnown().isPresent) 1 else 0) + (status.asKnown().getOrNull()?.validity() ?: 0) + (if (stopMessage.asKnown().isPresent) 1 else 0) + (if (termsAndConditionsUrl.asKnown().isPresent) 1 else 0) + (if (websiteUrl.asKnown().isPresent) 1 else 0)
-
-    /** The registered address of the company behind the agent. */
-    @JsonDeserialize(using = OfficialAddress.Deserializer::class)
-    @JsonSerialize(using = OfficialAddress.Serializer::class)
-    class OfficialAddress private constructor(
-        private val rcs: RcsAddress? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /** The registered address of the company behind the agent. */
-        fun rcs(): Optional<RcsAddress> = Optional.ofNullable(rcs)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isRcs(): Boolean = rcs != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /** The registered address of the company behind the agent. */
-        fun asRcs(): RcsAddress = rcs.getOrThrow("rcs")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = officialAddress.accept(new OfficialAddress.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitRcs(RcsAddress rcs) {
-         *         return Optional.of(rcs.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                rcs != null -> visitor.visitRcs(rcs)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): OfficialAddress =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitRcs(rcs: RcsAddress) {
-                      rcs.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitRcs(rcs: RcsAddress) = rcs.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is OfficialAddress && rcs == other.rcs && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(rcs, jsonValue)
-
-        override fun toString(): String =
-            when {
-                rcs != null -> "OfficialAddress{rcs=$rcs}"
-                jsonValue != null -> "OfficialAddress{jsonValue=$jsonValue}"
-                _json != null -> "OfficialAddress{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid OfficialAddress")
-            }
-
-        companion object {
-
-            /** The registered address of the company behind the agent. */
-            @JvmStatic
-            fun ofRcs(rcs: RcsAddress) = OfficialAddress(rcs = rcs)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = OfficialAddress(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [OfficialAddress] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /** The registered address of the company behind the agent. */
-            fun visitRcs(rcs: RcsAddress): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [OfficialAddress] to a value of type [T].
-             *
-             * An instance of [OfficialAddress] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown OfficialAddress: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<OfficialAddress>(OfficialAddress::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): OfficialAddress {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<RcsAddress>())
-                          ?.let {
-                              OfficialAddress(rcs = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              OfficialAddress(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> OfficialAddress(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<OfficialAddress>(OfficialAddress::class) {
-
-            override fun serialize(value: OfficialAddress, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.rcs != null -> generator.writeObject(value.rcs)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid OfficialAddress")
-              }
-            }
-        }
-    }
 
     /**
      * Where the agent stands, in terms of who is holding it up — PROVISIONING, ACTION_NEEDED,

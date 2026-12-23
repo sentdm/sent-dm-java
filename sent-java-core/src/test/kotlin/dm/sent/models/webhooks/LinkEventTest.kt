@@ -41,7 +41,7 @@ internal class LinkEventTest {
 
       assertThat(linkEvent.event()).contains("event")
       assertThat(linkEvent.field()).contains("field")
-      assertThat(linkEvent.payload()).contains(LinkEvent.Payload.ofLinkEvent(LinkEventPayload.builder()
+      assertThat(linkEvent.payload()).contains(LinkEventPayload.builder()
           .recordId("record_id")
           .accessCountry("access_country")
           .accessOutcome("access_outcome")
@@ -59,7 +59,7 @@ internal class LinkEventTest {
           .senderProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .statusCode(0)
           .trafficClass("traffic_class")
-          .build()))
+          .build())
       assertThat(linkEvent.requestId()).contains("request_id")
       assertThat(linkEvent.timestamp()).contains("timestamp")
     }

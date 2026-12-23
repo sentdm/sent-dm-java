@@ -53,7 +53,7 @@ internal class ChannelEventTest {
 
       assertThat(channelEvent.event()).contains("event")
       assertThat(channelEvent.field()).contains("field")
-      assertThat(channelEvent.payload()).contains(ChannelEvent.Payload.ofChannelEvent(ChannelEventPayload.builder()
+      assertThat(channelEvent.payload()).contains(ChannelEventPayload.builder()
           .country("country")
           .accountId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .channel("channel")
@@ -79,7 +79,7 @@ internal class ChannelEventTest {
           .senderValue("sender_value")
           .status("status")
           .updatedAt("updated_at")
-          .build()))
+          .build())
       assertThat(channelEvent.requestId()).contains("request_id")
       assertThat(channelEvent.timestamp()).contains("timestamp")
     }

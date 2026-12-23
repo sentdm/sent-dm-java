@@ -2,6 +2,7 @@
 
 package dm.sent.models.channels.sms.tendlc
 
+import dm.sent.core.JsonValue
 import dm.sent.core.http.Headers
 import dm.sent.models.channels.sms.tendlc.TenDlcAddCampaignParams
 import dm.sent.models.channels.sms.tendlc.TenDlcCampaignUseCase
@@ -26,7 +27,7 @@ internal class TenDlcAddCampaignParamsTest {
           .privacyPolicyLink("https://example.com/privacy")
           .termsAndConditionsLink("https://example.com/terms")
           .addUseCase(TenDlcCampaignUseCase.builder()
-              .addSampleMessage("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out.")
+              .addSampleMessage(JsonValue.from("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."))
               .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
               .build())
           .volume("1000")
@@ -50,7 +51,7 @@ internal class TenDlcAddCampaignParamsTest {
           .privacyPolicyLink("https://example.com/privacy")
           .termsAndConditionsLink("https://example.com/terms")
           .addUseCase(TenDlcCampaignUseCase.builder()
-              .addSampleMessage("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out.")
+              .addSampleMessage(JsonValue.from("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."))
               .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
               .build())
           .volume("1000")
@@ -80,7 +81,7 @@ internal class TenDlcAddCampaignParamsTest {
           .privacyPolicyLink("https://example.com/privacy")
           .termsAndConditionsLink("https://example.com/terms")
           .addUseCase(TenDlcCampaignUseCase.builder()
-              .addSampleMessage("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out.")
+              .addSampleMessage(JsonValue.from("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."))
               .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
               .build())
           .volume("1000")
@@ -109,7 +110,7 @@ internal class TenDlcAddCampaignParamsTest {
           .privacyPolicyLink("https://example.com/privacy")
           .termsAndConditionsLink("https://example.com/terms")
           .addUseCase(TenDlcCampaignUseCase.builder()
-              .addSampleMessage("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out.")
+              .addSampleMessage(JsonValue.from("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."))
               .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
               .build())
           .volume("1000")
@@ -129,7 +130,7 @@ internal class TenDlcAddCampaignParamsTest {
       assertThat(body.privacyPolicyLink()).isEqualTo("https://example.com/privacy")
       assertThat(body.termsAndConditionsLink()).isEqualTo("https://example.com/terms")
       assertThat(body.useCases()).containsExactly(TenDlcCampaignUseCase.builder()
-          .addSampleMessage("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out.")
+          .addSampleMessage(JsonValue.from("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."))
           .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
           .build())
       assertThat(body.volume()).isEqualTo("1000")
@@ -151,7 +152,7 @@ internal class TenDlcAddCampaignParamsTest {
           .privacyPolicyLink("https://example.com/privacy")
           .termsAndConditionsLink("https://example.com/terms")
           .addUseCase(TenDlcCampaignUseCase.builder()
-              .addSampleMessage("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out.")
+              .addSampleMessage(JsonValue.from("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."))
               .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
               .build())
           .volume("1000")
@@ -170,7 +171,7 @@ internal class TenDlcAddCampaignParamsTest {
       assertThat(body.privacyPolicyLink()).isEqualTo("https://example.com/privacy")
       assertThat(body.termsAndConditionsLink()).isEqualTo("https://example.com/terms")
       assertThat(body.useCases()).containsExactly(TenDlcCampaignUseCase.builder()
-          .addSampleMessage("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out.")
+          .addSampleMessage(JsonValue.from("Reminder: your appointment is tomorrow at 10:00. Reply STOP to opt out."))
           .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
           .build())
       assertThat(body.volume()).isEqualTo("1000")

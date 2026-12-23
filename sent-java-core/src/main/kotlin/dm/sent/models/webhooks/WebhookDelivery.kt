@@ -377,10 +377,7 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
          * Treat the list as open. New families are added over time, and a handler that rejects an
          * envelope it does not recognise will break on the next addition rather than ignore it.
          */
-        fun eventData(eventData: EventData?) = eventData(JsonField.ofNullable(eventData))
-
-        /** Alias for calling [Builder.eventData] with `eventData.orElse(null)`. */
-        fun eventData(eventData: Optional<EventData>) = eventData(eventData.getOrNull())
+        fun eventData(eventData: EventData) = eventData(JsonField.of(eventData))
 
         /**
          * Sets [Builder.eventData] to an arbitrary JSON value.
@@ -416,9 +413,6 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
 
         /** Alias for calling [eventData] with `EventData.ofAgentEvent(agentEvent)`. */
         fun eventData(agentEvent: AgentEvent) = eventData(EventData.ofAgentEvent(agentEvent))
-
-        /** Alias for calling [eventData] with `EventData.ofJsonValue(jsonValue)`. */
-        fun eventData(jsonValue: JsonValue) = eventData(EventData.ofJsonValue(jsonValue))
 
         fun eventType(eventType: String) = eventType(JsonField.of(eventType))
 
@@ -631,7 +625,6 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         private val linkEvent: LinkEvent? = null,
         private val callEvent: CallEvent? = null,
         private val agentEvent: AgentEvent? = null,
-        private val jsonValue: JsonValue? = null,
         private val _json: JsonValue? = null,
 
     ) {
@@ -684,8 +677,6 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
          */
         fun agentEvent(): Optional<AgentEvent> = Optional.ofNullable(agentEvent)
 
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
         fun isMessageEvent(): Boolean = messageEvent != null
 
         fun isInboundMessageEvent(): Boolean = inboundMessageEvent != null
@@ -701,8 +692,6 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         fun isCallEvent(): Boolean = callEvent != null
 
         fun isAgentEvent(): Boolean = agentEvent != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
 
         /**
          * The envelope Sent POSTs to a subscribed webhook endpoint. Every event shares this shape and
@@ -752,8 +741,6 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
          */
         fun asAgentEvent(): AgentEvent = agentEvent.getOrThrow("agentEvent")
 
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
         /**
@@ -796,7 +783,6 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
                 linkEvent != null -> visitor.visitLinkEvent(linkEvent)
                 callEvent != null -> visitor.visitCallEvent(callEvent)
                 agentEvent != null -> visitor.visitAgentEvent(agentEvent)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
                 else -> visitor.unknown(_json)
             }
 
@@ -848,10 +834,6 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
                     override fun visitAgentEvent(agentEvent: AgentEvent) {
                       agentEvent.validate()
                     }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
                 })
                 validated = true
             }
@@ -888,8 +870,6 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
 
                 override fun visitAgentEvent(agentEvent: AgentEvent) = agentEvent.validity()
 
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
                 override fun unknown(json: JsonValue?) = 0
             })
 
@@ -898,10 +878,10 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
               return true
           }
 
-          return other is EventData && messageEvent == other.messageEvent && inboundMessageEvent == other.inboundMessageEvent && templateEvent == other.templateEvent && channelEvent == other.channelEvent && contactEvent == other.contactEvent && linkEvent == other.linkEvent && callEvent == other.callEvent && agentEvent == other.agentEvent && jsonValue == other.jsonValue
+          return other is EventData && messageEvent == other.messageEvent && inboundMessageEvent == other.inboundMessageEvent && templateEvent == other.templateEvent && channelEvent == other.channelEvent && contactEvent == other.contactEvent && linkEvent == other.linkEvent && callEvent == other.callEvent && agentEvent == other.agentEvent
         }
 
-        override fun hashCode(): Int = Objects.hash(messageEvent, inboundMessageEvent, templateEvent, channelEvent, contactEvent, linkEvent, callEvent, agentEvent, jsonValue)
+        override fun hashCode(): Int = Objects.hash(messageEvent, inboundMessageEvent, templateEvent, channelEvent, contactEvent, linkEvent, callEvent, agentEvent)
 
         override fun toString(): String =
             when {
@@ -913,7 +893,6 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
                 linkEvent != null -> "EventData{linkEvent=$linkEvent}"
                 callEvent != null -> "EventData{callEvent=$callEvent}"
                 agentEvent != null -> "EventData{agentEvent=$agentEvent}"
-                jsonValue != null -> "EventData{jsonValue=$jsonValue}"
                 _json != null -> "EventData{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid EventData")
             }
@@ -975,9 +954,6 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
              */
             @JvmStatic
             fun ofAgentEvent(agentEvent: AgentEvent) = EventData(agentEvent = agentEvent)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = EventData(jsonValue = jsonValue)
         }
 
         /** An interface that defines how to map each variant of [EventData] to a value of type [T]. */
@@ -1031,8 +1007,6 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
              */
             fun visitAgentEvent(agentEvent: AgentEvent): T
 
-            fun visitJsonValue(jsonValue: JsonValue): T
-
             /**
              * Maps an unknown variant of [EventData] to a value of type [T].
              *
@@ -1084,17 +1058,13 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
                       tryDeserialize(node, jacksonTypeRef<AgentEvent>())
                           ?.let {
                               EventData(agentEvent = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              EventData(jsonValue = it, _json = json)
                           }
                   )
                   .filterNotNull()
                   .allMaxBy { it.validity() }
                   .toList()
               return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
+                  // This can happen if what we're deserializing is completely incompatible with all the possible variants (e.g. deserializing from boolean).
                   0 -> EventData(_json = json)
                   1 -> bestMatches.single()
                   // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
@@ -1115,7 +1085,6 @@ class WebhookDelivery @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
                   value.linkEvent != null -> generator.writeObject(value.linkEvent)
                   value.callEvent != null -> generator.writeObject(value.callEvent)
                   value.agentEvent != null -> generator.writeObject(value.agentEvent)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
                   value._json != null -> generator.writeObject(value._json)
                   else -> throw IllegalStateException("Invalid EventData")
               }

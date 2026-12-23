@@ -5,6 +5,7 @@ package dm.sent.models.webhooks
 import dm.sent.core.JsonValue
 import dm.sent.core.http.Headers
 import dm.sent.models.webhooks.WebhookCreateParams
+import dm.sent.models.webhooks.WebhookSenderProfileConfig
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -29,13 +30,18 @@ internal class WebhookCreateParamsTest {
               )))
               .build())
           .eventTypes(listOf(
-            WebhookCreateParams.EventType.CONTACT,
-            WebhookCreateParams.EventType.MESSAGE,
-            WebhookCreateParams.EventType.TEMPLATES,
+            "contact",
+            "message",
+            "templates",
           ))
           .isInheritable(false)
           .retryCount(3)
-          .senderProfile(null)
+          .senderProfile(WebhookSenderProfileConfig.builder()
+              .eventFilters(WebhookSenderProfileConfig.EventFilters.builder()
+                  .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
+                  .build())
+              .addEventType("string")
+              .build())
           .timeoutSeconds(30)
           .webhookVersion(null)
           .build()
@@ -59,13 +65,18 @@ internal class WebhookCreateParamsTest {
               )))
               .build())
           .eventTypes(listOf(
-            WebhookCreateParams.EventType.CONTACT,
-            WebhookCreateParams.EventType.MESSAGE,
-            WebhookCreateParams.EventType.TEMPLATES,
+            "contact",
+            "message",
+            "templates",
           ))
           .isInheritable(false)
           .retryCount(3)
-          .senderProfile(null)
+          .senderProfile(WebhookSenderProfileConfig.builder()
+              .eventFilters(WebhookSenderProfileConfig.EventFilters.builder()
+                  .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
+                  .build())
+              .addEventType("string")
+              .build())
           .timeoutSeconds(30)
           .webhookVersion(null)
           .build()
@@ -105,13 +116,18 @@ internal class WebhookCreateParamsTest {
               )))
               .build())
           .eventTypes(listOf(
-            WebhookCreateParams.EventType.CONTACT,
-            WebhookCreateParams.EventType.MESSAGE,
-            WebhookCreateParams.EventType.TEMPLATES,
+            "contact",
+            "message",
+            "templates",
           ))
           .isInheritable(false)
           .retryCount(3)
-          .senderProfile(null)
+          .senderProfile(WebhookSenderProfileConfig.builder()
+              .eventFilters(WebhookSenderProfileConfig.EventFilters.builder()
+                  .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
+                  .build())
+              .addEventType("string")
+              .build())
           .timeoutSeconds(30)
           .webhookVersion(null)
           .build()
@@ -130,10 +146,15 @@ internal class WebhookCreateParamsTest {
             "approved", "rejected"
           )))
           .build())
-      assertThat(body.eventTypes().getOrNull()).containsExactly(WebhookCreateParams.EventType.CONTACT, WebhookCreateParams.EventType.MESSAGE, WebhookCreateParams.EventType.TEMPLATES)
+      assertThat(body.eventTypes().getOrNull()).containsExactly("contact", "message", "templates")
       assertThat(body.isInheritable()).contains(false)
       assertThat(body.retryCount()).contains(3)
-      assertThat(body.senderProfile()).isEmpty
+      assertThat(body.senderProfile()).contains(WebhookSenderProfileConfig.builder()
+          .eventFilters(WebhookSenderProfileConfig.EventFilters.builder()
+              .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
+              .build())
+          .addEventType("string")
+          .build())
       assertThat(body.timeoutSeconds()).contains(30)
       assertThat(body.webhookVersion()).isEmpty
     }

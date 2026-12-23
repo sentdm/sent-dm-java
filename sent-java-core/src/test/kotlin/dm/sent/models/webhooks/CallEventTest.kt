@@ -36,7 +36,7 @@ internal class CallEventTest {
 
       assertThat(callEvent.event()).contains("event")
       assertThat(callEvent.field()).contains("field")
-      assertThat(callEvent.payload()).contains(CallEvent.Payload.ofCallEvent(CallEventPayload.builder()
+      assertThat(callEvent.payload()).contains(CallEventPayload.builder()
           .callId("call_id")
           .accountId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .agentId("agent_id")
@@ -49,7 +49,7 @@ internal class CallEventTest {
           .reason("reason")
           .recordingId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .updatedAt("updated_at")
-          .build()))
+          .build())
       assertThat(callEvent.requestId()).contains("request_id")
       assertThat(callEvent.timestamp()).contains("timestamp")
     }

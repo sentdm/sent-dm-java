@@ -17,8 +17,8 @@ internal class VoiceAgentPartySpecTest {
           .value("value")
           .build()
 
-      assertThat(voiceAgentPartySpec.kind()).isEqualTo("kind")
-      assertThat(voiceAgentPartySpec.value()).isEqualTo("value")
+      assertThat(voiceAgentPartySpec.kind()).contains("kind")
+      assertThat(voiceAgentPartySpec.value()).contains("value")
     }
 
     @Test

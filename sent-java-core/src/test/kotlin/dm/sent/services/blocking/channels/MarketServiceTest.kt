@@ -3,6 +3,7 @@
 package dm.sent.services.blocking.channels
 
 import dm.sent.client.okhttp.SentOkHttpClient
+import dm.sent.core.JsonValue
 import dm.sent.models.channels.markets.MarketAddNumbersParams
 import dm.sent.models.channels.markets.MarketListNumbersParams
 import dm.sent.models.channels.markets.MarketListParams
@@ -25,9 +26,9 @@ internal class MarketServiceTest {
       val marketService = client.channels().markets()
 
       val apiResponseOfChannelMarket = marketService.retrieve(MarketRetrieveParams.builder()
-          .channel(MarketRetrieveParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketRetrieveParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .build())
 
@@ -43,9 +44,9 @@ internal class MarketServiceTest {
       val marketService = client.channels().markets()
 
       val apiResponseOfChannelMarket = marketService.update(MarketUpdateParams.builder()
-          .channel(MarketUpdateParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketUpdateParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .compliance(MarketCompliance.builder()
@@ -80,7 +81,7 @@ internal class MarketServiceTest {
                   .privacyPolicyLink("privacy_policy_link")
                   .termsAndConditionsLink("terms_and_conditions_link")
                   .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                      .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                      .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                       .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                       .build())
                   .volume("volume")
@@ -101,7 +102,7 @@ internal class MarketServiceTest {
       val marketService = client.channels().markets()
 
       val apiResponseOfListOfChannelMarket = marketService.list(MarketListParams.builder()
-          .channel(MarketListParams.Channel.SMS)
+          .channel("channel")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .build())
 
@@ -117,9 +118,9 @@ internal class MarketServiceTest {
       val marketService = client.channels().markets()
 
       val apiResponseOfChannelMarket = marketService.addNumbers(MarketAddNumbersParams.builder()
-          .channel(MarketAddNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketAddNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
@@ -146,9 +147,9 @@ internal class MarketServiceTest {
       val marketService = client.channels().markets()
 
       val apiResponseOfMarketNumbers = marketService.listNumbers(MarketListNumbersParams.builder()
-          .channel(MarketListNumbersParams.Channel.SMS)
+          .channel("channel")
           .country("se")
-          .type(MarketListNumbersParams.Type.LOCAL)
+          .type("type")
           .campaignId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .build())
@@ -165,9 +166,9 @@ internal class MarketServiceTest {
       val marketService = client.channels().markets()
 
       val apiResponseOfChannelMarket = marketService.replaceNumbers(MarketReplaceNumbersParams.builder()
-          .channel(MarketReplaceNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketReplaceNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)

@@ -20,11 +20,11 @@ internal class RcsAddressTest {
           .street("street")
           .build()
 
-      assertThat(rcsAddress.city()).isEqualTo("city")
-      assertThat(rcsAddress.country()).isEqualTo("country")
-      assertThat(rcsAddress.postalCode()).isEqualTo("postal_code")
-      assertThat(rcsAddress.state()).isEqualTo("state")
-      assertThat(rcsAddress.street()).isEqualTo("street")
+      assertThat(rcsAddress.city()).contains("city")
+      assertThat(rcsAddress.country()).contains("country")
+      assertThat(rcsAddress.postalCode()).contains("postal_code")
+      assertThat(rcsAddress.state()).contains("state")
+      assertThat(rcsAddress.street()).contains("street")
     }
 
     @Test

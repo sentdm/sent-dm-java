@@ -52,7 +52,7 @@ class MessageBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
     private val flowResponse: JsonField<FlowResponse>,
     private val footer: JsonField<String>,
     private val header: JsonField<String>,
-    private val headerMedia: JsonField<HeaderMedia>,
+    private val headerMedia: JsonField<MessageHeaderMedia>,
     private val media: JsonField<List<MessageMedia>>,
     private val subject: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -68,7 +68,7 @@ class MessageBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
         @JsonProperty("flowResponse") @ExcludeMissing flowResponse: JsonField<FlowResponse> = JsonMissing.of(),
         @JsonProperty("footer") @ExcludeMissing footer: JsonField<String> = JsonMissing.of(),
         @JsonProperty("header") @ExcludeMissing header: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("headerMedia") @ExcludeMissing headerMedia: JsonField<HeaderMedia> = JsonMissing.of(),
+        @JsonProperty("headerMedia") @ExcludeMissing headerMedia: JsonField<MessageHeaderMedia> = JsonMissing.of(),
         @JsonProperty("media") @ExcludeMissing media: JsonField<List<MessageMedia>> = JsonMissing.of(),
         @JsonProperty("subject") @ExcludeMissing subject: JsonField<String> = JsonMissing.of()
     ) : this(
@@ -128,16 +128,11 @@ class MessageBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
     fun header(): Optional<String> = header.getOptional("header")
 
     /**
-     * The asset delivered on a media header, when the template has one.
-     *
-     * Deliberately a separate field rather than part of Header: that is rendered
-     * *text* which RcsChannelOrchestrator prepends as a line of the body, so putting a URL
-     * there would leak a raw link into RCS and SMS transcripts. Keeping the asset out of the text
-     * means display surfaces can show the image while every text path stays clean.
+     * The media asset that rode a message's header, recorded as sent.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun headerMedia(): Optional<HeaderMedia> = headerMedia.getOptional("headerMedia")
+    fun headerMedia(): Optional<MessageHeaderMedia> = headerMedia.getOptional("headerMedia")
 
     /**
      * Media recorded with the message, including MMS attachments, RCS files and template media,
@@ -229,7 +224,7 @@ class MessageBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
      */
     @JsonProperty("headerMedia")
     @ExcludeMissing
-    fun _headerMedia(): JsonField<HeaderMedia> = headerMedia
+    fun _headerMedia(): JsonField<MessageHeaderMedia> = headerMedia
 
     /**
      * Returns the raw JSON value of [media].
@@ -277,7 +272,7 @@ class MessageBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
         private var flowResponse: JsonField<FlowResponse> = JsonMissing.of()
         private var footer: JsonField<String> = JsonMissing.of()
         private var header: JsonField<String> = JsonMissing.of()
-        private var headerMedia: JsonField<HeaderMedia> = JsonMissing.of()
+        private var headerMedia: JsonField<MessageHeaderMedia> = JsonMissing.of()
         private var media: JsonField<MutableList<MessageMedia>>? = null
         private var subject: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -462,35 +457,22 @@ class MessageBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
                 this.header = header
             }
 
-        /**
-         * The asset delivered on a media header, when the template has one.
-         *
-         * Deliberately a separate field rather than part of Header: that is rendered
-         * *text* which RcsChannelOrchestrator prepends as a line of the body, so putting a URL
-         * there would leak a raw link into RCS and SMS transcripts. Keeping the asset out of the text
-         * means display surfaces can show the image while every text path stays clean.
-         */
-        fun headerMedia(headerMedia: HeaderMedia?) = headerMedia(JsonField.ofNullable(headerMedia))
+        /** The media asset that rode a message's header, recorded as sent. */
+        fun headerMedia(headerMedia: MessageHeaderMedia?) = headerMedia(JsonField.ofNullable(headerMedia))
 
         /** Alias for calling [Builder.headerMedia] with `headerMedia.orElse(null)`. */
-        fun headerMedia(headerMedia: Optional<HeaderMedia>) = headerMedia(headerMedia.getOrNull())
+        fun headerMedia(headerMedia: Optional<MessageHeaderMedia>) = headerMedia(headerMedia.getOrNull())
 
         /**
          * Sets [Builder.headerMedia] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.headerMedia] with a well-typed [HeaderMedia] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.headerMedia] with a well-typed [MessageHeaderMedia] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun headerMedia(headerMedia: JsonField<HeaderMedia>) =
+        fun headerMedia(headerMedia: JsonField<MessageHeaderMedia>) =
             apply {
                 this.headerMedia = headerMedia
             }
-
-        /** Alias for calling [headerMedia] with `HeaderMedia.ofMessage(message)`. */
-        fun headerMedia(message: MessageHeaderMedia) = headerMedia(HeaderMedia.ofMessage(message))
-
-        /** Alias for calling [headerMedia] with `HeaderMedia.ofJsonValue(jsonValue)`. */
-        fun headerMedia(jsonValue: JsonValue) = headerMedia(HeaderMedia.ofJsonValue(jsonValue))
 
         /**
          * Media recorded with the message, including MMS attachments, RCS files and template media,
@@ -1127,218 +1109,6 @@ class MessageBody @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
             override fun hashCode(): Int = hashCode
 
             override fun toString() = "SentDmServicesCommonEntitiesMessageFlowResponse{answers=$answers, flowId=$flowId, inReplyTo=$inReplyTo, templateId=$templateId, additionalProperties=$additionalProperties}"
-        }
-    }
-
-    /**
-     * The asset delivered on a media header, when the template has one.
-     *
-     * Deliberately a separate field rather than part of Header: that is rendered
-     * *text* which RcsChannelOrchestrator prepends as a line of the body, so putting a URL
-     * there would leak a raw link into RCS and SMS transcripts. Keeping the asset out of the text
-     * means display surfaces can show the image while every text path stays clean.
-     */
-    @JsonDeserialize(using = HeaderMedia.Deserializer::class)
-    @JsonSerialize(using = HeaderMedia.Serializer::class)
-    class HeaderMedia private constructor(
-        private val message: MessageHeaderMedia? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /** The media asset that rode a message's header, recorded as sent. */
-        fun message(): Optional<MessageHeaderMedia> = Optional.ofNullable(message)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isMessage(): Boolean = message != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /** The media asset that rode a message's header, recorded as sent. */
-        fun asMessage(): MessageHeaderMedia = message.getOrThrow("message")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = headerMedia.accept(new HeaderMedia.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitMessage(MessageHeaderMedia message) {
-         *         return Optional.of(message.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                message != null -> visitor.visitMessage(message)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): HeaderMedia =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitMessage(message: MessageHeaderMedia) {
-                      message.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitMessage(message: MessageHeaderMedia) = message.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is HeaderMedia && message == other.message && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(message, jsonValue)
-
-        override fun toString(): String =
-            when {
-                message != null -> "HeaderMedia{message=$message}"
-                jsonValue != null -> "HeaderMedia{jsonValue=$jsonValue}"
-                _json != null -> "HeaderMedia{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid HeaderMedia")
-            }
-
-        companion object {
-
-            /** The media asset that rode a message's header, recorded as sent. */
-            @JvmStatic
-            fun ofMessage(message: MessageHeaderMedia) = HeaderMedia(message = message)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = HeaderMedia(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [HeaderMedia] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /** The media asset that rode a message's header, recorded as sent. */
-            fun visitMessage(message: MessageHeaderMedia): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [HeaderMedia] to a value of type [T].
-             *
-             * An instance of [HeaderMedia] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown HeaderMedia: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<HeaderMedia>(HeaderMedia::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): HeaderMedia {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<MessageHeaderMedia>())
-                          ?.let {
-                              HeaderMedia(message = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              HeaderMedia(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> HeaderMedia(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<HeaderMedia>(HeaderMedia::class) {
-
-            override fun serialize(value: HeaderMedia, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.message != null -> generator.writeObject(value.message)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid HeaderMedia")
-              }
-            }
         }
     }
 

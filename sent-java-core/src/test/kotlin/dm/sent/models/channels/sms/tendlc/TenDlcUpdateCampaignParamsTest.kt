@@ -2,6 +2,7 @@
 
 package dm.sent.models.channels.sms.tendlc
 
+import dm.sent.core.JsonValue
 import dm.sent.core.http.Headers
 import dm.sent.models.channels.sms.tendlc.TenDlcCampaignUseCase
 import dm.sent.models.channels.sms.tendlc.TenDlcUpdateCampaignParams
@@ -29,7 +30,7 @@ internal class TenDlcUpdateCampaignParamsTest {
           .sandbox(false)
           .termsAndConditionsLink("terms_and_conditions_link")
           .addUseCase(TenDlcCampaignUseCase.builder()
-              .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+              .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
               .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
               .build())
           .volume("volume")
@@ -65,7 +66,7 @@ internal class TenDlcUpdateCampaignParamsTest {
           .sandbox(false)
           .termsAndConditionsLink("terms_and_conditions_link")
           .addUseCase(TenDlcCampaignUseCase.builder()
-              .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+              .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
               .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
               .build())
           .volume("volume")
@@ -108,7 +109,7 @@ internal class TenDlcUpdateCampaignParamsTest {
           .sandbox(false)
           .termsAndConditionsLink("terms_and_conditions_link")
           .addUseCase(TenDlcCampaignUseCase.builder()
-              .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+              .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
               .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
               .build())
           .volume("volume")
@@ -128,7 +129,7 @@ internal class TenDlcUpdateCampaignParamsTest {
       assertThat(body.sandbox()).contains(false)
       assertThat(body.termsAndConditionsLink()).contains("terms_and_conditions_link")
       assertThat(body.useCases().getOrNull()).containsExactly(TenDlcCampaignUseCase.builder()
-          .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+          .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
           .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
           .build())
       assertThat(body.volume()).contains("volume")

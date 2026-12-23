@@ -45,7 +45,7 @@ internal class MessageEventTest {
 
       assertThat(messageEvent.event()).contains("event")
       assertThat(messageEvent.field()).contains("field")
-      assertThat(messageEvent.payload()).contains(MessageEvent.Payload.ofMessageEvent(MessageEventPayload.builder()
+      assertThat(messageEvent.payload()).contains(MessageEventPayload.builder()
           .messageStatus("message_status")
           .accountId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .agentId("agent_id")
@@ -67,7 +67,7 @@ internal class MessageEventTest {
           .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .templateName("template_name")
           .updatedAt("updated_at")
-          .build()))
+          .build())
       assertThat(messageEvent.requestId()).contains("request_id")
       assertThat(messageEvent.timestamp()).contains("timestamp")
     }

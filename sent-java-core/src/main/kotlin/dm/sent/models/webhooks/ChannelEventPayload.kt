@@ -6,25 +6,13 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.allMaxBy
 import dm.sent.core.checkRequired
-import dm.sent.core.getOrThrow
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.channels.sms.SuppliedCompliance
-import dm.sent.models.webhooks.ChannelEventPayload
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -57,7 +45,7 @@ class ChannelEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
     private val country: JsonField<String>,
     private val accountId: JsonField<String>,
     private val channel: JsonField<String>,
-    private val compliance: JsonField<Compliance>,
+    private val compliance: JsonField<SuppliedCompliance>,
     private val numberType: JsonField<String>,
     private val reason: JsonField<String>,
     private val reasonCode: JsonField<String>,
@@ -73,7 +61,7 @@ class ChannelEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
         @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
         @JsonProperty("account_id") @ExcludeMissing accountId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("channel") @ExcludeMissing channel: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("compliance") @ExcludeMissing compliance: JsonField<Compliance> = JsonMissing.of(),
+        @JsonProperty("compliance") @ExcludeMissing compliance: JsonField<SuppliedCompliance> = JsonMissing.of(),
         @JsonProperty("number_type") @ExcludeMissing numberType: JsonField<String> = JsonMissing.of(),
         @JsonProperty("reason") @ExcludeMissing reason: JsonField<String> = JsonMissing.of(),
         @JsonProperty("reason_code") @ExcludeMissing reasonCode: JsonField<String> = JsonMissing.of(),
@@ -123,21 +111,23 @@ class ChannelEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
     fun channel(): Optional<String> = channel.getOptional("channel")
 
     /**
-     * What this market has supplied for compliance, in the same shape as
-     * GET /v3/channels/sms/{country}/{type}. A US 10DLC market carries its brand and campaign
-     * when available, including their inheritance flags. Other markets carry their own documents,
-     * without a brand or campaign. When available, brand includes the registration ID and
-     * each entry in campaigns includes its campaign ID.
+     * What a market has been given: the identity it registers under, its programme, and any documents attached.
      *
-     * Includes supplied tax identifiers and contact details, as on the market read.
+     * What it does not carry is what the market asks for. That is the subject of
+     * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
+     * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
+     * well for a while, which put the same array in six response shapes and left a caller deciding which of two
+     * sources to believe.
      *
-     * Omitted when no compliance data is available, including sender release and removal
-     * events emitted after the market is deleted or cleared. Within the object, absent documents
-     * means they were not read, while an empty list means none were supplied.
+     * Present on a list read for markets that register (carrying brand and campaign), but with
+     * documents absent — documents are not fetched for a list, because a catalog lookup and a document
+     * read per market would multiply across a page. Absent documents is distinct from an empty list:
+     * absent says they were not fetched; empty says the market has been given none. The parent object is null
+     * only when the market registers with nobody and compliance was not computed — nothing to show at all.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun compliance(): Optional<Compliance> = compliance.getOptional("compliance")
+    fun compliance(): Optional<SuppliedCompliance> = compliance.getOptional("compliance")
 
     /**
      * The kind of sender the market uses, for example TEN_DLC, LOCAL, or
@@ -240,7 +230,7 @@ class ChannelEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
      */
     @JsonProperty("compliance")
     @ExcludeMissing
-    fun _compliance(): JsonField<Compliance> = compliance
+    fun _compliance(): JsonField<SuppliedCompliance> = compliance
 
     /**
      * Returns the raw JSON value of [numberType].
@@ -328,7 +318,7 @@ class ChannelEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
         private var country: JsonField<String>? = null
         private var accountId: JsonField<String> = JsonMissing.of()
         private var channel: JsonField<String> = JsonMissing.of()
-        private var compliance: JsonField<Compliance> = JsonMissing.of()
+        private var compliance: JsonField<SuppliedCompliance> = JsonMissing.of()
         private var numberType: JsonField<String> = JsonMissing.of()
         private var reason: JsonField<String> = JsonMissing.of()
         private var reasonCode: JsonField<String> = JsonMissing.of()
@@ -409,39 +399,35 @@ class ChannelEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
             }
 
         /**
-         * What this market has supplied for compliance, in the same shape as
-         * GET /v3/channels/sms/{country}/{type}. A US 10DLC market carries its brand and campaign
-         * when available, including their inheritance flags. Other markets carry their own documents,
-         * without a brand or campaign. When available, brand includes the registration ID and
-         * each entry in campaigns includes its campaign ID.
+         * What a market has been given: the identity it registers under, its programme, and any documents attached.
          *
-         * Includes supplied tax identifiers and contact details, as on the market read.
+         * What it does not carry is what the market asks for. That is the subject of
+         * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
+         * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
+         * well for a while, which put the same array in six response shapes and left a caller deciding which of two
+         * sources to believe.
          *
-         * Omitted when no compliance data is available, including sender release and removal
-         * events emitted after the market is deleted or cleared. Within the object, absent documents
-         * means they were not read, while an empty list means none were supplied.
+         * Present on a list read for markets that register (carrying brand and campaign), but with
+         * documents absent — documents are not fetched for a list, because a catalog lookup and a document
+         * read per market would multiply across a page. Absent documents is distinct from an empty list:
+         * absent says they were not fetched; empty says the market has been given none. The parent object is null
+         * only when the market registers with nobody and compliance was not computed — nothing to show at all.
          */
-        fun compliance(compliance: Compliance?) = compliance(JsonField.ofNullable(compliance))
+        fun compliance(compliance: SuppliedCompliance?) = compliance(JsonField.ofNullable(compliance))
 
         /** Alias for calling [Builder.compliance] with `compliance.orElse(null)`. */
-        fun compliance(compliance: Optional<Compliance>) = compliance(compliance.getOrNull())
+        fun compliance(compliance: Optional<SuppliedCompliance>) = compliance(compliance.getOrNull())
 
         /**
          * Sets [Builder.compliance] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.compliance] with a well-typed [Compliance] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.compliance] with a well-typed [SuppliedCompliance] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun compliance(compliance: JsonField<Compliance>) =
+        fun compliance(compliance: JsonField<SuppliedCompliance>) =
             apply {
                 this.compliance = compliance
             }
-
-        /** Alias for calling [compliance] with `Compliance.ofSupplied(supplied)`. */
-        fun compliance(supplied: SuppliedCompliance) = compliance(Compliance.ofSupplied(supplied))
-
-        /** Alias for calling [compliance] with `Compliance.ofJsonValue(jsonValue)`. */
-        fun compliance(jsonValue: JsonValue) = compliance(Compliance.ofJsonValue(jsonValue))
 
         /**
          * The kind of sender the market uses, for example TEN_DLC, LOCAL, or
@@ -675,279 +661,6 @@ class ChannelEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
      */
     @JvmSynthetic
     internal fun validity(): Int = (if (country.asKnown().isPresent) 1 else 0) + (if (accountId.asKnown().isPresent) 1 else 0) + (if (channel.asKnown().isPresent) 1 else 0) + (compliance.asKnown().getOrNull()?.validity() ?: 0) + (if (numberType.asKnown().isPresent) 1 else 0) + (if (reason.asKnown().isPresent) 1 else 0) + (if (reasonCode.asKnown().isPresent) 1 else 0) + (if (senderValue.asKnown().isPresent) 1 else 0) + (if (status.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0)
-
-    /**
-     * What this market has supplied for compliance, in the same shape as
-     * GET /v3/channels/sms/{country}/{type}. A US 10DLC market carries its brand and campaign
-     * when available, including their inheritance flags. Other markets carry their own documents,
-     * without a brand or campaign. When available, brand includes the registration ID and
-     * each entry in campaigns includes its campaign ID.
-     *
-     * Includes supplied tax identifiers and contact details, as on the market read.
-     *
-     * Omitted when no compliance data is available, including sender release and removal
-     * events emitted after the market is deleted or cleared. Within the object, absent documents
-     * means they were not read, while an empty list means none were supplied.
-     */
-    @JsonDeserialize(using = Compliance.Deserializer::class)
-    @JsonSerialize(using = Compliance.Serializer::class)
-    class Compliance private constructor(
-        private val supplied: SuppliedCompliance? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /**
-         * What a market has been given: the identity it registers under, its programme, and any documents attached.
-         *
-         * What it does not carry is what the market asks for. That is the subject of
-         * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
-         * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
-         * well for a while, which put the same array in six response shapes and left a caller deciding which of two
-         * sources to believe.
-         *
-         * Present on a list read for markets that register (carrying brand and campaign), but with
-         * documents absent — documents are not fetched for a list, because a catalog lookup and a document
-         * read per market would multiply across a page. Absent documents is distinct from an empty list:
-         * absent says they were not fetched; empty says the market has been given none. The parent object is null
-         * only when the market registers with nobody and compliance was not computed — nothing to show at all.
-         */
-        fun supplied(): Optional<SuppliedCompliance> = Optional.ofNullable(supplied)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isSupplied(): Boolean = supplied != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /**
-         * What a market has been given: the identity it registers under, its programme, and any documents attached.
-         *
-         * What it does not carry is what the market asks for. That is the subject of
-         * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
-         * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
-         * well for a while, which put the same array in six response shapes and left a caller deciding which of two
-         * sources to believe.
-         *
-         * Present on a list read for markets that register (carrying brand and campaign), but with
-         * documents absent — documents are not fetched for a list, because a catalog lookup and a document
-         * read per market would multiply across a page. Absent documents is distinct from an empty list:
-         * absent says they were not fetched; empty says the market has been given none. The parent object is null
-         * only when the market registers with nobody and compliance was not computed — nothing to show at all.
-         */
-        fun asSupplied(): SuppliedCompliance = supplied.getOrThrow("supplied")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = compliance.accept(new Compliance.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitSupplied(SuppliedCompliance supplied) {
-         *         return Optional.of(supplied.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                supplied != null -> visitor.visitSupplied(supplied)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Compliance =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitSupplied(supplied: SuppliedCompliance) {
-                      supplied.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitSupplied(supplied: SuppliedCompliance) = supplied.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Compliance && supplied == other.supplied && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(supplied, jsonValue)
-
-        override fun toString(): String =
-            when {
-                supplied != null -> "Compliance{supplied=$supplied}"
-                jsonValue != null -> "Compliance{jsonValue=$jsonValue}"
-                _json != null -> "Compliance{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Compliance")
-            }
-
-        companion object {
-
-            /**
-             * What a market has been given: the identity it registers under, its programme, and any documents attached.
-             *
-             * What it does not carry is what the market asks for. That is the subject of
-             * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
-             * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
-             * well for a while, which put the same array in six response shapes and left a caller deciding which of two
-             * sources to believe.
-             *
-             * Present on a list read for markets that register (carrying brand and campaign), but with
-             * documents absent — documents are not fetched for a list, because a catalog lookup and a document
-             * read per market would multiply across a page. Absent documents is distinct from an empty list:
-             * absent says they were not fetched; empty says the market has been given none. The parent object is null
-             * only when the market registers with nobody and compliance was not computed — nothing to show at all.
-             */
-            @JvmStatic
-            fun ofSupplied(supplied: SuppliedCompliance) = Compliance(supplied = supplied)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Compliance(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Compliance] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /**
-             * What a market has been given: the identity it registers under, its programme, and any documents attached.
-             *
-             * What it does not carry is what the market asks for. That is the subject of
-             * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
-             * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
-             * well for a while, which put the same array in six response shapes and left a caller deciding which of two
-             * sources to believe.
-             *
-             * Present on a list read for markets that register (carrying brand and campaign), but with
-             * documents absent — documents are not fetched for a list, because a catalog lookup and a document
-             * read per market would multiply across a page. Absent documents is distinct from an empty list:
-             * absent says they were not fetched; empty says the market has been given none. The parent object is null
-             * only when the market registers with nobody and compliance was not computed — nothing to show at all.
-             */
-            fun visitSupplied(supplied: SuppliedCompliance): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Compliance] to a value of type [T].
-             *
-             * An instance of [Compliance] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Compliance: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Compliance>(Compliance::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Compliance {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<SuppliedCompliance>())
-                          ?.let {
-                              Compliance(supplied = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Compliance(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Compliance(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Compliance>(Compliance::class) {
-
-            override fun serialize(value: Compliance, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.supplied != null -> generator.writeObject(value.supplied)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Compliance")
-              }
-            }
-        }
-    }
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

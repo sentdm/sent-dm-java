@@ -1691,7 +1691,7 @@ class MarketCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
         internal fun validity(): Int = (if (description.asKnown().isPresent) 1 else 0) + (if (helpKeywords.asKnown().isPresent) 1 else 0) + (if (helpMessage.asKnown().isPresent) 1 else 0) + (if (inherit.asKnown().isPresent) 1 else 0) + (if (messageFlow.asKnown().isPresent) 1 else 0) + (if (optInKeywords.asKnown().isPresent) 1 else 0) + (if (optInMessage.asKnown().isPresent) 1 else 0) + (if (optOutKeywords.asKnown().isPresent) 1 else 0) + (if (optOutMessage.asKnown().isPresent) 1 else 0) + (if (privacyPolicyLink.asKnown().isPresent) 1 else 0) + (if (termsAndConditionsLink.asKnown().isPresent) 1 else 0) + (useCases.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (volume.asKnown().isPresent) 1 else 0)
 
         class UseCase @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
-            private val sampleMessages: JsonField<List<String>>,
+            private val sampleMessages: JsonField<List<JsonValue>>,
             private val useCase: JsonField<InnerUseCase>,
             private val additionalProperties: MutableMap<String, JsonValue>,
 
@@ -1699,7 +1699,7 @@ class MarketCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
 
             @JsonCreator
             private constructor(
-                @JsonProperty("sample_messages") @ExcludeMissing sampleMessages: JsonField<List<String>> = JsonMissing.of(),
+                @JsonProperty("sample_messages") @ExcludeMissing sampleMessages: JsonField<List<JsonValue>> = JsonMissing.of(),
                 @JsonProperty("use_case") @ExcludeMissing useCase: JsonField<InnerUseCase> = JsonMissing.of()
             ) : this(
               sampleMessages,
@@ -1712,7 +1712,7 @@ class MarketCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
              *
              * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
              */
-            fun sampleMessages(): List<String> = sampleMessages.getRequired("sample_messages")
+            fun sampleMessages(): List<JsonValue> = sampleMessages.getRequired("sample_messages")
 
             /**
              * Use case. What this entry sends. MIXED and LOW_VOLUME are refused — volume decides those.
@@ -1728,7 +1728,7 @@ class MarketCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
              */
             @JsonProperty("sample_messages")
             @ExcludeMissing
-            fun _sampleMessages(): JsonField<List<String>> = sampleMessages
+            fun _sampleMessages(): JsonField<List<JsonValue>> = sampleMessages
 
             /**
              * Returns the raw JSON value of [useCase].
@@ -1769,7 +1769,7 @@ class MarketCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
             /** A builder for [UseCase]. */
             class Builder internal constructor() {
 
-                private var sampleMessages: JsonField<MutableList<String>>? = null
+                private var sampleMessages: JsonField<MutableList<JsonValue>>? = null
                 private var useCase: JsonField<InnerUseCase>? = null
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -1782,25 +1782,25 @@ class MarketCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
                     }
 
                 /** Sample messages. TCR sample1..sample5 for this use case. One to five, each 20 to 1024 characters and carrying the brand name and an opt-out instruction. At most five across the campaign, and at least two when a high-volume campaign has a single use case. */
-                fun sampleMessages(sampleMessages: List<String>) = sampleMessages(JsonField.of(sampleMessages))
+                fun sampleMessages(sampleMessages: List<JsonValue>) = sampleMessages(JsonField.of(sampleMessages))
 
                 /**
                  * Sets [Builder.sampleMessages] to an arbitrary JSON value.
                  *
-                 * You should usually call [Builder.sampleMessages] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
+                 * You should usually call [Builder.sampleMessages] with a well-typed `List<JsonValue>` value instead. This method is primarily for setting the field to an undocumented or not yet
                  * supported value.
                  */
-                fun sampleMessages(sampleMessages: JsonField<List<String>>) =
+                fun sampleMessages(sampleMessages: JsonField<List<JsonValue>>) =
                     apply {
                         this.sampleMessages = sampleMessages.map { it.toMutableList() }
                     }
 
                 /**
-                 * Adds a single [String] to [sampleMessages].
+                 * Adds a single [JsonValue] to [sampleMessages].
                  *
                  * @throws IllegalStateException if the field was previously set to a non-list.
                  */
-                fun addSampleMessage(sampleMessage: String) =
+                fun addSampleMessage(sampleMessage: JsonValue) =
                     apply {
                         sampleMessages = (sampleMessages ?: JsonField.of(mutableListOf())).also {
                             checkKnown("sampleMessages", it).add(sampleMessage)

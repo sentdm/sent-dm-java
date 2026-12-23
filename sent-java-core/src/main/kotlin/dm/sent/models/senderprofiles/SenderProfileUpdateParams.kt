@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
@@ -15,7 +14,6 @@ import dm.sent.core.Params
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.senderprofiles.SenderProfileUpdateParams
 import dm.sent.models.webhooks.MutationRequest
 import java.util.Collections
 import java.util.Objects
@@ -63,7 +61,7 @@ class SenderProfileUpdateParams private constructor(
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun notifications(): Optional<Notifications> = body.notifications()
+    fun notifications(): Optional<String> = body.notifications()
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun shortName(): Optional<String> = body.shortName()
@@ -94,7 +92,7 @@ class SenderProfileUpdateParams private constructor(
      *
      * Unlike [notifications], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _notifications(): JsonField<Notifications> = body._notifications()
+    fun _notifications(): JsonField<String> = body._notifications()
 
     /**
      * Returns the raw JSON value of [shortName].
@@ -231,26 +229,32 @@ class SenderProfileUpdateParams private constructor(
          * Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
          * ORGANIZATION_AND_SENDER_PROFILE. Cannot be cleared — a supplied value must be one of those.
          */
-        fun notifications(notifications: Notifications) =
+        fun notifications(notifications: String?) =
             apply {
                 body.notifications(notifications)
             }
+
+        /** Alias for calling [Builder.notifications] with `notifications.orElse(null)`. */
+        fun notifications(notifications: Optional<String>) = notifications(notifications.getOrNull())
 
         /**
          * Sets [Builder.notifications] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.notifications] with a well-typed [Notifications] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.notifications] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun notifications(notifications: JsonField<Notifications>) =
+        fun notifications(notifications: JsonField<String>) =
             apply {
                 body.notifications(notifications)
             }
 
-        fun shortName(shortName: String) =
+        fun shortName(shortName: String?) =
             apply {
                 body.shortName(shortName)
             }
+
+        /** Alias for calling [Builder.shortName] with `shortName.orElse(null)`. */
+        fun shortName(shortName: Optional<String>) = shortName(shortName.getOrNull())
 
         /**
          * Sets [Builder.shortName] to an arbitrary JSON value.
@@ -461,7 +465,7 @@ class SenderProfileUpdateParams private constructor(
         private val sandbox: JsonField<Boolean>,
         private val description: JsonField<String>,
         private val name: JsonField<String>,
-        private val notifications: JsonField<Notifications>,
+        private val notifications: JsonField<String>,
         private val shortName: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
 
@@ -472,7 +476,7 @@ class SenderProfileUpdateParams private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("description") @ExcludeMissing description: JsonField<String> = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("notifications") @ExcludeMissing notifications: JsonField<Notifications> = JsonMissing.of(),
+            @JsonProperty("notifications") @ExcludeMissing notifications: JsonField<String> = JsonMissing.of(),
             @JsonProperty("short_name") @ExcludeMissing shortName: JsonField<String> = JsonMissing.of()
         ) : this(
           sandbox,
@@ -507,7 +511,7 @@ class SenderProfileUpdateParams private constructor(
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
-        fun notifications(): Optional<Notifications> = notifications.getOptional("notifications")
+        fun notifications(): Optional<String> = notifications.getOptional("notifications")
 
         /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
         fun shortName(): Optional<String> = shortName.getOptional("short_name")
@@ -546,7 +550,7 @@ class SenderProfileUpdateParams private constructor(
          */
         @JsonProperty("notifications")
         @ExcludeMissing
-        fun _notifications(): JsonField<Notifications> = notifications
+        fun _notifications(): JsonField<String> = notifications
 
         /**
          * Returns the raw JSON value of [shortName].
@@ -581,7 +585,7 @@ class SenderProfileUpdateParams private constructor(
             private var sandbox: JsonField<Boolean> = JsonMissing.of()
             private var description: JsonField<String> = JsonMissing.of()
             private var name: JsonField<String> = JsonMissing.of()
-            private var notifications: JsonField<Notifications> = JsonMissing.of()
+            private var notifications: JsonField<String> = JsonMissing.of()
             private var shortName: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -643,20 +647,26 @@ class SenderProfileUpdateParams private constructor(
              * Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
              * ORGANIZATION_AND_SENDER_PROFILE. Cannot be cleared — a supplied value must be one of those.
              */
-            fun notifications(notifications: Notifications) = notifications(JsonField.of(notifications))
+            fun notifications(notifications: String?) = notifications(JsonField.ofNullable(notifications))
+
+            /** Alias for calling [Builder.notifications] with `notifications.orElse(null)`. */
+            fun notifications(notifications: Optional<String>) = notifications(notifications.getOrNull())
 
             /**
              * Sets [Builder.notifications] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.notifications] with a well-typed [Notifications] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.notifications] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun notifications(notifications: JsonField<Notifications>) =
+            fun notifications(notifications: JsonField<String>) =
                 apply {
                     this.notifications = notifications
                 }
 
-            fun shortName(shortName: String) = shortName(JsonField.of(shortName))
+            fun shortName(shortName: String?) = shortName(JsonField.ofNullable(shortName))
+
+            /** Alias for calling [Builder.shortName] with `shortName.orElse(null)`. */
+            fun shortName(shortName: Optional<String>) = shortName(shortName.getOrNull())
 
             /**
              * Sets [Builder.shortName] to an arbitrary JSON value.
@@ -730,7 +740,7 @@ class SenderProfileUpdateParams private constructor(
                 sandbox()
                 description()
                 name()
-                notifications().ifPresent { it.validate() }
+                notifications()
                 shortName()
                 validated = true
             }
@@ -749,7 +759,7 @@ class SenderProfileUpdateParams private constructor(
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (notifications.asKnown().getOrNull()?.validity() ?: 0) + (if (shortName.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (notifications.asKnown().isPresent) 1 else 0) + (if (shortName.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
           if (this === other) {
@@ -764,153 +774,6 @@ class SenderProfileUpdateParams private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() = "Body{sandbox=$sandbox, description=$description, name=$name, notifications=$notifications, shortName=$shortName, additionalProperties=$additionalProperties}"
-    }
-
-    /**
-     * Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
-     * ORGANIZATION_AND_SENDER_PROFILE. Cannot be cleared — a supplied value must be one of those.
-     */
-    class Notifications @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val ORGANIZATION = of("ORGANIZATION")
-
-            @JvmField val SENDER_PROFILE = of("SENDER_PROFILE")
-
-            @JvmField val ORGANIZATION_AND_SENDER_PROFILE = of("ORGANIZATION_AND_SENDER_PROFILE")
-
-            @JvmStatic fun of(value: String) = Notifications(JsonField.of(value))
-        }
-
-        /** An enum containing [Notifications]'s known values. */
-        enum class Known {
-            ORGANIZATION,
-            SENDER_PROFILE,
-            ORGANIZATION_AND_SENDER_PROFILE,
-        }
-
-        /**
-         * An enum containing [Notifications]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Notifications] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            ORGANIZATION,
-            SENDER_PROFILE,
-            ORGANIZATION_AND_SENDER_PROFILE,
-            /** An enum member indicating that [Notifications] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                ORGANIZATION -> Value.ORGANIZATION
-                SENDER_PROFILE -> Value.SENDER_PROFILE
-                ORGANIZATION_AND_SENDER_PROFILE -> Value.ORGANIZATION_AND_SENDER_PROFILE
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                ORGANIZATION -> Known.ORGANIZATION
-                SENDER_PROFILE -> Known.SENDER_PROFILE
-                ORGANIZATION_AND_SENDER_PROFILE -> Known.ORGANIZATION_AND_SENDER_PROFILE
-                else -> throw SentInvalidDataException("Unknown Notifications: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Notifications =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Notifications && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
     }
 
     override fun equals(other: Any?): Boolean {

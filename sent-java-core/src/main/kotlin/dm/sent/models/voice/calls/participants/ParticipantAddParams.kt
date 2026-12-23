@@ -213,18 +213,6 @@ class ParticipantAddParams private constructor(
                 body.to(to)
             }
 
-        /** Alias for calling [to] with `CallParticipantTarget.ofUnionMember0(unionMember0)`. */
-        fun to(unionMember0: CallParticipantTarget.UnionMember0) =
-            apply {
-                body.to(unionMember0)
-            }
-
-        /** Alias for calling [to] with `CallParticipantTarget.ofUnionMember1(unionMember1)`. */
-        fun to(unionMember1: CallParticipantTarget.UnionMember1) =
-            apply {
-                body.to(unionMember1)
-            }
-
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
             apply {
                 body.additionalProperties(additionalBodyProperties)
@@ -564,12 +552,6 @@ class ParticipantAddParams private constructor(
                 apply {
                     this.to = to
                 }
-
-            /** Alias for calling [to] with `CallParticipantTarget.ofUnionMember0(unionMember0)`. */
-            fun to(unionMember0: CallParticipantTarget.UnionMember0) = to(CallParticipantTarget.ofUnionMember0(unionMember0))
-
-            /** Alias for calling [to] with `CallParticipantTarget.ofUnionMember1(unionMember1)`. */
-            fun to(unionMember1: CallParticipantTarget.UnionMember1) = to(CallParticipantTarget.ofUnionMember1(unionMember1))
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
                 apply {

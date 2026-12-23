@@ -7,6 +7,7 @@ import dm.sent.core.PageAsync
 import dm.sent.core.checkRequired
 import dm.sent.models.webhooks.ApiResponseOfWebhookEventsList
 import dm.sent.models.webhooks.WebhookDelivery
+import dm.sent.models.webhooks.WebhookEventsList
 import dm.sent.models.webhooks.WebhookListEventsParams
 import dm.sent.services.async.WebhookServiceAsync
 import java.util.Objects
@@ -30,7 +31,7 @@ class WebhookListEventsPageAsync private constructor(
      *
      * @see ApiResponseOfWebhookEventsList.data
      */
-    fun data(): Optional<ApiResponseOfWebhookEventsList.Data> = response._data().getOptional("data")
+    fun data(): Optional<WebhookEventsList> = response._data().getOptional("data")
 
     override fun items(): List<WebhookDelivery> = response.events().getOrNull() ?: emptyList()
 

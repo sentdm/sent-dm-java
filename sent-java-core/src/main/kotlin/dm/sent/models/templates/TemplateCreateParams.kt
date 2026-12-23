@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
@@ -15,7 +14,6 @@ import dm.sent.core.Params
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.templates.TemplateCreateParams
 import dm.sent.models.templates.TemplateDefinition
 import dm.sent.models.webhooks.MutationRequest
 import java.util.Collections
@@ -58,7 +56,7 @@ class TemplateCreateParams private constructor(
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun category(): Optional<Category> = body.category()
+    fun category(): Optional<String> = body.category()
 
     /**
      * Reserved after trimming, ignoring case: from-org-template, from-inherited-template, from-agent and from-mcp.
@@ -115,7 +113,7 @@ class TemplateCreateParams private constructor(
      *
      * Unlike [category], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _category(): JsonField<Category> = body._category()
+    fun _category(): JsonField<String> = body._category()
 
     /**
      * Returns the raw JSON value of [creationSource].
@@ -263,21 +261,21 @@ class TemplateCreateParams private constructor(
             }
 
         /** Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided) */
-        fun category(category: Category?) =
+        fun category(category: String?) =
             apply {
                 body.category(category)
             }
 
         /** Alias for calling [Builder.category] with `category.orElse(null)`. */
-        fun category(category: Optional<Category>) = category(category.getOrNull())
+        fun category(category: Optional<String>) = category(category.getOrNull())
 
         /**
          * Sets [Builder.category] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.category] with a well-typed [Category] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.category] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun category(category: JsonField<Category>) =
+        fun category(category: JsonField<String>) =
             apply {
                 body.category(category)
             }
@@ -562,7 +560,7 @@ class TemplateCreateParams private constructor(
     class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         private val sandbox: JsonField<Boolean>,
         private val autoCreateForSp: JsonField<Boolean>,
-        private val category: JsonField<Category>,
+        private val category: JsonField<String>,
         private val creationSource: JsonField<String>,
         private val definition: JsonField<TemplateDefinition>,
         private val language: JsonField<String>,
@@ -576,7 +574,7 @@ class TemplateCreateParams private constructor(
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("auto_create_for_sp") @ExcludeMissing autoCreateForSp: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("category") @ExcludeMissing category: JsonField<Category> = JsonMissing.of(),
+            @JsonProperty("category") @ExcludeMissing category: JsonField<String> = JsonMissing.of(),
             @JsonProperty("creation_source") @ExcludeMissing creationSource: JsonField<String> = JsonMissing.of(),
             @JsonProperty("definition") @ExcludeMissing definition: JsonField<TemplateDefinition> = JsonMissing.of(),
             @JsonProperty("language") @ExcludeMissing language: JsonField<String> = JsonMissing.of(),
@@ -620,7 +618,7 @@ class TemplateCreateParams private constructor(
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
-        fun category(): Optional<Category> = category.getOptional("category")
+        fun category(): Optional<String> = category.getOptional("category")
 
         /**
          * Reserved after trimming, ignoring case: from-org-template, from-inherited-template, from-agent and from-mcp.
@@ -683,7 +681,7 @@ class TemplateCreateParams private constructor(
          */
         @JsonProperty("category")
         @ExcludeMissing
-        fun _category(): JsonField<Category> = category
+        fun _category(): JsonField<String> = category
 
         /**
          * Returns the raw JSON value of [creationSource].
@@ -753,7 +751,7 @@ class TemplateCreateParams private constructor(
 
             private var sandbox: JsonField<Boolean> = JsonMissing.of()
             private var autoCreateForSp: JsonField<Boolean> = JsonMissing.of()
-            private var category: JsonField<Category> = JsonMissing.of()
+            private var category: JsonField<String> = JsonMissing.of()
             private var creationSource: JsonField<String> = JsonMissing.of()
             private var definition: JsonField<TemplateDefinition> = JsonMissing.of()
             private var language: JsonField<String> = JsonMissing.of()
@@ -808,18 +806,18 @@ class TemplateCreateParams private constructor(
                 }
 
             /** Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided) */
-            fun category(category: Category?) = category(JsonField.ofNullable(category))
+            fun category(category: String?) = category(JsonField.ofNullable(category))
 
             /** Alias for calling [Builder.category] with `category.orElse(null)`. */
-            fun category(category: Optional<Category>) = category(category.getOrNull())
+            fun category(category: Optional<String>) = category(category.getOrNull())
 
             /**
              * Sets [Builder.category] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.category] with a well-typed [Category] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.category] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun category(category: JsonField<Category>) =
+            fun category(category: JsonField<String>) =
                 apply {
                     this.category = category
                 }
@@ -969,7 +967,7 @@ class TemplateCreateParams private constructor(
 
                 sandbox()
                 autoCreateForSp()
-                category().ifPresent { it.validate() }
+                category()
                 creationSource()
                 definition().ifPresent { it.validate() }
                 language()
@@ -992,7 +990,7 @@ class TemplateCreateParams private constructor(
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (autoCreateForSp.asKnown().isPresent) 1 else 0) + (category.asKnown().getOrNull()?.validity() ?: 0) + (if (creationSource.asKnown().isPresent) 1 else 0) + (definition.asKnown().getOrNull()?.validity() ?: 0) + (if (language.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (submitForReview.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (autoCreateForSp.asKnown().isPresent) 1 else 0) + (if (category.asKnown().isPresent) 1 else 0) + (if (creationSource.asKnown().isPresent) 1 else 0) + (definition.asKnown().getOrNull()?.validity() ?: 0) + (if (language.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (submitForReview.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
           if (this === other) {
@@ -1007,150 +1005,6 @@ class TemplateCreateParams private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() = "Body{sandbox=$sandbox, autoCreateForSp=$autoCreateForSp, category=$category, creationSource=$creationSource, definition=$definition, language=$language, name=$name, submitForReview=$submitForReview, additionalProperties=$additionalProperties}"
-    }
-
-    /** Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not provided) */
-    class Category @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val MARKETING = of("MARKETING")
-
-            @JvmField val UTILITY = of("UTILITY")
-
-            @JvmField val AUTHENTICATION = of("AUTHENTICATION")
-
-            @JvmStatic fun of(value: String) = Category(JsonField.of(value))
-        }
-
-        /** An enum containing [Category]'s known values. */
-        enum class Known {
-            MARKETING,
-            UTILITY,
-            AUTHENTICATION,
-        }
-
-        /**
-         * An enum containing [Category]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Category] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            MARKETING,
-            UTILITY,
-            AUTHENTICATION,
-            /** An enum member indicating that [Category] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                MARKETING -> Value.MARKETING
-                UTILITY -> Value.UTILITY
-                AUTHENTICATION -> Value.AUTHENTICATION
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                MARKETING -> Known.MARKETING
-                UTILITY -> Known.UTILITY
-                AUTHENTICATION -> Known.AUTHENTICATION
-                else -> throw SentInvalidDataException("Unknown Category: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Category =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Category && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
     }
 
     override fun equals(other: Any?): Boolean {

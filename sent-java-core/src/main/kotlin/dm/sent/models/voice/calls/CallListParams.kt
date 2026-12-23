@@ -2,14 +2,9 @@
 
 package dm.sent.models.voice.calls
 
-import com.fasterxml.jackson.annotation.JsonCreator
-import dm.sent.core.Enum
-import dm.sent.core.JsonField
 import dm.sent.core.Params
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
-import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.voice.calls.CallListParams
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Objects
@@ -19,13 +14,13 @@ import kotlin.jvm.optionals.getOrNull
 /** Retrieves a paginated list of your calls, most recent first. Filter by direction, status, the owning number, the mode (inapp, or agent for calls your voice agents answered), the agent that answered, and the time the call started (from and to are inclusive). Each call carries the phone number it was connected to, the caller id it showed, and the billed legs with what each cost. Use the call webhooks for real-time updates; this list is for looking calls up afterwards. */
 class CallListParams private constructor(
     private val agentId: String?,
-    private val direction: Direction?,
+    private val direction: String?,
     private val from: OffsetDateTime?,
-    private val mode: Mode?,
+    private val mode: String?,
     private val number: String?,
     private val page: Int?,
     private val pageSize: Int?,
-    private val status: Status?,
+    private val status: String?,
     private val to: OffsetDateTime?,
     private val xProfileId: String?,
     private val additionalHeaders: Headers,
@@ -37,13 +32,13 @@ class CallListParams private constructor(
     fun agentId(): Optional<String> = Optional.ofNullable(agentId)
 
     /** Optional direction filter: outbound for calls placed from your app, inbound for calls to one of your numbers */
-    fun direction(): Optional<Direction> = Optional.ofNullable(direction)
+    fun direction(): Optional<String> = Optional.ofNullable(direction)
 
     /** Only calls started at or after this time (ISO 8601) */
     fun from(): Optional<OffsetDateTime> = Optional.ofNullable(from)
 
     /** Optional mode filter: inapp for calls routed by your number's callback URL, agent for calls one of your voice agents answered */
-    fun mode(): Optional<Mode> = Optional.ofNullable(mode)
+    fun mode(): Optional<String> = Optional.ofNullable(mode)
 
     /** Optional filter on the number that owns the call, one of your voice-enabled numbers in E.164 format */
     fun number(): Optional<String> = Optional.ofNullable(number)
@@ -55,7 +50,7 @@ class CallListParams private constructor(
     fun pageSize(): Optional<Int> = Optional.ofNullable(pageSize)
 
     /** Optional status filter: initiated, ringing, answered, completed, failed, no_answer or rejected */
-    fun status(): Optional<Status> = Optional.ofNullable(status)
+    fun status(): Optional<String> = Optional.ofNullable(status)
 
     /** Only calls started at or before this time (ISO 8601) */
     fun to(): Optional<OffsetDateTime> = Optional.ofNullable(to)
@@ -84,13 +79,13 @@ class CallListParams private constructor(
     class Builder internal constructor() {
 
         private var agentId: String? = null
-        private var direction: Direction? = null
+        private var direction: String? = null
         private var from: OffsetDateTime? = null
-        private var mode: Mode? = null
+        private var mode: String? = null
         private var number: String? = null
         private var page: Int? = null
         private var pageSize: Int? = null
-        private var status: Status? = null
+        private var status: String? = null
         private var to: OffsetDateTime? = null
         private var xProfileId: String? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
@@ -123,13 +118,13 @@ class CallListParams private constructor(
         fun agentId(agentId: Optional<String>) = agentId(agentId.getOrNull())
 
         /** Optional direction filter: outbound for calls placed from your app, inbound for calls to one of your numbers */
-        fun direction(direction: Direction?) =
+        fun direction(direction: String?) =
             apply {
                 this.direction = direction
             }
 
         /** Alias for calling [Builder.direction] with `direction.orElse(null)`. */
-        fun direction(direction: Optional<Direction>) = direction(direction.getOrNull())
+        fun direction(direction: Optional<String>) = direction(direction.getOrNull())
 
         /** Only calls started at or after this time (ISO 8601) */
         fun from(from: OffsetDateTime?) =
@@ -141,13 +136,13 @@ class CallListParams private constructor(
         fun from(from: Optional<OffsetDateTime>) = from(from.getOrNull())
 
         /** Optional mode filter: inapp for calls routed by your number's callback URL, agent for calls one of your voice agents answered */
-        fun mode(mode: Mode?) =
+        fun mode(mode: String?) =
             apply {
                 this.mode = mode
             }
 
         /** Alias for calling [Builder.mode] with `mode.orElse(null)`. */
-        fun mode(mode: Optional<Mode>) = mode(mode.getOrNull())
+        fun mode(mode: Optional<String>) = mode(mode.getOrNull())
 
         /** Optional filter on the number that owns the call, one of your voice-enabled numbers in E.164 format */
         fun number(number: String?) =
@@ -191,13 +186,13 @@ class CallListParams private constructor(
         fun pageSize(pageSize: Optional<Int>) = pageSize(pageSize.getOrNull())
 
         /** Optional status filter: initiated, ringing, answered, completed, failed, no_answer or rejected */
-        fun status(status: Status?) =
+        fun status(status: String?) =
             apply {
                 this.status = status
             }
 
         /** Alias for calling [Builder.status] with `status.orElse(null)`. */
-        fun status(status: Optional<Status>) = status(status.getOrNull())
+        fun status(status: Optional<String>) = status(status.getOrNull())
 
         /** Only calls started at or before this time (ISO 8601) */
         fun to(to: OffsetDateTime?) =
@@ -374,461 +369,17 @@ class CallListParams private constructor(
         QueryParams.builder()
             .apply {
                 agentId?.let { put("agent_id", it) }
-                direction?.let { put("direction", it.toString()) }
+                direction?.let { put("direction", it) }
                 from?.let { put("from", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it)) }
-                mode?.let { put("mode", it.toString()) }
+                mode?.let { put("mode", it) }
                 number?.let { put("number", it) }
                 page?.let { put("page", it.toString()) }
                 pageSize?.let { put("page_size", it.toString()) }
-                status?.let { put("status", it.toString()) }
+                status?.let { put("status", it) }
                 to?.let { put("to", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it)) }
                 putAll(additionalQueryParams)
             }
             .build()
-
-    /** Optional direction filter: outbound for calls placed from your app, inbound for calls to one of your numbers */
-    class Direction @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val OUTBOUND = of("outbound")
-
-            @JvmField val INBOUND = of("inbound")
-
-            @JvmStatic fun of(value: String) = Direction(JsonField.of(value))
-        }
-
-        /** An enum containing [Direction]'s known values. */
-        enum class Known {
-            OUTBOUND,
-            INBOUND,
-        }
-
-        /**
-         * An enum containing [Direction]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Direction] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            OUTBOUND,
-            INBOUND,
-            /** An enum member indicating that [Direction] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                OUTBOUND -> Value.OUTBOUND
-                INBOUND -> Value.INBOUND
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                OUTBOUND -> Known.OUTBOUND
-                INBOUND -> Known.INBOUND
-                else -> throw SentInvalidDataException("Unknown Direction: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Direction =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Direction && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
-
-    /** Optional mode filter: inapp for calls routed by your number's callback URL, agent for calls one of your voice agents answered */
-    class Mode @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val INAPP = of("inapp")
-
-            @JvmField val AGENT = of("agent")
-
-            @JvmStatic fun of(value: String) = Mode(JsonField.of(value))
-        }
-
-        /** An enum containing [Mode]'s known values. */
-        enum class Known {
-            INAPP,
-            AGENT,
-        }
-
-        /**
-         * An enum containing [Mode]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Mode] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            INAPP,
-            AGENT,
-            /** An enum member indicating that [Mode] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                INAPP -> Value.INAPP
-                AGENT -> Value.AGENT
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                INAPP -> Known.INAPP
-                AGENT -> Known.AGENT
-                else -> throw SentInvalidDataException("Unknown Mode: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Mode =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Mode && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
-
-    /** Optional status filter: initiated, ringing, answered, completed, failed, no_answer or rejected */
-    class Status @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val INITIATED = of("INITIATED")
-
-            @JvmField val RINGING = of("RINGING")
-
-            @JvmField val ANSWERED = of("ANSWERED")
-
-            @JvmField val COMPLETED = of("COMPLETED")
-
-            @JvmField val FAILED = of("FAILED")
-
-            @JvmField val NO_ANSWER = of("NO_ANSWER")
-
-            @JvmField val REJECTED = of("REJECTED")
-
-            @JvmStatic fun of(value: String) = Status(JsonField.of(value))
-        }
-
-        /** An enum containing [Status]'s known values. */
-        enum class Known {
-            INITIATED,
-            RINGING,
-            ANSWERED,
-            COMPLETED,
-            FAILED,
-            NO_ANSWER,
-            REJECTED,
-        }
-
-        /**
-         * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Status] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            INITIATED,
-            RINGING,
-            ANSWERED,
-            COMPLETED,
-            FAILED,
-            NO_ANSWER,
-            REJECTED,
-            /** An enum member indicating that [Status] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                INITIATED -> Value.INITIATED
-                RINGING -> Value.RINGING
-                ANSWERED -> Value.ANSWERED
-                COMPLETED -> Value.COMPLETED
-                FAILED -> Value.FAILED
-                NO_ANSWER -> Value.NO_ANSWER
-                REJECTED -> Value.REJECTED
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                INITIATED -> Known.INITIATED
-                RINGING -> Known.RINGING
-                ANSWERED -> Known.ANSWERED
-                COMPLETED -> Known.COMPLETED
-                FAILED -> Known.FAILED
-                NO_ANSWER -> Known.NO_ANSWER
-                REJECTED -> Known.REJECTED
-                else -> throw SentInvalidDataException("Unknown Status: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Status =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Status && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

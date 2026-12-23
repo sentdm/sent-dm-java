@@ -5,6 +5,7 @@ package dm.sent.models.profiles
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import dm.sent.core.jsonMapper
 import dm.sent.models.profiles.BrandBusinessInfo
+import dm.sent.models.profiles.EntityType
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -16,7 +17,7 @@ internal class BrandBusinessInfoTest {
           .city("city")
           .country("country")
           .countryOfRegistration("countryOfRegistration")
-          .entityType(BrandBusinessInfo.EntityType.PRIVATE_PROFIT)
+          .entityType(EntityType.PRIVATE_PROFIT)
           .legalName("legalName")
           .postalCode("postalCode")
           .state("state")
@@ -29,7 +30,7 @@ internal class BrandBusinessInfoTest {
       assertThat(brandBusinessInfo.city()).contains("city")
       assertThat(brandBusinessInfo.country()).contains("country")
       assertThat(brandBusinessInfo.countryOfRegistration()).contains("countryOfRegistration")
-      assertThat(brandBusinessInfo.entityType()).contains(BrandBusinessInfo.EntityType.PRIVATE_PROFIT)
+      assertThat(brandBusinessInfo.entityType()).contains(EntityType.PRIVATE_PROFIT)
       assertThat(brandBusinessInfo.legalName()).contains("legalName")
       assertThat(brandBusinessInfo.postalCode()).contains("postalCode")
       assertThat(brandBusinessInfo.state()).contains("state")
@@ -46,7 +47,7 @@ internal class BrandBusinessInfoTest {
           .city("city")
           .country("country")
           .countryOfRegistration("countryOfRegistration")
-          .entityType(BrandBusinessInfo.EntityType.PRIVATE_PROFIT)
+          .entityType(EntityType.PRIVATE_PROFIT)
           .legalName("legalName")
           .postalCode("postalCode")
           .state("state")

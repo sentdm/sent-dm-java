@@ -6,26 +6,13 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.allMaxBy
-import dm.sent.core.getOrThrow
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.profiles.BillingContact
 import dm.sent.models.profiles.BrandWithKyc
-import dm.sent.models.profiles.ProfileDetail
 import java.time.OffsetDateTime
 import java.util.Collections
 import java.util.Objects
@@ -40,7 +27,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     private val allowTemplateSharing: JsonField<Boolean>,
     private val billingContact: JsonField<BillingContact>,
     private val billingModel: JsonField<String>,
-    private val brand: JsonField<Brand>,
+    private val brand: JsonField<BrandWithKyc>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val description: JsonField<String>,
     private val email: JsonField<String>,
@@ -55,7 +42,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     private val sendingPhoneNumberProfileId: JsonField<String>,
     private val sendingWhatsappNumberProfileId: JsonField<String>,
     private val shortName: JsonField<String>,
-    private val status: JsonField<Status>,
+    private val status: JsonField<String>,
     private val updatedAt: JsonField<OffsetDateTime>,
     private val wabaId: JsonField<String>,
     private val whatsappPhoneNumber: JsonField<String>,
@@ -71,7 +58,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         @JsonProperty("allow_template_sharing") @ExcludeMissing allowTemplateSharing: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("billing_contact") @ExcludeMissing billingContact: JsonField<BillingContact> = JsonMissing.of(),
         @JsonProperty("billing_model") @ExcludeMissing billingModel: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("brand") @ExcludeMissing brand: JsonField<Brand> = JsonMissing.of(),
+        @JsonProperty("brand") @ExcludeMissing brand: JsonField<BrandWithKyc> = JsonMissing.of(),
         @JsonProperty("created_at") @ExcludeMissing createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("description") @ExcludeMissing description: JsonField<String> = JsonMissing.of(),
         @JsonProperty("email") @ExcludeMissing email: JsonField<String> = JsonMissing.of(),
@@ -86,7 +73,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         @JsonProperty("sending_phone_number_profile_id") @ExcludeMissing sendingPhoneNumberProfileId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("sending_whatsapp_number_profile_id") @ExcludeMissing sendingWhatsappNumberProfileId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("short_name") @ExcludeMissing shortName: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
+        @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
         @JsonProperty("updated_at") @ExcludeMissing updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("waba_id") @ExcludeMissing wabaId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("whatsapp_phone_number") @ExcludeMissing whatsappPhoneNumber: JsonField<String> = JsonMissing.of()
@@ -154,7 +141,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     fun allowTemplateSharing(): Optional<Boolean> = allowTemplateSharing.getOptional("allow_template_sharing")
 
     /**
-     * Legacy field. Live profile responses leave it unset for every billing model.
+     * Billing contact info returned in profile responses
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
@@ -168,12 +155,11 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     fun billingModel(): Optional<String> = billingModel.getOptional("billing_model")
 
     /**
-     * Brand associated with this profile. Null if no brand has been configured yet.
-     * Includes KYC information and TCR registration status.
+     * Brand response with nested contact, business, and compliance sections — mirrors the request structure.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun brand(): Optional<Brand> = brand.getOptional("brand")
+    fun brand(): Optional<BrandWithKyc> = brand.getOptional("brand")
 
     /**
      * When the profile was created
@@ -291,7 +277,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun status(): Optional<Status> = status.getOptional("status")
+    fun status(): Optional<String> = status.getOptional("status")
 
     /**
      * When the profile was last updated
@@ -377,7 +363,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      */
     @JsonProperty("brand")
     @ExcludeMissing
-    fun _brand(): JsonField<Brand> = brand
+    fun _brand(): JsonField<BrandWithKyc> = brand
 
     /**
      * Returns the raw JSON value of [createdAt].
@@ -516,7 +502,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      */
     @JsonProperty("status")
     @ExcludeMissing
-    fun _status(): JsonField<Status> = status
+    fun _status(): JsonField<String> = status
 
     /**
      * Returns the raw JSON value of [updatedAt].
@@ -572,7 +558,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         private var allowTemplateSharing: JsonField<Boolean> = JsonMissing.of()
         private var billingContact: JsonField<BillingContact> = JsonMissing.of()
         private var billingModel: JsonField<String> = JsonMissing.of()
-        private var brand: JsonField<Brand> = JsonMissing.of()
+        private var brand: JsonField<BrandWithKyc> = JsonMissing.of()
         private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var description: JsonField<String> = JsonMissing.of()
         private var email: JsonField<String> = JsonMissing.of()
@@ -587,7 +573,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         private var sendingPhoneNumberProfileId: JsonField<String> = JsonMissing.of()
         private var sendingWhatsappNumberProfileId: JsonField<String> = JsonMissing.of()
         private var shortName: JsonField<String> = JsonMissing.of()
-        private var status: JsonField<Status> = JsonMissing.of()
+        private var status: JsonField<String> = JsonMissing.of()
         private var updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var wabaId: JsonField<String> = JsonMissing.of()
         private var whatsappPhoneNumber: JsonField<String> = JsonMissing.of()
@@ -726,7 +712,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
                 this.allowTemplateSharing = allowTemplateSharing
             }
 
-        /** Legacy field. Live profile responses leave it unset for every billing model. */
+        /** Billing contact info returned in profile responses */
         fun billingContact(billingContact: BillingContact?) = billingContact(JsonField.ofNullable(billingContact))
 
         /** Alias for calling [Builder.billingContact] with `billingContact.orElse(null)`. */
@@ -743,12 +729,6 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
                 this.billingContact = billingContact
             }
 
-        /** Alias for calling [Builder.billingContact] with `BillingContact.ofBillingContact(billingContact)`. */
-        fun billingContact(billingContact: BillingContact) = billingContact(BillingContact.ofBillingContact(billingContact))
-
-        /** Alias for calling [billingContact] with `BillingContact.ofJsonValue(jsonValue)`. */
-        fun billingContact(jsonValue: JsonValue) = billingContact(BillingContact.ofJsonValue(jsonValue))
-
         /** Billing model: profile, organization, or profile_and_organization */
         fun billingModel(billingModel: String) = billingModel(JsonField.of(billingModel))
 
@@ -763,31 +743,22 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
                 this.billingModel = billingModel
             }
 
-        /**
-         * Brand associated with this profile. Null if no brand has been configured yet.
-         * Includes KYC information and TCR registration status.
-         */
-        fun brand(brand: Brand?) = brand(JsonField.ofNullable(brand))
+        /** Brand response with nested contact, business, and compliance sections — mirrors the request structure. */
+        fun brand(brand: BrandWithKyc?) = brand(JsonField.ofNullable(brand))
 
         /** Alias for calling [Builder.brand] with `brand.orElse(null)`. */
-        fun brand(brand: Optional<Brand>) = brand(brand.getOrNull())
+        fun brand(brand: Optional<BrandWithKyc>) = brand(brand.getOrNull())
 
         /**
          * Sets [Builder.brand] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.brand] with a well-typed [Brand] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.brand] with a well-typed [BrandWithKyc] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun brand(brand: JsonField<Brand>) =
+        fun brand(brand: JsonField<BrandWithKyc>) =
             apply {
                 this.brand = brand
             }
-
-        /** Alias for calling [brand] with `Brand.ofWithKyc(withKyc)`. */
-        fun brand(withKyc: BrandWithKyc) = brand(Brand.ofWithKyc(withKyc))
-
-        /** Alias for calling [brand] with `Brand.ofJsonValue(jsonValue)`. */
-        fun brand(jsonValue: JsonValue) = brand(Brand.ofJsonValue(jsonValue))
 
         /** When the profile was created */
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
@@ -1062,15 +1033,15 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
             }
 
         /** Profile setup status: incomplete, processing, pending_review or approved. */
-        fun status(status: Status) = status(JsonField.of(status))
+        fun status(status: String) = status(JsonField.of(status))
 
         /**
          * Sets [Builder.status] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.status] with a well-typed [Status] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.status] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun status(status: JsonField<Status>) =
+        fun status(status: JsonField<String>) =
             apply {
                 this.status = status
             }
@@ -1225,7 +1196,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
             sendingPhoneNumberProfileId()
             sendingWhatsappNumberProfileId()
             shortName()
-            status().ifPresent { it.validate() }
+            status()
             updatedAt()
             wabaId()
             whatsappPhoneNumber()
@@ -1246,570 +1217,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (id.asKnown().isPresent) 1 else 0) + (if (allowContactSharing.asKnown().isPresent) 1 else 0) + (if (allowNumberChangeDuringOnboarding.asKnown().isPresent) 1 else 0) + (if (allowTemplateSharing.asKnown().isPresent) 1 else 0) + (billingContact.asKnown().getOrNull()?.validity() ?: 0) + (if (billingModel.asKnown().isPresent) 1 else 0) + (brand.asKnown().getOrNull()?.validity() ?: 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (email.asKnown().isPresent) 1 else 0) + (if (icon.asKnown().isPresent) 1 else 0) + (if (inheritContacts.asKnown().isPresent) 1 else 0) + (if (inheritTcrBrand.asKnown().isPresent) 1 else 0) + (if (inheritTcrCampaign.asKnown().isPresent) 1 else 0) + (if (inheritTemplates.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (organizationId.asKnown().isPresent) 1 else 0) + (if (sendingPhoneNumber.asKnown().isPresent) 1 else 0) + (if (sendingPhoneNumberProfileId.asKnown().isPresent) 1 else 0) + (if (sendingWhatsappNumberProfileId.asKnown().isPresent) 1 else 0) + (if (shortName.asKnown().isPresent) 1 else 0) + (status.asKnown().getOrNull()?.validity() ?: 0) + (if (updatedAt.asKnown().isPresent) 1 else 0) + (if (wabaId.asKnown().isPresent) 1 else 0) + (if (whatsappPhoneNumber.asKnown().isPresent) 1 else 0)
-
-    /** Legacy field. Live profile responses leave it unset for every billing model. */
-    @JsonDeserialize(using = BillingContact.Deserializer::class)
-    @JsonSerialize(using = BillingContact.Serializer::class)
-    class BillingContact private constructor(
-        private val billingContact: BillingContact? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /** Billing contact info returned in profile responses */
-        fun billingContact(): Optional<BillingContact> = Optional.ofNullable(billingContact)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isBillingContact(): Boolean = billingContact != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /** Billing contact info returned in profile responses */
-        fun asBillingContact(): BillingContact = billingContact.getOrThrow("billingContact")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = billingContact.accept(new BillingContact.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitBillingContact(BillingContact billingContact) {
-         *         return Optional.of(billingContact.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                billingContact != null -> visitor.visitBillingContact(billingContact)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): BillingContact =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitBillingContact(billingContact: BillingContact) {
-                      billingContact.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitBillingContact(billingContact: BillingContact) = billingContact.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is BillingContact && billingContact == other.billingContact && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(billingContact, jsonValue)
-
-        override fun toString(): String =
-            when {
-                billingContact != null -> "BillingContact{billingContact=$billingContact}"
-                jsonValue != null -> "BillingContact{jsonValue=$jsonValue}"
-                _json != null -> "BillingContact{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid BillingContact")
-            }
-
-        companion object {
-
-            /** Billing contact info returned in profile responses */
-            @JvmStatic
-            fun ofBillingContact(billingContact: BillingContact) = BillingContact(billingContact = billingContact)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = BillingContact(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [BillingContact] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /** Billing contact info returned in profile responses */
-            fun visitBillingContact(billingContact: BillingContact): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [BillingContact] to a value of type [T].
-             *
-             * An instance of [BillingContact] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown BillingContact: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<BillingContact>(BillingContact::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): BillingContact {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<BillingContact>())
-                          ?.let {
-                              BillingContact(billingContact = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              BillingContact(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> BillingContact(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<BillingContact>(BillingContact::class) {
-
-            override fun serialize(value: BillingContact, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.billingContact != null -> generator.writeObject(value.billingContact)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid BillingContact")
-              }
-            }
-        }
-    }
-
-    /**
-     * Brand associated with this profile. Null if no brand has been configured yet.
-     * Includes KYC information and TCR registration status.
-     */
-    @JsonDeserialize(using = Brand.Deserializer::class)
-    @JsonSerialize(using = Brand.Serializer::class)
-    class Brand private constructor(
-        private val withKyc: BrandWithKyc? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /** Brand response with nested contact, business, and compliance sections — mirrors the request structure. */
-        fun withKyc(): Optional<BrandWithKyc> = Optional.ofNullable(withKyc)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isWithKyc(): Boolean = withKyc != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /** Brand response with nested contact, business, and compliance sections — mirrors the request structure. */
-        fun asWithKyc(): BrandWithKyc = withKyc.getOrThrow("withKyc")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = brand.accept(new Brand.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitWithKyc(BrandWithKyc withKyc) {
-         *         return Optional.of(withKyc.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                withKyc != null -> visitor.visitWithKyc(withKyc)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Brand =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitWithKyc(withKyc: BrandWithKyc) {
-                      withKyc.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitWithKyc(withKyc: BrandWithKyc) = withKyc.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Brand && withKyc == other.withKyc && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(withKyc, jsonValue)
-
-        override fun toString(): String =
-            when {
-                withKyc != null -> "Brand{withKyc=$withKyc}"
-                jsonValue != null -> "Brand{jsonValue=$jsonValue}"
-                _json != null -> "Brand{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Brand")
-            }
-
-        companion object {
-
-            /** Brand response with nested contact, business, and compliance sections — mirrors the request structure. */
-            @JvmStatic
-            fun ofWithKyc(withKyc: BrandWithKyc) = Brand(withKyc = withKyc)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Brand(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Brand] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /** Brand response with nested contact, business, and compliance sections — mirrors the request structure. */
-            fun visitWithKyc(withKyc: BrandWithKyc): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Brand] to a value of type [T].
-             *
-             * An instance of [Brand] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Brand: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Brand>(Brand::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Brand {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<BrandWithKyc>())
-                          ?.let {
-                              Brand(withKyc = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Brand(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Brand(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Brand>(Brand::class) {
-
-            override fun serialize(value: Brand, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.withKyc != null -> generator.writeObject(value.withKyc)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Brand")
-              }
-            }
-        }
-    }
-
-    /** Profile setup status: incomplete, processing, pending_review or approved. */
-    class Status @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val INCOMPLETE = of("incomplete")
-
-            @JvmField val PROCESSING = of("processing")
-
-            @JvmField val PENDING_REVIEW = of("pending_review")
-
-            @JvmField val APPROVED = of("approved")
-
-            @JvmStatic fun of(value: String) = Status(JsonField.of(value))
-        }
-
-        /** An enum containing [Status]'s known values. */
-        enum class Known {
-            INCOMPLETE,
-            PROCESSING,
-            PENDING_REVIEW,
-            APPROVED,
-        }
-
-        /**
-         * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Status] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            INCOMPLETE,
-            PROCESSING,
-            PENDING_REVIEW,
-            APPROVED,
-            /** An enum member indicating that [Status] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                INCOMPLETE -> Value.INCOMPLETE
-                PROCESSING -> Value.PROCESSING
-                PENDING_REVIEW -> Value.PENDING_REVIEW
-                APPROVED -> Value.APPROVED
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                INCOMPLETE -> Known.INCOMPLETE
-                PROCESSING -> Known.PROCESSING
-                PENDING_REVIEW -> Known.PENDING_REVIEW
-                APPROVED -> Known.APPROVED
-                else -> throw SentInvalidDataException("Unknown Status: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Status =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Status && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
+    internal fun validity(): Int = (if (id.asKnown().isPresent) 1 else 0) + (if (allowContactSharing.asKnown().isPresent) 1 else 0) + (if (allowNumberChangeDuringOnboarding.asKnown().isPresent) 1 else 0) + (if (allowTemplateSharing.asKnown().isPresent) 1 else 0) + (billingContact.asKnown().getOrNull()?.validity() ?: 0) + (if (billingModel.asKnown().isPresent) 1 else 0) + (brand.asKnown().getOrNull()?.validity() ?: 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (email.asKnown().isPresent) 1 else 0) + (if (icon.asKnown().isPresent) 1 else 0) + (if (inheritContacts.asKnown().isPresent) 1 else 0) + (if (inheritTcrBrand.asKnown().isPresent) 1 else 0) + (if (inheritTcrCampaign.asKnown().isPresent) 1 else 0) + (if (inheritTemplates.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (organizationId.asKnown().isPresent) 1 else 0) + (if (sendingPhoneNumber.asKnown().isPresent) 1 else 0) + (if (sendingPhoneNumberProfileId.asKnown().isPresent) 1 else 0) + (if (sendingWhatsappNumberProfileId.asKnown().isPresent) 1 else 0) + (if (shortName.asKnown().isPresent) 1 else 0) + (if (status.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0) + (if (wabaId.asKnown().isPresent) 1 else 0) + (if (whatsappPhoneNumber.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

@@ -6,7 +6,6 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import dm.sent.core.JsonValue
 import dm.sent.core.jsonMapper
 import dm.sent.models.messages.CancelledMessage
-import dm.sent.models.messages.Message
 import dm.sent.models.messages.MessageBody
 import dm.sent.models.messages.MessageButton
 import dm.sent.models.messages.MessageHeaderMedia
@@ -115,7 +114,7 @@ internal class CancelledMessageTest {
           .reason("reason")
           .reasonCode("reason_code")
           .build())
-      assertThat(cancelledMessage.messageBody()).contains(Message.MessageBody.ofMessageBody(MessageBody.builder()
+      assertThat(cancelledMessage.messageBody()).contains(MessageBody.builder()
           .addButton(MessageButton.builder()
               .event(MessageButton.Event.SentDmServicesCommonEntitiesMessageButtonEvent.builder()
                   .description("description")
@@ -165,7 +164,7 @@ internal class CancelledMessageTest {
               .url("url")
               .build())
           .subject("subject")
-          .build()))
+          .build())
       assertThat(cancelledMessage.parentMessageId()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
       assertThat(cancelledMessage.phone()).contains("phone")
       assertThat(cancelledMessage.phoneInternational()).contains("phone_international")

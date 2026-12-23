@@ -13,20 +13,20 @@ internal class TemplateMediaItemTest {
     @Test
     fun create() {
       val templateMediaItem = TemplateMediaItem.builder()
+          .mediaType("mediaType")
           .url("https://example.com")
-          .mediaType(TemplateMediaItem.MediaType.IMAGE)
           .build()
 
-      assertThat(templateMediaItem.url()).isEqualTo("https://example.com")
-      assertThat(templateMediaItem.mediaType()).contains(TemplateMediaItem.MediaType.IMAGE)
+      assertThat(templateMediaItem.mediaType()).contains("mediaType")
+      assertThat(templateMediaItem.url()).contains("https://example.com")
     }
 
     @Test
     fun roundtrip() {
       val jsonMapper = jsonMapper()
       val templateMediaItem = TemplateMediaItem.builder()
+          .mediaType("mediaType")
           .url("https://example.com")
-          .mediaType(TemplateMediaItem.MediaType.IMAGE)
           .build()
 
       val roundtrippedTemplateMediaItem = jsonMapper.readValue(jsonMapper.writeValueAsString(templateMediaItem), jacksonTypeRef<TemplateMediaItem>())

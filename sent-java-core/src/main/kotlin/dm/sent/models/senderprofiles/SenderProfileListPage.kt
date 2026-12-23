@@ -8,6 +8,7 @@ import dm.sent.core.checkRequired
 import dm.sent.models.senderprofiles.ApiResponseOfSenderProfilesList
 import dm.sent.models.senderprofiles.SenderProfile
 import dm.sent.models.senderprofiles.SenderProfileListParams
+import dm.sent.models.senderprofiles.SenderProfilesList
 import dm.sent.services.blocking.SenderProfileService
 import java.util.Objects
 import java.util.Optional
@@ -27,7 +28,7 @@ class SenderProfileListPage private constructor(
      *
      * @see ApiResponseOfSenderProfilesList.data
      */
-    fun data(): Optional<ApiResponseOfSenderProfilesList.Data> = response._data().getOptional("data")
+    fun data(): Optional<SenderProfilesList> = response._data().getOptional("data")
 
     override fun items(): List<SenderProfile> = response.senderProfiles().getOrNull() ?: emptyList()
 

@@ -2,6 +2,7 @@
 
 package dm.sent.models.channels.sms
 
+import dm.sent.core.JsonValue
 import dm.sent.core.http.Headers
 import dm.sent.models.channels.sms.MarketCompliance
 import dm.sent.models.channels.sms.SmsCreateParams
@@ -18,7 +19,6 @@ internal class SmsCreateParamsTest {
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
-          .country("US")
           .numberType(SmsCreateParams.NumberType.TEN_DLC)
           .addAreaCode("415")
           .addAreaCode("628")
@@ -54,12 +54,13 @@ internal class SmsCreateParamsTest {
                   .privacyPolicyLink("privacy_policy_link")
                   .termsAndConditionsLink("terms_and_conditions_link")
                   .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                      .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                      .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                       .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                       .build())
                   .volume("volume")
                   .build())
               .build())
+          .country("US")
           .addNumber(SmsNumberRequest.builder()
               .areaCode("area_code")
               .quantity(1)
@@ -74,7 +75,6 @@ internal class SmsCreateParamsTest {
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
-          .country("US")
           .numberType(SmsCreateParams.NumberType.TEN_DLC)
           .addAreaCode("415")
           .addAreaCode("628")
@@ -110,12 +110,13 @@ internal class SmsCreateParamsTest {
                   .privacyPolicyLink("privacy_policy_link")
                   .termsAndConditionsLink("terms_and_conditions_link")
                   .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                      .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                      .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                       .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                       .build())
                   .volume("volume")
                   .build())
               .build())
+          .country("US")
           .addNumber(SmsNumberRequest.builder()
               .areaCode("area_code")
               .quantity(1)
@@ -134,7 +135,6 @@ internal class SmsCreateParamsTest {
     @Test
     fun headersWithoutOptionalFields() {
       val params = SmsCreateParams.builder()
-          .country("US")
           .numberType(SmsCreateParams.NumberType.TEN_DLC)
           .build()
 
@@ -149,7 +149,6 @@ internal class SmsCreateParamsTest {
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
-          .country("US")
           .numberType(SmsCreateParams.NumberType.TEN_DLC)
           .addAreaCode("415")
           .addAreaCode("628")
@@ -185,12 +184,13 @@ internal class SmsCreateParamsTest {
                   .privacyPolicyLink("privacy_policy_link")
                   .termsAndConditionsLink("terms_and_conditions_link")
                   .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                      .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                      .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                       .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                       .build())
                   .volume("volume")
                   .build())
               .build())
+          .country("US")
           .addNumber(SmsNumberRequest.builder()
               .areaCode("area_code")
               .quantity(1)
@@ -201,7 +201,6 @@ internal class SmsCreateParamsTest {
       val body = params._body()
 
       assertThat(body.sandbox()).contains(false)
-      assertThat(body.country()).isEqualTo("US")
       assertThat(body.numberType()).isEqualTo(SmsCreateParams.NumberType.TEN_DLC)
       assertThat(body.areaCodes().getOrNull()).containsExactly("415", "628")
       assertThat(body.compliance()).contains(MarketCompliance.builder()
@@ -236,12 +235,13 @@ internal class SmsCreateParamsTest {
               .privacyPolicyLink("privacy_policy_link")
               .termsAndConditionsLink("terms_and_conditions_link")
               .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                  .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                  .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                   .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                   .build())
               .volume("volume")
               .build())
           .build())
+      assertThat(body.country()).contains("US")
       assertThat(body.numbers().getOrNull()).containsExactly(SmsNumberRequest.builder()
           .areaCode("area_code")
           .quantity(1)
@@ -252,13 +252,11 @@ internal class SmsCreateParamsTest {
     @Test
     fun bodyWithoutOptionalFields() {
       val params = SmsCreateParams.builder()
-          .country("US")
           .numberType(SmsCreateParams.NumberType.TEN_DLC)
           .build()
 
       val body = params._body()
 
-      assertThat(body.country()).isEqualTo("US")
       assertThat(body.numberType()).isEqualTo(SmsCreateParams.NumberType.TEN_DLC)
     }
 }

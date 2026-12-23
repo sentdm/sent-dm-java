@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
@@ -14,7 +13,7 @@ import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.profiles.campaigns.BrandCampaign
+import dm.sent.models.profiles.TcrCampaignStatus
 import dm.sent.models.profiles.campaigns.CampaignUseCase
 import java.time.OffsetDateTime
 import java.util.Collections
@@ -44,7 +43,7 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     private val optoutKeywords: JsonField<String>,
     private val optoutMessage: JsonField<String>,
     private val privacyPolicyLink: JsonField<String>,
-    private val status: JsonField<Status>,
+    private val status: JsonField<TcrCampaignStatus>,
     private val submittedAt: JsonField<OffsetDateTime>,
     private val submittedToTcr: JsonField<Boolean>,
     private val tcrCampaignId: JsonField<String>,
@@ -80,7 +79,7 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         @JsonProperty("optoutKeywords") @ExcludeMissing optoutKeywords: JsonField<String> = JsonMissing.of(),
         @JsonProperty("optoutMessage") @ExcludeMissing optoutMessage: JsonField<String> = JsonMissing.of(),
         @JsonProperty("privacyPolicyLink") @ExcludeMissing privacyPolicyLink: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
+        @JsonProperty("status") @ExcludeMissing status: JsonField<TcrCampaignStatus> = JsonMissing.of(),
         @JsonProperty("submittedAt") @ExcludeMissing submittedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("submittedToTCR") @ExcludeMissing submittedToTcr: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("tcrCampaignId") @ExcludeMissing tcrCampaignId: JsonField<String> = JsonMissing.of(),
@@ -200,7 +199,7 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     fun privacyPolicyLink(): Optional<String> = privacyPolicyLink.getOptional("privacyPolicyLink")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun status(): Optional<Status> = status.getOptional("status")
+    fun status(): Optional<TcrCampaignStatus> = status.getOptional("status")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun submittedAt(): Optional<OffsetDateTime> = submittedAt.getOptional("submittedAt")
@@ -434,7 +433,7 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      */
     @JsonProperty("status")
     @ExcludeMissing
-    fun _status(): JsonField<Status> = status
+    fun _status(): JsonField<TcrCampaignStatus> = status
 
     /**
      * Returns the raw JSON value of [submittedAt].
@@ -558,7 +557,7 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         private var optoutKeywords: JsonField<String> = JsonMissing.of()
         private var optoutMessage: JsonField<String> = JsonMissing.of()
         private var privacyPolicyLink: JsonField<String> = JsonMissing.of()
-        private var status: JsonField<Status> = JsonMissing.of()
+        private var status: JsonField<TcrCampaignStatus> = JsonMissing.of()
         private var submittedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var submittedToTcr: JsonField<Boolean> = JsonMissing.of()
         private var tcrCampaignId: JsonField<String> = JsonMissing.of()
@@ -929,18 +928,18 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
                 this.privacyPolicyLink = privacyPolicyLink
             }
 
-        fun status(status: Status?) = status(JsonField.ofNullable(status))
+        fun status(status: TcrCampaignStatus?) = status(JsonField.ofNullable(status))
 
         /** Alias for calling [Builder.status] with `status.orElse(null)`. */
-        fun status(status: Optional<Status>) = status(status.getOrNull())
+        fun status(status: Optional<TcrCampaignStatus>) = status(status.getOrNull())
 
         /**
          * Sets [Builder.status] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.status] with a well-typed [Status] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.status] with a well-typed [TcrCampaignStatus] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun status(status: JsonField<Status>) =
+        fun status(status: JsonField<TcrCampaignStatus>) =
             apply {
                 this.status = status
             }
@@ -1231,149 +1230,6 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      */
     @JvmSynthetic
     internal fun validity(): Int = (if (id.asKnown().isPresent) 1 else 0) + (if (billedDate.asKnown().isPresent) 1 else 0) + (if (brandId.asKnown().isPresent) 1 else 0) + (if (cost.asKnown().isPresent) 1 else 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (if (customerId.asKnown().isPresent) 1 else 0) + (if (dcaElectionsComplete.asKnown().isPresent) 1 else 0) + (if (dcaElectionsCompletedAt.asKnown().isPresent) 1 else 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (hasSubmissionTransaction.asKnown().isPresent) 1 else 0) + (if (helpKeywords.asKnown().isPresent) 1 else 0) + (if (helpMessage.asKnown().isPresent) 1 else 0) + (if (isInherited.asKnown().isPresent) 1 else 0) + (if (messageFlow.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (optinKeywords.asKnown().isPresent) 1 else 0) + (if (optinMessage.asKnown().isPresent) 1 else 0) + (if (optoutKeywords.asKnown().isPresent) 1 else 0) + (if (optoutMessage.asKnown().isPresent) 1 else 0) + (if (privacyPolicyLink.asKnown().isPresent) 1 else 0) + (status.asKnown().getOrNull()?.validity() ?: 0) + (if (submittedAt.asKnown().isPresent) 1 else 0) + (if (submittedToTcr.asKnown().isPresent) 1 else 0) + (if (tcrCampaignId.asKnown().isPresent) 1 else 0) + (if (tcrSyncError.asKnown().isPresent) 1 else 0) + (if (termsAndConditionsLink.asKnown().isPresent) 1 else 0) + (if (type.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0) + (useCases.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (volume.asKnown().isPresent) 1 else 0)
-
-    class Status @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val SENT_CREATED = of("SENT_CREATED")
-
-            @JvmField val ACTIVE = of("ACTIVE")
-
-            @JvmField val EXPIRED = of("EXPIRED")
-
-            @JvmStatic fun of(value: String) = Status(JsonField.of(value))
-        }
-
-        /** An enum containing [Status]'s known values. */
-        enum class Known {
-            SENT_CREATED,
-            ACTIVE,
-            EXPIRED,
-        }
-
-        /**
-         * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Status] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            SENT_CREATED,
-            ACTIVE,
-            EXPIRED,
-            /** An enum member indicating that [Status] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                SENT_CREATED -> Value.SENT_CREATED
-                ACTIVE -> Value.ACTIVE
-                EXPIRED -> Value.EXPIRED
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                SENT_CREATED -> Known.SENT_CREATED
-                ACTIVE -> Known.ACTIVE
-                EXPIRED -> Known.EXPIRED
-                else -> throw SentInvalidDataException("Unknown Status: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Status =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Status && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

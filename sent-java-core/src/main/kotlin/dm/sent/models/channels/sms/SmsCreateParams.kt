@@ -89,13 +89,6 @@ class SmsCreateParams private constructor(
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
-     * ISO 3166-1 alpha-2 country.
-     *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun country(): String = body.country()
-
-    /**
      * Sender type. Decides the provisioning flow and what compliance is asked for.
      *
      * [Required] so the published document says so. The validator has always demanded it, but
@@ -142,6 +135,13 @@ class SmsCreateParams private constructor(
     fun compliance(): Optional<MarketCompliance> = body.compliance()
 
     /**
+     * ISO 3166-1 alpha-2 country.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     */
+    fun country(): Optional<String> = body.country()
+
+    /**
      * The numbers to assign, one entry per area code, e.g.
      * [{"area_code": "212", "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers in 212,
      * one in 415 and one in any area code. quantity defaults to 1, and an entry without
@@ -173,13 +173,6 @@ class SmsCreateParams private constructor(
     fun _sandbox(): JsonField<Boolean> = body._sandbox()
 
     /**
-     * Returns the raw JSON value of [country].
-     *
-     * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _country(): JsonField<String> = body._country()
-
-    /**
      * Returns the raw JSON value of [numberType].
      *
      * Unlike [numberType], this method doesn't throw if the JSON field has an unexpected type.
@@ -199,6 +192,13 @@ class SmsCreateParams private constructor(
      * Unlike [compliance], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _compliance(): JsonField<MarketCompliance> = body._compliance()
+
+    /**
+     * Returns the raw JSON value of [country].
+     *
+     * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _country(): JsonField<String> = body._country()
 
     /**
      * Returns the raw JSON value of [numbers].
@@ -232,7 +232,6 @@ class SmsCreateParams private constructor(
          * The following fields are required:
          *
          * ```java
-         * .country()
          * .numberType()
          * ```
          */
@@ -281,10 +280,10 @@ class SmsCreateParams private constructor(
          * This is generally only useful if you are already constructing the body separately. Otherwise,
          * it's more convenient to use the top-level setters instead:
          * - [sandbox]
-         * - [country]
          * - [numberType]
          * - [areaCodes]
          * - [compliance]
+         * - [country]
          * - etc.
          */
         fun body(body: Body) =
@@ -307,23 +306,6 @@ class SmsCreateParams private constructor(
         fun sandbox(sandbox: JsonField<Boolean>) =
             apply {
                 body.sandbox(sandbox)
-            }
-
-        /** ISO 3166-1 alpha-2 country. */
-        fun country(country: String) =
-            apply {
-                body.country(country)
-            }
-
-        /**
-         * Sets [Builder.country] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.country] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun country(country: JsonField<String>) =
-            apply {
-                body.country(country)
             }
 
         /**
@@ -417,6 +399,23 @@ class SmsCreateParams private constructor(
         fun compliance(compliance: JsonField<MarketCompliance>) =
             apply {
                 body.compliance(compliance)
+            }
+
+        /** ISO 3166-1 alpha-2 country. */
+        fun country(country: String) =
+            apply {
+                body.country(country)
+            }
+
+        /**
+         * Sets [Builder.country] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.country] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun country(country: JsonField<String>) =
+            apply {
+                body.country(country)
             }
 
         /**
@@ -642,7 +641,6 @@ class SmsCreateParams private constructor(
          * The following fields are required:
          *
          * ```java
-         * .country()
          * .numberType()
          * ```
          *
@@ -673,10 +671,10 @@ class SmsCreateParams private constructor(
 
     class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         private val sandbox: JsonField<Boolean>,
-        private val country: JsonField<String>,
         private val numberType: JsonField<NumberType>,
         private val areaCodes: JsonField<List<String>>,
         private val compliance: JsonField<MarketCompliance>,
+        private val country: JsonField<String>,
         private val numbers: JsonField<List<SmsNumberRequest>>,
         private val senderValue: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
@@ -686,18 +684,18 @@ class SmsCreateParams private constructor(
         @JsonCreator
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
             @JsonProperty("number_type") @ExcludeMissing numberType: JsonField<NumberType> = JsonMissing.of(),
             @JsonProperty("area_codes") @ExcludeMissing areaCodes: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("compliance") @ExcludeMissing compliance: JsonField<MarketCompliance> = JsonMissing.of(),
+            @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
             @JsonProperty("numbers") @ExcludeMissing numbers: JsonField<List<SmsNumberRequest>> = JsonMissing.of(),
             @JsonProperty("sender_value") @ExcludeMissing senderValue: JsonField<String> = JsonMissing.of()
         ) : this(
           sandbox,
-          country,
           numberType,
           areaCodes,
           compliance,
+          country,
           numbers,
           senderValue,
           mutableMapOf(),
@@ -714,13 +712,6 @@ class SmsCreateParams private constructor(
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
-
-        /**
-         * ISO 3166-1 alpha-2 country.
-         *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun country(): String = country.getRequired("country")
 
         /**
          * Sender type. Decides the provisioning flow and what compliance is asked for.
@@ -769,6 +760,13 @@ class SmsCreateParams private constructor(
         fun compliance(): Optional<MarketCompliance> = compliance.getOptional("compliance")
 
         /**
+         * ISO 3166-1 alpha-2 country.
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         */
+        fun country(): Optional<String> = country.getOptional("country")
+
+        /**
          * The numbers to assign, one entry per area code, e.g.
          * [{"area_code": "212", "quantity": 2}, {"area_code": "415"}, {"quantity": 1}]: two numbers in 212,
          * one in 415 and one in any area code. quantity defaults to 1, and an entry without
@@ -802,15 +800,6 @@ class SmsCreateParams private constructor(
         fun _sandbox(): JsonField<Boolean> = sandbox
 
         /**
-         * Returns the raw JSON value of [country].
-         *
-         * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("country")
-        @ExcludeMissing
-        fun _country(): JsonField<String> = country
-
-        /**
          * Returns the raw JSON value of [numberType].
          *
          * Unlike [numberType], this method doesn't throw if the JSON field has an unexpected type.
@@ -836,6 +825,15 @@ class SmsCreateParams private constructor(
         @JsonProperty("compliance")
         @ExcludeMissing
         fun _compliance(): JsonField<MarketCompliance> = compliance
+
+        /**
+         * Returns the raw JSON value of [country].
+         *
+         * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("country")
+        @ExcludeMissing
+        fun _country(): JsonField<String> = country
 
         /**
          * Returns the raw JSON value of [numbers].
@@ -874,7 +872,6 @@ class SmsCreateParams private constructor(
              * The following fields are required:
              *
              * ```java
-             * .country()
              * .numberType()
              * ```
              */
@@ -886,10 +883,10 @@ class SmsCreateParams private constructor(
         class Builder internal constructor() {
 
             private var sandbox: JsonField<Boolean> = JsonMissing.of()
-            private var country: JsonField<String>? = null
             private var numberType: JsonField<NumberType>? = null
             private var areaCodes: JsonField<MutableList<String>>? = null
             private var compliance: JsonField<MarketCompliance> = JsonMissing.of()
+            private var country: JsonField<String> = JsonMissing.of()
             private var numbers: JsonField<MutableList<SmsNumberRequest>>? = null
             private var senderValue: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -898,10 +895,10 @@ class SmsCreateParams private constructor(
             internal fun from(body: Body) =
                 apply {
                     sandbox = body.sandbox
-                    country = body.country
                     numberType = body.numberType
                     areaCodes = body.areaCodes.map { it.toMutableList() }
                     compliance = body.compliance
+                    country = body.country
                     numbers = body.numbers.map { it.toMutableList() }
                     senderValue = body.senderValue
                     additionalProperties = body.additionalProperties.toMutableMap()
@@ -919,20 +916,6 @@ class SmsCreateParams private constructor(
             fun sandbox(sandbox: JsonField<Boolean>) =
                 apply {
                     this.sandbox = sandbox
-                }
-
-            /** ISO 3166-1 alpha-2 country. */
-            fun country(country: String) = country(JsonField.of(country))
-
-            /**
-             * Sets [Builder.country] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.country] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun country(country: JsonField<String>) =
-                apply {
-                    this.country = country
                 }
 
             /**
@@ -1019,6 +1002,20 @@ class SmsCreateParams private constructor(
             fun compliance(compliance: JsonField<MarketCompliance>) =
                 apply {
                     this.compliance = compliance
+                }
+
+            /** ISO 3166-1 alpha-2 country. */
+            fun country(country: String) = country(JsonField.of(country))
+
+            /**
+             * Sets [Builder.country] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.country] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun country(country: JsonField<String>) =
+                apply {
+                    this.country = country
                 }
 
             /**
@@ -1115,7 +1112,6 @@ class SmsCreateParams private constructor(
              * The following fields are required:
              *
              * ```java
-             * .country()
              * .numberType()
              * ```
              *
@@ -1125,13 +1121,11 @@ class SmsCreateParams private constructor(
                 Body(
                   sandbox,
                   checkRequired(
-                    "country", country
-                  ),
-                  checkRequired(
                     "numberType", numberType
                   ),
                   (areaCodes?: JsonMissing.of()).map { it.toImmutable() },
                   compliance,
+                  country,
                   (numbers?: JsonMissing.of()).map { it.toImmutable() },
                   senderValue,
                   additionalProperties.toMutableMap(),
@@ -1155,10 +1149,10 @@ class SmsCreateParams private constructor(
                 }
 
                 sandbox()
-                country()
                 numberType().validate()
                 areaCodes()
                 compliance().ifPresent { it.validate() }
+                country()
                 numbers().ifPresent { it.forEach { it.validate() } }
                 senderValue()
                 validated = true
@@ -1178,21 +1172,21 @@ class SmsCreateParams private constructor(
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (country.asKnown().isPresent) 1 else 0) + (numberType.asKnown().getOrNull()?.validity() ?: 0) + (areaCodes.asKnown().getOrNull()?.size ?: 0) + (compliance.asKnown().getOrNull()?.validity() ?: 0) + (numbers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (senderValue.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (numberType.asKnown().getOrNull()?.validity() ?: 0) + (areaCodes.asKnown().getOrNull()?.size ?: 0) + (compliance.asKnown().getOrNull()?.validity() ?: 0) + (if (country.asKnown().isPresent) 1 else 0) + (numbers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (senderValue.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
           if (this === other) {
               return true
           }
 
-          return other is Body && sandbox == other.sandbox && country == other.country && numberType == other.numberType && areaCodes == other.areaCodes && compliance == other.compliance && numbers == other.numbers && senderValue == other.senderValue && additionalProperties == other.additionalProperties
+          return other is Body && sandbox == other.sandbox && numberType == other.numberType && areaCodes == other.areaCodes && compliance == other.compliance && country == other.country && numbers == other.numbers && senderValue == other.senderValue && additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(sandbox, country, numberType, areaCodes, compliance, numbers, senderValue, additionalProperties) }
+        private val hashCode: Int by lazy { Objects.hash(sandbox, numberType, areaCodes, compliance, country, numbers, senderValue, additionalProperties) }
 
         override fun hashCode(): Int = hashCode
 
-        override fun toString() = "Body{sandbox=$sandbox, country=$country, numberType=$numberType, areaCodes=$areaCodes, compliance=$compliance, numbers=$numbers, senderValue=$senderValue, additionalProperties=$additionalProperties}"
+        override fun toString() = "Body{sandbox=$sandbox, numberType=$numberType, areaCodes=$areaCodes, compliance=$compliance, country=$country, numbers=$numbers, senderValue=$senderValue, additionalProperties=$additionalProperties}"
     }
 
     /**

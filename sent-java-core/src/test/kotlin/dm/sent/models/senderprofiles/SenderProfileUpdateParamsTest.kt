@@ -17,7 +17,7 @@ internal class SenderProfileUpdateParamsTest {
           .sandbox(false)
           .description(null)
           .name("Example Retail Renamed")
-          .notifications(SenderProfileUpdateParams.Notifications.ORGANIZATION)
+          .notifications("ORGANIZATION")
           .shortName("EXMPL")
           .build()
     }
@@ -41,7 +41,7 @@ internal class SenderProfileUpdateParamsTest {
           .sandbox(false)
           .description(null)
           .name("Example Retail Renamed")
-          .notifications(SenderProfileUpdateParams.Notifications.ORGANIZATION)
+          .notifications("ORGANIZATION")
           .shortName("EXMPL")
           .build()
 
@@ -71,7 +71,7 @@ internal class SenderProfileUpdateParamsTest {
           .sandbox(false)
           .description(null)
           .name("Example Retail Renamed")
-          .notifications(SenderProfileUpdateParams.Notifications.ORGANIZATION)
+          .notifications("ORGANIZATION")
           .shortName("EXMPL")
           .build()
 
@@ -80,7 +80,7 @@ internal class SenderProfileUpdateParamsTest {
       assertThat(body.sandbox()).contains(false)
       assertThat(body.description()).isEmpty
       assertThat(body.name()).contains("Example Retail Renamed")
-      assertThat(body.notifications()).contains(SenderProfileUpdateParams.Notifications.ORGANIZATION)
+      assertThat(body.notifications()).contains("ORGANIZATION")
       assertThat(body.shortName()).contains("EXMPL")
     }
 

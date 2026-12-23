@@ -52,7 +52,7 @@ internal class InboundMessageEventTest {
 
       assertThat(inboundMessageEvent.event()).contains("event")
       assertThat(inboundMessageEvent.field()).contains("field")
-      assertThat(inboundMessageEvent.payload()).contains(InboundMessageEvent.Payload.ofInboundMessageEvent(InboundMessageEventPayload.builder()
+      assertThat(inboundMessageEvent.payload()).contains(InboundMessageEventPayload.builder()
           .inboundNumber("inbound_number")
           .receivedAt("received_at")
           .accountId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -79,7 +79,7 @@ internal class InboundMessageEventTest {
           .sentInstanceId("sent_instance_id")
           .text("text")
           .updatedAt("updated_at")
-          .build()))
+          .build())
       assertThat(inboundMessageEvent.requestId()).contains("request_id")
       assertThat(inboundMessageEvent.timestamp()).contains("timestamp")
     }

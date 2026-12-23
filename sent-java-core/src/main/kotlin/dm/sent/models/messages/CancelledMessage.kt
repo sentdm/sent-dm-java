@@ -39,7 +39,7 @@ class CancelledMessage @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
     private val customerId: JsonField<String>,
     private val direction: JsonField<String>,
     private val events: JsonField<List<MessageStatusEvent>>,
-    private val messageBody: JsonField<Message.MessageBody>,
+    private val messageBody: JsonField<MessageBody>,
     private val parentMessageId: JsonField<String>,
     private val phone: JsonField<String>,
     private val phoneInternational: JsonField<String>,
@@ -66,7 +66,7 @@ class CancelledMessage @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
         @JsonProperty("customer_id") @ExcludeMissing customerId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("direction") @ExcludeMissing direction: JsonField<String> = JsonMissing.of(),
         @JsonProperty("events") @ExcludeMissing events: JsonField<List<MessageStatusEvent>> = JsonMissing.of(),
-        @JsonProperty("message_body") @ExcludeMissing messageBody: JsonField<Message.MessageBody> = JsonMissing.of(),
+        @JsonProperty("message_body") @ExcludeMissing messageBody: JsonField<MessageBody> = JsonMissing.of(),
         @JsonProperty("parent_message_id") @ExcludeMissing parentMessageId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("phone") @ExcludeMissing phone: JsonField<String> = JsonMissing.of(),
         @JsonProperty("phone_international") @ExcludeMissing phoneInternational: JsonField<String> = JsonMissing.of(),
@@ -166,7 +166,7 @@ class CancelledMessage @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun messageBody(): Optional<Message.MessageBody> = messageBody.getOptional("message_body")
+    fun messageBody(): Optional<MessageBody> = messageBody.getOptional("message_body")
 
     /**
      * When this message is another send of a message you sent earlier, the id of that original message; null for
@@ -306,7 +306,7 @@ class CancelledMessage @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
      */
     @JsonProperty("message_body")
     @ExcludeMissing
-    fun _messageBody(): JsonField<Message.MessageBody> = messageBody
+    fun _messageBody(): JsonField<MessageBody> = messageBody
 
     /**
      * Returns the raw JSON value of [parentMessageId].
@@ -445,7 +445,7 @@ class CancelledMessage @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
         private var customerId: JsonField<String> = JsonMissing.of()
         private var direction: JsonField<String> = JsonMissing.of()
         private var events: JsonField<MutableList<MessageStatusEvent>>? = null
-        private var messageBody: JsonField<Message.MessageBody> = JsonMissing.of()
+        private var messageBody: JsonField<MessageBody> = JsonMissing.of()
         private var parentMessageId: JsonField<String> = JsonMissing.of()
         private var phone: JsonField<String> = JsonMissing.of()
         private var phoneInternational: JsonField<String> = JsonMissing.of()
@@ -627,27 +627,21 @@ class CancelledMessage @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
          * four IMessageBodyStrategy implementations and MessageUtils.BuildSegmentBody — has to
          * carry every member, or that member is silently dropped on whichever path forgot it.
          */
-        fun messageBody(messageBody: Message.MessageBody?) = messageBody(JsonField.ofNullable(messageBody))
+        fun messageBody(messageBody: MessageBody?) = messageBody(JsonField.ofNullable(messageBody))
 
         /** Alias for calling [Builder.messageBody] with `messageBody.orElse(null)`. */
-        fun messageBody(messageBody: Optional<Message.MessageBody>) = messageBody(messageBody.getOrNull())
+        fun messageBody(messageBody: Optional<MessageBody>) = messageBody(messageBody.getOrNull())
 
         /**
          * Sets [Builder.messageBody] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.messageBody] with a well-typed [Message.MessageBody] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.messageBody] with a well-typed [MessageBody] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun messageBody(messageBody: JsonField<Message.MessageBody>) =
+        fun messageBody(messageBody: JsonField<MessageBody>) =
             apply {
                 this.messageBody = messageBody
             }
-
-        /** Alias for calling [Builder.messageBody] with `Message.MessageBody.ofMessageBody(messageBody)`. */
-        fun messageBody(messageBody: MessageBody) = messageBody(Message.MessageBody.ofMessageBody(messageBody))
-
-        /** Alias for calling [messageBody] with `Message.MessageBody.ofJsonValue(jsonValue)`. */
-        fun messageBody(jsonValue: JsonValue) = messageBody(Message.MessageBody.ofJsonValue(jsonValue))
 
         /**
          * When this message is another send of a message you sent earlier, the id of that original message; null for

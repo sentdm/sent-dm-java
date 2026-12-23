@@ -8,6 +8,7 @@ import dm.sent.core.checkRequired
 import dm.sent.models.templates.ApiResponseOfTemplatesList
 import dm.sent.models.templates.Template
 import dm.sent.models.templates.TemplateListParams
+import dm.sent.models.templates.TemplatesList
 import dm.sent.services.async.TemplateServiceAsync
 import java.util.Objects
 import java.util.Optional
@@ -30,7 +31,7 @@ class TemplateListPageAsync private constructor(
      *
      * @see ApiResponseOfTemplatesList.data
      */
-    fun data(): Optional<ApiResponseOfTemplatesList.Data> = response._data().getOptional("data")
+    fun data(): Optional<TemplatesList> = response._data().getOptional("data")
 
     override fun items(): List<Template> = response.templates().getOrNull() ?: emptyList()
 

@@ -25,10 +25,10 @@ internal class PaginationMetaTest {
           .totalPages(0)
           .build()
 
-      assertThat(paginationMeta.cursors()).contains(PaginationMeta.Cursors.ofPagination(PaginationCursors.builder()
+      assertThat(paginationMeta.cursors()).contains(PaginationCursors.builder()
           .after("after")
           .before("before")
-          .build()))
+          .build())
       assertThat(paginationMeta.hasMore()).contains(true)
       assertThat(paginationMeta.page()).contains(0)
       assertThat(paginationMeta.pageSize()).contains(0)

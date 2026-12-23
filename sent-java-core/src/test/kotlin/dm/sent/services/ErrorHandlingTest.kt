@@ -75,12 +75,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -126,12 +126,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -177,12 +177,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -228,12 +228,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -279,12 +279,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -330,12 +330,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -381,12 +381,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -432,12 +432,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -483,12 +483,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -534,12 +534,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -585,12 +585,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -636,12 +636,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -687,12 +687,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -738,12 +738,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -789,12 +789,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -840,12 +840,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())
@@ -891,12 +891,12 @@ internal class ErrorHandlingTest {
               .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
               .sandbox(false)
               .agentId(null)
-              .addChannel(MessageSendParams.Channel.SMS)
-              .addChannel(MessageSendParams.Channel.WHATSAPP)
+              .addChannel("sms")
+              .addChannel("whatsapp")
               .channels(MessageSendParams.Channels.builder()
                   .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                    "from" to listOf("string"),
                     "country" to "country",
+                    "from" to listOf("string"),
                     "strategy" to "strategy",
                   ))))
                   .build())

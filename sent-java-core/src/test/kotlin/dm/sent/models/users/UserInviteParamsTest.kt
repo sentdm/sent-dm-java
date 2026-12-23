@@ -17,7 +17,7 @@ internal class UserInviteParamsTest {
           .sandbox(false)
           .email("newuser@example.com")
           .name("New User")
-          .role(UserInviteParams.Role.DEVELOPER)
+          .role("developer")
           .build()
     }
 
@@ -29,7 +29,7 @@ internal class UserInviteParamsTest {
           .sandbox(false)
           .email("newuser@example.com")
           .name("New User")
-          .role(UserInviteParams.Role.DEVELOPER)
+          .role("developer")
           .build()
 
       val headers = params._headers()
@@ -57,7 +57,7 @@ internal class UserInviteParamsTest {
           .sandbox(false)
           .email("newuser@example.com")
           .name("New User")
-          .role(UserInviteParams.Role.DEVELOPER)
+          .role("developer")
           .build()
 
       val body = params._body()
@@ -65,7 +65,7 @@ internal class UserInviteParamsTest {
       assertThat(body.sandbox()).contains(false)
       assertThat(body.email()).contains("newuser@example.com")
       assertThat(body.name()).contains("New User")
-      assertThat(body.role()).contains(UserInviteParams.Role.DEVELOPER)
+      assertThat(body.role()).contains("developer")
     }
 
     @Test

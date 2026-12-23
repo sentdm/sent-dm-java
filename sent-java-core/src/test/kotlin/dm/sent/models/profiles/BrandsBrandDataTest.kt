@@ -9,6 +9,7 @@ import dm.sent.models.profiles.BrandComplianceInfo
 import dm.sent.models.profiles.BrandContactInfo
 import dm.sent.models.profiles.BrandsBrandData
 import dm.sent.models.profiles.DestinationCountry
+import dm.sent.models.profiles.EntityType
 import dm.sent.models.profiles.TcrBrandRelationship
 import dm.sent.models.profiles.TcrVertical
 import org.assertj.core.api.Assertions.assertThat
@@ -42,7 +43,7 @@ internal class BrandsBrandDataTest {
               .city("city")
               .country("country")
               .countryOfRegistration("countryOfRegistration")
-              .entityType(BrandBusinessInfo.EntityType.PRIVATE_PROFIT)
+              .entityType(EntityType.PRIVATE_PROFIT)
               .legalName("legalName")
               .postalCode("postalCode")
               .state("state")
@@ -72,11 +73,11 @@ internal class BrandsBrandDataTest {
           .phoneCountryCode("phoneCountryCode")
           .role("role")
           .build())
-      assertThat(brandsBrandData.business()).contains(BrandsBrandData.Business.ofBrandBusinessInfo(BrandBusinessInfo.builder()
+      assertThat(brandsBrandData.business()).contains(BrandBusinessInfo.builder()
           .city("city")
           .country("country")
           .countryOfRegistration("countryOfRegistration")
-          .entityType(BrandBusinessInfo.EntityType.PRIVATE_PROFIT)
+          .entityType(EntityType.PRIVATE_PROFIT)
           .legalName("legalName")
           .postalCode("postalCode")
           .state("state")
@@ -84,7 +85,7 @@ internal class BrandsBrandDataTest {
           .taxId("taxId")
           .taxIdType("taxIdType")
           .url("https://example.com")
-          .build()))
+          .build())
     }
 
     @Test
@@ -114,7 +115,7 @@ internal class BrandsBrandDataTest {
               .city("city")
               .country("country")
               .countryOfRegistration("countryOfRegistration")
-              .entityType(BrandBusinessInfo.EntityType.PRIVATE_PROFIT)
+              .entityType(EntityType.PRIVATE_PROFIT)
               .legalName("legalName")
               .postalCode("postalCode")
               .state("state")

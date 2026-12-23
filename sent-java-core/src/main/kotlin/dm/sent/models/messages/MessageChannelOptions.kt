@@ -11,7 +11,6 @@ import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
-import dm.sent.core.checkRequired
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
 import java.util.Collections
@@ -24,8 +23,8 @@ import kotlin.jvm.optionals.getOrNull
  * {"country": "US", "from": ["+15559990002", "+15559990003"], "strategy": "sticky"}.
  */
 class MessageChannelOptions @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
-    private val from: JsonField<List<String>>,
     private val country: JsonField<String>,
+    private val from: JsonField<List<String>>,
     private val strategy: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 
@@ -33,25 +32,15 @@ class MessageChannelOptions @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
 
     @JsonCreator
     private constructor(
-        @JsonProperty("from") @ExcludeMissing from: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("from") @ExcludeMissing from: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("strategy") @ExcludeMissing strategy: JsonField<String> = JsonMissing.of()
     ) : this(
-      from,
       country,
+      from,
       strategy,
       mutableMapOf(),
     )
-
-    /**
-     * Sender numbers in E.164. Each must be an active sender on your account for this channel. That is
-     * account state rather than request shape, so it is decided per message: the request is accepted
-     * with 202 and a message naming an unusable number is recorded BLOCKED with error code
-     * BUSINESS_029.
-     *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun from(): List<String> = from.getRequired("from")
 
     /**
      * Recipient country this entry is meant for (ISO 3166-1 alpha-2, e.g. US). Optional. Accepted
@@ -62,21 +51,22 @@ class MessageChannelOptions @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
     fun country(): Optional<String> = country.getOptional("country")
 
     /**
+     * Sender numbers in E.164. Each must be an active sender on your account for this channel. That is
+     * account state rather than request shape, so it is decided per message: the request is accepted
+     * with 202 and a message naming an unusable number is recorded BLOCKED with error code
+     * BUSINESS_029.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     */
+    fun from(): Optional<List<String>> = from.getOptional("from")
+
+    /**
      * How to pick a number from From, e.g. sticky or geo. Optional. Accepted
      * and stored, not acted on yet.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun strategy(): Optional<String> = strategy.getOptional("strategy")
-
-    /**
-     * Returns the raw JSON value of [from].
-     *
-     * Unlike [from], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("from")
-    @ExcludeMissing
-    fun _from(): JsonField<List<String>> = from
 
     /**
      * Returns the raw JSON value of [country].
@@ -86,6 +76,15 @@ class MessageChannelOptions @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
     @JsonProperty("country")
     @ExcludeMissing
     fun _country(): JsonField<String> = country
+
+    /**
+     * Returns the raw JSON value of [from].
+     *
+     * Unlike [from], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("from")
+    @ExcludeMissing
+    fun _from(): JsonField<List<String>> = from
 
     /**
      * Returns the raw JSON value of [strategy].
@@ -109,15 +108,7 @@ class MessageChannelOptions @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [MessageChannelOptions].
-         *
-         * The following fields are required:
-         *
-         * ```java
-         * .from()
-         * ```
-         */
+        /** Returns a mutable builder for constructing an instance of [MessageChannelOptions]. */
         @JvmStatic
         fun builder() = Builder()
     }
@@ -125,18 +116,38 @@ class MessageChannelOptions @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
     /** A builder for [MessageChannelOptions]. */
     class Builder internal constructor() {
 
-        private var from: JsonField<MutableList<String>>? = null
         private var country: JsonField<String> = JsonMissing.of()
+        private var from: JsonField<MutableList<String>>? = null
         private var strategy: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(messageChannelOptions: MessageChannelOptions) =
             apply {
-                from = messageChannelOptions.from.map { it.toMutableList() }
                 country = messageChannelOptions.country
+                from = messageChannelOptions.from.map { it.toMutableList() }
                 strategy = messageChannelOptions.strategy
                 additionalProperties = messageChannelOptions.additionalProperties.toMutableMap()
+            }
+
+        /**
+         * Recipient country this entry is meant for (ISO 3166-1 alpha-2, e.g. US). Optional. Accepted
+         * and stored, not acted on yet.
+         */
+        fun country(country: String?) = country(JsonField.ofNullable(country))
+
+        /** Alias for calling [Builder.country] with `country.orElse(null)`. */
+        fun country(country: Optional<String>) = country(country.getOrNull())
+
+        /**
+         * Sets [Builder.country] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.country] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun country(country: JsonField<String>) =
+            apply {
+                this.country = country
             }
 
         /**
@@ -145,7 +156,10 @@ class MessageChannelOptions @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
          * with 202 and a message naming an unusable number is recorded BLOCKED with error code
          * BUSINESS_029.
          */
-        fun from(from: List<String>) = from(JsonField.of(from))
+        fun from(from: List<String>?) = from(JsonField.ofNullable(from))
+
+        /** Alias for calling [Builder.from] with `from.orElse(null)`. */
+        fun from(from: Optional<List<String>>) = from(from.getOrNull())
 
         /**
          * Sets [Builder.from] to an arbitrary JSON value.
@@ -168,26 +182,6 @@ class MessageChannelOptions @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
                 this.from = (this.from ?: JsonField.of(mutableListOf())).also {
                     checkKnown("from", it).add(from)
                 }
-            }
-
-        /**
-         * Recipient country this entry is meant for (ISO 3166-1 alpha-2, e.g. US). Optional. Accepted
-         * and stored, not acted on yet.
-         */
-        fun country(country: String?) = country(JsonField.ofNullable(country))
-
-        /** Alias for calling [Builder.country] with `country.orElse(null)`. */
-        fun country(country: Optional<String>) = country(country.getOrNull())
-
-        /**
-         * Sets [Builder.country] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.country] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun country(country: JsonField<String>) =
-            apply {
-                this.country = country
             }
 
         /**
@@ -240,21 +234,11 @@ class MessageChannelOptions @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
          * Returns an immutable instance of [MessageChannelOptions].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         *
-         * ```java
-         * .from()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): MessageChannelOptions =
             MessageChannelOptions(
-              checkRequired(
-                "from", from
-              ).map { it.toImmutable() },
               country,
+              (from?: JsonMissing.of()).map { it.toImmutable() },
               strategy,
               additionalProperties.toMutableMap(),
             )
@@ -276,8 +260,8 @@ class MessageChannelOptions @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
               return@apply
             }
 
-            from()
             country()
+            from()
             strategy()
             validated = true
         }
@@ -296,19 +280,19 @@ class MessageChannelOptions @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (from.asKnown().getOrNull()?.size ?: 0) + (if (country.asKnown().isPresent) 1 else 0) + (if (strategy.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (if (country.asKnown().isPresent) 1 else 0) + (from.asKnown().getOrNull()?.size ?: 0) + (if (strategy.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {
           return true
       }
 
-      return other is MessageChannelOptions && from == other.from && country == other.country && strategy == other.strategy && additionalProperties == other.additionalProperties
+      return other is MessageChannelOptions && country == other.country && from == other.from && strategy == other.strategy && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(from, country, strategy, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(country, from, strategy, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "MessageChannelOptions{from=$from, country=$country, strategy=$strategy, additionalProperties=$additionalProperties}"
+    override fun toString() = "MessageChannelOptions{country=$country, from=$from, strategy=$strategy, additionalProperties=$additionalProperties}"
 }

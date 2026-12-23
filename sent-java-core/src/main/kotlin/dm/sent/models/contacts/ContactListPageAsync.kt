@@ -8,6 +8,7 @@ import dm.sent.core.checkRequired
 import dm.sent.models.contacts.ApiResponseOfContactsList
 import dm.sent.models.contacts.ContactListParams
 import dm.sent.models.contacts.ContactResponse
+import dm.sent.models.contacts.ContactsList
 import dm.sent.services.async.ContactServiceAsync
 import java.util.Objects
 import java.util.Optional
@@ -30,7 +31,7 @@ class ContactListPageAsync private constructor(
      *
      * @see ApiResponseOfContactsList.data
      */
-    fun data(): Optional<ApiResponseOfContactsList.Data> = response._data().getOptional("data")
+    fun data(): Optional<ContactsList> = response._data().getOptional("data")
 
     override fun items(): List<ContactResponse> = response.contacts().getOrNull() ?: emptyList()
 

@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
@@ -16,7 +15,6 @@ import dm.sent.core.checkRequired
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.channels.sms.SmsNumberRequest
-import dm.sent.models.senderprofiles.SenderProfileSms
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -39,8 +37,8 @@ import kotlin.jvm.optionals.getOrNull
  */
 class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val country: JsonField<String>,
-    private val numberType: JsonField<NumberType>,
     private val areaCodes: JsonField<List<String>>,
+    private val numberType: JsonField<String>,
     private val numbers: JsonField<List<SmsNumberRequest>>,
     private val senderValue: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -50,14 +48,14 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
     @JsonCreator
     private constructor(
         @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("number_type") @ExcludeMissing numberType: JsonField<NumberType> = JsonMissing.of(),
         @JsonProperty("area_codes") @ExcludeMissing areaCodes: JsonField<List<String>> = JsonMissing.of(),
+        @JsonProperty("number_type") @ExcludeMissing numberType: JsonField<String> = JsonMissing.of(),
         @JsonProperty("numbers") @ExcludeMissing numbers: JsonField<List<SmsNumberRequest>> = JsonMissing.of(),
         @JsonProperty("sender_value") @ExcludeMissing senderValue: JsonField<String> = JsonMissing.of()
     ) : this(
       country,
-      numberType,
       areaCodes,
+      numberType,
       numbers,
       senderValue,
       mutableMapOf(),
@@ -69,14 +67,6 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun country(): String = country.getRequired("country")
-
-    /**
-     * Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to country availability.
-     * MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile creation.
-     *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun numberType(): NumberType = numberType.getRequired("number_type")
 
     /**
      * The area codes to put this sender in, in your own order of preference, e.g. ["415", "628"]
@@ -103,6 +93,14 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun areaCodes(): Optional<List<String>> = areaCodes.getOptional("area_codes")
+
+    /**
+     * Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to country availability.
+     * MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile creation.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     */
+    fun numberType(): Optional<String> = numberType.getOptional("number_type")
 
     /**
      * The numbers to assign, one entry per area code, e.g.
@@ -139,15 +137,6 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
     fun _country(): JsonField<String> = country
 
     /**
-     * Returns the raw JSON value of [numberType].
-     *
-     * Unlike [numberType], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("number_type")
-    @ExcludeMissing
-    fun _numberType(): JsonField<NumberType> = numberType
-
-    /**
      * Returns the raw JSON value of [areaCodes].
      *
      * Unlike [areaCodes], this method doesn't throw if the JSON field has an unexpected type.
@@ -155,6 +144,15 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
     @JsonProperty("area_codes")
     @ExcludeMissing
     fun _areaCodes(): JsonField<List<String>> = areaCodes
+
+    /**
+     * Returns the raw JSON value of [numberType].
+     *
+     * Unlike [numberType], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("number_type")
+    @ExcludeMissing
+    fun _numberType(): JsonField<String> = numberType
 
     /**
      * Returns the raw JSON value of [numbers].
@@ -194,7 +192,6 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
          *
          * ```java
          * .country()
-         * .numberType()
          * ```
          */
         @JvmStatic
@@ -205,8 +202,8 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
     class Builder internal constructor() {
 
         private var country: JsonField<String>? = null
-        private var numberType: JsonField<NumberType>? = null
         private var areaCodes: JsonField<MutableList<String>>? = null
+        private var numberType: JsonField<String> = JsonMissing.of()
         private var numbers: JsonField<MutableList<SmsNumberRequest>>? = null
         private var senderValue: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -215,8 +212,8 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
         internal fun from(senderProfileSms: SenderProfileSms) =
             apply {
                 country = senderProfileSms.country
-                numberType = senderProfileSms.numberType
                 areaCodes = senderProfileSms.areaCodes.map { it.toMutableList() }
+                numberType = senderProfileSms.numberType
                 numbers = senderProfileSms.numbers.map { it.toMutableList() }
                 senderValue = senderProfileSms.senderValue
                 additionalProperties = senderProfileSms.additionalProperties.toMutableMap()
@@ -234,23 +231,6 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
         fun country(country: JsonField<String>) =
             apply {
                 this.country = country
-            }
-
-        /**
-         * Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to country availability.
-         * MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile creation.
-         */
-        fun numberType(numberType: NumberType) = numberType(JsonField.of(numberType))
-
-        /**
-         * Sets [Builder.numberType] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.numberType] with a well-typed [NumberType] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun numberType(numberType: JsonField<NumberType>) =
-            apply {
-                this.numberType = numberType
             }
 
         /**
@@ -301,6 +281,26 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
                 areaCodes = (areaCodes ?: JsonField.of(mutableListOf())).also {
                     checkKnown("areaCodes", it).add(areaCode)
                 }
+            }
+
+        /**
+         * Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to country availability.
+         * MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile creation.
+         */
+        fun numberType(numberType: String?) = numberType(JsonField.ofNullable(numberType))
+
+        /** Alias for calling [Builder.numberType] with `numberType.orElse(null)`. */
+        fun numberType(numberType: Optional<String>) = numberType(numberType.getOrNull())
+
+        /**
+         * Sets [Builder.numberType] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.numberType] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun numberType(numberType: JsonField<String>) =
+            apply {
+                this.numberType = numberType
             }
 
         /**
@@ -399,7 +399,6 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
          *
          * ```java
          * .country()
-         * .numberType()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -409,10 +408,8 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
               checkRequired(
                 "country", country
               ),
-              checkRequired(
-                "numberType", numberType
-              ),
               (areaCodes?: JsonMissing.of()).map { it.toImmutable() },
+              numberType,
               (numbers?: JsonMissing.of()).map { it.toImmutable() },
               senderValue,
               additionalProperties.toMutableMap(),
@@ -436,8 +433,8 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
             }
 
             country()
-            numberType().validate()
             areaCodes()
+            numberType()
             numbers().ifPresent { it.forEach { it.validate() } }
             senderValue()
             validated = true
@@ -457,172 +454,19 @@ class SenderProfileSms @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (country.asKnown().isPresent) 1 else 0) + (numberType.asKnown().getOrNull()?.validity() ?: 0) + (areaCodes.asKnown().getOrNull()?.size ?: 0) + (numbers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (senderValue.asKnown().isPresent) 1 else 0)
-
-    /**
-     * Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to country availability.
-     * MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile creation.
-     */
-    class NumberType @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val TEN_DLC = of("TEN_DLC")
-
-            @JvmField val _10_DLC = of("10DLC")
-
-            @JvmField val LOCAL = of("LOCAL")
-
-            @JvmField val ALPHANUMERIC = of("ALPHANUMERIC")
-
-            @JvmStatic fun of(value: String) = NumberType(JsonField.of(value))
-        }
-
-        /** An enum containing [NumberType]'s known values. */
-        enum class Known {
-            TEN_DLC,
-            _10_DLC,
-            LOCAL,
-            ALPHANUMERIC,
-        }
-
-        /**
-         * An enum containing [NumberType]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [NumberType] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            TEN_DLC,
-            _10_DLC,
-            LOCAL,
-            ALPHANUMERIC,
-            /** An enum member indicating that [NumberType] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                TEN_DLC -> Value.TEN_DLC
-                _10_DLC -> Value._10_DLC
-                LOCAL -> Value.LOCAL
-                ALPHANUMERIC -> Value.ALPHANUMERIC
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                TEN_DLC -> Known.TEN_DLC
-                _10_DLC -> Known._10_DLC
-                LOCAL -> Known.LOCAL
-                ALPHANUMERIC -> Known.ALPHANUMERIC
-                else -> throw SentInvalidDataException("Unknown NumberType: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): NumberType =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is NumberType && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
+    internal fun validity(): Int = (if (country.asKnown().isPresent) 1 else 0) + (areaCodes.asKnown().getOrNull()?.size ?: 0) + (if (numberType.asKnown().isPresent) 1 else 0) + (numbers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (senderValue.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {
           return true
       }
 
-      return other is SenderProfileSms && country == other.country && numberType == other.numberType && areaCodes == other.areaCodes && numbers == other.numbers && senderValue == other.senderValue && additionalProperties == other.additionalProperties
+      return other is SenderProfileSms && country == other.country && areaCodes == other.areaCodes && numberType == other.numberType && numbers == other.numbers && senderValue == other.senderValue && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(country, numberType, areaCodes, numbers, senderValue, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(country, areaCodes, numberType, numbers, senderValue, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "SenderProfileSms{country=$country, numberType=$numberType, areaCodes=$areaCodes, numbers=$numbers, senderValue=$senderValue, additionalProperties=$additionalProperties}"
+    override fun toString() = "SenderProfileSms{country=$country, areaCodes=$areaCodes, numberType=$numberType, numbers=$numbers, senderValue=$senderValue, additionalProperties=$additionalProperties}"
 }

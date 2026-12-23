@@ -6,25 +6,13 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.allMaxBy
 import dm.sent.core.checkKnown
-import dm.sent.core.getOrThrow
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.templates.TemplateHeader
 import dm.sent.models.templates.TemplateHeaderLocation
 import dm.sent.models.templates.TemplateVariable
 import java.util.Collections
@@ -35,7 +23,7 @@ import kotlin.jvm.optionals.getOrNull
 /** Header section of a message template */
 class TemplateHeader @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val exampleUrl: JsonField<String>,
-    private val location: JsonField<Location>,
+    private val location: JsonField<TemplateHeaderLocation>,
     private val staticResource: JsonField<Boolean>,
     private val template: JsonField<String>,
     private val type: JsonField<String>,
@@ -47,7 +35,7 @@ class TemplateHeader @JsonCreator(mode = JsonCreator.Mode.DISABLED) private cons
     @JsonCreator
     private constructor(
         @JsonProperty("example_url") @ExcludeMissing exampleUrl: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("location") @ExcludeMissing location: JsonField<Location> = JsonMissing.of(),
+        @JsonProperty("location") @ExcludeMissing location: JsonField<TemplateHeaderLocation> = JsonMissing.of(),
         @JsonProperty("static_resource") @ExcludeMissing staticResource: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("template") @ExcludeMissing template: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
@@ -78,13 +66,13 @@ class TemplateHeader @JsonCreator(mode = JsonCreator.Mode.DISABLED) private cons
     fun exampleUrl(): Optional<String> = exampleUrl.getOptional("example_url")
 
     /**
-     * Request-only, location headers only. Normalized into the four reserved
-     * LocationVariableNames variables and cleared, for the same reason
-     * as ExampleUrl.
+     * The map pin a location header drops. Meta wants none of this at creation — the component is just
+     * {"type":"header","format":"location"} — so these values exist for Sent: a preview, and the
+     * default a StaticResource header falls back to at send.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun location(): Optional<Location> = location.getOptional("location")
+    fun location(): Optional<TemplateHeaderLocation> = location.getOptional("location")
 
     /**
      * Whether the asset registered at creation is reused when a caller omits the header's variable at send
@@ -149,7 +137,7 @@ class TemplateHeader @JsonCreator(mode = JsonCreator.Mode.DISABLED) private cons
      */
     @JsonProperty("location")
     @ExcludeMissing
-    fun _location(): JsonField<Location> = location
+    fun _location(): JsonField<TemplateHeaderLocation> = location
 
     /**
      * Returns the raw JSON value of [staticResource].
@@ -209,7 +197,7 @@ class TemplateHeader @JsonCreator(mode = JsonCreator.Mode.DISABLED) private cons
     class Builder internal constructor() {
 
         private var exampleUrl: JsonField<String> = JsonMissing.of()
-        private var location: JsonField<Location> = JsonMissing.of()
+        private var location: JsonField<TemplateHeaderLocation> = JsonMissing.of()
         private var staticResource: JsonField<Boolean> = JsonMissing.of()
         private var template: JsonField<String> = JsonMissing.of()
         private var type: JsonField<String> = JsonMissing.of()
@@ -256,31 +244,25 @@ class TemplateHeader @JsonCreator(mode = JsonCreator.Mode.DISABLED) private cons
             }
 
         /**
-         * Request-only, location headers only. Normalized into the four reserved
-         * LocationVariableNames variables and cleared, for the same reason
-         * as ExampleUrl.
+         * The map pin a location header drops. Meta wants none of this at creation — the component is just
+         * {"type":"header","format":"location"} — so these values exist for Sent: a preview, and the
+         * default a StaticResource header falls back to at send.
          */
-        fun location(location: Location?) = location(JsonField.ofNullable(location))
+        fun location(location: TemplateHeaderLocation?) = location(JsonField.ofNullable(location))
 
         /** Alias for calling [Builder.location] with `location.orElse(null)`. */
-        fun location(location: Optional<Location>) = location(location.getOrNull())
+        fun location(location: Optional<TemplateHeaderLocation>) = location(location.getOrNull())
 
         /**
          * Sets [Builder.location] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.location] with a well-typed [Location] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.location] with a well-typed [TemplateHeaderLocation] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun location(location: JsonField<Location>) =
+        fun location(location: JsonField<TemplateHeaderLocation>) =
             apply {
                 this.location = location
             }
-
-        /** Alias for calling [location] with `Location.ofTemplateHeader(templateHeader)`. */
-        fun location(templateHeader: TemplateHeaderLocation) = location(Location.ofTemplateHeader(templateHeader))
-
-        /** Alias for calling [location] with `Location.ofJsonValue(jsonValue)`. */
-        fun location(jsonValue: JsonValue) = location(Location.ofJsonValue(jsonValue))
 
         /**
          * Whether the asset registered at creation is reused when a caller omits the header's variable at send
@@ -379,15 +361,6 @@ class TemplateHeader @JsonCreator(mode = JsonCreator.Mode.DISABLED) private cons
                 }
             }
 
-        /** Alias for calling [addVariable] with `TemplateVariable.ofUnionMember0(unionMember0)`. */
-        fun addVariable(unionMember0: TemplateVariable.UnionMember0) = addVariable(TemplateVariable.ofUnionMember0(unionMember0))
-
-        /** Alias for calling [addVariable] with `TemplateVariable.ofUnionMember1(unionMember1)`. */
-        fun addVariable(unionMember1: TemplateVariable.UnionMember1) = addVariable(TemplateVariable.ofUnionMember1(unionMember1))
-
-        /** Alias for calling [addVariable] with `TemplateVariable.ofUnionMember2(unionMember2)`. */
-        fun addVariable(unionMember2: TemplateVariable.UnionMember2) = addVariable(TemplateVariable.ofUnionMember2(unionMember2))
-
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
             apply {
                 this.additionalProperties.clear()
@@ -471,231 +444,6 @@ class TemplateHeader @JsonCreator(mode = JsonCreator.Mode.DISABLED) private cons
      */
     @JvmSynthetic
     internal fun validity(): Int = (if (exampleUrl.asKnown().isPresent) 1 else 0) + (location.asKnown().getOrNull()?.validity() ?: 0) + (if (staticResource.asKnown().isPresent) 1 else 0) + (if (template.asKnown().isPresent) 1 else 0) + (if (type.asKnown().isPresent) 1 else 0) + (variables.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
-
-    /**
-     * Request-only, location headers only. Normalized into the four reserved
-     * LocationVariableNames variables and cleared, for the same reason
-     * as ExampleUrl.
-     */
-    @JsonDeserialize(using = Location.Deserializer::class)
-    @JsonSerialize(using = Location.Serializer::class)
-    class Location private constructor(
-        private val templateHeader: TemplateHeaderLocation? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /**
-         * The map pin a location header drops. Meta wants none of this at creation — the component is just
-         * {"type":"header","format":"location"} — so these values exist for Sent: a preview, and the
-         * default a StaticResource header falls back to at send.
-         */
-        fun templateHeader(): Optional<TemplateHeaderLocation> = Optional.ofNullable(templateHeader)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isTemplateHeader(): Boolean = templateHeader != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /**
-         * The map pin a location header drops. Meta wants none of this at creation — the component is just
-         * {"type":"header","format":"location"} — so these values exist for Sent: a preview, and the
-         * default a StaticResource header falls back to at send.
-         */
-        fun asTemplateHeader(): TemplateHeaderLocation = templateHeader.getOrThrow("templateHeader")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = location.accept(new Location.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitTemplateHeader(TemplateHeaderLocation templateHeader) {
-         *         return Optional.of(templateHeader.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                templateHeader != null -> visitor.visitTemplateHeader(templateHeader)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Location =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitTemplateHeader(templateHeader: TemplateHeaderLocation) {
-                      templateHeader.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitTemplateHeader(templateHeader: TemplateHeaderLocation) = templateHeader.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Location && templateHeader == other.templateHeader && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(templateHeader, jsonValue)
-
-        override fun toString(): String =
-            when {
-                templateHeader != null -> "Location{templateHeader=$templateHeader}"
-                jsonValue != null -> "Location{jsonValue=$jsonValue}"
-                _json != null -> "Location{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Location")
-            }
-
-        companion object {
-
-            /**
-             * The map pin a location header drops. Meta wants none of this at creation — the component is just
-             * {"type":"header","format":"location"} — so these values exist for Sent: a preview, and the
-             * default a StaticResource header falls back to at send.
-             */
-            @JvmStatic
-            fun ofTemplateHeader(templateHeader: TemplateHeaderLocation) = Location(templateHeader = templateHeader)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Location(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Location] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /**
-             * The map pin a location header drops. Meta wants none of this at creation — the component is just
-             * {"type":"header","format":"location"} — so these values exist for Sent: a preview, and the
-             * default a StaticResource header falls back to at send.
-             */
-            fun visitTemplateHeader(templateHeader: TemplateHeaderLocation): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Location] to a value of type [T].
-             *
-             * An instance of [Location] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Location: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Location>(Location::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Location {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<TemplateHeaderLocation>())
-                          ?.let {
-                              Location(templateHeader = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Location(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Location(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Location>(Location::class) {
-
-            override fun serialize(value: Location, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.templateHeader != null -> generator.writeObject(value.templateHeader)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Location")
-              }
-            }
-        }
-    }
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

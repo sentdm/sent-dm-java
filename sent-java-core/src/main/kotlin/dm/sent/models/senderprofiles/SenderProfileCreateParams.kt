@@ -6,30 +6,17 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.Params
-import dm.sent.core.allMaxBy
-import dm.sent.core.getOrThrow
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.channels.sms.MarketCompliance
 import dm.sent.models.senderprofiles.SenderProfileBillingRequest
 import dm.sent.models.senderprofiles.SenderProfileChannels
-import dm.sent.models.senderprofiles.SenderProfileCreateParams
 import dm.sent.models.webhooks.MutationRequest
 import java.util.Collections
 import java.util.Objects
@@ -166,15 +153,25 @@ class SenderProfileCreateParams private constructor(
     fun agentTemplateId(): Optional<String> = body.agentTemplateId()
 
     /**
-     * Who pays for what this profile sends.
-     * { "inherit": true } bills the organization; { "inherit": false } (or an empty block) bills
-     * the profile only. Omitting the block bills the profile first, with the organization covering what the
-     * profile's balance cannot. Reads report that default as { "inherit": false }; GET /v3/me
-     * reports it in settings.billing_model.
+     * Who pays for what a sender profile sends.
+     *
+     * Ownership reads the same way as BrandRequest and CampaignRequest:
+     * inherit: true is the organization paying; inherit: false (or an empty block) is the
+     * profile paying for itself.
+     *
+     * An absent block is the one place billing differs from brand and campaign: a profile still has to be
+     * paid for, so omitting billing stores ProfileAndOrganizationBilling — the profile pays first
+     * and its organization covers what the profile's balance cannot (see
+     * ResolveStored). { "name": "..." } stays a complete request.
+     *
+     * Billing carries no fields of its own yet, so a profile paying for itself is
+     * { "inherit": false } — or an empty block, which means the same. That is thinner than brand and
+     * campaign, where supplying data is the act of owning; it becomes ordinary the moment billing gains a
+     * contact or a payment method to carry.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun billing(): Optional<Billing> = body.billing()
+    fun billing(): Optional<SenderProfileBillingRequest> = body.billing()
 
     /**
      * The channels the profile sends on. Each is independently the profile's own or absent — none can be
@@ -187,7 +184,7 @@ class SenderProfileCreateParams private constructor(
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun channels(): Optional<Channels> = body.channels()
+    fun channels(): Optional<SenderProfileChannels> = body.channels()
 
     /**
      * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
@@ -212,7 +209,7 @@ class SenderProfileCreateParams private constructor(
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun notifications(): Optional<Notifications> = body.notifications()
+    fun notifications(): Optional<String> = body.notifications()
 
     /**
      * Short name, which is also the SMS sender id — required. 3–11 characters of letters, numbers and
@@ -241,14 +238,14 @@ class SenderProfileCreateParams private constructor(
      *
      * Unlike [billing], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _billing(): JsonField<Billing> = body._billing()
+    fun _billing(): JsonField<SenderProfileBillingRequest> = body._billing()
 
     /**
      * Returns the raw JSON value of [channels].
      *
      * Unlike [channels], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _channels(): JsonField<Channels> = body._channels()
+    fun _channels(): JsonField<SenderProfileChannels> = body._channels()
 
     /**
      * Returns the raw JSON value of [compliance].
@@ -276,7 +273,7 @@ class SenderProfileCreateParams private constructor(
      *
      * Unlike [notifications], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _notifications(): JsonField<Notifications> = body._notifications()
+    fun _notifications(): JsonField<String> = body._notifications()
 
     /**
      * Returns the raw JSON value of [shortName].
@@ -391,41 +388,39 @@ class SenderProfileCreateParams private constructor(
             }
 
         /**
-         * Who pays for what this profile sends.
-         * { "inherit": true } bills the organization; { "inherit": false } (or an empty block) bills
-         * the profile only. Omitting the block bills the profile first, with the organization covering what the
-         * profile's balance cannot. Reads report that default as { "inherit": false }; GET /v3/me
-         * reports it in settings.billing_model.
+         * Who pays for what a sender profile sends.
+         *
+         * Ownership reads the same way as BrandRequest and CampaignRequest:
+         * inherit: true is the organization paying; inherit: false (or an empty block) is the
+         * profile paying for itself.
+         *
+         * An absent block is the one place billing differs from brand and campaign: a profile still has to be
+         * paid for, so omitting billing stores ProfileAndOrganizationBilling — the profile pays first
+         * and its organization covers what the profile's balance cannot (see
+         * ResolveStored). { "name": "..." } stays a complete request.
+         *
+         * Billing carries no fields of its own yet, so a profile paying for itself is
+         * { "inherit": false } — or an empty block, which means the same. That is thinner than brand and
+         * campaign, where supplying data is the act of owning; it becomes ordinary the moment billing gains a
+         * contact or a payment method to carry.
          */
-        fun billing(billing: Billing?) =
+        fun billing(billing: SenderProfileBillingRequest?) =
             apply {
                 body.billing(billing)
             }
 
         /** Alias for calling [Builder.billing] with `billing.orElse(null)`. */
-        fun billing(billing: Optional<Billing>) = billing(billing.getOrNull())
+        fun billing(billing: Optional<SenderProfileBillingRequest>) = billing(billing.getOrNull())
 
         /**
          * Sets [Builder.billing] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.billing] with a well-typed [Billing] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.billing] with a well-typed [SenderProfileBillingRequest] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun billing(billing: JsonField<Billing>) =
+        fun billing(billing: JsonField<SenderProfileBillingRequest>) =
             apply {
                 body.billing(billing)
-            }
-
-        /** Alias for calling [billing] with `Billing.ofSenderProfileBillingRequest(senderProfileBillingRequest)`. */
-        fun billing(senderProfileBillingRequest: SenderProfileBillingRequest) =
-            apply {
-                body.billing(senderProfileBillingRequest)
-            }
-
-        /** Alias for calling [billing] with `Billing.ofJsonValue(jsonValue)`. */
-        fun billing(jsonValue: JsonValue) =
-            apply {
-                body.billing(jsonValue)
             }
 
         /**
@@ -437,35 +432,23 @@ class SenderProfileCreateParams private constructor(
          * them all as a list. Create stays singular permanently rather than being a list that accepts one entry:
          * the constraint is in the type, and there is no later widening to break the contract.
          */
-        fun channels(channels: Channels?) =
+        fun channels(channels: SenderProfileChannels?) =
             apply {
                 body.channels(channels)
             }
 
         /** Alias for calling [Builder.channels] with `channels.orElse(null)`. */
-        fun channels(channels: Optional<Channels>) = channels(channels.getOrNull())
+        fun channels(channels: Optional<SenderProfileChannels>) = channels(channels.getOrNull())
 
         /**
          * Sets [Builder.channels] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.channels] with a well-typed [Channels] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.channels] with a well-typed [SenderProfileChannels] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun channels(channels: JsonField<Channels>) =
+        fun channels(channels: JsonField<SenderProfileChannels>) =
             apply {
                 body.channels(channels)
-            }
-
-        /** Alias for calling [channels] with `Channels.ofSenderProfile(senderProfile)`. */
-        fun channels(senderProfile: SenderProfileChannels) =
-            apply {
-                body.channels(senderProfile)
-            }
-
-        /** Alias for calling [channels] with `Channels.ofJsonValue(jsonValue)`. */
-        fun channels(jsonValue: JsonValue) =
-            apply {
-                body.channels(jsonValue)
             }
 
         /** The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately. */
@@ -525,21 +508,21 @@ class SenderProfileCreateParams private constructor(
          * Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
          * ORGANIZATION_AND_SENDER_PROFILE. Omitting it leaves the profile on the Organization default.
          */
-        fun notifications(notifications: Notifications?) =
+        fun notifications(notifications: String?) =
             apply {
                 body.notifications(notifications)
             }
 
         /** Alias for calling [Builder.notifications] with `notifications.orElse(null)`. */
-        fun notifications(notifications: Optional<Notifications>) = notifications(notifications.getOrNull())
+        fun notifications(notifications: Optional<String>) = notifications(notifications.getOrNull())
 
         /**
          * Sets [Builder.notifications] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.notifications] with a well-typed [Notifications] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.notifications] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun notifications(notifications: JsonField<Notifications>) =
+        fun notifications(notifications: JsonField<String>) =
             apply {
                 body.notifications(notifications)
             }
@@ -753,12 +736,12 @@ class SenderProfileCreateParams private constructor(
     class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         private val sandbox: JsonField<Boolean>,
         private val agentTemplateId: JsonField<String>,
-        private val billing: JsonField<Billing>,
-        private val channels: JsonField<Channels>,
+        private val billing: JsonField<SenderProfileBillingRequest>,
+        private val channels: JsonField<SenderProfileChannels>,
         private val compliance: JsonField<MarketCompliance>,
         private val description: JsonField<String>,
         private val name: JsonField<String>,
-        private val notifications: JsonField<Notifications>,
+        private val notifications: JsonField<String>,
         private val shortName: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
 
@@ -768,12 +751,12 @@ class SenderProfileCreateParams private constructor(
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("agent_template_id") @ExcludeMissing agentTemplateId: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("billing") @ExcludeMissing billing: JsonField<Billing> = JsonMissing.of(),
-            @JsonProperty("channels") @ExcludeMissing channels: JsonField<Channels> = JsonMissing.of(),
+            @JsonProperty("billing") @ExcludeMissing billing: JsonField<SenderProfileBillingRequest> = JsonMissing.of(),
+            @JsonProperty("channels") @ExcludeMissing channels: JsonField<SenderProfileChannels> = JsonMissing.of(),
             @JsonProperty("compliance") @ExcludeMissing compliance: JsonField<MarketCompliance> = JsonMissing.of(),
             @JsonProperty("description") @ExcludeMissing description: JsonField<String> = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("notifications") @ExcludeMissing notifications: JsonField<Notifications> = JsonMissing.of(),
+            @JsonProperty("notifications") @ExcludeMissing notifications: JsonField<String> = JsonMissing.of(),
             @JsonProperty("short_name") @ExcludeMissing shortName: JsonField<String> = JsonMissing.of()
         ) : this(
           sandbox,
@@ -812,15 +795,25 @@ class SenderProfileCreateParams private constructor(
         fun agentTemplateId(): Optional<String> = agentTemplateId.getOptional("agent_template_id")
 
         /**
-         * Who pays for what this profile sends.
-         * { "inherit": true } bills the organization; { "inherit": false } (or an empty block) bills
-         * the profile only. Omitting the block bills the profile first, with the organization covering what the
-         * profile's balance cannot. Reads report that default as { "inherit": false }; GET /v3/me
-         * reports it in settings.billing_model.
+         * Who pays for what a sender profile sends.
+         *
+         * Ownership reads the same way as BrandRequest and CampaignRequest:
+         * inherit: true is the organization paying; inherit: false (or an empty block) is the
+         * profile paying for itself.
+         *
+         * An absent block is the one place billing differs from brand and campaign: a profile still has to be
+         * paid for, so omitting billing stores ProfileAndOrganizationBilling — the profile pays first
+         * and its organization covers what the profile's balance cannot (see
+         * ResolveStored). { "name": "..." } stays a complete request.
+         *
+         * Billing carries no fields of its own yet, so a profile paying for itself is
+         * { "inherit": false } — or an empty block, which means the same. That is thinner than brand and
+         * campaign, where supplying data is the act of owning; it becomes ordinary the moment billing gains a
+         * contact or a payment method to carry.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
-        fun billing(): Optional<Billing> = billing.getOptional("billing")
+        fun billing(): Optional<SenderProfileBillingRequest> = billing.getOptional("billing")
 
         /**
          * The channels the profile sends on. Each is independently the profile's own or absent — none can be
@@ -833,7 +826,7 @@ class SenderProfileCreateParams private constructor(
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
-        fun channels(): Optional<Channels> = channels.getOptional("channels")
+        fun channels(): Optional<SenderProfileChannels> = channels.getOptional("channels")
 
         /**
          * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately.
@@ -858,7 +851,7 @@ class SenderProfileCreateParams private constructor(
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
-        fun notifications(): Optional<Notifications> = notifications.getOptional("notifications")
+        fun notifications(): Optional<String> = notifications.getOptional("notifications")
 
         /**
          * Short name, which is also the SMS sender id — required. 3–11 characters of letters, numbers and
@@ -893,7 +886,7 @@ class SenderProfileCreateParams private constructor(
          */
         @JsonProperty("billing")
         @ExcludeMissing
-        fun _billing(): JsonField<Billing> = billing
+        fun _billing(): JsonField<SenderProfileBillingRequest> = billing
 
         /**
          * Returns the raw JSON value of [channels].
@@ -902,7 +895,7 @@ class SenderProfileCreateParams private constructor(
          */
         @JsonProperty("channels")
         @ExcludeMissing
-        fun _channels(): JsonField<Channels> = channels
+        fun _channels(): JsonField<SenderProfileChannels> = channels
 
         /**
          * Returns the raw JSON value of [compliance].
@@ -938,7 +931,7 @@ class SenderProfileCreateParams private constructor(
          */
         @JsonProperty("notifications")
         @ExcludeMissing
-        fun _notifications(): JsonField<Notifications> = notifications
+        fun _notifications(): JsonField<String> = notifications
 
         /**
          * Returns the raw JSON value of [shortName].
@@ -972,12 +965,12 @@ class SenderProfileCreateParams private constructor(
 
             private var sandbox: JsonField<Boolean> = JsonMissing.of()
             private var agentTemplateId: JsonField<String> = JsonMissing.of()
-            private var billing: JsonField<Billing> = JsonMissing.of()
-            private var channels: JsonField<Channels> = JsonMissing.of()
+            private var billing: JsonField<SenderProfileBillingRequest> = JsonMissing.of()
+            private var channels: JsonField<SenderProfileChannels> = JsonMissing.of()
             private var compliance: JsonField<MarketCompliance> = JsonMissing.of()
             private var description: JsonField<String> = JsonMissing.of()
             private var name: JsonField<String> = JsonMissing.of()
-            private var notifications: JsonField<Notifications> = JsonMissing.of()
+            private var notifications: JsonField<String> = JsonMissing.of()
             private var shortName: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -1034,33 +1027,37 @@ class SenderProfileCreateParams private constructor(
                 }
 
             /**
-             * Who pays for what this profile sends.
-             * { "inherit": true } bills the organization; { "inherit": false } (or an empty block) bills
-             * the profile only. Omitting the block bills the profile first, with the organization covering what the
-             * profile's balance cannot. Reads report that default as { "inherit": false }; GET /v3/me
-             * reports it in settings.billing_model.
+             * Who pays for what a sender profile sends.
+             *
+             * Ownership reads the same way as BrandRequest and CampaignRequest:
+             * inherit: true is the organization paying; inherit: false (or an empty block) is the
+             * profile paying for itself.
+             *
+             * An absent block is the one place billing differs from brand and campaign: a profile still has to be
+             * paid for, so omitting billing stores ProfileAndOrganizationBilling — the profile pays first
+             * and its organization covers what the profile's balance cannot (see
+             * ResolveStored). { "name": "..." } stays a complete request.
+             *
+             * Billing carries no fields of its own yet, so a profile paying for itself is
+             * { "inherit": false } — or an empty block, which means the same. That is thinner than brand and
+             * campaign, where supplying data is the act of owning; it becomes ordinary the moment billing gains a
+             * contact or a payment method to carry.
              */
-            fun billing(billing: Billing?) = billing(JsonField.ofNullable(billing))
+            fun billing(billing: SenderProfileBillingRequest?) = billing(JsonField.ofNullable(billing))
 
             /** Alias for calling [Builder.billing] with `billing.orElse(null)`. */
-            fun billing(billing: Optional<Billing>) = billing(billing.getOrNull())
+            fun billing(billing: Optional<SenderProfileBillingRequest>) = billing(billing.getOrNull())
 
             /**
              * Sets [Builder.billing] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.billing] with a well-typed [Billing] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.billing] with a well-typed [SenderProfileBillingRequest] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun billing(billing: JsonField<Billing>) =
+            fun billing(billing: JsonField<SenderProfileBillingRequest>) =
                 apply {
                     this.billing = billing
                 }
-
-            /** Alias for calling [billing] with `Billing.ofSenderProfileBillingRequest(senderProfileBillingRequest)`. */
-            fun billing(senderProfileBillingRequest: SenderProfileBillingRequest) = billing(Billing.ofSenderProfileBillingRequest(senderProfileBillingRequest))
-
-            /** Alias for calling [billing] with `Billing.ofJsonValue(jsonValue)`. */
-            fun billing(jsonValue: JsonValue) = billing(Billing.ofJsonValue(jsonValue))
 
             /**
              * The channels the profile sends on. Each is independently the profile's own or absent — none can be
@@ -1071,27 +1068,21 @@ class SenderProfileCreateParams private constructor(
              * them all as a list. Create stays singular permanently rather than being a list that accepts one entry:
              * the constraint is in the type, and there is no later widening to break the contract.
              */
-            fun channels(channels: Channels?) = channels(JsonField.ofNullable(channels))
+            fun channels(channels: SenderProfileChannels?) = channels(JsonField.ofNullable(channels))
 
             /** Alias for calling [Builder.channels] with `channels.orElse(null)`. */
-            fun channels(channels: Optional<Channels>) = channels(channels.getOrNull())
+            fun channels(channels: Optional<SenderProfileChannels>) = channels(channels.getOrNull())
 
             /**
              * Sets [Builder.channels] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.channels] with a well-typed [Channels] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.channels] with a well-typed [SenderProfileChannels] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun channels(channels: JsonField<Channels>) =
+            fun channels(channels: JsonField<SenderProfileChannels>) =
                 apply {
                     this.channels = channels
                 }
-
-            /** Alias for calling [channels] with `Channels.ofSenderProfile(senderProfile)`. */
-            fun channels(senderProfile: SenderProfileChannels) = channels(Channels.ofSenderProfile(senderProfile))
-
-            /** Alias for calling [channels] with `Channels.ofJsonValue(jsonValue)`. */
-            fun channels(jsonValue: JsonValue) = channels(Channels.ofJsonValue(jsonValue))
 
             /** The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files separately. */
             fun compliance(compliance: MarketCompliance) = compliance(JsonField.of(compliance))
@@ -1141,18 +1132,18 @@ class SenderProfileCreateParams private constructor(
              * Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
              * ORGANIZATION_AND_SENDER_PROFILE. Omitting it leaves the profile on the Organization default.
              */
-            fun notifications(notifications: Notifications?) = notifications(JsonField.ofNullable(notifications))
+            fun notifications(notifications: String?) = notifications(JsonField.ofNullable(notifications))
 
             /** Alias for calling [Builder.notifications] with `notifications.orElse(null)`. */
-            fun notifications(notifications: Optional<Notifications>) = notifications(notifications.getOrNull())
+            fun notifications(notifications: Optional<String>) = notifications(notifications.getOrNull())
 
             /**
              * Sets [Builder.notifications] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.notifications] with a well-typed [Notifications] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.notifications] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun notifications(notifications: JsonField<Notifications>) =
+            fun notifications(notifications: JsonField<String>) =
                 apply {
                     this.notifications = notifications
                 }
@@ -1243,7 +1234,7 @@ class SenderProfileCreateParams private constructor(
                 compliance().ifPresent { it.validate() }
                 description()
                 name()
-                notifications().ifPresent { it.validate() }
+                notifications()
                 shortName()
                 validated = true
             }
@@ -1262,7 +1253,7 @@ class SenderProfileCreateParams private constructor(
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (agentTemplateId.asKnown().isPresent) 1 else 0) + (billing.asKnown().getOrNull()?.validity() ?: 0) + (channels.asKnown().getOrNull()?.validity() ?: 0) + (compliance.asKnown().getOrNull()?.validity() ?: 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (notifications.asKnown().getOrNull()?.validity() ?: 0) + (if (shortName.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (agentTemplateId.asKnown().isPresent) 1 else 0) + (billing.asKnown().getOrNull()?.validity() ?: 0) + (channels.asKnown().getOrNull()?.validity() ?: 0) + (compliance.asKnown().getOrNull()?.validity() ?: 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (notifications.asKnown().isPresent) 1 else 0) + (if (shortName.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
           if (this === other) {
@@ -1277,673 +1268,6 @@ class SenderProfileCreateParams private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() = "Body{sandbox=$sandbox, agentTemplateId=$agentTemplateId, billing=$billing, channels=$channels, compliance=$compliance, description=$description, name=$name, notifications=$notifications, shortName=$shortName, additionalProperties=$additionalProperties}"
-    }
-
-    /**
-     * Who pays for what this profile sends.
-     * { "inherit": true } bills the organization; { "inherit": false } (or an empty block) bills
-     * the profile only. Omitting the block bills the profile first, with the organization covering what the
-     * profile's balance cannot. Reads report that default as { "inherit": false }; GET /v3/me
-     * reports it in settings.billing_model.
-     */
-    @JsonDeserialize(using = Billing.Deserializer::class)
-    @JsonSerialize(using = Billing.Serializer::class)
-    class Billing private constructor(
-        private val senderProfileBillingRequest: SenderProfileBillingRequest? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /**
-         * Who pays for what a sender profile sends.
-         *
-         * Ownership reads the same way as BrandRequest and CampaignRequest:
-         * inherit: true is the organization paying; inherit: false (or an empty block) is the
-         * profile paying for itself.
-         *
-         * An absent block is the one place billing differs from brand and campaign: a profile still has to be
-         * paid for, so omitting billing stores ProfileAndOrganizationBilling — the profile pays first
-         * and its organization covers what the profile's balance cannot (see
-         * ResolveStored). { "name": "..." } stays a complete request.
-         *
-         * Billing carries no fields of its own yet, so a profile paying for itself is
-         * { "inherit": false } — or an empty block, which means the same. That is thinner than brand and
-         * campaign, where supplying data is the act of owning; it becomes ordinary the moment billing gains a
-         * contact or a payment method to carry.
-         */
-        fun senderProfileBillingRequest(): Optional<SenderProfileBillingRequest> = Optional.ofNullable(senderProfileBillingRequest)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isSenderProfileBillingRequest(): Boolean = senderProfileBillingRequest != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /**
-         * Who pays for what a sender profile sends.
-         *
-         * Ownership reads the same way as BrandRequest and CampaignRequest:
-         * inherit: true is the organization paying; inherit: false (or an empty block) is the
-         * profile paying for itself.
-         *
-         * An absent block is the one place billing differs from brand and campaign: a profile still has to be
-         * paid for, so omitting billing stores ProfileAndOrganizationBilling — the profile pays first
-         * and its organization covers what the profile's balance cannot (see
-         * ResolveStored). { "name": "..." } stays a complete request.
-         *
-         * Billing carries no fields of its own yet, so a profile paying for itself is
-         * { "inherit": false } — or an empty block, which means the same. That is thinner than brand and
-         * campaign, where supplying data is the act of owning; it becomes ordinary the moment billing gains a
-         * contact or a payment method to carry.
-         */
-        fun asSenderProfileBillingRequest(): SenderProfileBillingRequest = senderProfileBillingRequest.getOrThrow("senderProfileBillingRequest")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = billing.accept(new Billing.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitSenderProfileBillingRequest(SenderProfileBillingRequest senderProfileBillingRequest) {
-         *         return Optional.of(senderProfileBillingRequest.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                senderProfileBillingRequest != null -> visitor.visitSenderProfileBillingRequest(senderProfileBillingRequest)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Billing =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitSenderProfileBillingRequest(senderProfileBillingRequest: SenderProfileBillingRequest) {
-                      senderProfileBillingRequest.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitSenderProfileBillingRequest(senderProfileBillingRequest: SenderProfileBillingRequest) = senderProfileBillingRequest.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Billing && senderProfileBillingRequest == other.senderProfileBillingRequest && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(senderProfileBillingRequest, jsonValue)
-
-        override fun toString(): String =
-            when {
-                senderProfileBillingRequest != null -> "Billing{senderProfileBillingRequest=$senderProfileBillingRequest}"
-                jsonValue != null -> "Billing{jsonValue=$jsonValue}"
-                _json != null -> "Billing{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Billing")
-            }
-
-        companion object {
-
-            /**
-             * Who pays for what a sender profile sends.
-             *
-             * Ownership reads the same way as BrandRequest and CampaignRequest:
-             * inherit: true is the organization paying; inherit: false (or an empty block) is the
-             * profile paying for itself.
-             *
-             * An absent block is the one place billing differs from brand and campaign: a profile still has to be
-             * paid for, so omitting billing stores ProfileAndOrganizationBilling — the profile pays first
-             * and its organization covers what the profile's balance cannot (see
-             * ResolveStored). { "name": "..." } stays a complete request.
-             *
-             * Billing carries no fields of its own yet, so a profile paying for itself is
-             * { "inherit": false } — or an empty block, which means the same. That is thinner than brand and
-             * campaign, where supplying data is the act of owning; it becomes ordinary the moment billing gains a
-             * contact or a payment method to carry.
-             */
-            @JvmStatic
-            fun ofSenderProfileBillingRequest(senderProfileBillingRequest: SenderProfileBillingRequest) = Billing(senderProfileBillingRequest = senderProfileBillingRequest)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Billing(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Billing] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /**
-             * Who pays for what a sender profile sends.
-             *
-             * Ownership reads the same way as BrandRequest and CampaignRequest:
-             * inherit: true is the organization paying; inherit: false (or an empty block) is the
-             * profile paying for itself.
-             *
-             * An absent block is the one place billing differs from brand and campaign: a profile still has to be
-             * paid for, so omitting billing stores ProfileAndOrganizationBilling — the profile pays first
-             * and its organization covers what the profile's balance cannot (see
-             * ResolveStored). { "name": "..." } stays a complete request.
-             *
-             * Billing carries no fields of its own yet, so a profile paying for itself is
-             * { "inherit": false } — or an empty block, which means the same. That is thinner than brand and
-             * campaign, where supplying data is the act of owning; it becomes ordinary the moment billing gains a
-             * contact or a payment method to carry.
-             */
-            fun visitSenderProfileBillingRequest(senderProfileBillingRequest: SenderProfileBillingRequest): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Billing] to a value of type [T].
-             *
-             * An instance of [Billing] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Billing: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Billing>(Billing::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Billing {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<SenderProfileBillingRequest>())
-                          ?.let {
-                              Billing(senderProfileBillingRequest = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Billing(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Billing(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Billing>(Billing::class) {
-
-            override fun serialize(value: Billing, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.senderProfileBillingRequest != null -> generator.writeObject(value.senderProfileBillingRequest)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Billing")
-              }
-            }
-        }
-    }
-
-    /**
-     * The channels the profile sends on. Each is independently the profile's own or absent — none can be
-     * inherited, so none carries a mode and presence is the whole of the request.
-     *
-     * A profile can send SMS in several markets, but create takes one — the market it starts in.
-     * Further markets are added through POST /v3/channels/sms with x-profile-id, and a read returns
-     * them all as a list. Create stays singular permanently rather than being a list that accepts one entry:
-     * the constraint is in the type, and there is no later widening to break the contract.
-     */
-    @JsonDeserialize(using = Channels.Deserializer::class)
-    @JsonSerialize(using = Channels.Serializer::class)
-    class Channels private constructor(
-        private val senderProfile: SenderProfileChannels? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /**
-         * The channels the profile sends on. Each is independently the profile's own or absent — none can be
-         * inherited, so none carries a mode and presence is the whole of the request.
-         *
-         * A profile can send SMS in several markets, but create takes one — the market it starts in.
-         * Further markets are added through POST /v3/channels/sms with x-profile-id, and a read returns
-         * them all as a list. Create stays singular permanently rather than being a list that accepts one entry:
-         * the constraint is in the type, and there is no later widening to break the contract.
-         */
-        fun senderProfile(): Optional<SenderProfileChannels> = Optional.ofNullable(senderProfile)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isSenderProfile(): Boolean = senderProfile != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /**
-         * The channels the profile sends on. Each is independently the profile's own or absent — none can be
-         * inherited, so none carries a mode and presence is the whole of the request.
-         *
-         * A profile can send SMS in several markets, but create takes one — the market it starts in.
-         * Further markets are added through POST /v3/channels/sms with x-profile-id, and a read returns
-         * them all as a list. Create stays singular permanently rather than being a list that accepts one entry:
-         * the constraint is in the type, and there is no later widening to break the contract.
-         */
-        fun asSenderProfile(): SenderProfileChannels = senderProfile.getOrThrow("senderProfile")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = channels.accept(new Channels.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitSenderProfile(SenderProfileChannels senderProfile) {
-         *         return Optional.of(senderProfile.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                senderProfile != null -> visitor.visitSenderProfile(senderProfile)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Channels =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitSenderProfile(senderProfile: SenderProfileChannels) {
-                      senderProfile.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitSenderProfile(senderProfile: SenderProfileChannels) = senderProfile.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Channels && senderProfile == other.senderProfile && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(senderProfile, jsonValue)
-
-        override fun toString(): String =
-            when {
-                senderProfile != null -> "Channels{senderProfile=$senderProfile}"
-                jsonValue != null -> "Channels{jsonValue=$jsonValue}"
-                _json != null -> "Channels{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Channels")
-            }
-
-        companion object {
-
-            /**
-             * The channels the profile sends on. Each is independently the profile's own or absent — none can be
-             * inherited, so none carries a mode and presence is the whole of the request.
-             *
-             * A profile can send SMS in several markets, but create takes one — the market it starts in.
-             * Further markets are added through POST /v3/channels/sms with x-profile-id, and a read returns
-             * them all as a list. Create stays singular permanently rather than being a list that accepts one entry:
-             * the constraint is in the type, and there is no later widening to break the contract.
-             */
-            @JvmStatic
-            fun ofSenderProfile(senderProfile: SenderProfileChannels) = Channels(senderProfile = senderProfile)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Channels(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Channels] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /**
-             * The channels the profile sends on. Each is independently the profile's own or absent — none can be
-             * inherited, so none carries a mode and presence is the whole of the request.
-             *
-             * A profile can send SMS in several markets, but create takes one — the market it starts in.
-             * Further markets are added through POST /v3/channels/sms with x-profile-id, and a read returns
-             * them all as a list. Create stays singular permanently rather than being a list that accepts one entry:
-             * the constraint is in the type, and there is no later widening to break the contract.
-             */
-            fun visitSenderProfile(senderProfile: SenderProfileChannels): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Channels] to a value of type [T].
-             *
-             * An instance of [Channels] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Channels: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Channels>(Channels::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Channels {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<SenderProfileChannels>())
-                          ?.let {
-                              Channels(senderProfile = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Channels(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Channels(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Channels>(Channels::class) {
-
-            override fun serialize(value: Channels, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.senderProfile != null -> generator.writeObject(value.senderProfile)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Channels")
-              }
-            }
-        }
-    }
-
-    /**
-     * Who is notified about this profile's events: ORGANIZATION, SENDER_PROFILE, or
-     * ORGANIZATION_AND_SENDER_PROFILE. Omitting it leaves the profile on the Organization default.
-     */
-    class Notifications @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val ORGANIZATION = of("ORGANIZATION")
-
-            @JvmField val SENDER_PROFILE = of("SENDER_PROFILE")
-
-            @JvmField val ORGANIZATION_AND_SENDER_PROFILE = of("ORGANIZATION_AND_SENDER_PROFILE")
-
-            @JvmStatic fun of(value: String) = Notifications(JsonField.of(value))
-        }
-
-        /** An enum containing [Notifications]'s known values. */
-        enum class Known {
-            ORGANIZATION,
-            SENDER_PROFILE,
-            ORGANIZATION_AND_SENDER_PROFILE,
-        }
-
-        /**
-         * An enum containing [Notifications]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Notifications] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            ORGANIZATION,
-            SENDER_PROFILE,
-            ORGANIZATION_AND_SENDER_PROFILE,
-            /** An enum member indicating that [Notifications] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                ORGANIZATION -> Value.ORGANIZATION
-                SENDER_PROFILE -> Value.SENDER_PROFILE
-                ORGANIZATION_AND_SENDER_PROFILE -> Value.ORGANIZATION_AND_SENDER_PROFILE
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                ORGANIZATION -> Known.ORGANIZATION
-                SENDER_PROFILE -> Known.SENDER_PROFILE
-                ORGANIZATION_AND_SENDER_PROFILE -> Known.ORGANIZATION_AND_SENDER_PROFILE
-                else -> throw SentInvalidDataException("Unknown Notifications: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Notifications =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Notifications && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
     }
 
     override fun equals(other: Any?): Boolean {

@@ -37,7 +37,7 @@ internal class AgentEventTest {
 
       assertThat(agentEvent.event()).contains("event")
       assertThat(agentEvent.field()).contains("field")
-      assertThat(agentEvent.payload()).contains(AgentEvent.Payload.ofAgentEvent(AgentEventPayload.builder()
+      assertThat(agentEvent.payload()).contains(AgentEventPayload.builder()
           .eventId("event_id")
           .occurredAt("occurred_at")
           .accountId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -50,7 +50,7 @@ internal class AgentEventTest {
           .data(JsonValue.from(mapOf<String, Any>()))
           .instanceId("instance_id")
           .sequence(0L)
-          .build()))
+          .build())
       assertThat(agentEvent.requestId()).contains("request_id")
       assertThat(agentEvent.timestamp()).contains("timestamp")
     }

@@ -3,6 +3,7 @@
 package dm.sent.models.channels.sms.tendlc
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import dm.sent.core.JsonValue
 import dm.sent.core.jsonMapper
 import dm.sent.models.channels.sms.tendlc.TenDlcCampaignUseCase
 import org.assertj.core.api.Assertions.assertThat
@@ -13,11 +14,11 @@ internal class TenDlcCampaignUseCaseTest {
     @Test
     fun create() {
       val tenDlcCampaignUseCase = TenDlcCampaignUseCase.builder()
-          .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+          .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
           .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
           .build()
 
-      assertThat(tenDlcCampaignUseCase.sampleMessages()).containsExactly("xxxxxxxxxxxxxxxxxxxx")
+      assertThat(tenDlcCampaignUseCase.sampleMessages()).containsExactly(JsonValue.from(mapOf<String, Any>()))
       assertThat(tenDlcCampaignUseCase.useCase()).isEqualTo(TenDlcCampaignUseCase.UseCase.MARKETING)
     }
 
@@ -25,7 +26,7 @@ internal class TenDlcCampaignUseCaseTest {
     fun roundtrip() {
       val jsonMapper = jsonMapper()
       val tenDlcCampaignUseCase = TenDlcCampaignUseCase.builder()
-          .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+          .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
           .useCase(TenDlcCampaignUseCase.UseCase.MARKETING)
           .build()
 

@@ -12,6 +12,7 @@ import dm.sent.models.webhooks.WebhookListEventsParams
 import dm.sent.models.webhooks.WebhookListParams
 import dm.sent.models.webhooks.WebhookRetrieveParams
 import dm.sent.models.webhooks.WebhookRotateSecretParams
+import dm.sent.models.webhooks.WebhookSenderProfileConfig
 import dm.sent.models.webhooks.WebhookTestParams
 import dm.sent.models.webhooks.WebhookToggleStatusParams
 import dm.sent.models.webhooks.WebhookUpdateParams
@@ -44,13 +45,18 @@ internal class WebhookServiceAsyncTest {
               )))
               .build())
           .eventTypes(listOf(
-            WebhookCreateParams.EventType.CONTACT,
-            WebhookCreateParams.EventType.MESSAGE,
-            WebhookCreateParams.EventType.TEMPLATES,
+            "contact",
+            "message",
+            "templates",
           ))
           .isInheritable(false)
           .retryCount(3)
-          .senderProfile(null)
+          .senderProfile(WebhookSenderProfileConfig.builder()
+              .eventFilters(WebhookSenderProfileConfig.EventFilters.builder()
+                  .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
+                  .build())
+              .addEventType("string")
+              .build())
           .timeoutSeconds(30)
           .webhookVersion(null)
           .build())
@@ -97,13 +103,18 @@ internal class WebhookServiceAsyncTest {
               )))
               .build())
           .eventTypes(listOf(
-            WebhookUpdateParams.EventType.CONTACT,
-            WebhookUpdateParams.EventType.MESSAGE,
-            WebhookUpdateParams.EventType.TEMPLATES,
+            "contact",
+            "message",
+            "templates",
           ))
           .isInheritable(null)
           .retryCount(5)
-          .senderProfile(null)
+          .senderProfile(WebhookSenderProfileConfig.builder()
+              .eventFilters(WebhookSenderProfileConfig.EventFilters.builder()
+                  .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
+                  .build())
+              .addEventType("string")
+              .build())
           .timeoutSeconds(60)
           .build())
 

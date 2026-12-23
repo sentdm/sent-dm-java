@@ -59,7 +59,7 @@ internal class UserServiceTest {
           .sandbox(false)
           .email("newuser@example.com")
           .name("New User")
-          .role(UserInviteParams.Role.DEVELOPER)
+          .role("developer")
           .build())
 
       apiResponseOfUser.validate()
@@ -95,7 +95,7 @@ internal class UserServiceTest {
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
-          .role(UserUpdateRoleParams.Role.BILLING)
+          .role("billing")
           .build())
 
       apiResponseOfUser.validate()

@@ -6,23 +6,11 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.allMaxBy
-import dm.sent.core.getOrThrow
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.webhooks.CallEvent
 import dm.sent.models.webhooks.CallEventPayload
 import java.util.Collections
 import java.util.Objects
@@ -36,7 +24,7 @@ import kotlin.jvm.optionals.getOrNull
 class CallEvent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val event: JsonField<String>,
     private val field: JsonField<String>,
-    private val payload: JsonField<Payload>,
+    private val payload: JsonField<CallEventPayload>,
     private val requestId: JsonField<String>,
     private val timestamp: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -47,7 +35,7 @@ class CallEvent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construct
     private constructor(
         @JsonProperty("event") @ExcludeMissing event: JsonField<String> = JsonMissing.of(),
         @JsonProperty("field") @ExcludeMissing field: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("payload") @ExcludeMissing payload: JsonField<Payload> = JsonMissing.of(),
+        @JsonProperty("payload") @ExcludeMissing payload: JsonField<CallEventPayload> = JsonMissing.of(),
         @JsonProperty("request_id") @ExcludeMissing requestId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("timestamp") @ExcludeMissing timestamp: JsonField<String> = JsonMissing.of()
     ) : this(
@@ -77,11 +65,25 @@ class CallEvent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construct
     fun field(): Optional<String> = field.getOptional("field")
 
     /**
-     * The event-specific body.
+     * Body of a call.initiated, call.answered, call.agent_connected, call.completed,
+     * call.failed or call.recording_ready event. Which of them occurred is the envelope's
+     * event.
+     *
+     * Shaped like the message, inbound, template and channel payloads: account_id names the
+     * account the event is about, channel names the channel, and updated_at is when the change
+     * happened on the call, in the same yyyy-MM-ddTHH:mm:ssZ form. Every event says how the call is
+     * handled in mode, and an agent call names its agent in agent_id. duration_seconds and
+     * price are added on call.completed, reason on call.failed and
+     * recording_id on call.recording_ready; each is omitted rather than sent as null when it
+     * does not apply.
+     *
+     * Casing is snake_case because these ride the same webhook stream customers already parse
+     * message_id from; the question/answer contract is a separate surface and stays camelCase.
+     * Nothing here is provider-shaped: no provider call id, no namespaced identity.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun payload(): Optional<Payload> = payload.getOptional("payload")
+    fun payload(): Optional<CallEventPayload> = payload.getOptional("payload")
 
     /**
      * Groups every delivery that came from one action, so a subscriber can batch without the feed
@@ -126,7 +128,7 @@ class CallEvent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construct
      */
     @JsonProperty("payload")
     @ExcludeMissing
-    fun _payload(): JsonField<Payload> = payload
+    fun _payload(): JsonField<CallEventPayload> = payload
 
     /**
      * Returns the raw JSON value of [requestId].
@@ -169,7 +171,7 @@ class CallEvent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construct
 
         private var event: JsonField<String> = JsonMissing.of()
         private var field: JsonField<String> = JsonMissing.of()
-        private var payload: JsonField<Payload> = JsonMissing.of()
+        private var payload: JsonField<CallEventPayload> = JsonMissing.of()
         private var requestId: JsonField<String> = JsonMissing.of()
         private var timestamp: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -223,28 +225,38 @@ class CallEvent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construct
                 this.field = field
             }
 
-        /** The event-specific body. */
-        fun payload(payload: Payload?) = payload(JsonField.ofNullable(payload))
+        /**
+         * Body of a call.initiated, call.answered, call.agent_connected, call.completed,
+         * call.failed or call.recording_ready event. Which of them occurred is the envelope's
+         * event.
+         *
+         * Shaped like the message, inbound, template and channel payloads: account_id names the
+         * account the event is about, channel names the channel, and updated_at is when the change
+         * happened on the call, in the same yyyy-MM-ddTHH:mm:ssZ form. Every event says how the call is
+         * handled in mode, and an agent call names its agent in agent_id. duration_seconds and
+         * price are added on call.completed, reason on call.failed and
+         * recording_id on call.recording_ready; each is omitted rather than sent as null when it
+         * does not apply.
+         *
+         * Casing is snake_case because these ride the same webhook stream customers already parse
+         * message_id from; the question/answer contract is a separate surface and stays camelCase.
+         * Nothing here is provider-shaped: no provider call id, no namespaced identity.
+         */
+        fun payload(payload: CallEventPayload?) = payload(JsonField.ofNullable(payload))
 
         /** Alias for calling [Builder.payload] with `payload.orElse(null)`. */
-        fun payload(payload: Optional<Payload>) = payload(payload.getOrNull())
+        fun payload(payload: Optional<CallEventPayload>) = payload(payload.getOrNull())
 
         /**
          * Sets [Builder.payload] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.payload] with a well-typed [Payload] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.payload] with a well-typed [CallEventPayload] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun payload(payload: JsonField<Payload>) =
+        fun payload(payload: JsonField<CallEventPayload>) =
             apply {
                 this.payload = payload
             }
-
-        /** Alias for calling [payload] with `Payload.ofCallEvent(callEvent)`. */
-        fun payload(callEvent: CallEventPayload) = payload(Payload.ofCallEvent(callEvent))
-
-        /** Alias for calling [payload] with `Payload.ofJsonValue(jsonValue)`. */
-        fun payload(jsonValue: JsonValue) = payload(Payload.ofJsonValue(jsonValue))
 
         /**
          * Groups every delivery that came from one action, so a subscriber can batch without the feed
@@ -366,275 +378,6 @@ class CallEvent @JsonCreator(mode = JsonCreator.Mode.DISABLED) private construct
      */
     @JvmSynthetic
     internal fun validity(): Int = (if (event.asKnown().isPresent) 1 else 0) + (if (field.asKnown().isPresent) 1 else 0) + (payload.asKnown().getOrNull()?.validity() ?: 0) + (if (requestId.asKnown().isPresent) 1 else 0) + (if (timestamp.asKnown().isPresent) 1 else 0)
-
-    /** The event-specific body. */
-    @JsonDeserialize(using = Payload.Deserializer::class)
-    @JsonSerialize(using = Payload.Serializer::class)
-    class Payload private constructor(
-        private val callEvent: CallEventPayload? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /**
-         * Body of a call.initiated, call.answered, call.agent_connected, call.completed,
-         * call.failed or call.recording_ready event. Which of them occurred is the envelope's
-         * event.
-         *
-         * Shaped like the message, inbound, template and channel payloads: account_id names the
-         * account the event is about, channel names the channel, and updated_at is when the change
-         * happened on the call, in the same yyyy-MM-ddTHH:mm:ssZ form. Every event says how the call is
-         * handled in mode, and an agent call names its agent in agent_id. duration_seconds and
-         * price are added on call.completed, reason on call.failed and
-         * recording_id on call.recording_ready; each is omitted rather than sent as null when it
-         * does not apply.
-         *
-         * Casing is snake_case because these ride the same webhook stream customers already parse
-         * message_id from; the question/answer contract is a separate surface and stays camelCase.
-         * Nothing here is provider-shaped: no provider call id, no namespaced identity.
-         */
-        fun callEvent(): Optional<CallEventPayload> = Optional.ofNullable(callEvent)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isCallEvent(): Boolean = callEvent != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /**
-         * Body of a call.initiated, call.answered, call.agent_connected, call.completed,
-         * call.failed or call.recording_ready event. Which of them occurred is the envelope's
-         * event.
-         *
-         * Shaped like the message, inbound, template and channel payloads: account_id names the
-         * account the event is about, channel names the channel, and updated_at is when the change
-         * happened on the call, in the same yyyy-MM-ddTHH:mm:ssZ form. Every event says how the call is
-         * handled in mode, and an agent call names its agent in agent_id. duration_seconds and
-         * price are added on call.completed, reason on call.failed and
-         * recording_id on call.recording_ready; each is omitted rather than sent as null when it
-         * does not apply.
-         *
-         * Casing is snake_case because these ride the same webhook stream customers already parse
-         * message_id from; the question/answer contract is a separate surface and stays camelCase.
-         * Nothing here is provider-shaped: no provider call id, no namespaced identity.
-         */
-        fun asCallEvent(): CallEventPayload = callEvent.getOrThrow("callEvent")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = payload.accept(new Payload.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitCallEvent(CallEventPayload callEvent) {
-         *         return Optional.of(callEvent.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                callEvent != null -> visitor.visitCallEvent(callEvent)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Payload =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitCallEvent(callEvent: CallEventPayload) {
-                      callEvent.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitCallEvent(callEvent: CallEventPayload) = callEvent.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Payload && callEvent == other.callEvent && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(callEvent, jsonValue)
-
-        override fun toString(): String =
-            when {
-                callEvent != null -> "Payload{callEvent=$callEvent}"
-                jsonValue != null -> "Payload{jsonValue=$jsonValue}"
-                _json != null -> "Payload{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Payload")
-            }
-
-        companion object {
-
-            /**
-             * Body of a call.initiated, call.answered, call.agent_connected, call.completed,
-             * call.failed or call.recording_ready event. Which of them occurred is the envelope's
-             * event.
-             *
-             * Shaped like the message, inbound, template and channel payloads: account_id names the
-             * account the event is about, channel names the channel, and updated_at is when the change
-             * happened on the call, in the same yyyy-MM-ddTHH:mm:ssZ form. Every event says how the call is
-             * handled in mode, and an agent call names its agent in agent_id. duration_seconds and
-             * price are added on call.completed, reason on call.failed and
-             * recording_id on call.recording_ready; each is omitted rather than sent as null when it
-             * does not apply.
-             *
-             * Casing is snake_case because these ride the same webhook stream customers already parse
-             * message_id from; the question/answer contract is a separate surface and stays camelCase.
-             * Nothing here is provider-shaped: no provider call id, no namespaced identity.
-             */
-            @JvmStatic
-            fun ofCallEvent(callEvent: CallEventPayload) = Payload(callEvent = callEvent)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Payload(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Payload] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /**
-             * Body of a call.initiated, call.answered, call.agent_connected, call.completed,
-             * call.failed or call.recording_ready event. Which of them occurred is the envelope's
-             * event.
-             *
-             * Shaped like the message, inbound, template and channel payloads: account_id names the
-             * account the event is about, channel names the channel, and updated_at is when the change
-             * happened on the call, in the same yyyy-MM-ddTHH:mm:ssZ form. Every event says how the call is
-             * handled in mode, and an agent call names its agent in agent_id. duration_seconds and
-             * price are added on call.completed, reason on call.failed and
-             * recording_id on call.recording_ready; each is omitted rather than sent as null when it
-             * does not apply.
-             *
-             * Casing is snake_case because these ride the same webhook stream customers already parse
-             * message_id from; the question/answer contract is a separate surface and stays camelCase.
-             * Nothing here is provider-shaped: no provider call id, no namespaced identity.
-             */
-            fun visitCallEvent(callEvent: CallEventPayload): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Payload] to a value of type [T].
-             *
-             * An instance of [Payload] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Payload: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Payload>(Payload::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Payload {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<CallEventPayload>())
-                          ?.let {
-                              Payload(callEvent = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Payload(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Payload(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Payload>(Payload::class) {
-
-            override fun serialize(value: Payload, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.callEvent != null -> generator.writeObject(value.callEvent)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Payload")
-              }
-            }
-        }
-    }
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

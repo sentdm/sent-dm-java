@@ -19,12 +19,12 @@ internal class MessageSendParamsTest {
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
           .agentId(null)
-          .addChannel(MessageSendParams.Channel.SMS)
-          .addChannel(MessageSendParams.Channel.WHATSAPP)
+          .addChannel("sms")
+          .addChannel("whatsapp")
           .channels(MessageSendParams.Channels.builder()
               .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                "from" to listOf("string"),
                 "country" to "country",
+                "from" to listOf("string"),
                 "strategy" to "strategy",
               ))))
               .build())
@@ -53,12 +53,12 @@ internal class MessageSendParamsTest {
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
           .agentId(null)
-          .addChannel(MessageSendParams.Channel.SMS)
-          .addChannel(MessageSendParams.Channel.WHATSAPP)
+          .addChannel("sms")
+          .addChannel("whatsapp")
           .channels(MessageSendParams.Channels.builder()
               .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                "from" to listOf("string"),
                 "country" to "country",
+                "from" to listOf("string"),
                 "strategy" to "strategy",
               ))))
               .build())
@@ -103,12 +103,12 @@ internal class MessageSendParamsTest {
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
           .agentId(null)
-          .addChannel(MessageSendParams.Channel.SMS)
-          .addChannel(MessageSendParams.Channel.WHATSAPP)
+          .addChannel("sms")
+          .addChannel("whatsapp")
           .channels(MessageSendParams.Channels.builder()
               .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-                "from" to listOf("string"),
                 "country" to "country",
+                "from" to listOf("string"),
                 "strategy" to "strategy",
               ))))
               .build())
@@ -133,18 +133,18 @@ internal class MessageSendParamsTest {
 
       assertThat(body.sandbox()).contains(false)
       assertThat(body.agentId()).isEmpty
-      assertThat(body.channel().getOrNull()).containsExactly(MessageSendParams.Channel.SMS, MessageSendParams.Channel.WHATSAPP)
+      assertThat(body.channel().getOrNull()).containsExactly("sms", "whatsapp")
       assertThat(body.channels()).contains(MessageSendParams.Channels.builder()
           .putAdditionalProperty("foo", JsonValue.from(listOf(mapOf(
-            "from" to listOf("string"),
             "country" to "country",
+            "from" to listOf("string"),
             "strategy" to "strategy",
           ))))
           .build())
       assertThat(body.mediaUrls().getOrNull()).containsExactly("string")
       assertThat(body.scheduledAt()).isEmpty
       assertThat(body.subject()).isEmpty
-      assertThat(body.template()).contains(MessageSendParams.Template.ofRef(TemplateRef.builder()
+      assertThat(body.template()).contains(TemplateRef.builder()
           .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
           .name("name")
           .parameters(TemplateRef.Parameters.builder()
@@ -152,7 +152,7 @@ internal class MessageSendParamsTest {
               .putAdditionalProperty("order_id", JsonValue.from("12345"))
               .build())
           .slug("slug")
-          .build()))
+          .build())
       assertThat(body.text()).isEmpty
       assertThat(body.to().getOrNull()).containsExactly("+14155551234", "+14155555678")
     }

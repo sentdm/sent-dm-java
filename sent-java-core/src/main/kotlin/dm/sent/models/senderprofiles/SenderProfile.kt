@@ -6,25 +6,13 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
-import dm.sent.core.allMaxBy
-import dm.sent.core.getOrThrow
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.channels.ChannelsState
 import dm.sent.models.channels.sms.SuppliedCompliance
-import dm.sent.models.senderprofiles.SenderProfile
 import dm.sent.models.senderprofiles.SenderProfileBilling
 import java.time.OffsetDateTime
 import java.util.Collections
@@ -46,9 +34,9 @@ class SenderProfile @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     private val agentError: JsonField<String>,
     private val agentId: JsonField<String>,
     private val apiKey: JsonField<String>,
-    private val billing: JsonField<Billing>,
-    private val channels: JsonField<Channels>,
-    private val compliance: JsonField<Compliance>,
+    private val billing: JsonField<SenderProfileBilling>,
+    private val channels: JsonField<ChannelsState>,
+    private val compliance: JsonField<SuppliedCompliance>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val description: JsonField<String>,
     private val name: JsonField<String>,
@@ -65,9 +53,9 @@ class SenderProfile @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         @JsonProperty("agent_error") @ExcludeMissing agentError: JsonField<String> = JsonMissing.of(),
         @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("api_key") @ExcludeMissing apiKey: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("billing") @ExcludeMissing billing: JsonField<Billing> = JsonMissing.of(),
-        @JsonProperty("channels") @ExcludeMissing channels: JsonField<Channels> = JsonMissing.of(),
-        @JsonProperty("compliance") @ExcludeMissing compliance: JsonField<Compliance> = JsonMissing.of(),
+        @JsonProperty("billing") @ExcludeMissing billing: JsonField<SenderProfileBilling> = JsonMissing.of(),
+        @JsonProperty("channels") @ExcludeMissing channels: JsonField<ChannelsState> = JsonMissing.of(),
+        @JsonProperty("compliance") @ExcludeMissing compliance: JsonField<SuppliedCompliance> = JsonMissing.of(),
         @JsonProperty("created_at") @ExcludeMissing createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("description") @ExcludeMissing description: JsonField<String> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
@@ -127,12 +115,15 @@ class SenderProfile @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     fun apiKey(): Optional<String> = apiKey.getOptional("api_key")
 
     /**
-     * inherit: true for organization billing. False for both profile-only billing and
-     * profile billing with organization fallback.
+     * Who pays for a sender profile's traffic, as a read reports it.
+     *
+     * Its own type, field for field the same as
+     * BillingRequest. Same reason as the brand: a response is not
+     * a request, whatever it carries.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun billing(): Optional<Billing> = billing.getOptional("billing")
+    fun billing(): Optional<SenderProfileBilling> = billing.getOptional("billing")
 
     /**
      * The channels a profile sends on. SMS is a list because a profile can send in several markets; WhatsApp
@@ -140,17 +131,26 @@ class SenderProfile @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun channels(): Optional<Channels> = channels.getOptional("channels")
+    fun channels(): Optional<ChannelsState> = channels.getOptional("channels")
 
     /**
-     * Brand, campaign, and compliance documents lifted from all SMS markets to the profile root, so a
-     * caller finds everything in one place rather than walking channels.sms[n].compliance.
-     * Per-market compliance is always null in profile responses after the lift.
-     * Profile lists can include brands and campaigns but omit documents.
+     * What a market has been given: the identity it registers under, its programme, and any documents attached.
+     *
+     * What it does not carry is what the market asks for. That is the subject of
+     * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
+     * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
+     * well for a while, which put the same array in six response shapes and left a caller deciding which of two
+     * sources to believe.
+     *
+     * Present on a list read for markets that register (carrying brand and campaign), but with
+     * documents absent — documents are not fetched for a list, because a catalog lookup and a document
+     * read per market would multiply across a page. Absent documents is distinct from an empty list:
+     * absent says they were not fetched; empty says the market has been given none. The parent object is null
+     * only when the market registers with nobody and compliance was not computed — nothing to show at all.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun compliance(): Optional<Compliance> = compliance.getOptional("compliance")
+    fun compliance(): Optional<SuppliedCompliance> = compliance.getOptional("compliance")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("created_at")
@@ -219,7 +219,7 @@ class SenderProfile @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      */
     @JsonProperty("billing")
     @ExcludeMissing
-    fun _billing(): JsonField<Billing> = billing
+    fun _billing(): JsonField<SenderProfileBilling> = billing
 
     /**
      * Returns the raw JSON value of [channels].
@@ -228,7 +228,7 @@ class SenderProfile @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      */
     @JsonProperty("channels")
     @ExcludeMissing
-    fun _channels(): JsonField<Channels> = channels
+    fun _channels(): JsonField<ChannelsState> = channels
 
     /**
      * Returns the raw JSON value of [compliance].
@@ -237,7 +237,7 @@ class SenderProfile @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      */
     @JsonProperty("compliance")
     @ExcludeMissing
-    fun _compliance(): JsonField<Compliance> = compliance
+    fun _compliance(): JsonField<SuppliedCompliance> = compliance
 
     /**
      * Returns the raw JSON value of [createdAt].
@@ -318,9 +318,9 @@ class SenderProfile @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         private var agentError: JsonField<String> = JsonMissing.of()
         private var agentId: JsonField<String> = JsonMissing.of()
         private var apiKey: JsonField<String> = JsonMissing.of()
-        private var billing: JsonField<Billing> = JsonMissing.of()
-        private var channels: JsonField<Channels> = JsonMissing.of()
-        private var compliance: JsonField<Compliance> = JsonMissing.of()
+        private var billing: JsonField<SenderProfileBilling> = JsonMissing.of()
+        private var channels: JsonField<ChannelsState> = JsonMissing.of()
+        private var compliance: JsonField<SuppliedCompliance> = JsonMissing.of()
         private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var description: JsonField<String> = JsonMissing.of()
         private var name: JsonField<String> = JsonMissing.of()
@@ -430,84 +430,78 @@ class SenderProfile @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
             }
 
         /**
-         * inherit: true for organization billing. False for both profile-only billing and
-         * profile billing with organization fallback.
+         * Who pays for a sender profile's traffic, as a read reports it.
+         *
+         * Its own type, field for field the same as
+         * BillingRequest. Same reason as the brand: a response is not
+         * a request, whatever it carries.
          */
-        fun billing(billing: Billing?) = billing(JsonField.ofNullable(billing))
+        fun billing(billing: SenderProfileBilling?) = billing(JsonField.ofNullable(billing))
 
         /** Alias for calling [Builder.billing] with `billing.orElse(null)`. */
-        fun billing(billing: Optional<Billing>) = billing(billing.getOrNull())
+        fun billing(billing: Optional<SenderProfileBilling>) = billing(billing.getOrNull())
 
         /**
          * Sets [Builder.billing] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.billing] with a well-typed [Billing] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.billing] with a well-typed [SenderProfileBilling] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun billing(billing: JsonField<Billing>) =
+        fun billing(billing: JsonField<SenderProfileBilling>) =
             apply {
                 this.billing = billing
             }
-
-        /** Alias for calling [billing] with `Billing.ofSenderProfile(senderProfile)`. */
-        fun billing(senderProfile: SenderProfileBilling) = billing(Billing.ofSenderProfile(senderProfile))
-
-        /** Alias for calling [billing] with `Billing.ofJsonValue(jsonValue)`. */
-        fun billing(jsonValue: JsonValue) = billing(Billing.ofJsonValue(jsonValue))
 
         /**
          * The channels a profile sends on. SMS is a list because a profile can send in several markets; WhatsApp
          * and RCS are single, because a profile has one business account and one agent.
          */
-        fun channels(channels: Channels?) = channels(JsonField.ofNullable(channels))
+        fun channels(channels: ChannelsState?) = channels(JsonField.ofNullable(channels))
 
         /** Alias for calling [Builder.channels] with `channels.orElse(null)`. */
-        fun channels(channels: Optional<Channels>) = channels(channels.getOrNull())
+        fun channels(channels: Optional<ChannelsState>) = channels(channels.getOrNull())
 
         /**
          * Sets [Builder.channels] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.channels] with a well-typed [Channels] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.channels] with a well-typed [ChannelsState] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun channels(channels: JsonField<Channels>) =
+        fun channels(channels: JsonField<ChannelsState>) =
             apply {
                 this.channels = channels
             }
 
-        /** Alias for calling [channels] with `Channels.ofState(state)`. */
-        fun channels(state: ChannelsState) = channels(Channels.ofState(state))
-
-        /** Alias for calling [channels] with `Channels.ofJsonValue(jsonValue)`. */
-        fun channels(jsonValue: JsonValue) = channels(Channels.ofJsonValue(jsonValue))
-
         /**
-         * Brand, campaign, and compliance documents lifted from all SMS markets to the profile root, so a
-         * caller finds everything in one place rather than walking channels.sms[n].compliance.
-         * Per-market compliance is always null in profile responses after the lift.
-         * Profile lists can include brands and campaigns but omit documents.
+         * What a market has been given: the identity it registers under, its programme, and any documents attached.
+         *
+         * What it does not carry is what the market asks for. That is the subject of
+         * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
+         * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
+         * well for a while, which put the same array in six response shapes and left a caller deciding which of two
+         * sources to believe.
+         *
+         * Present on a list read for markets that register (carrying brand and campaign), but with
+         * documents absent — documents are not fetched for a list, because a catalog lookup and a document
+         * read per market would multiply across a page. Absent documents is distinct from an empty list:
+         * absent says they were not fetched; empty says the market has been given none. The parent object is null
+         * only when the market registers with nobody and compliance was not computed — nothing to show at all.
          */
-        fun compliance(compliance: Compliance?) = compliance(JsonField.ofNullable(compliance))
+        fun compliance(compliance: SuppliedCompliance?) = compliance(JsonField.ofNullable(compliance))
 
         /** Alias for calling [Builder.compliance] with `compliance.orElse(null)`. */
-        fun compliance(compliance: Optional<Compliance>) = compliance(compliance.getOrNull())
+        fun compliance(compliance: Optional<SuppliedCompliance>) = compliance(compliance.getOrNull())
 
         /**
          * Sets [Builder.compliance] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.compliance] with a well-typed [Compliance] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.compliance] with a well-typed [SuppliedCompliance] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun compliance(compliance: JsonField<Compliance>) =
+        fun compliance(compliance: JsonField<SuppliedCompliance>) =
             apply {
                 this.compliance = compliance
             }
-
-        /** Alias for calling [compliance] with `Compliance.ofSupplied(supplied)`. */
-        fun compliance(supplied: SuppliedCompliance) = compliance(Compliance.ofSupplied(supplied))
-
-        /** Alias for calling [compliance] with `Compliance.ofJsonValue(jsonValue)`. */
-        fun compliance(jsonValue: JsonValue) = compliance(Compliance.ofJsonValue(jsonValue))
 
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
 
@@ -701,724 +695,6 @@ class SenderProfile @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      */
     @JvmSynthetic
     internal fun validity(): Int = (if (id.asKnown().isPresent) 1 else 0) + (if (agentError.asKnown().isPresent) 1 else 0) + (if (agentId.asKnown().isPresent) 1 else 0) + (if (apiKey.asKnown().isPresent) 1 else 0) + (billing.asKnown().getOrNull()?.validity() ?: 0) + (channels.asKnown().getOrNull()?.validity() ?: 0) + (compliance.asKnown().getOrNull()?.validity() ?: 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (notifications.asKnown().isPresent) 1 else 0) + (if (organizationId.asKnown().isPresent) 1 else 0) + (if (shortName.asKnown().isPresent) 1 else 0)
-
-    /**
-     * inherit: true for organization billing. False for both profile-only billing and
-     * profile billing with organization fallback.
-     */
-    @JsonDeserialize(using = Billing.Deserializer::class)
-    @JsonSerialize(using = Billing.Serializer::class)
-    class Billing private constructor(
-        private val senderProfile: SenderProfileBilling? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /**
-         * Who pays for a sender profile's traffic, as a read reports it.
-         *
-         * Its own type, field for field the same as
-         * BillingRequest. Same reason as the brand: a response is not
-         * a request, whatever it carries.
-         */
-        fun senderProfile(): Optional<SenderProfileBilling> = Optional.ofNullable(senderProfile)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isSenderProfile(): Boolean = senderProfile != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /**
-         * Who pays for a sender profile's traffic, as a read reports it.
-         *
-         * Its own type, field for field the same as
-         * BillingRequest. Same reason as the brand: a response is not
-         * a request, whatever it carries.
-         */
-        fun asSenderProfile(): SenderProfileBilling = senderProfile.getOrThrow("senderProfile")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = billing.accept(new Billing.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitSenderProfile(SenderProfileBilling senderProfile) {
-         *         return Optional.of(senderProfile.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                senderProfile != null -> visitor.visitSenderProfile(senderProfile)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Billing =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitSenderProfile(senderProfile: SenderProfileBilling) {
-                      senderProfile.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitSenderProfile(senderProfile: SenderProfileBilling) = senderProfile.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Billing && senderProfile == other.senderProfile && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(senderProfile, jsonValue)
-
-        override fun toString(): String =
-            when {
-                senderProfile != null -> "Billing{senderProfile=$senderProfile}"
-                jsonValue != null -> "Billing{jsonValue=$jsonValue}"
-                _json != null -> "Billing{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Billing")
-            }
-
-        companion object {
-
-            /**
-             * Who pays for a sender profile's traffic, as a read reports it.
-             *
-             * Its own type, field for field the same as
-             * BillingRequest. Same reason as the brand: a response is not
-             * a request, whatever it carries.
-             */
-            @JvmStatic
-            fun ofSenderProfile(senderProfile: SenderProfileBilling) = Billing(senderProfile = senderProfile)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Billing(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Billing] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /**
-             * Who pays for a sender profile's traffic, as a read reports it.
-             *
-             * Its own type, field for field the same as
-             * BillingRequest. Same reason as the brand: a response is not
-             * a request, whatever it carries.
-             */
-            fun visitSenderProfile(senderProfile: SenderProfileBilling): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Billing] to a value of type [T].
-             *
-             * An instance of [Billing] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Billing: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Billing>(Billing::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Billing {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<SenderProfileBilling>())
-                          ?.let {
-                              Billing(senderProfile = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Billing(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Billing(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Billing>(Billing::class) {
-
-            override fun serialize(value: Billing, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.senderProfile != null -> generator.writeObject(value.senderProfile)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Billing")
-              }
-            }
-        }
-    }
-
-    /**
-     * The channels a profile sends on. SMS is a list because a profile can send in several markets; WhatsApp
-     * and RCS are single, because a profile has one business account and one agent.
-     */
-    @JsonDeserialize(using = Channels.Deserializer::class)
-    @JsonSerialize(using = Channels.Serializer::class)
-    class Channels private constructor(
-        private val state: ChannelsState? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /**
-         * The channels a profile sends on. SMS is a list because a profile can send in several markets; WhatsApp
-         * and RCS are single, because a profile has one business account and one agent.
-         */
-        fun state(): Optional<ChannelsState> = Optional.ofNullable(state)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isState(): Boolean = state != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /**
-         * The channels a profile sends on. SMS is a list because a profile can send in several markets; WhatsApp
-         * and RCS are single, because a profile has one business account and one agent.
-         */
-        fun asState(): ChannelsState = state.getOrThrow("state")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = channels.accept(new Channels.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitState(ChannelsState state) {
-         *         return Optional.of(state.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                state != null -> visitor.visitState(state)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Channels =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitState(state: ChannelsState) {
-                      state.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitState(state: ChannelsState) = state.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Channels && state == other.state && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(state, jsonValue)
-
-        override fun toString(): String =
-            when {
-                state != null -> "Channels{state=$state}"
-                jsonValue != null -> "Channels{jsonValue=$jsonValue}"
-                _json != null -> "Channels{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Channels")
-            }
-
-        companion object {
-
-            /**
-             * The channels a profile sends on. SMS is a list because a profile can send in several markets; WhatsApp
-             * and RCS are single, because a profile has one business account and one agent.
-             */
-            @JvmStatic
-            fun ofState(state: ChannelsState) = Channels(state = state)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Channels(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Channels] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /**
-             * The channels a profile sends on. SMS is a list because a profile can send in several markets; WhatsApp
-             * and RCS are single, because a profile has one business account and one agent.
-             */
-            fun visitState(state: ChannelsState): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Channels] to a value of type [T].
-             *
-             * An instance of [Channels] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Channels: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Channels>(Channels::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Channels {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<ChannelsState>())
-                          ?.let {
-                              Channels(state = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Channels(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Channels(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Channels>(Channels::class) {
-
-            override fun serialize(value: Channels, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.state != null -> generator.writeObject(value.state)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Channels")
-              }
-            }
-        }
-    }
-
-    /**
-     * Brand, campaign, and compliance documents lifted from all SMS markets to the profile root, so a
-     * caller finds everything in one place rather than walking channels.sms[n].compliance.
-     * Per-market compliance is always null in profile responses after the lift.
-     * Profile lists can include brands and campaigns but omit documents.
-     */
-    @JsonDeserialize(using = Compliance.Deserializer::class)
-    @JsonSerialize(using = Compliance.Serializer::class)
-    class Compliance private constructor(
-        private val supplied: SuppliedCompliance? = null,
-        private val jsonValue: JsonValue? = null,
-        private val _json: JsonValue? = null,
-
-    ) {
-
-        /**
-         * What a market has been given: the identity it registers under, its programme, and any documents attached.
-         *
-         * What it does not carry is what the market asks for. That is the subject of
-         * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
-         * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
-         * well for a while, which put the same array in six response shapes and left a caller deciding which of two
-         * sources to believe.
-         *
-         * Present on a list read for markets that register (carrying brand and campaign), but with
-         * documents absent — documents are not fetched for a list, because a catalog lookup and a document
-         * read per market would multiply across a page. Absent documents is distinct from an empty list:
-         * absent says they were not fetched; empty says the market has been given none. The parent object is null
-         * only when the market registers with nobody and compliance was not computed — nothing to show at all.
-         */
-        fun supplied(): Optional<SuppliedCompliance> = Optional.ofNullable(supplied)
-
-        fun jsonValue(): Optional<JsonValue> = Optional.ofNullable(jsonValue)
-
-        fun isSupplied(): Boolean = supplied != null
-
-        fun isJsonValue(): Boolean = jsonValue != null
-
-        /**
-         * What a market has been given: the identity it registers under, its programme, and any documents attached.
-         *
-         * What it does not carry is what the market asks for. That is the subject of
-         * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
-         * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
-         * well for a while, which put the same array in six response shapes and left a caller deciding which of two
-         * sources to believe.
-         *
-         * Present on a list read for markets that register (carrying brand and campaign), but with
-         * documents absent — documents are not fetched for a list, because a catalog lookup and a document
-         * read per market would multiply across a page. Absent documents is distinct from an empty list:
-         * absent says they were not fetched; empty says the market has been given none. The parent object is null
-         * only when the market registers with nobody and compliance was not computed — nothing to show at all.
-         */
-        fun asSupplied(): SuppliedCompliance = supplied.getOrThrow("supplied")
-
-        fun asJsonValue(): JsonValue = jsonValue.getOrThrow("jsonValue")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of the SDK
-         * gracefully, consider overriding [Visitor.unknown]:
-         *
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = compliance.accept(new Compliance.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitSupplied(SuppliedCompliance supplied) {
-         *         return Optional.of(supplied.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in
-         *   [visitor] and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                supplied != null -> visitor.visitSupplied(supplied)
-                jsonValue != null -> visitor.visitJsonValue(jsonValue)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Compliance =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                accept(object : Visitor<Unit> {
-                    override fun visitSupplied(supplied: SuppliedCompliance) {
-                      supplied.validate()
-                    }
-
-                    override fun visitJsonValue(jsonValue: JsonValue) {
-
-                    }
-                })
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(object : Visitor<Int> {
-                override fun visitSupplied(supplied: SuppliedCompliance) = supplied.validity()
-
-                override fun visitJsonValue(jsonValue: JsonValue) = 1
-
-                override fun unknown(json: JsonValue?) = 0
-            })
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Compliance && supplied == other.supplied && jsonValue == other.jsonValue
-        }
-
-        override fun hashCode(): Int = Objects.hash(supplied, jsonValue)
-
-        override fun toString(): String =
-            when {
-                supplied != null -> "Compliance{supplied=$supplied}"
-                jsonValue != null -> "Compliance{jsonValue=$jsonValue}"
-                _json != null -> "Compliance{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Compliance")
-            }
-
-        companion object {
-
-            /**
-             * What a market has been given: the identity it registers under, its programme, and any documents attached.
-             *
-             * What it does not carry is what the market asks for. That is the subject of
-             * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
-             * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
-             * well for a while, which put the same array in six response shapes and left a caller deciding which of two
-             * sources to believe.
-             *
-             * Present on a list read for markets that register (carrying brand and campaign), but with
-             * documents absent — documents are not fetched for a list, because a catalog lookup and a document
-             * read per market would multiply across a page. Absent documents is distinct from an empty list:
-             * absent says they were not fetched; empty says the market has been given none. The parent object is null
-             * only when the market registers with nobody and compliance was not computed — nothing to show at all.
-             */
-            @JvmStatic
-            fun ofSupplied(supplied: SuppliedCompliance) = Compliance(supplied = supplied)
-
-            @JvmStatic
-            fun ofJsonValue(jsonValue: JsonValue) = Compliance(jsonValue = jsonValue)
-        }
-
-        /** An interface that defines how to map each variant of [Compliance] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            /**
-             * What a market has been given: the identity it registers under, its programme, and any documents attached.
-             *
-             * What it does not carry is what the market asks for. That is the subject of
-             * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
-             * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
-             * well for a while, which put the same array in six response shapes and left a caller deciding which of two
-             * sources to believe.
-             *
-             * Present on a list read for markets that register (carrying brand and campaign), but with
-             * documents absent — documents are not fetched for a list, because a catalog lookup and a document
-             * read per market would multiply across a page. Absent documents is distinct from an empty list:
-             * absent says they were not fetched; empty says the market has been given none. The parent object is null
-             * only when the market registers with nobody and compliance was not computed — nothing to show at all.
-             */
-            fun visitSupplied(supplied: SuppliedCompliance): T
-
-            fun visitJsonValue(jsonValue: JsonValue): T
-
-            /**
-             * Maps an unknown variant of [Compliance] to a value of type [T].
-             *
-             * An instance of [Compliance] can contain an unknown variant if it was deserialized from data
-             * that doesn't match any known variant. For example, if the SDK is on an older version than the
-             * API, then the API may respond with new variants that the SDK is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-              throw SentInvalidDataException("Unknown Compliance: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Compliance>(Compliance::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Compliance {
-              val json = JsonValue.fromJsonNode(node)
-
-              val bestMatches = sequenceOf(
-                      tryDeserialize(node, jacksonTypeRef<SuppliedCompliance>())
-                          ?.let {
-                              Compliance(supplied = it, _json = json)
-                          },
-                      tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                          ?.let {
-                              Compliance(jsonValue = it, _json = json)
-                          }
-                  )
-                  .filterNotNull()
-                  .allMaxBy { it.validity() }
-                  .toList()
-              return when (bestMatches.size) {
-                  // This can happen if what we're deserializing is completely incompatible with all the possible variants.
-                  0 -> Compliance(_json = json)
-                  1 -> bestMatches.single()
-                  // If there's more than one match with the highest validity, then use the first completely valid match, or simply the first match if none are completely valid.
-                  else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-              }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Compliance>(Compliance::class) {
-
-            override fun serialize(value: Compliance, generator: JsonGenerator, provider: SerializerProvider) {
-              when {
-                  value.supplied != null -> generator.writeObject(value.supplied)
-                  value.jsonValue != null -> generator.writeObject(value.jsonValue)
-                  value._json != null -> generator.writeObject(value._json)
-                  else -> throw IllegalStateException("Invalid Compliance")
-              }
-            }
-        }
-    }
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

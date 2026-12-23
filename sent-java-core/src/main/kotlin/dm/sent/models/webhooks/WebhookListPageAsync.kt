@@ -8,6 +8,7 @@ import dm.sent.core.checkRequired
 import dm.sent.models.webhooks.ApiResponseOfWebhooksList
 import dm.sent.models.webhooks.WebhookListParams
 import dm.sent.models.webhooks.WebhookResponse
+import dm.sent.models.webhooks.WebhooksList
 import dm.sent.services.async.WebhookServiceAsync
 import java.util.Objects
 import java.util.Optional
@@ -30,7 +31,7 @@ class WebhookListPageAsync private constructor(
      *
      * @see ApiResponseOfWebhooksList.data
      */
-    fun data(): Optional<ApiResponseOfWebhooksList.Data> = response._data().getOptional("data")
+    fun data(): Optional<WebhooksList> = response._data().getOptional("data")
 
     override fun items(): List<WebhookResponse> = response.webhooks().getOrNull() ?: emptyList()
 

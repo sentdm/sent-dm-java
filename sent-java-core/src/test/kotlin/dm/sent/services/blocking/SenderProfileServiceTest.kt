@@ -4,12 +4,15 @@ package dm.sent.services.blocking
 
 import dm.sent.client.okhttp.SentOkHttpClient
 import dm.sent.core.JsonValue
+import dm.sent.models.channels.rcs.RcsAddress
 import dm.sent.models.channels.sms.MarketCompliance
 import dm.sent.models.channels.sms.SmsNumberRequest
+import dm.sent.models.senderprofiles.SenderProfileBillingRequest
 import dm.sent.models.senderprofiles.SenderProfileChannels
 import dm.sent.models.senderprofiles.SenderProfileCreateParams
 import dm.sent.models.senderprofiles.SenderProfileDeleteParams
 import dm.sent.models.senderprofiles.SenderProfileListParams
+import dm.sent.models.senderprofiles.SenderProfileRcs
 import dm.sent.models.senderprofiles.SenderProfileRetrieveParams
 import dm.sent.models.senderprofiles.SenderProfileSms
 import dm.sent.models.senderprofiles.SenderProfileUpdateParams
@@ -32,13 +35,49 @@ internal class SenderProfileServiceTest {
           .idempotencyKey("req_abc123_retry1")
           .sandbox(false)
           .agentTemplateId(null)
-          .billing(null)
+          .billing(SenderProfileBillingRequest.builder()
+              .inherit(true)
+              .build())
           .channels(SenderProfileChannels.builder()
-              .rcs(JsonValue.from(mapOf<String, Any>()))
+              .rcs(SenderProfileRcs.builder()
+                  .agentUseCase("P")
+                  .bannerUrl("https://")
+                  .billingCategory("billing_category")
+                  .brandColor("#e1cb97")
+                  .brandEmail("P")
+                  .brandName("P")
+                  .brandPhoneNumber("P")
+                  .briefCompanyDescription("P")
+                  .companyEin("P")
+                  .contactNameAndTitle("P")
+                  .customerSupportEmail("P")
+                  .customerSupportPhoneNumber("P")
+                  .description("P")
+                  .displayName("P")
+                  .entityType("P")
+                  .helpMessage("P")
+                  .hostingRegion("hosting_region")
+                  .logoUrl("https://")
+                  .officialAddress(RcsAddress.builder()
+                      .city("city")
+                      .country("country")
+                      .postalCode("postal_code")
+                      .state("state")
+                      .street("street")
+                      .build())
+                  .optInProcessDescription("P")
+                  .optInScreenshotUrl("opt_in_screenshot_url")
+                  .privacyPolicyUrl("https://")
+                  .addSampleMessage("string")
+                  .startMessage("P")
+                  .stopMessage("P")
+                  .termsAndConditionsUrl("https://")
+                  .websiteUrl("https://")
+                  .build())
               .sms(SenderProfileSms.builder()
                   .country("US")
-                  .numberType(SenderProfileSms.NumberType.TEN_DLC)
                   .addAreaCode("string")
+                  .numberType("TEN_DLC")
                   .addNumber(SmsNumberRequest.builder()
                       .areaCode("area_code")
                       .quantity(1)
@@ -46,8 +85,8 @@ internal class SenderProfileServiceTest {
                   .senderValue("sender_value")
                   .build())
               .whatsapp(SenderProfileWhatsapp.builder()
-                  .wabaId("P")
                   .phoneNumberId("x")
+                  .wabaId("P")
                   .build())
               .build())
           .compliance(MarketCompliance.builder()
@@ -82,7 +121,7 @@ internal class SenderProfileServiceTest {
                   .privacyPolicyLink("privacy_policy_link")
                   .termsAndConditionsLink("terms_and_conditions_link")
                   .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                      .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                      .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                       .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                       .build())
                   .volume("volume")
@@ -124,7 +163,7 @@ internal class SenderProfileServiceTest {
           .sandbox(false)
           .description(null)
           .name("Example Retail Renamed")
-          .notifications(SenderProfileUpdateParams.Notifications.ORGANIZATION)
+          .notifications("ORGANIZATION")
           .shortName("EXMPL")
           .build())
 

@@ -2,6 +2,7 @@
 
 package dm.sent.models.channels.markets
 
+import dm.sent.core.JsonValue
 import dm.sent.core.http.Headers
 import dm.sent.models.channels.markets.MarketUpdateParams
 import dm.sent.models.channels.sms.MarketCompliance
@@ -13,9 +14,9 @@ internal class MarketUpdateParamsTest {
     @Test
     fun create() {
       MarketUpdateParams.builder()
-          .channel(MarketUpdateParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketUpdateParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .compliance(MarketCompliance.builder()
@@ -50,7 +51,7 @@ internal class MarketUpdateParamsTest {
                   .privacyPolicyLink("privacy_policy_link")
                   .termsAndConditionsLink("terms_and_conditions_link")
                   .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                      .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                      .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                       .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                       .build())
                   .volume("volume")
@@ -63,9 +64,9 @@ internal class MarketUpdateParamsTest {
     @Test
     fun pathParams() {
       val params = MarketUpdateParams.builder()
-          .channel(MarketUpdateParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketUpdateParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .build()
 
       assertThat(params._pathParam(0)).isEqualTo("sms")
@@ -78,9 +79,9 @@ internal class MarketUpdateParamsTest {
     @Test
     fun headers() {
       val params = MarketUpdateParams.builder()
-          .channel(MarketUpdateParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketUpdateParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .compliance(MarketCompliance.builder()
@@ -115,7 +116,7 @@ internal class MarketUpdateParamsTest {
                   .privacyPolicyLink("privacy_policy_link")
                   .termsAndConditionsLink("terms_and_conditions_link")
                   .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                      .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                      .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                       .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                       .build())
                   .volume("volume")
@@ -135,9 +136,9 @@ internal class MarketUpdateParamsTest {
     @Test
     fun headersWithoutOptionalFields() {
       val params = MarketUpdateParams.builder()
-          .channel(MarketUpdateParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketUpdateParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .build()
 
       val headers = params._headers()
@@ -148,9 +149,9 @@ internal class MarketUpdateParamsTest {
     @Test
     fun body() {
       val params = MarketUpdateParams.builder()
-          .channel(MarketUpdateParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketUpdateParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .compliance(MarketCompliance.builder()
@@ -185,7 +186,7 @@ internal class MarketUpdateParamsTest {
                   .privacyPolicyLink("privacy_policy_link")
                   .termsAndConditionsLink("terms_and_conditions_link")
                   .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                      .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                      .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                       .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                       .build())
                   .volume("volume")
@@ -228,7 +229,7 @@ internal class MarketUpdateParamsTest {
               .privacyPolicyLink("privacy_policy_link")
               .termsAndConditionsLink("terms_and_conditions_link")
               .addUseCase(MarketCompliance.Campaign.UseCase.builder()
-                  .addSampleMessage("xxxxxxxxxxxxxxxxxxxx")
+                  .addSampleMessage(JsonValue.from(mapOf<String, Any>()))
                   .useCase(MarketCompliance.Campaign.UseCase.InnerUseCase.MARKETING)
                   .build())
               .volume("volume")
@@ -240,9 +241,9 @@ internal class MarketUpdateParamsTest {
     @Test
     fun bodyWithoutOptionalFields() {
       val params = MarketUpdateParams.builder()
-          .channel(MarketUpdateParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketUpdateParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .build()
 
       val body = params._body()

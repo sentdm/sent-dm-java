@@ -72,7 +72,7 @@ interface MarketServiceAsync {
      *
      * Send `x-profile-id` with an organization key to read one of your profiles' markets.
      */
-    fun retrieve(type: MarketRetrieveParams.Type, params: MarketRetrieveParams): CompletableFuture<ApiResponseOfChannelMarket> =
+    fun retrieve(type: String, params: MarketRetrieveParams): CompletableFuture<ApiResponseOfChannelMarket> =
         retrieve(
           type,
           params,
@@ -80,7 +80,7 @@ interface MarketServiceAsync {
         )
 
     /** @see retrieve */
-    fun retrieve(type: MarketRetrieveParams.Type, params: MarketRetrieveParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<ApiResponseOfChannelMarket> =
+    fun retrieve(type: String, params: MarketRetrieveParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<ApiResponseOfChannelMarket> =
         retrieve(
           params.toBuilder()
               .type(type)
@@ -150,7 +150,7 @@ interface MarketServiceAsync {
      *
      * Nothing is submitted to a regime here. Send `x-profile-id` with an organization key to write one of your profiles' markets.
      */
-    fun update(type: MarketUpdateParams.Type, params: MarketUpdateParams): CompletableFuture<ApiResponseOfChannelMarket> =
+    fun update(type: String, params: MarketUpdateParams): CompletableFuture<ApiResponseOfChannelMarket> =
         update(
           type,
           params,
@@ -158,7 +158,7 @@ interface MarketServiceAsync {
         )
 
     /** @see update */
-    fun update(type: MarketUpdateParams.Type, params: MarketUpdateParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<ApiResponseOfChannelMarket> =
+    fun update(type: String, params: MarketUpdateParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<ApiResponseOfChannelMarket> =
         update(
           params.toBuilder()
               .type(type)
@@ -181,13 +181,13 @@ interface MarketServiceAsync {
      *
      * Send `x-profile-id` with an organization key to list one of your profiles' markets.
      */
-    fun list(channel: MarketListParams.Channel): CompletableFuture<ApiResponseOfListOfChannelMarket> =
+    fun list(channel: String): CompletableFuture<ApiResponseOfListOfChannelMarket> =
         list(
           channel, MarketListParams.none()
         )
 
     /** @see list */
-    fun list(channel: MarketListParams.Channel, params: MarketListParams = MarketListParams.none(), requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<ApiResponseOfListOfChannelMarket> =
+    fun list(channel: String, params: MarketListParams = MarketListParams.none(), requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<ApiResponseOfListOfChannelMarket> =
         list(
           params.toBuilder()
               .channel(channel)
@@ -195,7 +195,7 @@ interface MarketServiceAsync {
         )
 
     /** @see list */
-    fun list(channel: MarketListParams.Channel, params: MarketListParams = MarketListParams.none()): CompletableFuture<ApiResponseOfListOfChannelMarket> =
+    fun list(channel: String, params: MarketListParams = MarketListParams.none()): CompletableFuture<ApiResponseOfListOfChannelMarket> =
         list(
           channel,
           params,
@@ -212,7 +212,7 @@ interface MarketServiceAsync {
         )
 
     /** @see list */
-    fun list(channel: MarketListParams.Channel, requestOptions: RequestOptions): CompletableFuture<ApiResponseOfListOfChannelMarket> =
+    fun list(channel: String, requestOptions: RequestOptions): CompletableFuture<ApiResponseOfListOfChannelMarket> =
         list(
           channel,
           MarketListParams.none(),
@@ -234,7 +234,7 @@ interface MarketServiceAsync {
      *
      * Until a number is assigned it reads as `PROVISIONING` in the market's `numbers`, with the area code it was asked for. Returns **the market**, in the shape `GET /v3/channels/sms/{country}/{type}` returns, with `202`.
      */
-    fun addNumbers(type: MarketAddNumbersParams.Type, params: MarketAddNumbersParams): CompletableFuture<ApiResponseOfChannelMarket> =
+    fun addNumbers(type: String, params: MarketAddNumbersParams): CompletableFuture<ApiResponseOfChannelMarket> =
         addNumbers(
           type,
           params,
@@ -242,7 +242,7 @@ interface MarketServiceAsync {
         )
 
     /** @see addNumbers */
-    fun addNumbers(type: MarketAddNumbersParams.Type, params: MarketAddNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<ApiResponseOfChannelMarket> =
+    fun addNumbers(type: String, params: MarketAddNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<ApiResponseOfChannelMarket> =
         addNumbers(
           params.toBuilder()
               .type(type)
@@ -263,7 +263,7 @@ interface MarketServiceAsync {
      *
      * A market you do not hold is `404`. Add numbers with `POST` on the same path.
      */
-    fun listNumbers(type: MarketListNumbersParams.Type, params: MarketListNumbersParams): CompletableFuture<ApiResponseOfMarketNumbers> =
+    fun listNumbers(type: String, params: MarketListNumbersParams): CompletableFuture<ApiResponseOfMarketNumbers> =
         listNumbers(
           type,
           params,
@@ -271,7 +271,7 @@ interface MarketServiceAsync {
         )
 
     /** @see listNumbers */
-    fun listNumbers(type: MarketListNumbersParams.Type, params: MarketListNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<ApiResponseOfMarketNumbers> =
+    fun listNumbers(type: String, params: MarketListNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<ApiResponseOfMarketNumbers> =
         listNumbers(
           params.toBuilder()
               .type(type)
@@ -304,7 +304,7 @@ interface MarketServiceAsync {
      *
      * Until a number is assigned it reads as `PROVISIONING` in the market's `numbers`, with the area code it was asked for. Returns **the market**, in the shape `GET /v3/channels/sms/{country}/{type}` returns.
      */
-    fun replaceNumbers(type: MarketReplaceNumbersParams.Type, params: MarketReplaceNumbersParams): CompletableFuture<ApiResponseOfChannelMarket> =
+    fun replaceNumbers(type: String, params: MarketReplaceNumbersParams): CompletableFuture<ApiResponseOfChannelMarket> =
         replaceNumbers(
           type,
           params,
@@ -312,7 +312,7 @@ interface MarketServiceAsync {
         )
 
     /** @see replaceNumbers */
-    fun replaceNumbers(type: MarketReplaceNumbersParams.Type, params: MarketReplaceNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<ApiResponseOfChannelMarket> =
+    fun replaceNumbers(type: String, params: MarketReplaceNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<ApiResponseOfChannelMarket> =
         replaceNumbers(
           params.toBuilder()
               .type(type)
@@ -339,7 +339,7 @@ interface MarketServiceAsync {
         fun withOptions(modifier: Consumer<ClientOptions.Builder>): MarketServiceAsync.WithRawResponse
 
         /** Returns a raw HTTP response for `get /v3/channels/{channel}/{country}/{type}`, but is otherwise the             same as [MarketServiceAsync.retrieve]. */
-        fun retrieve(type: MarketRetrieveParams.Type, params: MarketRetrieveParams): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
+        fun retrieve(type: String, params: MarketRetrieveParams): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
             retrieve(
               type,
               params,
@@ -347,7 +347,7 @@ interface MarketServiceAsync {
             )
 
         /** @see retrieve */
-        fun retrieve(type: MarketRetrieveParams.Type, params: MarketRetrieveParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
+        fun retrieve(type: String, params: MarketRetrieveParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
             retrieve(
               params.toBuilder()
                   .type(type)
@@ -364,7 +364,7 @@ interface MarketServiceAsync {
         fun retrieve(params: MarketRetrieveParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>>
 
         /** Returns a raw HTTP response for `patch /v3/channels/{channel}/{country}/{type}`, but is otherwise the             same as [MarketServiceAsync.update]. */
-        fun update(type: MarketUpdateParams.Type, params: MarketUpdateParams): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
+        fun update(type: String, params: MarketUpdateParams): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
             update(
               type,
               params,
@@ -372,7 +372,7 @@ interface MarketServiceAsync {
             )
 
         /** @see update */
-        fun update(type: MarketUpdateParams.Type, params: MarketUpdateParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
+        fun update(type: String, params: MarketUpdateParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
             update(
               params.toBuilder()
                   .type(type)
@@ -389,13 +389,13 @@ interface MarketServiceAsync {
         fun update(params: MarketUpdateParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>>
 
         /** Returns a raw HTTP response for `get /v3/channels/{channel}`, but is otherwise the             same as [MarketServiceAsync.list]. */
-        fun list(channel: MarketListParams.Channel): CompletableFuture<HttpResponseFor<ApiResponseOfListOfChannelMarket>> =
+        fun list(channel: String): CompletableFuture<HttpResponseFor<ApiResponseOfListOfChannelMarket>> =
             list(
               channel, MarketListParams.none()
             )
 
         /** @see list */
-        fun list(channel: MarketListParams.Channel, params: MarketListParams = MarketListParams.none(), requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfListOfChannelMarket>> =
+        fun list(channel: String, params: MarketListParams = MarketListParams.none(), requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfListOfChannelMarket>> =
             list(
               params.toBuilder()
                   .channel(channel)
@@ -403,7 +403,7 @@ interface MarketServiceAsync {
             )
 
         /** @see list */
-        fun list(channel: MarketListParams.Channel, params: MarketListParams = MarketListParams.none()): CompletableFuture<HttpResponseFor<ApiResponseOfListOfChannelMarket>> =
+        fun list(channel: String, params: MarketListParams = MarketListParams.none()): CompletableFuture<HttpResponseFor<ApiResponseOfListOfChannelMarket>> =
             list(
               channel,
               params,
@@ -420,7 +420,7 @@ interface MarketServiceAsync {
             )
 
         /** @see list */
-        fun list(channel: MarketListParams.Channel, requestOptions: RequestOptions): CompletableFuture<HttpResponseFor<ApiResponseOfListOfChannelMarket>> =
+        fun list(channel: String, requestOptions: RequestOptions): CompletableFuture<HttpResponseFor<ApiResponseOfListOfChannelMarket>> =
             list(
               channel,
               MarketListParams.none(),
@@ -428,7 +428,7 @@ interface MarketServiceAsync {
             )
 
         /** Returns a raw HTTP response for `post /v3/channels/{channel}/{country}/{type}/numbers`, but is otherwise the             same as [MarketServiceAsync.addNumbers]. */
-        fun addNumbers(type: MarketAddNumbersParams.Type, params: MarketAddNumbersParams): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
+        fun addNumbers(type: String, params: MarketAddNumbersParams): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
             addNumbers(
               type,
               params,
@@ -436,7 +436,7 @@ interface MarketServiceAsync {
             )
 
         /** @see addNumbers */
-        fun addNumbers(type: MarketAddNumbersParams.Type, params: MarketAddNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
+        fun addNumbers(type: String, params: MarketAddNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
             addNumbers(
               params.toBuilder()
                   .type(type)
@@ -453,7 +453,7 @@ interface MarketServiceAsync {
         fun addNumbers(params: MarketAddNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>>
 
         /** Returns a raw HTTP response for `get /v3/channels/{channel}/{country}/{type}/numbers`, but is otherwise the             same as [MarketServiceAsync.listNumbers]. */
-        fun listNumbers(type: MarketListNumbersParams.Type, params: MarketListNumbersParams): CompletableFuture<HttpResponseFor<ApiResponseOfMarketNumbers>> =
+        fun listNumbers(type: String, params: MarketListNumbersParams): CompletableFuture<HttpResponseFor<ApiResponseOfMarketNumbers>> =
             listNumbers(
               type,
               params,
@@ -461,7 +461,7 @@ interface MarketServiceAsync {
             )
 
         /** @see listNumbers */
-        fun listNumbers(type: MarketListNumbersParams.Type, params: MarketListNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfMarketNumbers>> =
+        fun listNumbers(type: String, params: MarketListNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfMarketNumbers>> =
             listNumbers(
               params.toBuilder()
                   .type(type)
@@ -478,7 +478,7 @@ interface MarketServiceAsync {
         fun listNumbers(params: MarketListNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfMarketNumbers>>
 
         /** Returns a raw HTTP response for `patch /v3/channels/{channel}/{country}/{type}/numbers`, but is otherwise the             same as [MarketServiceAsync.replaceNumbers]. */
-        fun replaceNumbers(type: MarketReplaceNumbersParams.Type, params: MarketReplaceNumbersParams): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
+        fun replaceNumbers(type: String, params: MarketReplaceNumbersParams): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
             replaceNumbers(
               type,
               params,
@@ -486,7 +486,7 @@ interface MarketServiceAsync {
             )
 
         /** @see replaceNumbers */
-        fun replaceNumbers(type: MarketReplaceNumbersParams.Type, params: MarketReplaceNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
+        fun replaceNumbers(type: String, params: MarketReplaceNumbersParams, requestOptions: RequestOptions = RequestOptions.none()): CompletableFuture<HttpResponseFor<ApiResponseOfChannelMarket>> =
             replaceNumbers(
               params.toBuilder()
                   .type(type)

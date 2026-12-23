@@ -35,7 +35,7 @@ internal class ContactEventTest {
 
       assertThat(contactEvent.event()).contains("event")
       assertThat(contactEvent.field()).contains("field")
-      assertThat(contactEvent.payload()).contains(ContactEvent.Payload.ofContactEvent(ContactEventPayload.builder()
+      assertThat(contactEvent.payload()).contains(ContactEventPayload.builder()
           .optOut(true)
           .source("source")
           .accountId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -47,7 +47,7 @@ internal class ContactEventTest {
           .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .text("text")
           .to("to")
-          .build()))
+          .build())
       assertThat(contactEvent.requestId()).contains("request_id")
       assertThat(contactEvent.timestamp()).contains("timestamp")
     }

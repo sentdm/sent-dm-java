@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
@@ -14,34 +13,35 @@ import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.profiles.BrandCompliance
 import dm.sent.models.profiles.DestinationCountry
+import dm.sent.models.profiles.TcrBrandRelationship
+import dm.sent.models.profiles.TcrVertical
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 class BrandCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
-    private val brandRelationship: JsonField<BrandRelationship>,
+    private val brandRelationship: JsonField<TcrBrandRelationship>,
     private val destinationCountries: JsonField<List<DestinationCountry>>,
     private val isTcrApplication: JsonField<Boolean>,
     private val notes: JsonField<String>,
     private val phoneNumberPrefix: JsonField<String>,
     private val primaryUseCase: JsonField<String>,
-    private val vertical: JsonField<Vertical>,
+    private val vertical: JsonField<TcrVertical>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("brand_relationship") @ExcludeMissing brandRelationship: JsonField<BrandRelationship> = JsonMissing.of(),
+        @JsonProperty("brand_relationship") @ExcludeMissing brandRelationship: JsonField<TcrBrandRelationship> = JsonMissing.of(),
         @JsonProperty("destination_countries") @ExcludeMissing destinationCountries: JsonField<List<DestinationCountry>> = JsonMissing.of(),
         @JsonProperty("is_tcr_application") @ExcludeMissing isTcrApplication: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("notes") @ExcludeMissing notes: JsonField<String> = JsonMissing.of(),
         @JsonProperty("phone_number_prefix") @ExcludeMissing phoneNumberPrefix: JsonField<String> = JsonMissing.of(),
         @JsonProperty("primary_use_case") @ExcludeMissing primaryUseCase: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("vertical") @ExcludeMissing vertical: JsonField<Vertical> = JsonMissing.of()
+        @JsonProperty("vertical") @ExcludeMissing vertical: JsonField<TcrVertical> = JsonMissing.of()
     ) : this(
       brandRelationship,
       destinationCountries,
@@ -53,12 +53,8 @@ class BrandCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
       mutableMapOf(),
     )
 
-    /**
-     * Brand relationship level with TCR
-     *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
-     */
-    fun brandRelationship(): Optional<BrandRelationship> = brandRelationship.getOptional("brand_relationship")
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    fun brandRelationship(): Optional<TcrBrandRelationship> = brandRelationship.getOptional("brand_relationship")
 
     /**
      * List of destination countries for messaging
@@ -102,12 +98,8 @@ class BrandCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
     @Deprecated("deprecated")
     fun primaryUseCase(): Optional<String> = primaryUseCase.getOptional("primary_use_case")
 
-    /**
-     * Business vertical/industry category
-     *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
-     */
-    fun vertical(): Optional<Vertical> = vertical.getOptional("vertical")
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    fun vertical(): Optional<TcrVertical> = vertical.getOptional("vertical")
 
     /**
      * Returns the raw JSON value of [brandRelationship].
@@ -116,7 +108,7 @@ class BrandCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      */
     @JsonProperty("brand_relationship")
     @ExcludeMissing
-    fun _brandRelationship(): JsonField<BrandRelationship> = brandRelationship
+    fun _brandRelationship(): JsonField<TcrBrandRelationship> = brandRelationship
 
     /**
      * Returns the raw JSON value of [destinationCountries].
@@ -171,7 +163,7 @@ class BrandCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      */
     @JsonProperty("vertical")
     @ExcludeMissing
-    fun _vertical(): JsonField<Vertical> = vertical
+    fun _vertical(): JsonField<TcrVertical> = vertical
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -194,13 +186,13 @@ class BrandCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
     /** A builder for [BrandCompliance]. */
     class Builder internal constructor() {
 
-        private var brandRelationship: JsonField<BrandRelationship> = JsonMissing.of()
+        private var brandRelationship: JsonField<TcrBrandRelationship> = JsonMissing.of()
         private var destinationCountries: JsonField<MutableList<DestinationCountry>>? = null
         private var isTcrApplication: JsonField<Boolean> = JsonMissing.of()
         private var notes: JsonField<String> = JsonMissing.of()
         private var phoneNumberPrefix: JsonField<String> = JsonMissing.of()
         private var primaryUseCase: JsonField<String> = JsonMissing.of()
-        private var vertical: JsonField<Vertical> = JsonMissing.of()
+        private var vertical: JsonField<TcrVertical> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -216,19 +208,18 @@ class BrandCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
                 additionalProperties = brandCompliance.additionalProperties.toMutableMap()
             }
 
-        /** Brand relationship level with TCR */
-        fun brandRelationship(brandRelationship: BrandRelationship?) = brandRelationship(JsonField.ofNullable(brandRelationship))
+        fun brandRelationship(brandRelationship: TcrBrandRelationship?) = brandRelationship(JsonField.ofNullable(brandRelationship))
 
         /** Alias for calling [Builder.brandRelationship] with `brandRelationship.orElse(null)`. */
-        fun brandRelationship(brandRelationship: Optional<BrandRelationship>) = brandRelationship(brandRelationship.getOrNull())
+        fun brandRelationship(brandRelationship: Optional<TcrBrandRelationship>) = brandRelationship(brandRelationship.getOrNull())
 
         /**
          * Sets [Builder.brandRelationship] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.brandRelationship] with a well-typed [BrandRelationship] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.brandRelationship] with a well-typed [TcrBrandRelationship] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun brandRelationship(brandRelationship: JsonField<BrandRelationship>) =
+        fun brandRelationship(brandRelationship: JsonField<TcrBrandRelationship>) =
             apply {
                 this.brandRelationship = brandRelationship
             }
@@ -335,19 +326,18 @@ class BrandCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
                 this.primaryUseCase = primaryUseCase
             }
 
-        /** Business vertical/industry category */
-        fun vertical(vertical: Vertical?) = vertical(JsonField.ofNullable(vertical))
+        fun vertical(vertical: TcrVertical?) = vertical(JsonField.ofNullable(vertical))
 
         /** Alias for calling [Builder.vertical] with `vertical.orElse(null)`. */
-        fun vertical(vertical: Optional<Vertical>) = vertical(vertical.getOrNull())
+        fun vertical(vertical: Optional<TcrVertical>) = vertical(vertical.getOrNull())
 
         /**
          * Sets [Builder.vertical] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.vertical] with a well-typed [Vertical] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.vertical] with a well-typed [TcrVertical] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun vertical(vertical: JsonField<Vertical>) =
+        fun vertical(vertical: JsonField<TcrVertical>) =
             apply {
                 this.vertical = vertical
             }
@@ -437,426 +427,6 @@ class BrandCompliance @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      */
     @JvmSynthetic
     internal fun validity(): Int = (brandRelationship.asKnown().getOrNull()?.validity() ?: 0) + (destinationCountries.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (isTcrApplication.asKnown().isPresent) 1 else 0) + (if (notes.asKnown().isPresent) 1 else 0) + (if (phoneNumberPrefix.asKnown().isPresent) 1 else 0) + (if (primaryUseCase.asKnown().isPresent) 1 else 0) + (vertical.asKnown().getOrNull()?.validity() ?: 0)
-
-    /** Brand relationship level with TCR */
-    class BrandRelationship @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val BASIC_ACCOUNT = of("BASIC_ACCOUNT")
-
-            @JvmField val MEDIUM_ACCOUNT = of("MEDIUM_ACCOUNT")
-
-            @JvmField val LARGE_ACCOUNT = of("LARGE_ACCOUNT")
-
-            @JvmField val SMALL_ACCOUNT = of("SMALL_ACCOUNT")
-
-            @JvmField val KEY_ACCOUNT = of("KEY_ACCOUNT")
-
-            @JvmStatic fun of(value: String) = BrandRelationship(JsonField.of(value))
-        }
-
-        /** An enum containing [BrandRelationship]'s known values. */
-        enum class Known {
-            BASIC_ACCOUNT,
-            MEDIUM_ACCOUNT,
-            LARGE_ACCOUNT,
-            SMALL_ACCOUNT,
-            KEY_ACCOUNT,
-        }
-
-        /**
-         * An enum containing [BrandRelationship]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [BrandRelationship] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            BASIC_ACCOUNT,
-            MEDIUM_ACCOUNT,
-            LARGE_ACCOUNT,
-            SMALL_ACCOUNT,
-            KEY_ACCOUNT,
-            /** An enum member indicating that [BrandRelationship] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                BASIC_ACCOUNT -> Value.BASIC_ACCOUNT
-                MEDIUM_ACCOUNT -> Value.MEDIUM_ACCOUNT
-                LARGE_ACCOUNT -> Value.LARGE_ACCOUNT
-                SMALL_ACCOUNT -> Value.SMALL_ACCOUNT
-                KEY_ACCOUNT -> Value.KEY_ACCOUNT
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                BASIC_ACCOUNT -> Known.BASIC_ACCOUNT
-                MEDIUM_ACCOUNT -> Known.MEDIUM_ACCOUNT
-                LARGE_ACCOUNT -> Known.LARGE_ACCOUNT
-                SMALL_ACCOUNT -> Known.SMALL_ACCOUNT
-                KEY_ACCOUNT -> Known.KEY_ACCOUNT
-                else -> throw SentInvalidDataException("Unknown BrandRelationship: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): BrandRelationship =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is BrandRelationship && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
-
-    /** Business vertical/industry category */
-    class Vertical @JsonCreator private constructor(
-        private val value: JsonField<String>,
-
-    ) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't match any known
-         * member, and you want to know that value. For example, if the SDK is on an older version than the
-         * API, then the API may respond with new members that the SDK is unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue
-        fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val PROFESSIONAL = of("PROFESSIONAL")
-
-            @JvmField val REAL_ESTATE = of("REAL_ESTATE")
-
-            @JvmField val HEALTHCARE = of("HEALTHCARE")
-
-            @JvmField val HUMAN_RESOURCES = of("HUMAN_RESOURCES")
-
-            @JvmField val ENERGY = of("ENERGY")
-
-            @JvmField val ENTERTAINMENT = of("ENTERTAINMENT")
-
-            @JvmField val RETAIL = of("RETAIL")
-
-            @JvmField val TRANSPORTATION = of("TRANSPORTATION")
-
-            @JvmField val AGRICULTURE = of("AGRICULTURE")
-
-            @JvmField val INSURANCE = of("INSURANCE")
-
-            @JvmField val POSTAL = of("POSTAL")
-
-            @JvmField val EDUCATION = of("EDUCATION")
-
-            @JvmField val HOSPITALITY = of("HOSPITALITY")
-
-            @JvmField val FINANCIAL = of("FINANCIAL")
-
-            @JvmField val POLITICAL = of("POLITICAL")
-
-            @JvmField val GAMBLING = of("GAMBLING")
-
-            @JvmField val LEGAL = of("LEGAL")
-
-            @JvmField val CONSTRUCTION = of("CONSTRUCTION")
-
-            @JvmField val NGO = of("NGO")
-
-            @JvmField val MANUFACTURING = of("MANUFACTURING")
-
-            @JvmField val GOVERNMENT = of("GOVERNMENT")
-
-            @JvmField val TECHNOLOGY = of("TECHNOLOGY")
-
-            @JvmField val COMMUNICATION = of("COMMUNICATION")
-
-            @JvmStatic fun of(value: String) = Vertical(JsonField.of(value))
-        }
-
-        /** An enum containing [Vertical]'s known values. */
-        enum class Known {
-            PROFESSIONAL,
-            REAL_ESTATE,
-            HEALTHCARE,
-            HUMAN_RESOURCES,
-            ENERGY,
-            ENTERTAINMENT,
-            RETAIL,
-            TRANSPORTATION,
-            AGRICULTURE,
-            INSURANCE,
-            POSTAL,
-            EDUCATION,
-            HOSPITALITY,
-            FINANCIAL,
-            POLITICAL,
-            GAMBLING,
-            LEGAL,
-            CONSTRUCTION,
-            NGO,
-            MANUFACTURING,
-            GOVERNMENT,
-            TECHNOLOGY,
-            COMMUNICATION,
-        }
-
-        /**
-         * An enum containing [Vertical]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Vertical] can contain an unknown value in a couple of cases:
-         *
-         * - It was deserialized from data that doesn't match any known member. For example, if the SDK is on
-         *   an older version than the API, then the API may respond with new members that the SDK is unaware
-         *   of.
-         *
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            PROFESSIONAL,
-            REAL_ESTATE,
-            HEALTHCARE,
-            HUMAN_RESOURCES,
-            ENERGY,
-            ENTERTAINMENT,
-            RETAIL,
-            TRANSPORTATION,
-            AGRICULTURE,
-            INSURANCE,
-            POSTAL,
-            EDUCATION,
-            HOSPITALITY,
-            FINANCIAL,
-            POLITICAL,
-            GAMBLING,
-            LEGAL,
-            CONSTRUCTION,
-            NGO,
-            MANUFACTURING,
-            GOVERNMENT,
-            TECHNOLOGY,
-            COMMUNICATION,
-            /** An enum member indicating that [Vertical] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN] if the
-         * class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want to throw
-         * for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                PROFESSIONAL -> Value.PROFESSIONAL
-                REAL_ESTATE -> Value.REAL_ESTATE
-                HEALTHCARE -> Value.HEALTHCARE
-                HUMAN_RESOURCES -> Value.HUMAN_RESOURCES
-                ENERGY -> Value.ENERGY
-                ENTERTAINMENT -> Value.ENTERTAINMENT
-                RETAIL -> Value.RETAIL
-                TRANSPORTATION -> Value.TRANSPORTATION
-                AGRICULTURE -> Value.AGRICULTURE
-                INSURANCE -> Value.INSURANCE
-                POSTAL -> Value.POSTAL
-                EDUCATION -> Value.EDUCATION
-                HOSPITALITY -> Value.HOSPITALITY
-                FINANCIAL -> Value.FINANCIAL
-                POLITICAL -> Value.POLITICAL
-                GAMBLING -> Value.GAMBLING
-                LEGAL -> Value.LEGAL
-                CONSTRUCTION -> Value.CONSTRUCTION
-                NGO -> Value.NGO
-                MANUFACTURING -> Value.MANUFACTURING
-                GOVERNMENT -> Value.GOVERNMENT
-                TECHNOLOGY -> Value.TECHNOLOGY
-                COMMUNICATION -> Value.COMMUNICATION
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't want to throw
-         * for the unknown case.
-         *
-         * @throws SentInvalidDataException if this class instance's value is a not a known member.
-         */
-        fun known(): Known =
-            when (this) {
-                PROFESSIONAL -> Known.PROFESSIONAL
-                REAL_ESTATE -> Known.REAL_ESTATE
-                HEALTHCARE -> Known.HEALTHCARE
-                HUMAN_RESOURCES -> Known.HUMAN_RESOURCES
-                ENERGY -> Known.ENERGY
-                ENTERTAINMENT -> Known.ENTERTAINMENT
-                RETAIL -> Known.RETAIL
-                TRANSPORTATION -> Known.TRANSPORTATION
-                AGRICULTURE -> Known.AGRICULTURE
-                INSURANCE -> Known.INSURANCE
-                POSTAL -> Known.POSTAL
-                EDUCATION -> Known.EDUCATION
-                HOSPITALITY -> Known.HOSPITALITY
-                FINANCIAL -> Known.FINANCIAL
-                POLITICAL -> Known.POLITICAL
-                GAMBLING -> Known.GAMBLING
-                LEGAL -> Known.LEGAL
-                CONSTRUCTION -> Known.CONSTRUCTION
-                NGO -> Known.NGO
-                MANUFACTURING -> Known.MANUFACTURING
-                GOVERNMENT -> Known.GOVERNMENT
-                TECHNOLOGY -> Known.TECHNOLOGY
-                COMMUNICATION -> Known.COMMUNICATION
-                else -> throw SentInvalidDataException("Unknown Vertical: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging and generally
-         * doesn't throw.
-         *
-         * @throws SentInvalidDataException if this class instance's value does not have the expected
-         *   primitive type.
-         */
-        fun asString(): String = _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Vertical =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
-
-          return other is Vertical && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {

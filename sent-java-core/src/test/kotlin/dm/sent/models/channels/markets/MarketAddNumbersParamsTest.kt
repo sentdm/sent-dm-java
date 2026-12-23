@@ -13,9 +13,9 @@ internal class MarketAddNumbersParamsTest {
     @Test
     fun create() {
       MarketAddNumbersParams.builder()
-          .channel(MarketAddNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketAddNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
@@ -34,9 +34,9 @@ internal class MarketAddNumbersParamsTest {
     @Test
     fun pathParams() {
       val params = MarketAddNumbersParams.builder()
-          .channel(MarketAddNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketAddNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .addNumber(SmsNumberRequest.builder().build())
           .addNumber(SmsNumberRequest.builder().build())
@@ -52,9 +52,9 @@ internal class MarketAddNumbersParamsTest {
     @Test
     fun headers() {
       val params = MarketAddNumbersParams.builder()
-          .channel(MarketAddNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketAddNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
@@ -80,9 +80,9 @@ internal class MarketAddNumbersParamsTest {
     @Test
     fun headersWithoutOptionalFields() {
       val params = MarketAddNumbersParams.builder()
-          .channel(MarketAddNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketAddNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .addNumber(SmsNumberRequest.builder().build())
           .addNumber(SmsNumberRequest.builder().build())
@@ -98,9 +98,9 @@ internal class MarketAddNumbersParamsTest {
     @Test
     fun body() {
       val params = MarketAddNumbersParams.builder()
-          .channel(MarketAddNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketAddNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
           .sandbox(false)
@@ -131,9 +131,9 @@ internal class MarketAddNumbersParamsTest {
     @Test
     fun bodyWithoutOptionalFields() {
       val params = MarketAddNumbersParams.builder()
-          .channel(MarketAddNumbersParams.Channel.SMS)
+          .channel("sms")
           .country("US")
-          .type(MarketAddNumbersParams.Type.TEN_DLC)
+          .type("TEN_DLC")
           .idempotencyKey("req_abc123_retry1")
           .addNumber(SmsNumberRequest.builder().build())
           .addNumber(SmsNumberRequest.builder().build())
