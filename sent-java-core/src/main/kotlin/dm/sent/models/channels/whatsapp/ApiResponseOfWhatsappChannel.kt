@@ -38,7 +38,8 @@ private constructor(
     ) : this(data, error, meta, success, mutableMapOf())
 
     /**
-     * The profile's WhatsApp account. Its status is Meta's verification state.
+     * Local WhatsApp status. An active row is ACTIVE. Otherwise, a missing account or phone number
+     * ID means ACTION_NEEDED, and having both means PROVISIONING.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -135,7 +136,10 @@ private constructor(
             additionalProperties = apiResponseOfWhatsappChannel.additionalProperties.toMutableMap()
         }
 
-        /** The profile's WhatsApp account. Its status is Meta's verification state. */
+        /**
+         * Local WhatsApp status. An active row is ACTIVE. Otherwise, a missing account or phone
+         * number ID means ACTION_NEEDED, and having both means PROVISIONING.
+         */
         fun data(data: WhatsappChannel?) = data(JsonField.ofNullable(data))
 
         /** Alias for calling [Builder.data] with `data.orElse(null)`. */

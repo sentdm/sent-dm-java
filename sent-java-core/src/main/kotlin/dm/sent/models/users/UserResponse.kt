@@ -128,7 +128,7 @@ private constructor(
     fun name(): Optional<String> = name.getOptional("name")
 
     /**
-     * User role in the organization: admin, billing, developer
+     * Account role: admin, billing, developer or owner. Only the user list includes the owner.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -371,7 +371,9 @@ private constructor(
          */
         fun name(name: JsonField<String>) = apply { this.name = name }
 
-        /** User role in the organization: admin, billing, developer */
+        /**
+         * Account role: admin, billing, developer or owner. Only the user list includes the owner.
+         */
         fun role(role: String) = role(JsonField.of(role))
 
         /**
