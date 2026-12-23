@@ -70,7 +70,9 @@ private constructor(
     fun payload(): Optional<AgentEventPayload> = payload.getOptional("payload")
 
     /**
-     * The event-specific body.
+     * Groups every delivery that came from one action, so a subscriber can batch without the feed
+     * having to send an aggregate event that averages several states. Omitted on families that do
+     * not set it.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -208,7 +210,11 @@ private constructor(
          */
         fun payload(payload: JsonField<AgentEventPayload>) = apply { this.payload = payload }
 
-        /** The event-specific body. */
+        /**
+         * Groups every delivery that came from one action, so a subscriber can batch without the
+         * feed having to send an aggregate event that averages several states. Omitted on families
+         * that do not set it.
+         */
         fun requestId(requestId: String?) = requestId(JsonField.ofNullable(requestId))
 
         /** Alias for calling [Builder.requestId] with `requestId.orElse(null)`. */

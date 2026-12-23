@@ -10,10 +10,12 @@ import dm.sent.models.channels.sms.SmsNumberRequest
 import dm.sent.models.senderprofiles.SenderProfileBillingRequest
 import dm.sent.models.senderprofiles.SenderProfileChannels
 import dm.sent.models.senderprofiles.SenderProfileCreateParams
+import dm.sent.models.senderprofiles.SenderProfileDeleteParams
 import dm.sent.models.senderprofiles.SenderProfileRcs
 import dm.sent.models.senderprofiles.SenderProfileSms
 import dm.sent.models.senderprofiles.SenderProfileUpdateParams
 import dm.sent.models.senderprofiles.SenderProfileWhatsapp
+import dm.sent.models.webhooks.MutationRequest
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
@@ -36,18 +38,18 @@ internal class SenderProfileServiceAsyncTest {
                         SenderProfileChannels.builder()
                             .rcs(
                                 SenderProfileRcs.builder()
-                                    .description("description")
+                                    .description("P")
                                     .agentUseCase("agent_use_case")
                                     .bannerUrl("banner_url")
                                     .billingCategory("billing_category")
-                                    .brandColor("brand_color")
-                                    .brandEmail("brand_email")
+                                    .brandColor("#e1cb97")
+                                    .brandEmail("P")
                                     .brandName("brand_name")
                                     .brandPhoneNumber("brand_phone_number")
                                     .briefCompanyDescription("brief_company_description")
                                     .companyEin("company_ein")
                                     .contactNameAndTitle("contact_name_and_title")
-                                    .customerSupportEmail("customer_support_email")
+                                    .customerSupportEmail("P")
                                     .customerSupportPhoneNumber("customer_support_phone_number")
                                     .displayName("display_name")
                                     .entityType("entity_type")
@@ -81,7 +83,7 @@ internal class SenderProfileServiceAsyncTest {
                                     .addNumber(
                                         SmsNumberRequest.builder()
                                             .areaCode("area_code")
-                                            .quantity(0)
+                                            .quantity(1)
                                             .build()
                                     )
                                     .senderValue("sender_value")
@@ -89,8 +91,8 @@ internal class SenderProfileServiceAsyncTest {
                             )
                             .whatsapp(
                                 SenderProfileWhatsapp.builder()
-                                    .phoneNumberId("phone_number_id")
-                                    .wabaId("waba_id")
+                                    .phoneNumberId("x")
+                                    .wabaId("P")
                                     .build()
                             )
                             .build()
@@ -182,7 +184,7 @@ internal class SenderProfileServiceAsyncTest {
                     .sandbox(false)
                     .description(null)
                     .name("Example Retail Renamed")
-                    .notifications(null)
+                    .notifications("ORGANIZATION")
                     .shortName("EXMPL")
                     .build()
             )
@@ -209,7 +211,13 @@ internal class SenderProfileServiceAsyncTest {
         val client = SentOkHttpClientAsync.builder().apiKey("My API Key").build()
         val senderProfileServiceAsync = client.senderProfiles()
 
-        val future = senderProfileServiceAsync.delete("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+        val future =
+            senderProfileServiceAsync.delete(
+                SenderProfileDeleteParams.builder()
+                    .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                    .build()
+            )
 
         val response = future.get()
     }

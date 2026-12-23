@@ -28,6 +28,7 @@ private constructor(
     private val accountId: JsonField<String>,
     private val channel: JsonField<String>,
     private val currency: JsonField<String>,
+    private val flowResponse: JsonField<FlowResponse>,
     private val media: JsonField<List<InboundMedia>>,
     private val messageId: JsonField<String>,
     private val outboundNumber: JsonField<String>,
@@ -52,6 +53,9 @@ private constructor(
         @JsonProperty("account_id") @ExcludeMissing accountId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("channel") @ExcludeMissing channel: JsonField<String> = JsonMissing.of(),
         @JsonProperty("currency") @ExcludeMissing currency: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("flow_response")
+        @ExcludeMissing
+        flowResponse: JsonField<FlowResponse> = JsonMissing.of(),
         @JsonProperty("media")
         @ExcludeMissing
         media: JsonField<List<InboundMedia>> = JsonMissing.of(),
@@ -76,6 +80,7 @@ private constructor(
         accountId,
         channel,
         currency,
+        flowResponse,
         media,
         messageId,
         outboundNumber,
@@ -130,8 +135,17 @@ private constructor(
     fun currency(): Optional<String> = currency.getOptional("currency")
 
     /**
+     * The answers to a WhatsApp Flow and the message whose Flow was submitted.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun flowResponse(): Optional<FlowResponse> = flowResponse.getOptional("flow_response")
+
+    /**
      * Attachments the contact sent, present only on channels that carry them (mms today) and
-     * omitted entirely otherwise.
+     * omitted otherwise. Some inbound MMS routes forward text only: their attachments are
+     * unavailable both here and on the stored message.
      *
      * Each url points at the carrier's own copy of the file — sent.dm records where the attachment
      * is, not the attachment itself. The link is unauthenticated and expires on the carrier's
@@ -268,6 +282,15 @@ private constructor(
     @JsonProperty("currency") @ExcludeMissing fun _currency(): JsonField<String> = currency
 
     /**
+     * Returns the raw JSON value of [flowResponse].
+     *
+     * Unlike [flowResponse], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("flow_response")
+    @ExcludeMissing
+    fun _flowResponse(): JsonField<FlowResponse> = flowResponse
+
+    /**
      * Returns the raw JSON value of [media].
      *
      * Unlike [media], this method doesn't throw if the JSON field has an unexpected type.
@@ -370,6 +393,7 @@ private constructor(
         private var accountId: JsonField<String> = JsonMissing.of()
         private var channel: JsonField<String> = JsonMissing.of()
         private var currency: JsonField<String> = JsonMissing.of()
+        private var flowResponse: JsonField<FlowResponse> = JsonMissing.of()
         private var media: JsonField<MutableList<InboundMedia>>? = null
         private var messageId: JsonField<String> = JsonMissing.of()
         private var outboundNumber: JsonField<String> = JsonMissing.of()
@@ -389,6 +413,7 @@ private constructor(
             accountId = inboundMessageEventPayload.accountId
             channel = inboundMessageEventPayload.channel
             currency = inboundMessageEventPayload.currency
+            flowResponse = inboundMessageEventPayload.flowResponse
             media = inboundMessageEventPayload.media.map { it.toMutableList() }
             messageId = inboundMessageEventPayload.messageId
             outboundNumber = inboundMessageEventPayload.outboundNumber
@@ -465,9 +490,29 @@ private constructor(
          */
         fun currency(currency: JsonField<String>) = apply { this.currency = currency }
 
+        /** The answers to a WhatsApp Flow and the message whose Flow was submitted. */
+        fun flowResponse(flowResponse: FlowResponse?) =
+            flowResponse(JsonField.ofNullable(flowResponse))
+
+        /** Alias for calling [Builder.flowResponse] with `flowResponse.orElse(null)`. */
+        fun flowResponse(flowResponse: Optional<FlowResponse>) =
+            flowResponse(flowResponse.getOrNull())
+
+        /**
+         * Sets [Builder.flowResponse] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.flowResponse] with a well-typed [FlowResponse] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun flowResponse(flowResponse: JsonField<FlowResponse>) = apply {
+            this.flowResponse = flowResponse
+        }
+
         /**
          * Attachments the contact sent, present only on channels that carry them (mms today) and
-         * omitted entirely otherwise.
+         * omitted otherwise. Some inbound MMS routes forward text only: their attachments are
+         * unavailable both here and on the stored message.
          *
          * Each url points at the carrier's own copy of the file — sent.dm records where the
          * attachment is, not the attachment itself. The link is unauthenticated and expires on the
@@ -695,6 +740,7 @@ private constructor(
                 accountId,
                 channel,
                 currency,
+                flowResponse,
                 (media ?: JsonMissing.of()).map { it.toImmutable() },
                 messageId,
                 outboundNumber,
@@ -729,6 +775,7 @@ private constructor(
         accountId()
         channel()
         currency()
+        flowResponse().ifPresent { it.validate() }
         media().ifPresent { it.forEach { it.validate() } }
         messageId()
         outboundNumber()
@@ -761,6 +808,7 @@ private constructor(
             (if (accountId.asKnown().isPresent) 1 else 0) +
             (if (channel.asKnown().isPresent) 1 else 0) +
             (if (currency.asKnown().isPresent) 1 else 0) +
+            (flowResponse.asKnown().getOrNull()?.validity() ?: 0) +
             (media.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (messageId.asKnown().isPresent) 1 else 0) +
             (if (outboundNumber.asKnown().isPresent) 1 else 0) +
@@ -770,6 +818,267 @@ private constructor(
             (if (sentInstanceId.asKnown().isPresent) 1 else 0) +
             (if (text.asKnown().isPresent) 1 else 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0)
+
+    /** The answers to a WhatsApp Flow and the message whose Flow was submitted. */
+    class FlowResponse
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val answers: JsonValue,
+        private val flowId: JsonField<String>,
+        private val inReplyTo: JsonField<String>,
+        private val templateId: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("answers") @ExcludeMissing answers: JsonValue = JsonMissing.of(),
+            @JsonProperty("flow_id") @ExcludeMissing flowId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("in_reply_to")
+            @ExcludeMissing
+            inReplyTo: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("template_id")
+            @ExcludeMissing
+            templateId: JsonField<String> = JsonMissing.of(),
+        ) : this(answers, flowId, inReplyTo, templateId, mutableMapOf())
+
+        /**
+         * The answers as WhatsApp returns them, keyed by the Flow's own field names.
+         *
+         * This arbitrary value can be deserialized into a custom type using the `convert` method:
+         * ```java
+         * MyClass myObject = flowResponse.answers().convert(MyClass.class);
+         * ```
+         */
+        @JsonProperty("answers") @ExcludeMissing fun _answers(): JsonValue = answers
+
+        /**
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun flowId(): Optional<String> = flowId.getOptional("flow_id")
+
+        /**
+         * The Sent message whose Flow was submitted; null when the reply names none this account
+         * sent.
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun inReplyTo(): Optional<String> = inReplyTo.getOptional("in_reply_to")
+
+        /**
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun templateId(): Optional<String> = templateId.getOptional("template_id")
+
+        /**
+         * Returns the raw JSON value of [flowId].
+         *
+         * Unlike [flowId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("flow_id") @ExcludeMissing fun _flowId(): JsonField<String> = flowId
+
+        /**
+         * Returns the raw JSON value of [inReplyTo].
+         *
+         * Unlike [inReplyTo], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("in_reply_to") @ExcludeMissing fun _inReplyTo(): JsonField<String> = inReplyTo
+
+        /**
+         * Returns the raw JSON value of [templateId].
+         *
+         * Unlike [templateId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("template_id")
+        @ExcludeMissing
+        fun _templateId(): JsonField<String> = templateId
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [FlowResponse]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [FlowResponse]. */
+        class Builder internal constructor() {
+
+            private var answers: JsonValue = JsonMissing.of()
+            private var flowId: JsonField<String> = JsonMissing.of()
+            private var inReplyTo: JsonField<String> = JsonMissing.of()
+            private var templateId: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(flowResponse: FlowResponse) = apply {
+                answers = flowResponse.answers
+                flowId = flowResponse.flowId
+                inReplyTo = flowResponse.inReplyTo
+                templateId = flowResponse.templateId
+                additionalProperties = flowResponse.additionalProperties.toMutableMap()
+            }
+
+            /** The answers as WhatsApp returns them, keyed by the Flow's own field names. */
+            fun answers(answers: JsonValue) = apply { this.answers = answers }
+
+            fun flowId(flowId: String?) = flowId(JsonField.ofNullable(flowId))
+
+            /** Alias for calling [Builder.flowId] with `flowId.orElse(null)`. */
+            fun flowId(flowId: Optional<String>) = flowId(flowId.getOrNull())
+
+            /**
+             * Sets [Builder.flowId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.flowId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun flowId(flowId: JsonField<String>) = apply { this.flowId = flowId }
+
+            /**
+             * The Sent message whose Flow was submitted; null when the reply names none this
+             * account sent.
+             */
+            fun inReplyTo(inReplyTo: String?) = inReplyTo(JsonField.ofNullable(inReplyTo))
+
+            /** Alias for calling [Builder.inReplyTo] with `inReplyTo.orElse(null)`. */
+            fun inReplyTo(inReplyTo: Optional<String>) = inReplyTo(inReplyTo.getOrNull())
+
+            /**
+             * Sets [Builder.inReplyTo] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.inReplyTo] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun inReplyTo(inReplyTo: JsonField<String>) = apply { this.inReplyTo = inReplyTo }
+
+            fun templateId(templateId: String?) = templateId(JsonField.ofNullable(templateId))
+
+            /** Alias for calling [Builder.templateId] with `templateId.orElse(null)`. */
+            fun templateId(templateId: Optional<String>) = templateId(templateId.getOrNull())
+
+            /**
+             * Sets [Builder.templateId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.templateId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun templateId(templateId: JsonField<String>) = apply { this.templateId = templateId }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [FlowResponse].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): FlowResponse =
+                FlowResponse(
+                    answers,
+                    flowId,
+                    inReplyTo,
+                    templateId,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws SentInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): FlowResponse = apply {
+            if (validated) {
+                return@apply
+            }
+
+            flowId()
+            inReplyTo()
+            templateId()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: SentInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (flowId.asKnown().isPresent) 1 else 0) +
+                (if (inReplyTo.asKnown().isPresent) 1 else 0) +
+                (if (templateId.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is FlowResponse &&
+                answers == other.answers &&
+                flowId == other.flowId &&
+                inReplyTo == other.inReplyTo &&
+                templateId == other.templateId &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(answers, flowId, inReplyTo, templateId, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "FlowResponse{answers=$answers, flowId=$flowId, inReplyTo=$inReplyTo, templateId=$templateId, additionalProperties=$additionalProperties}"
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -782,6 +1091,7 @@ private constructor(
             accountId == other.accountId &&
             channel == other.channel &&
             currency == other.currency &&
+            flowResponse == other.flowResponse &&
             media == other.media &&
             messageId == other.messageId &&
             outboundNumber == other.outboundNumber &&
@@ -802,6 +1112,7 @@ private constructor(
             accountId,
             channel,
             currency,
+            flowResponse,
             media,
             messageId,
             outboundNumber,
@@ -819,5 +1130,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "InboundMessageEventPayload{inboundNumber=$inboundNumber, receivedAt=$receivedAt, accountId=$accountId, channel=$channel, currency=$currency, media=$media, messageId=$messageId, outboundNumber=$outboundNumber, price=$price, referral=$referral, segments=$segments, sentAgentId=$sentAgentId, sentInstanceId=$sentInstanceId, text=$text, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "InboundMessageEventPayload{inboundNumber=$inboundNumber, receivedAt=$receivedAt, accountId=$accountId, channel=$channel, currency=$currency, flowResponse=$flowResponse, media=$media, messageId=$messageId, outboundNumber=$outboundNumber, price=$price, referral=$referral, segments=$segments, sentAgentId=$sentAgentId, sentInstanceId=$sentInstanceId, text=$text, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

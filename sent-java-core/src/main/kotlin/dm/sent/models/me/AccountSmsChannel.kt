@@ -44,7 +44,7 @@ private constructor(
     fun configured(): Optional<Boolean> = configured.getOptional("configured")
 
     /**
-     * Sending phone number in E.164 format
+     * Configured SMS number, short code or alphanumeric sender ID. Omitted when unset.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -111,7 +111,7 @@ private constructor(
          */
         fun configured(configured: JsonField<Boolean>) = apply { this.configured = configured }
 
-        /** Sending phone number in E.164 format */
+        /** Configured SMS number, short code or alphanumeric sender ID. Omitted when unset. */
         fun phoneNumber(phoneNumber: String?) = phoneNumber(JsonField.ofNullable(phoneNumber))
 
         /** Alias for calling [Builder.phoneNumber] with `phoneNumber.orElse(null)`. */
