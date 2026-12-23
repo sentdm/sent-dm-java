@@ -4,6 +4,7 @@ package dm.sent.services.blocking.voice
 
 import dm.sent.client.okhttp.SentOkHttpClient
 import dm.sent.models.voice.calls.CallHangupParams
+import dm.sent.models.voice.calls.CallListParams
 import dm.sent.models.voice.calls.CallListRecordingsParams
 import dm.sent.models.voice.calls.CallRecordParams
 import dm.sent.models.voice.calls.CallRetrieveParams
@@ -16,78 +17,80 @@ internal class CallServiceTest {
     @Disabled("Mock server tests are disabled")
     @Test
     fun retrieve() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val callService = client.voice().calls()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val callService = client.voice().calls()
 
-        val apiResponseOfCall =
-            callService.retrieve(
-                CallRetrieveParams.builder()
-                    .id("call_9f2ab000-0000-4000-8000-000000000001")
-                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .build()
-            )
+      val apiResponseOfCall = callService.retrieve(CallRetrieveParams.builder()
+          .id("call_9f2ab000-0000-4000-8000-000000000001")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build())
 
-        apiResponseOfCall.validate()
+      apiResponseOfCall.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun list() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val callService = client.voice().calls()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val callService = client.voice().calls()
 
-        val page = callService.list()
+      val page = callService.list()
 
-        page.response().validate()
+      page.response().validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun hangup() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val callService = client.voice().calls()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val callService = client.voice().calls()
 
-        callService.hangup(
-            CallHangupParams.builder()
-                .id("call_9f2ab000-0000-4000-8000-000000000001")
-                .idempotencyKey("req_abc123_retry1")
-                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .mutationRequest(MutationRequest.builder().sandbox(false).build())
-                .build()
-        )
+      callService.hangup(CallHangupParams.builder()
+          .id("call_9f2ab000-0000-4000-8000-000000000001")
+          .idempotencyKey("req_abc123_retry1")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .mutationRequest(MutationRequest.builder()
+              .sandbox(false)
+              .build())
+          .build())
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun listRecordings() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val callService = client.voice().calls()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val callService = client.voice().calls()
 
-        val apiResponseOfCallRecordings =
-            callService.listRecordings(
-                CallListRecordingsParams.builder()
-                    .id("call_9f2ab000-0000-4000-8000-000000000001")
-                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .build()
-            )
+      val apiResponseOfCallRecordings = callService.listRecordings(CallListRecordingsParams.builder()
+          .id("call_9f2ab000-0000-4000-8000-000000000001")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build())
 
-        apiResponseOfCallRecordings.validate()
+      apiResponseOfCallRecordings.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun record() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val callService = client.voice().calls()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val callService = client.voice().calls()
 
-        callService.record(
-            CallRecordParams.builder()
-                .id("call_9f2ab000-0000-4000-8000-000000000001")
-                .idempotencyKey("req_abc123_retry1")
-                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .sandbox(false)
-                .action("start")
-                .build()
-        )
+      callService.record(CallRecordParams.builder()
+          .id("call_9f2ab000-0000-4000-8000-000000000001")
+          .idempotencyKey("req_abc123_retry1")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .sandbox(false)
+          .action("start")
+          .build())
     }
 }

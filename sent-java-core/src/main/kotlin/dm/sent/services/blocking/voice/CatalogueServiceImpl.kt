@@ -16,90 +16,69 @@ import dm.sent.core.http.parseable
 import dm.sent.core.prepare
 import dm.sent.models.voice.catalogue.ApiResponseOfVoiceCatalogue
 import dm.sent.models.voice.catalogue.CatalogueListParams
+import dm.sent.services.blocking.voice.CatalogueService
+import dm.sent.services.blocking.voice.CatalogueServiceImpl
 import java.util.function.Consumer
 
 /**
  * Phone calls from the numbers you hold, driven by your own callback URL.
  *
- * `POST /v3/channels/voice` enables a number for calls, with the callback URL Sent asks what to do
- * with each call on it, and `POST /v3/voice/tokens` mints a short-lived token that lets a user of
- * your app place and receive calls as that number. When a call arrives or a caller presses a key, a
- * signed question is POSTed to the callback URL and the answer decides the call; `POST
- * /v3/channels/voice/{number}/test` checks the URL answers the way we need before a real call
- * reaches it, and `POST /v3/channels/voice/{number}/rotate-secret` replaces the signing secret. The
- * call events themselves (`call.completed` and the rest) arrive through your webhooks.
+ * `POST /v3/channels/voice` enables a number for calls, with the callback URL Sent asks what to do with each call on it, and `POST /v3/voice/tokens` mints a short-lived token that lets a user of your app place and receive calls as that number. When a call arrives or a caller presses a key, a signed question is POSTed to the callback URL and the answer decides the call; `POST /v3/channels/voice/{number}/test` checks the URL answers the way we need before a real call reaches it, and `POST /v3/channels/voice/{number}/rotate-secret` replaces the signing secret. The call events themselves (`call.completed` and the rest) arrive through your webhooks.
  *
- * Every call is a record under `/v3/voice/calls`: read it, list its recordings once one is ready,
- * hang it up, start or stop recording, and add, mute or remove conference participants while it is
- * live. A leg to a phone number runs for at most what your balance affords at the destination's
- * rate.
+ * Every call is a record under `/v3/voice/calls`: read it, list its recordings once one is ready, hang it up, start or stop recording, and add, mute or remove conference participants while it is live. A leg to a phone number runs for at most what your balance affords at the destination's rate.
  *
- * **Voice agents.** `POST /v3/voice/agents` creates an agent that answers calls through the Sent
- * Voice Gateway: `session_type` says whether Sent carries the call as text (speech recognised and
- * spoken for the agent) or as audio, `websocket_url` is where the gateway dials the agent for each
- * call (leave it out and the agent dials in with your API key), and `tools`, `transfer_targets`,
- * `fallback` and `limits` say what it may do on a call. The agent's `signing_secret` is shown on
- * create and on `POST /v3/voice/agents/{id}/rotate-secret` only. Voices and languages for text
- * sessions come from `GET /v3/voice/voices`. A number takes calls to an agent once it is bound to
- * it on `/v3/channels/voice`.
+ * **Voice agents.** `POST /v3/voice/agents` creates an agent that answers calls through the Sent Voice Gateway: `session_type` says whether Sent carries the call as text (speech recognised and spoken for the agent) or as audio, `websocket_url` is where the gateway dials the agent for each call (leave it out and the agent dials in with your API key), and `tools`, `transfer_targets`, `fallback` and `limits` say what it may do on a call. The agent's `signing_secret` is shown on create and on `POST /v3/voice/agents/{id}/rotate-secret` only. Voices and languages for text sessions come from `GET /v3/voice/voices`. A number takes calls to an agent once it is bound to it on `/v3/channels/voice`.
  */
-class CatalogueServiceImpl internal constructor(private val clientOptions: ClientOptions) :
-    CatalogueService {
+class CatalogueServiceImpl internal constructor(
+    private val clientOptions: ClientOptions,
 
-    private val withRawResponse: CatalogueService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+) : CatalogueService {
+
+    private val withRawResponse: CatalogueService.WithRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): CatalogueService.WithRawResponse = withRawResponse
 
-    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): CatalogueService =
-        CatalogueServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): CatalogueService = CatalogueServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
-    override fun list(
-        params: CatalogueListParams,
-        requestOptions: RequestOptions,
-    ): ApiResponseOfVoiceCatalogue =
+    override fun list(params: CatalogueListParams, requestOptions: RequestOptions): ApiResponseOfVoiceCatalogue =
         // get /v3/voice/voices
         withRawResponse().list(params, requestOptions).parse()
 
-    class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
-        CatalogueService.WithRawResponse {
+    class WithRawResponseImpl internal constructor(
+        private val clientOptions: ClientOptions,
 
-        private val errorHandler: Handler<HttpResponse> =
-            errorHandler(errorBodyHandler(clientOptions.jsonMapper))
+    ) : CatalogueService.WithRawResponse {
 
-        override fun withOptions(
-            modifier: Consumer<ClientOptions.Builder>
-        ): CatalogueService.WithRawResponse =
-            CatalogueServiceImpl.WithRawResponseImpl(
-                clientOptions.toBuilder().apply(modifier::accept).build()
+        private val errorHandler: Handler<HttpResponse> = errorHandler(errorBodyHandler(clientOptions.jsonMapper))
+
+        override fun withOptions(modifier: Consumer<ClientOptions.Builder>): CatalogueService.WithRawResponse = CatalogueServiceImpl.WithRawResponseImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+        private val listHandler: Handler<ApiResponseOfVoiceCatalogue> = jsonHandler<ApiResponseOfVoiceCatalogue>(clientOptions.jsonMapper)
+
+        override fun list(params: CatalogueListParams, requestOptions: RequestOptions): HttpResponseFor<ApiResponseOfVoiceCatalogue> {
+          val request = HttpRequest.builder()
+            .method(HttpMethod.GET)
+            .baseUrl(clientOptions.baseUrl())
+            .addPathSegments("v3", "voice", "voices")
+            .build()
+            .prepare(
+              clientOptions, params
             )
-
-        private val listHandler: Handler<ApiResponseOfVoiceCatalogue> =
-            jsonHandler<ApiResponseOfVoiceCatalogue>(clientOptions.jsonMapper)
-
-        override fun list(
-            params: CatalogueListParams,
-            requestOptions: RequestOptions,
-        ): HttpResponseFor<ApiResponseOfVoiceCatalogue> {
-            val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.GET)
-                    .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v3", "voice", "voices")
-                    .build()
-                    .prepare(clientOptions, params)
-            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            val response = clientOptions.httpClient.execute(request, requestOptions)
-            return errorHandler.handle(response).parseable {
-                response
-                    .use { listHandler.handle(it) }
-                    .also {
-                        if (requestOptions.responseValidation!!) {
-                            it.validate()
-                        }
-                    }
-            }
+          val requestOptions = requestOptions
+              .applyDefaults(RequestOptions.from(clientOptions))
+          val response = clientOptions.httpClient.execute(
+            request, requestOptions
+          )
+          return errorHandler.handle(response).parseable {
+              response.use {
+                  listHandler.handle(it)
+              }
+              .also {
+                  if (requestOptions.responseValidation!!) {
+                    it.validate()
+                  }
+              }
+          }
         }
     }
 }

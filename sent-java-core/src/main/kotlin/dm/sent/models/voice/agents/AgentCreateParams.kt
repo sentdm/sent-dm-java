@@ -16,6 +16,11 @@ import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
+import dm.sent.models.voice.agents.VoiceAgentAudioSpec
+import dm.sent.models.voice.agents.VoiceAgentLimitsSpec
+import dm.sent.models.voice.agents.VoiceAgentPartySpec
+import dm.sent.models.voice.agents.VoiceAgentSpeechSpec
+import dm.sent.models.voice.agents.VoiceAgentTranscriptsSpec
 import dm.sent.models.webhooks.MutationRequest
 import java.util.Collections
 import java.util.Objects
@@ -23,27 +28,19 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Creates an agent that answers phone calls through the Sent Voice Gateway. `session_type` says
- * whether Sent carries the call as text (the caller's speech recognised for the agent, the agent's
- * text spoken) or as audio. With `websocket_url` the gateway dials your agent for each call and
- * signs the handshake with the `signing_secret` this response returns; without it, your agent dials
- * in with your API key and this agent's `id`.
+ * Creates an agent that answers phone calls through the Sent Voice Gateway. `session_type` says whether Sent carries the call as text (the caller's speech recognised for the agent, the agent's text spoken) or as audio. With `websocket_url` the gateway dials your agent for each call and signs the handshake with the `signing_secret` this response returns; without it, your agent dials in with your API key and this agent's `id`.
  *
- * `tools`, `transfer_targets`, `fallback` and `limits` say what the agent may do on a call. Voices
- * and languages for text sessions come from `GET /v3/voice/voices`. Calls reach the agent once a
- * number is bound to it on `/v3/channels/voice`.
+ * `tools`, `transfer_targets`, `fallback` and `limits` say what the agent may do on a call. Voices and languages for text sessions come from `GET /v3/voice/voices`. Calls reach the agent once a number is bound to it on `/v3/channels/voice`.
  *
- * `signing_secret` is shown here and on `POST /v3/voice/agents/{id}/rotate-secret` only; store it
- * now. With `sandbox: true` the request is validated and the agent reported with `202`; nothing is
- * written.
+ * `signing_secret` is shown here and on `POST /v3/voice/agents/{id}/rotate-secret` only; store it now. With `sandbox: true` the request is validated and the agent reported with `202`; nothing is written.
  */
-class AgentCreateParams
-private constructor(
+class AgentCreateParams private constructor(
     private val idempotencyKey: String?,
     private val xProfileId: String?,
     private val body: Body,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
+
 ) : Params {
 
     fun idempotencyKey(): Optional<String> = Optional.ofNullable(idempotencyKey)
@@ -51,19 +48,16 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
      * Audio sessions only: the sound format.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun audio(): Optional<VoiceAgentAudioSpec> = body.audio()
 
@@ -71,31 +65,25 @@ private constructor(
      * Who takes the call when the agent cannot: a phone number (kind: number). Omit it and such a
      * call hangs up.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun fallback(): Optional<VoiceAgentPartySpec> = body.fallback()
 
     /**
-     * Text sessions only: what the caller hears as soon as the call is answered, before the agent's
-     * first turn. 1 to 4,096 characters. Omit it and the agent speaks first.
+     * Text sessions only: what the caller hears as soon as the call is answered, before the agent's first
+     * turn. 1 to 4,096 characters. Omit it and the agent speaks first.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun greeting(): Optional<String> = body.greeting()
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun limits(): Optional<VoiceAgentLimitsSpec> = body.limits()
 
     /**
      * A name for your own reference, 1 to 100 characters.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun name(): Optional<String> = body.name()
 
@@ -103,51 +91,44 @@ private constructor(
      * text: Sent turns the caller's speech into text and the agent's text into speech, so the agent
      * exchanges text frames. audio: the agent receives and sends the sound itself.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun sessionType(): Optional<String> = body.sessionType()
 
     /**
      * Text sessions only: how the caller is spoken to and listened to.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun speech(): Optional<VoiceAgentSpeechSpec> = body.speech()
 
     /**
-     * What the agent may do to the call: any of transfer, hangup, send_dtmf and hold. Default
-     * ["hangup"]. transfer needs at least one transfer_targets entry.
+     * What the agent may do to the call: any of transfer, hangup, send_dtmf and
+     * hold. Defaults to hangup and send_dtmf, plus transfer when transfer_targets has entries.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun tools(): Optional<List<String>> = body.tools()
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun transcripts(): Optional<VoiceAgentTranscriptsSpec> = body.transcripts()
 
     /**
-     * Where the agent may transfer a call to, up to 20 parties: a phone number (kind: number,
-     * E.164), one of your app users (kind: user, the identity) or another of your agents (kind:
-     * agent, its id). The agent can only transfer to a party listed here.
+     * Where the agent may transfer a call to, up to 20 parties: a phone number (kind: number, E.164),
+     * one of your app users (kind: user, the identity) or another of your agents (kind: agent,
+     * its id). The agent can only transfer to a party listed here.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun transferTargets(): Optional<List<VoiceAgentPartySpec>> = body.transferTargets()
 
     /**
-     * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public
-     * host, at most 2,048 characters. The handshake is signed with the agent's signing_secret.
-     * Leave it out and the agent dials in instead, connecting to the gateway with your API key.
+     * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public host,
+     * at most 2,048 characters. The host is looked up when the agent is saved and must resolve to a public
+     * address. The handshake is signed with the agent's signing_secret. Leave it out and the agent
+     * dials in instead, connecting to the gateway with your API key.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun websocketUrl(): Optional<String> = body.websocketUrl()
 
@@ -247,10 +228,12 @@ private constructor(
 
     companion object {
 
-        @JvmStatic fun none(): AgentCreateParams = builder().build()
+        @JvmStatic
+        fun none(): AgentCreateParams = builder().build()
 
         /** Returns a mutable builder for constructing an instance of [AgentCreateParams]. */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [AgentCreateParams]. */
@@ -263,21 +246,27 @@ private constructor(
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(agentCreateParams: AgentCreateParams) = apply {
-            idempotencyKey = agentCreateParams.idempotencyKey
-            xProfileId = agentCreateParams.xProfileId
-            body = agentCreateParams.body.toBuilder()
-            additionalHeaders = agentCreateParams.additionalHeaders.toBuilder()
-            additionalQueryParams = agentCreateParams.additionalQueryParams.toBuilder()
-        }
+        internal fun from(agentCreateParams: AgentCreateParams) =
+            apply {
+                idempotencyKey = agentCreateParams.idempotencyKey
+                xProfileId = agentCreateParams.xProfileId
+                body = agentCreateParams.body.toBuilder()
+                additionalHeaders = agentCreateParams.additionalHeaders.toBuilder()
+                additionalQueryParams = agentCreateParams.additionalQueryParams.toBuilder()
+            }
 
-        fun idempotencyKey(idempotencyKey: String?) = apply { this.idempotencyKey = idempotencyKey }
+        fun idempotencyKey(idempotencyKey: String?) =
+            apply {
+                this.idempotencyKey = idempotencyKey
+            }
 
         /** Alias for calling [Builder.idempotencyKey] with `idempotencyKey.orElse(null)`. */
-        fun idempotencyKey(idempotencyKey: Optional<String>) =
-            idempotencyKey(idempotencyKey.getOrNull())
+        fun idempotencyKey(idempotencyKey: Optional<String>) = idempotencyKey(idempotencyKey.getOrNull())
 
-        fun xProfileId(xProfileId: String?) = apply { this.xProfileId = xProfileId }
+        fun xProfileId(xProfileId: String?) =
+            apply {
+                this.xProfileId = xProfileId
+            }
 
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
@@ -285,8 +274,8 @@ private constructor(
         /**
          * Sets the entire request body.
          *
-         * This is generally only useful if you are already constructing the body separately.
-         * Otherwise, it's more convenient to use the top-level setters instead:
+         * This is generally only useful if you are already constructing the body separately. Otherwise,
+         * it's more convenient to use the top-level setters instead:
          * - [sandbox]
          * - [audio]
          * - [fallback]
@@ -294,24 +283,33 @@ private constructor(
          * - [limits]
          * - etc.
          */
-        fun body(body: Body) = apply { this.body = body.toBuilder() }
+        fun body(body: Body) =
+            apply {
+                this.body = body.toBuilder()
+            }
 
-        /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
-         */
-        fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
+        /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
+        fun sandbox(sandbox: Boolean) =
+            apply {
+                body.sandbox(sandbox)
+            }
 
         /**
          * Sets [Builder.sandbox] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
+        fun sandbox(sandbox: JsonField<Boolean>) =
+            apply {
+                body.sandbox(sandbox)
+            }
 
         /** Audio sessions only: the sound format. */
-        fun audio(audio: VoiceAgentAudioSpec?) = apply { body.audio(audio) }
+        fun audio(audio: VoiceAgentAudioSpec?) =
+            apply {
+                body.audio(audio)
+            }
 
         /** Alias for calling [Builder.audio] with `audio.orElse(null)`. */
         fun audio(audio: Optional<VoiceAgentAudioSpec>) = audio(audio.getOrNull())
@@ -319,17 +317,22 @@ private constructor(
         /**
          * Sets [Builder.audio] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.audio] with a well-typed [VoiceAgentAudioSpec] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.audio] with a well-typed [VoiceAgentAudioSpec] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun audio(audio: JsonField<VoiceAgentAudioSpec>) = apply { body.audio(audio) }
+        fun audio(audio: JsonField<VoiceAgentAudioSpec>) =
+            apply {
+                body.audio(audio)
+            }
 
         /**
-         * Who takes the call when the agent cannot: a phone number (kind: number). Omit it and such
-         * a call hangs up.
+         * Who takes the call when the agent cannot: a phone number (kind: number). Omit it and such a
+         * call hangs up.
          */
-        fun fallback(fallback: VoiceAgentPartySpec?) = apply { body.fallback(fallback) }
+        fun fallback(fallback: VoiceAgentPartySpec?) =
+            apply {
+                body.fallback(fallback)
+            }
 
         /** Alias for calling [Builder.fallback] with `fallback.orElse(null)`. */
         fun fallback(fallback: Optional<VoiceAgentPartySpec>) = fallback(fallback.getOrNull())
@@ -337,17 +340,22 @@ private constructor(
         /**
          * Sets [Builder.fallback] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.fallback] with a well-typed [VoiceAgentPartySpec] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.fallback] with a well-typed [VoiceAgentPartySpec] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun fallback(fallback: JsonField<VoiceAgentPartySpec>) = apply { body.fallback(fallback) }
+        fun fallback(fallback: JsonField<VoiceAgentPartySpec>) =
+            apply {
+                body.fallback(fallback)
+            }
 
         /**
-         * Text sessions only: what the caller hears as soon as the call is answered, before the
-         * agent's first turn. 1 to 4,096 characters. Omit it and the agent speaks first.
+         * Text sessions only: what the caller hears as soon as the call is answered, before the agent's first
+         * turn. 1 to 4,096 characters. Omit it and the agent speaks first.
          */
-        fun greeting(greeting: String?) = apply { body.greeting(greeting) }
+        fun greeting(greeting: String?) =
+            apply {
+                body.greeting(greeting)
+            }
 
         /** Alias for calling [Builder.greeting] with `greeting.orElse(null)`. */
         fun greeting(greeting: Optional<String>) = greeting(greeting.getOrNull())
@@ -355,12 +363,18 @@ private constructor(
         /**
          * Sets [Builder.greeting] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.greeting] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.greeting] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun greeting(greeting: JsonField<String>) = apply { body.greeting(greeting) }
+        fun greeting(greeting: JsonField<String>) =
+            apply {
+                body.greeting(greeting)
+            }
 
-        fun limits(limits: VoiceAgentLimitsSpec?) = apply { body.limits(limits) }
+        fun limits(limits: VoiceAgentLimitsSpec?) =
+            apply {
+                body.limits(limits)
+            }
 
         /** Alias for calling [Builder.limits] with `limits.orElse(null)`. */
         fun limits(limits: Optional<VoiceAgentLimitsSpec>) = limits(limits.getOrNull())
@@ -368,14 +382,19 @@ private constructor(
         /**
          * Sets [Builder.limits] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.limits] with a well-typed [VoiceAgentLimitsSpec] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.limits] with a well-typed [VoiceAgentLimitsSpec] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun limits(limits: JsonField<VoiceAgentLimitsSpec>) = apply { body.limits(limits) }
+        fun limits(limits: JsonField<VoiceAgentLimitsSpec>) =
+            apply {
+                body.limits(limits)
+            }
 
         /** A name for your own reference, 1 to 100 characters. */
-        fun name(name: String?) = apply { body.name(name) }
+        fun name(name: String?) =
+            apply {
+                body.name(name)
+            }
 
         /** Alias for calling [Builder.name] with `name.orElse(null)`. */
         fun name(name: Optional<String>) = name(name.getOrNull())
@@ -383,16 +402,22 @@ private constructor(
         /**
          * Sets [Builder.name] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.name] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.name] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun name(name: JsonField<String>) = apply { body.name(name) }
+        fun name(name: JsonField<String>) =
+            apply {
+                body.name(name)
+            }
 
         /**
-         * text: Sent turns the caller's speech into text and the agent's text into speech, so the
-         * agent exchanges text frames. audio: the agent receives and sends the sound itself.
+         * text: Sent turns the caller's speech into text and the agent's text into speech, so the agent
+         * exchanges text frames. audio: the agent receives and sends the sound itself.
          */
-        fun sessionType(sessionType: String?) = apply { body.sessionType(sessionType) }
+        fun sessionType(sessionType: String?) =
+            apply {
+                body.sessionType(sessionType)
+            }
 
         /** Alias for calling [Builder.sessionType] with `sessionType.orElse(null)`. */
         fun sessionType(sessionType: Optional<String>) = sessionType(sessionType.getOrNull())
@@ -400,14 +425,19 @@ private constructor(
         /**
          * Sets [Builder.sessionType] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sessionType] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.sessionType] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun sessionType(sessionType: JsonField<String>) = apply { body.sessionType(sessionType) }
+        fun sessionType(sessionType: JsonField<String>) =
+            apply {
+                body.sessionType(sessionType)
+            }
 
         /** Text sessions only: how the caller is spoken to and listened to. */
-        fun speech(speech: VoiceAgentSpeechSpec?) = apply { body.speech(speech) }
+        fun speech(speech: VoiceAgentSpeechSpec?) =
+            apply {
+                body.speech(speech)
+            }
 
         /** Alias for calling [Builder.speech] with `speech.orElse(null)`. */
         fun speech(speech: Optional<VoiceAgentSpeechSpec>) = speech(speech.getOrNull())
@@ -415,17 +445,22 @@ private constructor(
         /**
          * Sets [Builder.speech] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.speech] with a well-typed [VoiceAgentSpeechSpec] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.speech] with a well-typed [VoiceAgentSpeechSpec] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun speech(speech: JsonField<VoiceAgentSpeechSpec>) = apply { body.speech(speech) }
+        fun speech(speech: JsonField<VoiceAgentSpeechSpec>) =
+            apply {
+                body.speech(speech)
+            }
 
         /**
-         * What the agent may do to the call: any of transfer, hangup, send_dtmf and hold. Default
-         * ["hangup"]. transfer needs at least one transfer_targets entry.
+         * What the agent may do to the call: any of transfer, hangup, send_dtmf and
+         * hold. Defaults to hangup and send_dtmf, plus transfer when transfer_targets has entries.
          */
-        fun tools(tools: List<String>?) = apply { body.tools(tools) }
+        fun tools(tools: List<String>?) =
+            apply {
+                body.tools(tools)
+            }
 
         /** Alias for calling [Builder.tools] with `tools.orElse(null)`. */
         fun tools(tools: Optional<List<String>>) = tools(tools.getOrNull())
@@ -433,77 +468,87 @@ private constructor(
         /**
          * Sets [Builder.tools] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.tools] with a well-typed `List<String>` value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.tools] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun tools(tools: JsonField<List<String>>) = apply { body.tools(tools) }
+        fun tools(tools: JsonField<List<String>>) =
+            apply {
+                body.tools(tools)
+            }
 
         /**
          * Adds a single [String] to [tools].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addTool(tool: String) = apply { body.addTool(tool) }
+        fun addTool(tool: String) =
+            apply {
+                body.addTool(tool)
+            }
 
-        fun transcripts(transcripts: VoiceAgentTranscriptsSpec?) = apply {
-            body.transcripts(transcripts)
-        }
+        fun transcripts(transcripts: VoiceAgentTranscriptsSpec?) =
+            apply {
+                body.transcripts(transcripts)
+            }
 
         /** Alias for calling [Builder.transcripts] with `transcripts.orElse(null)`. */
-        fun transcripts(transcripts: Optional<VoiceAgentTranscriptsSpec>) =
-            transcripts(transcripts.getOrNull())
+        fun transcripts(transcripts: Optional<VoiceAgentTranscriptsSpec>) = transcripts(transcripts.getOrNull())
 
         /**
          * Sets [Builder.transcripts] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.transcripts] with a well-typed
-         * [VoiceAgentTranscriptsSpec] value instead. This method is primarily for setting the field
-         * to an undocumented or not yet supported value.
+         * You should usually call [Builder.transcripts] with a well-typed [VoiceAgentTranscriptsSpec] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun transcripts(transcripts: JsonField<VoiceAgentTranscriptsSpec>) = apply {
-            body.transcripts(transcripts)
-        }
+        fun transcripts(transcripts: JsonField<VoiceAgentTranscriptsSpec>) =
+            apply {
+                body.transcripts(transcripts)
+            }
 
         /**
-         * Where the agent may transfer a call to, up to 20 parties: a phone number (kind: number,
-         * E.164), one of your app users (kind: user, the identity) or another of your agents (kind:
-         * agent, its id). The agent can only transfer to a party listed here.
+         * Where the agent may transfer a call to, up to 20 parties: a phone number (kind: number, E.164),
+         * one of your app users (kind: user, the identity) or another of your agents (kind: agent,
+         * its id). The agent can only transfer to a party listed here.
          */
-        fun transferTargets(transferTargets: List<VoiceAgentPartySpec>?) = apply {
-            body.transferTargets(transferTargets)
-        }
+        fun transferTargets(transferTargets: List<VoiceAgentPartySpec>?) =
+            apply {
+                body.transferTargets(transferTargets)
+            }
 
         /** Alias for calling [Builder.transferTargets] with `transferTargets.orElse(null)`. */
-        fun transferTargets(transferTargets: Optional<List<VoiceAgentPartySpec>>) =
-            transferTargets(transferTargets.getOrNull())
+        fun transferTargets(transferTargets: Optional<List<VoiceAgentPartySpec>>) = transferTargets(transferTargets.getOrNull())
 
         /**
          * Sets [Builder.transferTargets] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.transferTargets] with a well-typed
-         * `List<VoiceAgentPartySpec>` value instead. This method is primarily for setting the field
-         * to an undocumented or not yet supported value.
+         * You should usually call [Builder.transferTargets] with a well-typed `List<VoiceAgentPartySpec>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun transferTargets(transferTargets: JsonField<List<VoiceAgentPartySpec>>) = apply {
-            body.transferTargets(transferTargets)
-        }
+        fun transferTargets(transferTargets: JsonField<List<VoiceAgentPartySpec>>) =
+            apply {
+                body.transferTargets(transferTargets)
+            }
 
         /**
          * Adds a single [VoiceAgentPartySpec] to [transferTargets].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addTransferTarget(transferTarget: VoiceAgentPartySpec) = apply {
-            body.addTransferTarget(transferTarget)
-        }
+        fun addTransferTarget(transferTarget: VoiceAgentPartySpec) =
+            apply {
+                body.addTransferTarget(transferTarget)
+            }
 
         /**
-         * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public
-         * host, at most 2,048 characters. The handshake is signed with the agent's signing_secret.
-         * Leave it out and the agent dials in instead, connecting to the gateway with your API key.
+         * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public host,
+         * at most 2,048 characters. The host is looked up when the agent is saved and must resolve to a public
+         * address. The handshake is signed with the agent's signing_secret. Leave it out and the agent
+         * dials in instead, connecting to the gateway with your API key.
          */
-        fun websocketUrl(websocketUrl: String?) = apply { body.websocketUrl(websocketUrl) }
+        fun websocketUrl(websocketUrl: String?) =
+            apply {
+                body.websocketUrl(websocketUrl)
+            }
 
         /** Alias for calling [Builder.websocketUrl] with `websocketUrl.orElse(null)`. */
         fun websocketUrl(websocketUrl: Optional<String>) = websocketUrl(websocketUrl.getOrNull())
@@ -511,130 +556,164 @@ private constructor(
         /**
          * Sets [Builder.websocketUrl] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.websocketUrl] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.websocketUrl] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun websocketUrl(websocketUrl: JsonField<String>) = apply {
-            body.websocketUrl(websocketUrl)
-        }
+        fun websocketUrl(websocketUrl: JsonField<String>) =
+            apply {
+                body.websocketUrl(websocketUrl)
+            }
 
-        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
-            body.additionalProperties(additionalBodyProperties)
-        }
+        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
+            apply {
+                body.additionalProperties(additionalBodyProperties)
+            }
 
-        fun putAdditionalBodyProperty(key: String, value: JsonValue) = apply {
-            body.putAdditionalProperty(key, value)
-        }
+        fun putAdditionalBodyProperty(key: String, value: JsonValue) =
+            apply {
+                body.putAdditionalProperty(
+                  key, value
+                )
+            }
 
         fun putAllAdditionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
             apply {
                 body.putAllAdditionalProperties(additionalBodyProperties)
             }
 
-        fun removeAdditionalBodyProperty(key: String) = apply { body.removeAdditionalProperty(key) }
+        fun removeAdditionalBodyProperty(key: String) =
+            apply {
+                body.removeAdditionalProperty(key)
+            }
 
-        fun removeAllAdditionalBodyProperties(keys: Set<String>) = apply {
-            body.removeAllAdditionalProperties(keys)
-        }
+        fun removeAllAdditionalBodyProperties(keys: Set<String>) =
+            apply {
+                body.removeAllAdditionalProperties(keys)
+            }
 
-        fun additionalHeaders(additionalHeaders: Headers) = apply {
-            this.additionalHeaders.clear()
-            putAllAdditionalHeaders(additionalHeaders)
-        }
+        fun additionalHeaders(additionalHeaders: Headers) =
+            apply {
+                this.additionalHeaders.clear()
+                putAllAdditionalHeaders(additionalHeaders)
+            }
 
-        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
-            this.additionalHeaders.clear()
-            putAllAdditionalHeaders(additionalHeaders)
-        }
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalHeaders.clear()
+                putAllAdditionalHeaders(additionalHeaders)
+            }
 
-        fun putAdditionalHeader(name: String, value: String) = apply {
-            additionalHeaders.put(name, value)
-        }
+        fun putAdditionalHeader(name: String, value: String) =
+            apply {
+                additionalHeaders.put(name, value)
+            }
 
-        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
-            additionalHeaders.put(name, values)
-        }
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) =
+            apply {
+                additionalHeaders.put(name, values)
+            }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
-            this.additionalHeaders.putAll(additionalHeaders)
-        }
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) =
+            apply {
+                this.additionalHeaders.putAll(additionalHeaders)
+            }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
-            this.additionalHeaders.putAll(additionalHeaders)
-        }
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalHeaders.putAll(additionalHeaders)
+            }
 
-        fun replaceAdditionalHeaders(name: String, value: String) = apply {
-            additionalHeaders.replace(name, value)
-        }
+        fun replaceAdditionalHeaders(name: String, value: String) =
+            apply {
+                additionalHeaders.replace(name, value)
+            }
 
-        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
-            additionalHeaders.replace(name, values)
-        }
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) =
+            apply {
+                additionalHeaders.replace(name, values)
+            }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
-            this.additionalHeaders.replaceAll(additionalHeaders)
-        }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) =
+            apply {
+                this.additionalHeaders.replaceAll(additionalHeaders)
+            }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
-            this.additionalHeaders.replaceAll(additionalHeaders)
-        }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalHeaders.replaceAll(additionalHeaders)
+            }
 
-        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
+        fun removeAdditionalHeaders(name: String) =
+            apply {
+                additionalHeaders.remove(name)
+            }
 
-        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
-            additionalHeaders.removeAll(names)
-        }
+        fun removeAllAdditionalHeaders(names: Set<String>) =
+            apply {
+                additionalHeaders.removeAll(names)
+            }
 
-        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
-            this.additionalQueryParams.clear()
-            putAllAdditionalQueryParams(additionalQueryParams)
-        }
+        fun additionalQueryParams(additionalQueryParams: QueryParams) =
+            apply {
+                this.additionalQueryParams.clear()
+                putAllAdditionalQueryParams(additionalQueryParams)
+            }
 
-        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
-            this.additionalQueryParams.clear()
-            putAllAdditionalQueryParams(additionalQueryParams)
-        }
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalQueryParams.clear()
+                putAllAdditionalQueryParams(additionalQueryParams)
+            }
 
-        fun putAdditionalQueryParam(key: String, value: String) = apply {
-            additionalQueryParams.put(key, value)
-        }
+        fun putAdditionalQueryParam(key: String, value: String) =
+            apply {
+                additionalQueryParams.put(key, value)
+            }
 
-        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
-            additionalQueryParams.put(key, values)
-        }
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) =
+            apply {
+                additionalQueryParams.put(key, values)
+            }
 
-        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
-            this.additionalQueryParams.putAll(additionalQueryParams)
-        }
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
+            apply {
+                this.additionalQueryParams.putAll(additionalQueryParams)
+            }
 
         fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.putAll(additionalQueryParams)
             }
 
-        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
-            additionalQueryParams.replace(key, value)
-        }
+        fun replaceAdditionalQueryParams(key: String, value: String) =
+            apply {
+                additionalQueryParams.replace(key, value)
+            }
 
-        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
-            additionalQueryParams.replace(key, values)
-        }
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) =
+            apply {
+                additionalQueryParams.replace(key, values)
+            }
 
-        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
-            this.additionalQueryParams.replaceAll(additionalQueryParams)
-        }
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
+            apply {
+                this.additionalQueryParams.replaceAll(additionalQueryParams)
+            }
 
         fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.replaceAll(additionalQueryParams)
             }
 
-        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
+        fun removeAdditionalQueryParams(key: String) =
+            apply {
+                additionalQueryParams.remove(key)
+            }
 
-        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
-            additionalQueryParams.removeAll(keys)
-        }
+        fun removeAllAdditionalQueryParams(keys: Set<String>) =
+            apply {
+                additionalQueryParams.removeAll(keys)
+            }
 
         /**
          * Returns an immutable instance of [AgentCreateParams].
@@ -643,11 +722,11 @@ private constructor(
          */
         fun build(): AgentCreateParams =
             AgentCreateParams(
-                idempotencyKey,
-                xProfileId,
-                body.build(),
-                additionalHeaders.build(),
-                additionalQueryParams.build(),
+              idempotencyKey,
+              xProfileId,
+              body.build(),
+              additionalHeaders.build(),
+              additionalQueryParams.build(),
             )
     }
 
@@ -665,12 +744,12 @@ private constructor(
     override fun _queryParams(): QueryParams = additionalQueryParams
 
     /**
-     * Creates a voice agent: what it takes for your agent to answer phone calls through the Sent
-     * Voice Gateway. Only name and session_type are required; every other field has a default.
+     * Creates a voice agent: what it takes for your agent to answer phone calls through the Sent Voice
+     * Gateway. Only name and session_type are required; every other field has a default. An
+     * object in the body (speech, audio, limits, transcripts, a party) takes the
+     * members listed for it and no other: one it does not define is refused with 400, by name.
      */
-    class Body
-    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
-    private constructor(
+    class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         private val sandbox: JsonField<Boolean>,
         private val audio: JsonField<VoiceAgentAudioSpec>,
         private val fallback: JsonField<VoiceAgentPartySpec>,
@@ -684,161 +763,126 @@ private constructor(
         private val transferTargets: JsonField<List<VoiceAgentPartySpec>>,
         private val websocketUrl: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
+
     ) {
 
         @JsonCreator
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("audio")
-            @ExcludeMissing
-            audio: JsonField<VoiceAgentAudioSpec> = JsonMissing.of(),
-            @JsonProperty("fallback")
-            @ExcludeMissing
-            fallback: JsonField<VoiceAgentPartySpec> = JsonMissing.of(),
-            @JsonProperty("greeting")
-            @ExcludeMissing
-            greeting: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("limits")
-            @ExcludeMissing
-            limits: JsonField<VoiceAgentLimitsSpec> = JsonMissing.of(),
+            @JsonProperty("audio") @ExcludeMissing audio: JsonField<VoiceAgentAudioSpec> = JsonMissing.of(),
+            @JsonProperty("fallback") @ExcludeMissing fallback: JsonField<VoiceAgentPartySpec> = JsonMissing.of(),
+            @JsonProperty("greeting") @ExcludeMissing greeting: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("limits") @ExcludeMissing limits: JsonField<VoiceAgentLimitsSpec> = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("session_type")
-            @ExcludeMissing
-            sessionType: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("speech")
-            @ExcludeMissing
-            speech: JsonField<VoiceAgentSpeechSpec> = JsonMissing.of(),
-            @JsonProperty("tools")
-            @ExcludeMissing
-            tools: JsonField<List<String>> = JsonMissing.of(),
-            @JsonProperty("transcripts")
-            @ExcludeMissing
-            transcripts: JsonField<VoiceAgentTranscriptsSpec> = JsonMissing.of(),
-            @JsonProperty("transfer_targets")
-            @ExcludeMissing
-            transferTargets: JsonField<List<VoiceAgentPartySpec>> = JsonMissing.of(),
-            @JsonProperty("websocket_url")
-            @ExcludeMissing
-            websocketUrl: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("session_type") @ExcludeMissing sessionType: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("speech") @ExcludeMissing speech: JsonField<VoiceAgentSpeechSpec> = JsonMissing.of(),
+            @JsonProperty("tools") @ExcludeMissing tools: JsonField<List<String>> = JsonMissing.of(),
+            @JsonProperty("transcripts") @ExcludeMissing transcripts: JsonField<VoiceAgentTranscriptsSpec> = JsonMissing.of(),
+            @JsonProperty("transfer_targets") @ExcludeMissing transferTargets: JsonField<List<VoiceAgentPartySpec>> = JsonMissing.of(),
+            @JsonProperty("websocket_url") @ExcludeMissing websocketUrl: JsonField<String> = JsonMissing.of()
         ) : this(
-            sandbox,
-            audio,
-            fallback,
-            greeting,
-            limits,
-            name,
-            sessionType,
-            speech,
-            tools,
-            transcripts,
-            transferTargets,
-            websocketUrl,
-            mutableMapOf(),
+          sandbox,
+          audio,
+          fallback,
+          greeting,
+          limits,
+          name,
+          sessionType,
+          speech,
+          tools,
+          transcripts,
+          transferTargets,
+          websocketUrl,
+          mutableMapOf(),
         )
 
         fun toMutationRequest(): MutationRequest =
-            MutationRequest.builder().sandbox(sandbox).build()
+            MutationRequest.builder()
+                .sandbox(sandbox)
+                .build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
         /**
          * Audio sessions only: the sound format.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
         fun audio(): Optional<VoiceAgentAudioSpec> = audio.getOptional("audio")
 
         /**
-         * Who takes the call when the agent cannot: a phone number (kind: number). Omit it and such
-         * a call hangs up.
+         * Who takes the call when the agent cannot: a phone number (kind: number). Omit it and such a
+         * call hangs up.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
         fun fallback(): Optional<VoiceAgentPartySpec> = fallback.getOptional("fallback")
 
         /**
-         * Text sessions only: what the caller hears as soon as the call is answered, before the
-         * agent's first turn. 1 to 4,096 characters. Omit it and the agent speaks first.
+         * Text sessions only: what the caller hears as soon as the call is answered, before the agent's first
+         * turn. 1 to 4,096 characters. Omit it and the agent speaks first.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
         fun greeting(): Optional<String> = greeting.getOptional("greeting")
 
-        /**
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
+        /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
         fun limits(): Optional<VoiceAgentLimitsSpec> = limits.getOptional("limits")
 
         /**
          * A name for your own reference, 1 to 100 characters.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
         fun name(): Optional<String> = name.getOptional("name")
 
         /**
-         * text: Sent turns the caller's speech into text and the agent's text into speech, so the
-         * agent exchanges text frames. audio: the agent receives and sends the sound itself.
+         * text: Sent turns the caller's speech into text and the agent's text into speech, so the agent
+         * exchanges text frames. audio: the agent receives and sends the sound itself.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
         fun sessionType(): Optional<String> = sessionType.getOptional("session_type")
 
         /**
          * Text sessions only: how the caller is spoken to and listened to.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
         fun speech(): Optional<VoiceAgentSpeechSpec> = speech.getOptional("speech")
 
         /**
-         * What the agent may do to the call: any of transfer, hangup, send_dtmf and hold. Default
-         * ["hangup"]. transfer needs at least one transfer_targets entry.
+         * What the agent may do to the call: any of transfer, hangup, send_dtmf and
+         * hold. Defaults to hangup and send_dtmf, plus transfer when transfer_targets has entries.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
         fun tools(): Optional<List<String>> = tools.getOptional("tools")
 
-        /**
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
-        fun transcripts(): Optional<VoiceAgentTranscriptsSpec> =
-            transcripts.getOptional("transcripts")
+        /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+        fun transcripts(): Optional<VoiceAgentTranscriptsSpec> = transcripts.getOptional("transcripts")
 
         /**
-         * Where the agent may transfer a call to, up to 20 parties: a phone number (kind: number,
-         * E.164), one of your app users (kind: user, the identity) or another of your agents (kind:
-         * agent, its id). The agent can only transfer to a party listed here.
+         * Where the agent may transfer a call to, up to 20 parties: a phone number (kind: number, E.164),
+         * one of your app users (kind: user, the identity) or another of your agents (kind: agent,
+         * its id). The agent can only transfer to a party listed here.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
-        fun transferTargets(): Optional<List<VoiceAgentPartySpec>> =
-            transferTargets.getOptional("transfer_targets")
+        fun transferTargets(): Optional<List<VoiceAgentPartySpec>> = transferTargets.getOptional("transfer_targets")
 
         /**
-         * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public
-         * host, at most 2,048 characters. The handshake is signed with the agent's signing_secret.
-         * Leave it out and the agent dials in instead, connecting to the gateway with your API key.
+         * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public host,
+         * at most 2,048 characters. The host is looked up when the agent is saved and must resolve to a public
+         * address. The handshake is signed with the agent's signing_secret. Leave it out and the agent
+         * dials in instead, connecting to the gateway with your API key.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
         fun websocketUrl(): Optional<String> = websocketUrl.getOptional("websocket_url")
 
@@ -847,14 +891,18 @@ private constructor(
          *
          * Unlike [sandbox], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("sandbox") @ExcludeMissing fun _sandbox(): JsonField<Boolean> = sandbox
+        @JsonProperty("sandbox")
+        @ExcludeMissing
+        fun _sandbox(): JsonField<Boolean> = sandbox
 
         /**
          * Returns the raw JSON value of [audio].
          *
          * Unlike [audio], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("audio") @ExcludeMissing fun _audio(): JsonField<VoiceAgentAudioSpec> = audio
+        @JsonProperty("audio")
+        @ExcludeMissing
+        fun _audio(): JsonField<VoiceAgentAudioSpec> = audio
 
         /**
          * Returns the raw JSON value of [fallback].
@@ -870,7 +918,9 @@ private constructor(
          *
          * Unlike [greeting], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("greeting") @ExcludeMissing fun _greeting(): JsonField<String> = greeting
+        @JsonProperty("greeting")
+        @ExcludeMissing
+        fun _greeting(): JsonField<String> = greeting
 
         /**
          * Returns the raw JSON value of [limits].
@@ -886,7 +936,9 @@ private constructor(
          *
          * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+        @JsonProperty("name")
+        @ExcludeMissing
+        fun _name(): JsonField<String> = name
 
         /**
          * Returns the raw JSON value of [sessionType].
@@ -911,7 +963,9 @@ private constructor(
          *
          * Unlike [tools], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("tools") @ExcludeMissing fun _tools(): JsonField<List<String>> = tools
+        @JsonProperty("tools")
+        @ExcludeMissing
+        fun _tools(): JsonField<List<String>> = tools
 
         /**
          * Returns the raw JSON value of [transcripts].
@@ -925,8 +979,7 @@ private constructor(
         /**
          * Returns the raw JSON value of [transferTargets].
          *
-         * Unlike [transferTargets], this method doesn't throw if the JSON field has an unexpected
-         * type.
+         * Unlike [transferTargets], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("transfer_targets")
         @ExcludeMissing
@@ -935,8 +988,7 @@ private constructor(
         /**
          * Returns the raw JSON value of [websocketUrl].
          *
-         * Unlike [websocketUrl], this method doesn't throw if the JSON field has an unexpected
-         * type.
+         * Unlike [websocketUrl], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("websocket_url")
         @ExcludeMissing
@@ -944,20 +996,20 @@ private constructor(
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
-            additionalProperties.put(key, value)
+          additionalProperties.put(key, value)
         }
 
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
         fun toBuilder() = Builder().from(this)
 
         companion object {
 
             /** Returns a mutable builder for constructing an instance of [Body]. */
-            @JvmStatic fun builder() = Builder()
+            @JvmStatic
+            fun builder() = Builder()
         }
 
         /** A builder for [Body]. */
@@ -978,36 +1030,36 @@ private constructor(
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(body: Body) = apply {
-                sandbox = body.sandbox
-                audio = body.audio
-                fallback = body.fallback
-                greeting = body.greeting
-                limits = body.limits
-                name = body.name
-                sessionType = body.sessionType
-                speech = body.speech
-                tools = body.tools.map { it.toMutableList() }
-                transcripts = body.transcripts
-                transferTargets = body.transferTargets.map { it.toMutableList() }
-                websocketUrl = body.websocketUrl
-                additionalProperties = body.additionalProperties.toMutableMap()
-            }
+            internal fun from(body: Body) =
+                apply {
+                    sandbox = body.sandbox
+                    audio = body.audio
+                    fallback = body.fallback
+                    greeting = body.greeting
+                    limits = body.limits
+                    name = body.name
+                    sessionType = body.sessionType
+                    speech = body.speech
+                    tools = body.tools.map { it.toMutableList() }
+                    transcripts = body.transcripts
+                    transferTargets = body.transferTargets.map { it.toMutableList() }
+                    websocketUrl = body.websocketUrl
+                    additionalProperties = body.additionalProperties.toMutableMap()
+                }
 
-            /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
-             */
+            /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
             /**
              * Sets [Builder.sandbox] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
+            fun sandbox(sandbox: JsonField<Boolean>) =
+                apply {
+                    this.sandbox = sandbox
+                }
 
             /** Audio sessions only: the sound format. */
             fun audio(audio: VoiceAgentAudioSpec?) = audio(JsonField.ofNullable(audio))
@@ -1018,15 +1070,17 @@ private constructor(
             /**
              * Sets [Builder.audio] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.audio] with a well-typed [VoiceAgentAudioSpec] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.audio] with a well-typed [VoiceAgentAudioSpec] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun audio(audio: JsonField<VoiceAgentAudioSpec>) = apply { this.audio = audio }
+            fun audio(audio: JsonField<VoiceAgentAudioSpec>) =
+                apply {
+                    this.audio = audio
+                }
 
             /**
-             * Who takes the call when the agent cannot: a phone number (kind: number). Omit it and
-             * such a call hangs up.
+             * Who takes the call when the agent cannot: a phone number (kind: number). Omit it and such a
+             * call hangs up.
              */
             fun fallback(fallback: VoiceAgentPartySpec?) = fallback(JsonField.ofNullable(fallback))
 
@@ -1036,17 +1090,17 @@ private constructor(
             /**
              * Sets [Builder.fallback] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.fallback] with a well-typed [VoiceAgentPartySpec]
-             * value instead. This method is primarily for setting the field to an undocumented or
-             * not yet supported value.
+             * You should usually call [Builder.fallback] with a well-typed [VoiceAgentPartySpec] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
              */
-            fun fallback(fallback: JsonField<VoiceAgentPartySpec>) = apply {
-                this.fallback = fallback
-            }
+            fun fallback(fallback: JsonField<VoiceAgentPartySpec>) =
+                apply {
+                    this.fallback = fallback
+                }
 
             /**
-             * Text sessions only: what the caller hears as soon as the call is answered, before the
-             * agent's first turn. 1 to 4,096 characters. Omit it and the agent speaks first.
+             * Text sessions only: what the caller hears as soon as the call is answered, before the agent's first
+             * turn. 1 to 4,096 characters. Omit it and the agent speaks first.
              */
             fun greeting(greeting: String?) = greeting(JsonField.ofNullable(greeting))
 
@@ -1056,11 +1110,13 @@ private constructor(
             /**
              * Sets [Builder.greeting] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.greeting] with a well-typed [String] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.greeting] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun greeting(greeting: JsonField<String>) = apply { this.greeting = greeting }
+            fun greeting(greeting: JsonField<String>) =
+                apply {
+                    this.greeting = greeting
+                }
 
             fun limits(limits: VoiceAgentLimitsSpec?) = limits(JsonField.ofNullable(limits))
 
@@ -1070,11 +1126,13 @@ private constructor(
             /**
              * Sets [Builder.limits] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.limits] with a well-typed [VoiceAgentLimitsSpec]
-             * value instead. This method is primarily for setting the field to an undocumented or
-             * not yet supported value.
+             * You should usually call [Builder.limits] with a well-typed [VoiceAgentLimitsSpec] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
              */
-            fun limits(limits: JsonField<VoiceAgentLimitsSpec>) = apply { this.limits = limits }
+            fun limits(limits: JsonField<VoiceAgentLimitsSpec>) =
+                apply {
+                    this.limits = limits
+                }
 
             /** A name for your own reference, 1 to 100 characters. */
             fun name(name: String?) = name(JsonField.ofNullable(name))
@@ -1085,16 +1143,17 @@ private constructor(
             /**
              * Sets [Builder.name] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.name] with a well-typed [String] value instead. This
-             * method is primarily for setting the field to an undocumented or not yet supported
-             * value.
+             * You should usually call [Builder.name] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
              */
-            fun name(name: JsonField<String>) = apply { this.name = name }
+            fun name(name: JsonField<String>) =
+                apply {
+                    this.name = name
+                }
 
             /**
-             * text: Sent turns the caller's speech into text and the agent's text into speech, so
-             * the agent exchanges text frames. audio: the agent receives and sends the sound
-             * itself.
+             * text: Sent turns the caller's speech into text and the agent's text into speech, so the agent
+             * exchanges text frames. audio: the agent receives and sends the sound itself.
              */
             fun sessionType(sessionType: String?) = sessionType(JsonField.ofNullable(sessionType))
 
@@ -1104,13 +1163,13 @@ private constructor(
             /**
              * Sets [Builder.sessionType] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.sessionType] with a well-typed [String] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.sessionType] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun sessionType(sessionType: JsonField<String>) = apply {
-                this.sessionType = sessionType
-            }
+            fun sessionType(sessionType: JsonField<String>) =
+                apply {
+                    this.sessionType = sessionType
+                }
 
             /** Text sessions only: how the caller is spoken to and listened to. */
             fun speech(speech: VoiceAgentSpeechSpec?) = speech(JsonField.ofNullable(speech))
@@ -1121,15 +1180,17 @@ private constructor(
             /**
              * Sets [Builder.speech] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.speech] with a well-typed [VoiceAgentSpeechSpec]
-             * value instead. This method is primarily for setting the field to an undocumented or
-             * not yet supported value.
+             * You should usually call [Builder.speech] with a well-typed [VoiceAgentSpeechSpec] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
              */
-            fun speech(speech: JsonField<VoiceAgentSpeechSpec>) = apply { this.speech = speech }
+            fun speech(speech: JsonField<VoiceAgentSpeechSpec>) =
+                apply {
+                    this.speech = speech
+                }
 
             /**
-             * What the agent may do to the call: any of transfer, hangup, send_dtmf and hold.
-             * Default ["hangup"]. transfer needs at least one transfer_targets entry.
+             * What the agent may do to the call: any of transfer, hangup, send_dtmf and
+             * hold. Defaults to hangup and send_dtmf, plus transfer when transfer_targets has entries.
              */
             fun tools(tools: List<String>?) = tools(JsonField.ofNullable(tools))
 
@@ -1139,121 +1200,122 @@ private constructor(
             /**
              * Sets [Builder.tools] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.tools] with a well-typed `List<String>` value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.tools] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun tools(tools: JsonField<List<String>>) = apply {
-                this.tools = tools.map { it.toMutableList() }
-            }
+            fun tools(tools: JsonField<List<String>>) =
+                apply {
+                    this.tools = tools.map { it.toMutableList() }
+                }
 
             /**
              * Adds a single [String] to [tools].
              *
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
-            fun addTool(tool: String) = apply {
-                tools =
-                    (tools ?: JsonField.of(mutableListOf())).also {
+            fun addTool(tool: String) =
+                apply {
+                    tools = (tools ?: JsonField.of(mutableListOf())).also {
                         checkKnown("tools", it).add(tool)
                     }
-            }
+                }
 
-            fun transcripts(transcripts: VoiceAgentTranscriptsSpec?) =
-                transcripts(JsonField.ofNullable(transcripts))
+            fun transcripts(transcripts: VoiceAgentTranscriptsSpec?) = transcripts(JsonField.ofNullable(transcripts))
 
             /** Alias for calling [Builder.transcripts] with `transcripts.orElse(null)`. */
-            fun transcripts(transcripts: Optional<VoiceAgentTranscriptsSpec>) =
-                transcripts(transcripts.getOrNull())
+            fun transcripts(transcripts: Optional<VoiceAgentTranscriptsSpec>) = transcripts(transcripts.getOrNull())
 
             /**
              * Sets [Builder.transcripts] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.transcripts] with a well-typed
-             * [VoiceAgentTranscriptsSpec] value instead. This method is primarily for setting the
-             * field to an undocumented or not yet supported value.
+             * You should usually call [Builder.transcripts] with a well-typed [VoiceAgentTranscriptsSpec] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
              */
-            fun transcripts(transcripts: JsonField<VoiceAgentTranscriptsSpec>) = apply {
-                this.transcripts = transcripts
-            }
+            fun transcripts(transcripts: JsonField<VoiceAgentTranscriptsSpec>) =
+                apply {
+                    this.transcripts = transcripts
+                }
 
             /**
-             * Where the agent may transfer a call to, up to 20 parties: a phone number (kind:
-             * number, E.164), one of your app users (kind: user, the identity) or another of your
-             * agents (kind: agent, its id). The agent can only transfer to a party listed here.
+             * Where the agent may transfer a call to, up to 20 parties: a phone number (kind: number, E.164),
+             * one of your app users (kind: user, the identity) or another of your agents (kind: agent,
+             * its id). The agent can only transfer to a party listed here.
              */
-            fun transferTargets(transferTargets: List<VoiceAgentPartySpec>?) =
-                transferTargets(JsonField.ofNullable(transferTargets))
+            fun transferTargets(transferTargets: List<VoiceAgentPartySpec>?) = transferTargets(JsonField.ofNullable(transferTargets))
 
             /** Alias for calling [Builder.transferTargets] with `transferTargets.orElse(null)`. */
-            fun transferTargets(transferTargets: Optional<List<VoiceAgentPartySpec>>) =
-                transferTargets(transferTargets.getOrNull())
+            fun transferTargets(transferTargets: Optional<List<VoiceAgentPartySpec>>) = transferTargets(transferTargets.getOrNull())
 
             /**
              * Sets [Builder.transferTargets] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.transferTargets] with a well-typed
-             * `List<VoiceAgentPartySpec>` value instead. This method is primarily for setting the
-             * field to an undocumented or not yet supported value.
+             * You should usually call [Builder.transferTargets] with a well-typed `List<VoiceAgentPartySpec>` value instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
              */
-            fun transferTargets(transferTargets: JsonField<List<VoiceAgentPartySpec>>) = apply {
-                this.transferTargets = transferTargets.map { it.toMutableList() }
-            }
+            fun transferTargets(transferTargets: JsonField<List<VoiceAgentPartySpec>>) =
+                apply {
+                    this.transferTargets = transferTargets.map { it.toMutableList() }
+                }
 
             /**
              * Adds a single [VoiceAgentPartySpec] to [transferTargets].
              *
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
-            fun addTransferTarget(transferTarget: VoiceAgentPartySpec) = apply {
-                transferTargets =
-                    (transferTargets ?: JsonField.of(mutableListOf())).also {
+            fun addTransferTarget(transferTarget: VoiceAgentPartySpec) =
+                apply {
+                    transferTargets = (transferTargets ?: JsonField.of(mutableListOf())).also {
                         checkKnown("transferTargets", it).add(transferTarget)
                     }
-            }
+                }
 
             /**
-             * Where the gateway connects to the agent for each call: an absolute wss:// URL on a
-             * public host, at most 2,048 characters. The handshake is signed with the agent's
-             * signing_secret. Leave it out and the agent dials in instead, connecting to the
-             * gateway with your API key.
+             * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public host,
+             * at most 2,048 characters. The host is looked up when the agent is saved and must resolve to a public
+             * address. The handshake is signed with the agent's signing_secret. Leave it out and the agent
+             * dials in instead, connecting to the gateway with your API key.
              */
-            fun websocketUrl(websocketUrl: String?) =
-                websocketUrl(JsonField.ofNullable(websocketUrl))
+            fun websocketUrl(websocketUrl: String?) = websocketUrl(JsonField.ofNullable(websocketUrl))
 
             /** Alias for calling [Builder.websocketUrl] with `websocketUrl.orElse(null)`. */
-            fun websocketUrl(websocketUrl: Optional<String>) =
-                websocketUrl(websocketUrl.getOrNull())
+            fun websocketUrl(websocketUrl: Optional<String>) = websocketUrl(websocketUrl.getOrNull())
 
             /**
              * Sets [Builder.websocketUrl] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.websocketUrl] with a well-typed [String] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.websocketUrl] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun websocketUrl(websocketUrl: JsonField<String>) = apply {
-                this.websocketUrl = websocketUrl
-            }
+            fun websocketUrl(websocketUrl: JsonField<String>) =
+                apply {
+                    this.websocketUrl = websocketUrl
+                }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
 
-            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-                additionalProperties.put(key, value)
-            }
+            fun putAdditionalProperty(key: String, value: JsonValue) =
+                apply {
+                    additionalProperties.put(key, value)
+                }
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                apply {
+                    this.additionalProperties.putAll(additionalProperties)
+                }
 
-            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+            fun removeAdditionalProperty(key: String) =
+                apply {
+                    additionalProperties.remove(key)
+                }
 
-            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+            fun removeAllAdditionalProperties(keys: Set<String>) =
+                apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
 
             /**
              * Returns an immutable instance of [Body].
@@ -1262,52 +1324,52 @@ private constructor(
              */
             fun build(): Body =
                 Body(
-                    sandbox,
-                    audio,
-                    fallback,
-                    greeting,
-                    limits,
-                    name,
-                    sessionType,
-                    speech,
-                    (tools ?: JsonMissing.of()).map { it.toImmutable() },
-                    transcripts,
-                    (transferTargets ?: JsonMissing.of()).map { it.toImmutable() },
-                    websocketUrl,
-                    additionalProperties.toMutableMap(),
+                  sandbox,
+                  audio,
+                  fallback,
+                  greeting,
+                  limits,
+                  name,
+                  sessionType,
+                  speech,
+                  (tools?: JsonMissing.of()).map { it.toImmutable() },
+                  transcripts,
+                  (transferTargets?: JsonMissing.of()).map { it.toImmutable() },
+                  websocketUrl,
+                  additionalProperties.toMutableMap(),
                 )
         }
 
         private var validated: Boolean = false
 
         /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
+         * Validates that the types of all values in this object match their expected types recursively.
          *
          * This method is _not_ forwards compatible with new types from the API for existing fields.
          *
          * @throws SentInvalidDataException if any value type in this object doesn't match its
          *   expected type.
          */
-        fun validate(): Body = apply {
-            if (validated) {
-                return@apply
-            }
+        fun validate(): Body =
+            apply {
+                if (validated) {
+                  return@apply
+                }
 
-            sandbox()
-            audio().ifPresent { it.validate() }
-            fallback().ifPresent { it.validate() }
-            greeting()
-            limits().ifPresent { it.validate() }
-            name()
-            sessionType()
-            speech().ifPresent { it.validate() }
-            tools()
-            transcripts().ifPresent { it.validate() }
-            transferTargets().ifPresent { it.forEach { it.validate() } }
-            websocketUrl()
-            validated = true
-        }
+                sandbox()
+                audio().ifPresent { it.validate() }
+                fallback().ifPresent { it.validate() }
+                greeting()
+                limits().ifPresent { it.validate() }
+                name()
+                sessionType()
+                speech().ifPresent { it.validate() }
+                tools()
+                transcripts().ifPresent { it.validate() }
+                transferTargets().ifPresent { it.forEach { it.validate() } }
+                websocketUrl()
+                validated = true
+            }
 
         fun isValid(): Boolean =
             try {
@@ -1318,87 +1380,37 @@ private constructor(
             }
 
         /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
+         * Returns a score indicating how many valid values are contained in this object recursively.
          *
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int =
-            (if (sandbox.asKnown().isPresent) 1 else 0) +
-                (audio.asKnown().getOrNull()?.validity() ?: 0) +
-                (fallback.asKnown().getOrNull()?.validity() ?: 0) +
-                (if (greeting.asKnown().isPresent) 1 else 0) +
-                (limits.asKnown().getOrNull()?.validity() ?: 0) +
-                (if (name.asKnown().isPresent) 1 else 0) +
-                (if (sessionType.asKnown().isPresent) 1 else 0) +
-                (speech.asKnown().getOrNull()?.validity() ?: 0) +
-                (tools.asKnown().getOrNull()?.size ?: 0) +
-                (transcripts.asKnown().getOrNull()?.validity() ?: 0) +
-                (transferTargets.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
-                (if (websocketUrl.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (audio.asKnown().getOrNull()?.validity() ?: 0) + (fallback.asKnown().getOrNull()?.validity() ?: 0) + (if (greeting.asKnown().isPresent) 1 else 0) + (limits.asKnown().getOrNull()?.validity() ?: 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (sessionType.asKnown().isPresent) 1 else 0) + (speech.asKnown().getOrNull()?.validity() ?: 0) + (tools.asKnown().getOrNull()?.size ?: 0) + (transcripts.asKnown().getOrNull()?.validity() ?: 0) + (transferTargets.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (websocketUrl.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
+          if (this === other) {
+              return true
+          }
 
-            return other is Body &&
-                sandbox == other.sandbox &&
-                audio == other.audio &&
-                fallback == other.fallback &&
-                greeting == other.greeting &&
-                limits == other.limits &&
-                name == other.name &&
-                sessionType == other.sessionType &&
-                speech == other.speech &&
-                tools == other.tools &&
-                transcripts == other.transcripts &&
-                transferTargets == other.transferTargets &&
-                websocketUrl == other.websocketUrl &&
-                additionalProperties == other.additionalProperties
+          return other is Body && sandbox == other.sandbox && audio == other.audio && fallback == other.fallback && greeting == other.greeting && limits == other.limits && name == other.name && sessionType == other.sessionType && speech == other.speech && tools == other.tools && transcripts == other.transcripts && transferTargets == other.transferTargets && websocketUrl == other.websocketUrl && additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy {
-            Objects.hash(
-                sandbox,
-                audio,
-                fallback,
-                greeting,
-                limits,
-                name,
-                sessionType,
-                speech,
-                tools,
-                transcripts,
-                transferTargets,
-                websocketUrl,
-                additionalProperties,
-            )
-        }
+        private val hashCode: Int by lazy { Objects.hash(sandbox, audio, fallback, greeting, limits, name, sessionType, speech, tools, transcripts, transferTargets, websocketUrl, additionalProperties) }
 
         override fun hashCode(): Int = hashCode
 
-        override fun toString() =
-            "Body{sandbox=$sandbox, audio=$audio, fallback=$fallback, greeting=$greeting, limits=$limits, name=$name, sessionType=$sessionType, speech=$speech, tools=$tools, transcripts=$transcripts, transferTargets=$transferTargets, websocketUrl=$websocketUrl, additionalProperties=$additionalProperties}"
+        override fun toString() = "Body{sandbox=$sandbox, audio=$audio, fallback=$fallback, greeting=$greeting, limits=$limits, name=$name, sessionType=$sessionType, speech=$speech, tools=$tools, transcripts=$transcripts, transferTargets=$transferTargets, websocketUrl=$websocketUrl, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is AgentCreateParams &&
-            idempotencyKey == other.idempotencyKey &&
-            xProfileId == other.xProfileId &&
-            body == other.body &&
-            additionalHeaders == other.additionalHeaders &&
-            additionalQueryParams == other.additionalQueryParams
+      return other is AgentCreateParams && idempotencyKey == other.idempotencyKey && xProfileId == other.xProfileId && body == other.body && additionalHeaders == other.additionalHeaders && additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int =
-        Objects.hash(idempotencyKey, xProfileId, body, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int = Objects.hash(idempotencyKey, xProfileId, body, additionalHeaders, additionalQueryParams)
 
-    override fun toString() =
-        "AgentCreateParams{idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+    override fun toString() = "AgentCreateParams{idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

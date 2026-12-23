@@ -18,118 +18,107 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** One number the profile carries phone calls on. */
-class VoiceNumber
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class VoiceNumber @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val agentId: JsonField<String>,
     private val callbackUrl: JsonField<String>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val defaultForAppCalls: JsonField<Boolean>,
     private val number: JsonField<String>,
     private val routesTo: JsonField<String>,
+    private val senderId: JsonField<String>,
     private val status: JsonField<String>,
     private val updatedAt: JsonField<OffsetDateTime>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("callback_url")
-        @ExcludeMissing
-        callbackUrl: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("created_at")
-        @ExcludeMissing
-        createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("default_for_app_calls")
-        @ExcludeMissing
-        defaultForAppCalls: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("callback_url") @ExcludeMissing callbackUrl: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("created_at") @ExcludeMissing createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("default_for_app_calls") @ExcludeMissing defaultForAppCalls: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("number") @ExcludeMissing number: JsonField<String> = JsonMissing.of(),
         @JsonProperty("routes_to") @ExcludeMissing routesTo: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("sender_id") @ExcludeMissing senderId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("updated_at")
-        @ExcludeMissing
-        updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("updated_at") @ExcludeMissing updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
     ) : this(
-        agentId,
-        callbackUrl,
-        createdAt,
-        defaultForAppCalls,
-        number,
-        routesTo,
-        status,
-        updatedAt,
-        mutableMapOf(),
+      agentId,
+      callbackUrl,
+      createdAt,
+      defaultForAppCalls,
+      number,
+      routesTo,
+      senderId,
+      status,
+      updatedAt,
+      mutableMapOf(),
     )
 
     /**
-     * The voice agent calls to this number go to, such as
-     * agent_9f2ab000-0000-4000-8000-000000000001. It wins over callback_url for calls to the
-     * number; calls your app places from the number still follow your app. Null when no agent
-     * answers the number.
+     * The voice agent calls to this number go to, such as agent_9f2ab000-0000-4000-8000-000000000001.
+     * It wins over callback_url for calls to the number; calls your app places from the number still
+     * follow your app. Null when no agent answers the number.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun agentId(): Optional<String> = agentId.getOptional("agent_id")
 
     /**
-     * Where Sent asks what to do with each call on this number: a signed question is POSTed here
-     * when a call arrives or a caller presses a key, and the answer decides the call. The signing
-     * secret is not on this read; it is shown when voice is turned on and by the rotate endpoint.
+     * Where Sent asks what to do with each call on this number: a signed question is POSTed here when
+     * a call arrives or a caller presses a key, and the answer decides the call. The signing secret is
+     * not on this read; it is shown when voice is turned on and by the rotate endpoint.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun callbackUrl(): Optional<String> = callbackUrl.getOptional("callback_url")
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("created_at")
 
     /**
-     * Whether this is the line app-originated calls are placed from when a voice token names no
-     * number. Exactly one active voice number carries it while the profile has any.
+     * Whether this is the line app-originated calls are placed from when a voice token names no number.
+     * Exactly one active voice number carries it while the profile has any.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun defaultForAppCalls(): Optional<Boolean> =
-        defaultForAppCalls.getOptional("default_for_app_calls")
+    fun defaultForAppCalls(): Optional<Boolean> = defaultForAppCalls.getOptional("default_for_app_calls")
 
     /**
      * The number, in E.164.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun number(): Optional<String> = number.getOptional("number")
 
     /**
-     * Who answers calls to this number: agent, the voice agent in agent_id; agent_pending, that
-     * agent once the number has finished moving to it, with calls possibly unanswered until then;
-     * callback, your callback_url; or none, in which case calls to it are declined.
+     * Configured destination, retained even while inactive. Check status first: only ACTIVE numbers
+     * route calls. agent routes to the voice agent in agent_id;
+     * agent_pending, that agent once the number has finished moving to it, with calls possibly
+     * unanswered until then; callback, your callback_url; or none, in which case calls
+     * to it are declined.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun routesTo(): Optional<String> = routesTo.getOptional("routes_to")
 
     /**
-     * ACTIVE while the number carries calls, INACTIVE once it was turned off. Nothing provisions: a
-     * number the customer holds can carry calls the moment voice is turned on for it.
+     * The voice sender's UUID, usable in agent channels.sender_ids.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     */
+    fun senderId(): Optional<String> = senderId.getOptional("sender_id")
+
+    /**
+     * ACTIVE while the number carries calls, INACTIVE once it was turned off. Nothing
+     * provisions: a number the customer holds can carry calls the moment voice is turned on for it.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun status(): Optional<String> = status.getOptional("status")
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun updatedAt(): Optional<OffsetDateTime> = updatedAt.getOptional("updated_at")
 
     /**
@@ -137,7 +126,9 @@ private constructor(
      *
      * Unlike [agentId], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("agent_id") @ExcludeMissing fun _agentId(): JsonField<String> = agentId
+    @JsonProperty("agent_id")
+    @ExcludeMissing
+    fun _agentId(): JsonField<String> = agentId
 
     /**
      * Returns the raw JSON value of [callbackUrl].
@@ -160,8 +151,7 @@ private constructor(
     /**
      * Returns the raw JSON value of [defaultForAppCalls].
      *
-     * Unlike [defaultForAppCalls], this method doesn't throw if the JSON field has an unexpected
-     * type.
+     * Unlike [defaultForAppCalls], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("default_for_app_calls")
     @ExcludeMissing
@@ -172,21 +162,36 @@ private constructor(
      *
      * Unlike [number], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("number") @ExcludeMissing fun _number(): JsonField<String> = number
+    @JsonProperty("number")
+    @ExcludeMissing
+    fun _number(): JsonField<String> = number
 
     /**
      * Returns the raw JSON value of [routesTo].
      *
      * Unlike [routesTo], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("routes_to") @ExcludeMissing fun _routesTo(): JsonField<String> = routesTo
+    @JsonProperty("routes_to")
+    @ExcludeMissing
+    fun _routesTo(): JsonField<String> = routesTo
+
+    /**
+     * Returns the raw JSON value of [senderId].
+     *
+     * Unlike [senderId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("sender_id")
+    @ExcludeMissing
+    fun _senderId(): JsonField<String> = senderId
 
     /**
      * Returns the raw JSON value of [status].
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<String> = status
+    @JsonProperty("status")
+    @ExcludeMissing
+    fun _status(): JsonField<String> = status
 
     /**
      * Returns the raw JSON value of [updatedAt].
@@ -199,20 +204,20 @@ private constructor(
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [VoiceNumber]. */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [VoiceNumber]. */
@@ -224,28 +229,30 @@ private constructor(
         private var defaultForAppCalls: JsonField<Boolean> = JsonMissing.of()
         private var number: JsonField<String> = JsonMissing.of()
         private var routesTo: JsonField<String> = JsonMissing.of()
+        private var senderId: JsonField<String> = JsonMissing.of()
         private var status: JsonField<String> = JsonMissing.of()
         private var updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(voiceNumber: VoiceNumber) = apply {
-            agentId = voiceNumber.agentId
-            callbackUrl = voiceNumber.callbackUrl
-            createdAt = voiceNumber.createdAt
-            defaultForAppCalls = voiceNumber.defaultForAppCalls
-            number = voiceNumber.number
-            routesTo = voiceNumber.routesTo
-            status = voiceNumber.status
-            updatedAt = voiceNumber.updatedAt
-            additionalProperties = voiceNumber.additionalProperties.toMutableMap()
-        }
+        internal fun from(voiceNumber: VoiceNumber) =
+            apply {
+                agentId = voiceNumber.agentId
+                callbackUrl = voiceNumber.callbackUrl
+                createdAt = voiceNumber.createdAt
+                defaultForAppCalls = voiceNumber.defaultForAppCalls
+                number = voiceNumber.number
+                routesTo = voiceNumber.routesTo
+                senderId = voiceNumber.senderId
+                status = voiceNumber.status
+                updatedAt = voiceNumber.updatedAt
+                additionalProperties = voiceNumber.additionalProperties.toMutableMap()
+            }
 
         /**
-         * The voice agent calls to this number go to, such as
-         * agent_9f2ab000-0000-4000-8000-000000000001. It wins over callback_url for calls to the
-         * number; calls your app places from the number still follow your app. Null when no agent
-         * answers the number.
+         * The voice agent calls to this number go to, such as agent_9f2ab000-0000-4000-8000-000000000001.
+         * It wins over callback_url for calls to the number; calls your app places from the number still
+         * follow your app. Null when no agent answers the number.
          */
         fun agentId(agentId: String?) = agentId(JsonField.ofNullable(agentId))
 
@@ -255,16 +262,18 @@ private constructor(
         /**
          * Sets [Builder.agentId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.agentId] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.agentId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun agentId(agentId: JsonField<String>) = apply { this.agentId = agentId }
+        fun agentId(agentId: JsonField<String>) =
+            apply {
+                this.agentId = agentId
+            }
 
         /**
-         * Where Sent asks what to do with each call on this number: a signed question is POSTed
-         * here when a call arrives or a caller presses a key, and the answer decides the call. The
-         * signing secret is not on this read; it is shown when voice is turned on and by the rotate
-         * endpoint.
+         * Where Sent asks what to do with each call on this number: a signed question is POSTed here when
+         * a call arrives or a caller presses a key, and the answer decides the call. The signing secret is
+         * not on this read; it is shown when voice is turned on and by the rotate endpoint.
          */
         fun callbackUrl(callbackUrl: String?) = callbackUrl(JsonField.ofNullable(callbackUrl))
 
@@ -274,40 +283,43 @@ private constructor(
         /**
          * Sets [Builder.callbackUrl] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.callbackUrl] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.callbackUrl] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun callbackUrl(callbackUrl: JsonField<String>) = apply { this.callbackUrl = callbackUrl }
+        fun callbackUrl(callbackUrl: JsonField<String>) =
+            apply {
+                this.callbackUrl = callbackUrl
+            }
 
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
 
         /**
          * Sets [Builder.createdAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
+        fun createdAt(createdAt: JsonField<OffsetDateTime>) =
+            apply {
+                this.createdAt = createdAt
+            }
 
         /**
-         * Whether this is the line app-originated calls are placed from when a voice token names no
-         * number. Exactly one active voice number carries it while the profile has any.
+         * Whether this is the line app-originated calls are placed from when a voice token names no number.
+         * Exactly one active voice number carries it while the profile has any.
          */
-        fun defaultForAppCalls(defaultForAppCalls: Boolean) =
-            defaultForAppCalls(JsonField.of(defaultForAppCalls))
+        fun defaultForAppCalls(defaultForAppCalls: Boolean) = defaultForAppCalls(JsonField.of(defaultForAppCalls))
 
         /**
          * Sets [Builder.defaultForAppCalls] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.defaultForAppCalls] with a well-typed [Boolean] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.defaultForAppCalls] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun defaultForAppCalls(defaultForAppCalls: JsonField<Boolean>) = apply {
-            this.defaultForAppCalls = defaultForAppCalls
-        }
+        fun defaultForAppCalls(defaultForAppCalls: JsonField<Boolean>) =
+            apply {
+                this.defaultForAppCalls = defaultForAppCalls
+            }
 
         /** The number, in E.164. */
         fun number(number: String) = number(JsonField.of(number))
@@ -315,70 +327,103 @@ private constructor(
         /**
          * Sets [Builder.number] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.number] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.number] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun number(number: JsonField<String>) = apply { this.number = number }
+        fun number(number: JsonField<String>) =
+            apply {
+                this.number = number
+            }
 
         /**
-         * Who answers calls to this number: agent, the voice agent in agent_id; agent_pending, that
-         * agent once the number has finished moving to it, with calls possibly unanswered until
-         * then; callback, your callback_url; or none, in which case calls to it are declined.
+         * Configured destination, retained even while inactive. Check status first: only ACTIVE numbers
+         * route calls. agent routes to the voice agent in agent_id;
+         * agent_pending, that agent once the number has finished moving to it, with calls possibly
+         * unanswered until then; callback, your callback_url; or none, in which case calls
+         * to it are declined.
          */
         fun routesTo(routesTo: String) = routesTo(JsonField.of(routesTo))
 
         /**
          * Sets [Builder.routesTo] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.routesTo] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.routesTo] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun routesTo(routesTo: JsonField<String>) = apply { this.routesTo = routesTo }
+        fun routesTo(routesTo: JsonField<String>) =
+            apply {
+                this.routesTo = routesTo
+            }
+
+        /** The voice sender's UUID, usable in agent channels.sender_ids. */
+        fun senderId(senderId: String) = senderId(JsonField.of(senderId))
+
+        /**
+         * Sets [Builder.senderId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.senderId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun senderId(senderId: JsonField<String>) =
+            apply {
+                this.senderId = senderId
+            }
 
         /**
          * ACTIVE while the number carries calls, INACTIVE once it was turned off. Nothing
-         * provisions: a number the customer holds can carry calls the moment voice is turned on for
-         * it.
+         * provisions: a number the customer holds can carry calls the moment voice is turned on for it.
          */
         fun status(status: String) = status(JsonField.of(status))
 
         /**
          * Sets [Builder.status] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.status] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.status] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun status(status: JsonField<String>) = apply { this.status = status }
+        fun status(status: JsonField<String>) =
+            apply {
+                this.status = status
+            }
 
         fun updatedAt(updatedAt: OffsetDateTime) = updatedAt(JsonField.of(updatedAt))
 
         /**
          * Sets [Builder.updatedAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.updatedAt] with a well-typed [OffsetDateTime] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.updatedAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply { this.updatedAt = updatedAt }
+        fun updatedAt(updatedAt: JsonField<OffsetDateTime>) =
+            apply {
+                this.updatedAt = updatedAt
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [VoiceNumber].
@@ -387,15 +432,16 @@ private constructor(
          */
         fun build(): VoiceNumber =
             VoiceNumber(
-                agentId,
-                callbackUrl,
-                createdAt,
-                defaultForAppCalls,
-                number,
-                routesTo,
-                status,
-                updatedAt,
-                additionalProperties.toMutableMap(),
+              agentId,
+              callbackUrl,
+              createdAt,
+              defaultForAppCalls,
+              number,
+              routesTo,
+              senderId,
+              status,
+              updatedAt,
+              additionalProperties.toMutableMap(),
             )
     }
 
@@ -406,24 +452,26 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): VoiceNumber = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): VoiceNumber =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        agentId()
-        callbackUrl()
-        createdAt()
-        defaultForAppCalls()
-        number()
-        routesTo()
-        status()
-        updatedAt()
-        validated = true
-    }
+            agentId()
+            callbackUrl()
+            createdAt()
+            defaultForAppCalls()
+            number()
+            routesTo()
+            senderId()
+            status()
+            updatedAt()
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -439,49 +487,19 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int =
-        (if (agentId.asKnown().isPresent) 1 else 0) +
-            (if (callbackUrl.asKnown().isPresent) 1 else 0) +
-            (if (createdAt.asKnown().isPresent) 1 else 0) +
-            (if (defaultForAppCalls.asKnown().isPresent) 1 else 0) +
-            (if (number.asKnown().isPresent) 1 else 0) +
-            (if (routesTo.asKnown().isPresent) 1 else 0) +
-            (if (status.asKnown().isPresent) 1 else 0) +
-            (if (updatedAt.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (if (agentId.asKnown().isPresent) 1 else 0) + (if (callbackUrl.asKnown().isPresent) 1 else 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (if (defaultForAppCalls.asKnown().isPresent) 1 else 0) + (if (number.asKnown().isPresent) 1 else 0) + (if (routesTo.asKnown().isPresent) 1 else 0) + (if (senderId.asKnown().isPresent) 1 else 0) + (if (status.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is VoiceNumber &&
-            agentId == other.agentId &&
-            callbackUrl == other.callbackUrl &&
-            createdAt == other.createdAt &&
-            defaultForAppCalls == other.defaultForAppCalls &&
-            number == other.number &&
-            routesTo == other.routesTo &&
-            status == other.status &&
-            updatedAt == other.updatedAt &&
-            additionalProperties == other.additionalProperties
+      return other is VoiceNumber && agentId == other.agentId && callbackUrl == other.callbackUrl && createdAt == other.createdAt && defaultForAppCalls == other.defaultForAppCalls && number == other.number && routesTo == other.routesTo && senderId == other.senderId && status == other.status && updatedAt == other.updatedAt && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy {
-        Objects.hash(
-            agentId,
-            callbackUrl,
-            createdAt,
-            defaultForAppCalls,
-            number,
-            routesTo,
-            status,
-            updatedAt,
-            additionalProperties,
-        )
-    }
+    private val hashCode: Int by lazy { Objects.hash(agentId, callbackUrl, createdAt, defaultForAppCalls, number, routesTo, senderId, status, updatedAt, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "VoiceNumber{agentId=$agentId, callbackUrl=$callbackUrl, createdAt=$createdAt, defaultForAppCalls=$defaultForAppCalls, number=$number, routesTo=$routesTo, status=$status, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+    override fun toString() = "VoiceNumber{agentId=$agentId, callbackUrl=$callbackUrl, createdAt=$createdAt, defaultForAppCalls=$defaultForAppCalls, number=$number, routesTo=$routesTo, senderId=$senderId, status=$status, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

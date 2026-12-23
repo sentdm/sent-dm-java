@@ -4,6 +4,7 @@ package dm.sent.models.compliance
 
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
+import dm.sent.models.compliance.ComplianceRetrieveRequirementsParams
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -11,71 +12,63 @@ internal class ComplianceRetrieveRequirementsParamsTest {
 
     @Test
     fun create() {
-        ComplianceRetrieveRequirementsParams.builder()
-            .channel("channel")
-            .country("country")
-            .type("type")
-            .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-            .build()
+      ComplianceRetrieveRequirementsParams.builder()
+          .channel("channel")
+          .country("country")
+          .type("type")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build()
     }
 
     @Test
     fun headers() {
-        val params =
-            ComplianceRetrieveRequirementsParams.builder()
-                .channel("channel")
-                .country("country")
-                .type("type")
-                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .build()
+      val params = ComplianceRetrieveRequirementsParams.builder()
+          .channel("channel")
+          .country("country")
+          .type("type")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build()
 
-        val headers = params._headers()
+      val headers = params._headers()
 
-        assertThat(headers)
-            .isEqualTo(
-                Headers.builder()
-                    .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .build()
-            )
+      assertThat(headers).isEqualTo(Headers.builder()
+          .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build())
     }
 
     @Test
     fun headersWithoutOptionalFields() {
-        val params = ComplianceRetrieveRequirementsParams.builder().build()
+      val params = ComplianceRetrieveRequirementsParams.builder().build()
 
-        val headers = params._headers()
+      val headers = params._headers()
 
-        assertThat(headers).isEqualTo(Headers.builder().build())
+      assertThat(headers).isEqualTo(Headers.builder().build())
     }
 
     @Test
     fun queryParams() {
-        val params =
-            ComplianceRetrieveRequirementsParams.builder()
-                .channel("channel")
-                .country("country")
-                .type("type")
-                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .build()
+      val params = ComplianceRetrieveRequirementsParams.builder()
+          .channel("channel")
+          .country("country")
+          .type("type")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build()
 
-        val queryParams = params._queryParams()
+      val queryParams = params._queryParams()
 
-        assertThat(queryParams)
-            .isEqualTo(
-                QueryParams.builder()
-                    .put("channel", "channel")
-                    .put("country", "country")
-                    .put("type", "type")
-                    .build()
-            )
+      assertThat(queryParams).isEqualTo(QueryParams.builder()
+          .put("channel", "channel")
+          .put("country", "country")
+          .put("type", "type")
+          .build())
     }
 
     @Test
     fun queryParamsWithoutOptionalFields() {
-        val params = ComplianceRetrieveRequirementsParams.builder().build()
+      val params = ComplianceRetrieveRequirementsParams.builder().build()
 
-        val queryParams = params._queryParams()
+      val queryParams = params._queryParams()
 
-        assertThat(queryParams).isEqualTo(QueryParams.builder().build())
+      assertThat(queryParams).isEqualTo(QueryParams.builder().build())
     }
 }

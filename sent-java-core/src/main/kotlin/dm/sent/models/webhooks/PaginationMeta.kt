@@ -11,15 +11,14 @@ import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.errors.SentInvalidDataException
+import dm.sent.models.webhooks.PaginationCursors
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** Pagination metadata for list responses */
-class PaginationMeta
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class PaginationMeta @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val cursors: JsonField<PaginationCursors>,
     private val hasMore: JsonField<Boolean>,
     private val page: JsonField<Int>,
@@ -27,25 +26,31 @@ private constructor(
     private val totalCount: JsonField<Int>,
     private val totalPages: JsonField<Int>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("cursors")
-        @ExcludeMissing
-        cursors: JsonField<PaginationCursors> = JsonMissing.of(),
+        @JsonProperty("cursors") @ExcludeMissing cursors: JsonField<PaginationCursors> = JsonMissing.of(),
         @JsonProperty("has_more") @ExcludeMissing hasMore: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("page") @ExcludeMissing page: JsonField<Int> = JsonMissing.of(),
         @JsonProperty("page_size") @ExcludeMissing pageSize: JsonField<Int> = JsonMissing.of(),
         @JsonProperty("total_count") @ExcludeMissing totalCount: JsonField<Int> = JsonMissing.of(),
-        @JsonProperty("total_pages") @ExcludeMissing totalPages: JsonField<Int> = JsonMissing.of(),
-    ) : this(cursors, hasMore, page, pageSize, totalCount, totalPages, mutableMapOf())
+        @JsonProperty("total_pages") @ExcludeMissing totalPages: JsonField<Int> = JsonMissing.of()
+    ) : this(
+      cursors,
+      hasMore,
+      page,
+      pageSize,
+      totalCount,
+      totalPages,
+      mutableMapOf(),
+    )
 
     /**
      * Cursor-based pagination. Never populated — see Cursors.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     @Deprecated("deprecated")
     fun cursors(): Optional<PaginationCursors> = cursors.getOptional("cursors")
@@ -53,40 +58,35 @@ private constructor(
     /**
      * Whether there are more pages after this one
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun hasMore(): Optional<Boolean> = hasMore.getOptional("has_more")
 
     /**
      * Current page number (1-indexed)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun page(): Optional<Int> = page.getOptional("page")
 
     /**
      * Number of items per page
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun pageSize(): Optional<Int> = pageSize.getOptional("page_size")
 
     /**
      * Total number of items across all pages
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun totalCount(): Optional<Int> = totalCount.getOptional("total_count")
 
     /**
      * Total number of pages
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun totalPages(): Optional<Int> = totalPages.getOptional("total_pages")
 
@@ -105,52 +105,62 @@ private constructor(
      *
      * Unlike [hasMore], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("has_more") @ExcludeMissing fun _hasMore(): JsonField<Boolean> = hasMore
+    @JsonProperty("has_more")
+    @ExcludeMissing
+    fun _hasMore(): JsonField<Boolean> = hasMore
 
     /**
      * Returns the raw JSON value of [page].
      *
      * Unlike [page], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("page") @ExcludeMissing fun _page(): JsonField<Int> = page
+    @JsonProperty("page")
+    @ExcludeMissing
+    fun _page(): JsonField<Int> = page
 
     /**
      * Returns the raw JSON value of [pageSize].
      *
      * Unlike [pageSize], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("page_size") @ExcludeMissing fun _pageSize(): JsonField<Int> = pageSize
+    @JsonProperty("page_size")
+    @ExcludeMissing
+    fun _pageSize(): JsonField<Int> = pageSize
 
     /**
      * Returns the raw JSON value of [totalCount].
      *
      * Unlike [totalCount], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("total_count") @ExcludeMissing fun _totalCount(): JsonField<Int> = totalCount
+    @JsonProperty("total_count")
+    @ExcludeMissing
+    fun _totalCount(): JsonField<Int> = totalCount
 
     /**
      * Returns the raw JSON value of [totalPages].
      *
      * Unlike [totalPages], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("total_pages") @ExcludeMissing fun _totalPages(): JsonField<Int> = totalPages
+    @JsonProperty("total_pages")
+    @ExcludeMissing
+    fun _totalPages(): JsonField<Int> = totalPages
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [PaginationMeta]. */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [PaginationMeta]. */
@@ -165,15 +175,16 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(paginationMeta: PaginationMeta) = apply {
-            cursors = paginationMeta.cursors
-            hasMore = paginationMeta.hasMore
-            page = paginationMeta.page
-            pageSize = paginationMeta.pageSize
-            totalCount = paginationMeta.totalCount
-            totalPages = paginationMeta.totalPages
-            additionalProperties = paginationMeta.additionalProperties.toMutableMap()
-        }
+        internal fun from(paginationMeta: PaginationMeta) =
+            apply {
+                cursors = paginationMeta.cursors
+                hasMore = paginationMeta.hasMore
+                page = paginationMeta.page
+                pageSize = paginationMeta.pageSize
+                totalCount = paginationMeta.totalCount
+                totalPages = paginationMeta.totalPages
+                additionalProperties = paginationMeta.additionalProperties.toMutableMap()
+            }
 
         /** Cursor-based pagination. Never populated — see Cursors. */
         @Deprecated("deprecated")
@@ -186,12 +197,14 @@ private constructor(
         /**
          * Sets [Builder.cursors] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.cursors] with a well-typed [PaginationCursors] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.cursors] with a well-typed [PaginationCursors] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
         @Deprecated("deprecated")
-        fun cursors(cursors: JsonField<PaginationCursors>) = apply { this.cursors = cursors }
+        fun cursors(cursors: JsonField<PaginationCursors>) =
+            apply {
+                this.cursors = cursors
+            }
 
         /** Whether there are more pages after this one */
         fun hasMore(hasMore: Boolean) = hasMore(JsonField.of(hasMore))
@@ -199,10 +212,13 @@ private constructor(
         /**
          * Sets [Builder.hasMore] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.hasMore] with a well-typed [Boolean] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.hasMore] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun hasMore(hasMore: JsonField<Boolean>) = apply { this.hasMore = hasMore }
+        fun hasMore(hasMore: JsonField<Boolean>) =
+            apply {
+                this.hasMore = hasMore
+            }
 
         /** Current page number (1-indexed) */
         fun page(page: Int) = page(JsonField.of(page))
@@ -210,10 +226,13 @@ private constructor(
         /**
          * Sets [Builder.page] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.page] with a well-typed [Int] value instead. This method
-         * is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.page] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun page(page: JsonField<Int>) = apply { this.page = page }
+        fun page(page: JsonField<Int>) =
+            apply {
+                this.page = page
+            }
 
         /** Number of items per page */
         fun pageSize(pageSize: Int) = pageSize(JsonField.of(pageSize))
@@ -221,10 +240,13 @@ private constructor(
         /**
          * Sets [Builder.pageSize] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.pageSize] with a well-typed [Int] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.pageSize] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun pageSize(pageSize: JsonField<Int>) = apply { this.pageSize = pageSize }
+        fun pageSize(pageSize: JsonField<Int>) =
+            apply {
+                this.pageSize = pageSize
+            }
 
         /** Total number of items across all pages */
         fun totalCount(totalCount: Int) = totalCount(JsonField.of(totalCount))
@@ -232,10 +254,13 @@ private constructor(
         /**
          * Sets [Builder.totalCount] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.totalCount] with a well-typed [Int] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.totalCount] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun totalCount(totalCount: JsonField<Int>) = apply { this.totalCount = totalCount }
+        fun totalCount(totalCount: JsonField<Int>) =
+            apply {
+                this.totalCount = totalCount
+            }
 
         /** Total number of pages */
         fun totalPages(totalPages: Int) = totalPages(JsonField.of(totalPages))
@@ -243,29 +268,39 @@ private constructor(
         /**
          * Sets [Builder.totalPages] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.totalPages] with a well-typed [Int] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.totalPages] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun totalPages(totalPages: JsonField<Int>) = apply { this.totalPages = totalPages }
+        fun totalPages(totalPages: JsonField<Int>) =
+            apply {
+                this.totalPages = totalPages
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [PaginationMeta].
@@ -274,13 +309,13 @@ private constructor(
          */
         fun build(): PaginationMeta =
             PaginationMeta(
-                cursors,
-                hasMore,
-                page,
-                pageSize,
-                totalCount,
-                totalPages,
-                additionalProperties.toMutableMap(),
+              cursors,
+              hasMore,
+              page,
+              pageSize,
+              totalCount,
+              totalPages,
+              additionalProperties.toMutableMap(),
             )
     }
 
@@ -291,22 +326,23 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): PaginationMeta = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): PaginationMeta =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        cursors().ifPresent { it.validate() }
-        hasMore()
-        page()
-        pageSize()
-        totalCount()
-        totalPages()
-        validated = true
-    }
+            cursors().ifPresent { it.validate() }
+            hasMore()
+            page()
+            pageSize()
+            totalCount()
+            totalPages()
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -322,35 +358,19 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int =
-        (cursors.asKnown().getOrNull()?.validity() ?: 0) +
-            (if (hasMore.asKnown().isPresent) 1 else 0) +
-            (if (page.asKnown().isPresent) 1 else 0) +
-            (if (pageSize.asKnown().isPresent) 1 else 0) +
-            (if (totalCount.asKnown().isPresent) 1 else 0) +
-            (if (totalPages.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (cursors.asKnown().getOrNull()?.validity() ?: 0) + (if (hasMore.asKnown().isPresent) 1 else 0) + (if (page.asKnown().isPresent) 1 else 0) + (if (pageSize.asKnown().isPresent) 1 else 0) + (if (totalCount.asKnown().isPresent) 1 else 0) + (if (totalPages.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is PaginationMeta &&
-            cursors == other.cursors &&
-            hasMore == other.hasMore &&
-            page == other.page &&
-            pageSize == other.pageSize &&
-            totalCount == other.totalCount &&
-            totalPages == other.totalPages &&
-            additionalProperties == other.additionalProperties
+      return other is PaginationMeta && cursors == other.cursors && hasMore == other.hasMore && page == other.page && pageSize == other.pageSize && totalCount == other.totalCount && totalPages == other.totalPages && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy {
-        Objects.hash(cursors, hasMore, page, pageSize, totalCount, totalPages, additionalProperties)
-    }
+    private val hashCode: Int by lazy { Objects.hash(cursors, hasMore, page, pageSize, totalCount, totalPages, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "PaginationMeta{cursors=$cursors, hasMore=$hasMore, page=$page, pageSize=$pageSize, totalCount=$totalCount, totalPages=$totalPages, additionalProperties=$additionalProperties}"
+    override fun toString() = "PaginationMeta{cursors=$cursors, hasMore=$hasMore, page=$page, pageSize=$pageSize, totalCount=$totalCount, totalPages=$totalPages, additionalProperties=$additionalProperties}"
 }

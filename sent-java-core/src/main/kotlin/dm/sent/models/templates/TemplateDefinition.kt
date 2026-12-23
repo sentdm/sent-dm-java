@@ -14,15 +14,18 @@ import dm.sent.core.checkKnown
 import dm.sent.core.checkRequired
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
+import dm.sent.models.templates.AuthenticationConfig
+import dm.sent.models.templates.TemplateBody
+import dm.sent.models.templates.TemplateButton
+import dm.sent.models.templates.TemplateFooter
+import dm.sent.models.templates.TemplateHeader
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** Complete definition of a message template including header, body, footer, and buttons */
-class TemplateDefinition
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class TemplateDefinition @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val body: JsonField<TemplateBody>,
     private val authenticationConfig: JsonField<AuthenticationConfig>,
     private val buttons: JsonField<List<TemplateButton>>,
@@ -30,80 +33,76 @@ private constructor(
     private val footer: JsonField<TemplateFooter>,
     private val header: JsonField<TemplateHeader>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("body") @ExcludeMissing body: JsonField<TemplateBody> = JsonMissing.of(),
-        @JsonProperty("authenticationConfig")
-        @ExcludeMissing
-        authenticationConfig: JsonField<AuthenticationConfig> = JsonMissing.of(),
-        @JsonProperty("buttons")
-        @ExcludeMissing
-        buttons: JsonField<List<TemplateButton>> = JsonMissing.of(),
-        @JsonProperty("definitionVersion")
-        @ExcludeMissing
-        definitionVersion: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("footer")
-        @ExcludeMissing
-        footer: JsonField<TemplateFooter> = JsonMissing.of(),
-        @JsonProperty("header") @ExcludeMissing header: JsonField<TemplateHeader> = JsonMissing.of(),
-    ) : this(body, authenticationConfig, buttons, definitionVersion, footer, header, mutableMapOf())
+        @JsonProperty("authenticationConfig") @ExcludeMissing authenticationConfig: JsonField<AuthenticationConfig> = JsonMissing.of(),
+        @JsonProperty("buttons") @ExcludeMissing buttons: JsonField<List<TemplateButton>> = JsonMissing.of(),
+        @JsonProperty("definitionVersion") @ExcludeMissing definitionVersion: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("footer") @ExcludeMissing footer: JsonField<TemplateFooter> = JsonMissing.of(),
+        @JsonProperty("header") @ExcludeMissing header: JsonField<TemplateHeader> = JsonMissing.of()
+    ) : this(
+      body,
+      authenticationConfig,
+      buttons,
+      definitionVersion,
+      footer,
+      header,
+      mutableMapOf(),
+    )
 
     /**
      * Body section of a message template.
      *
      * A body picks one of two authoring strategies, and mixing them is refused
-     * (TemplateDefinitionValidator.HaveValidChannelConfiguration): a shared multiChannel body on
-     * its own, or an explicit sms + whatsapp pair, both present.
+     * (TemplateDefinitionValidator.HaveValidChannelConfiguration):
+     * a shared multiChannel body on its own, or
+     * an explicit sms + whatsapp pair, both present.
      *
-     * multiChannel together with sms or whatsapp is rejected, and so is sms or whatsapp on its own
-     * — every template is expected to be deliverable on every channel. rcs is the one true
-     * override: it may accompany either strategy to vary the copy, but cannot stand alone.
+     * multiChannel together with sms or whatsapp is rejected, and so is
+     * sms or whatsapp on its own — every template is expected to be deliverable on every
+     * channel. rcs is the one true override: it may accompany either strategy to vary the copy,
+     * but cannot stand alone.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
-     *   missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun body(): TemplateBody = body.getRequired("body")
 
     /**
      * Configuration for AUTHENTICATION category templates
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun authenticationConfig(): Optional<AuthenticationConfig> =
-        authenticationConfig.getOptional("authenticationConfig")
+    fun authenticationConfig(): Optional<AuthenticationConfig> = authenticationConfig.getOptional("authenticationConfig")
 
     /**
      * Optional list of interactive buttons (e.g., quick replies, URLs, phone numbers)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun buttons(): Optional<List<TemplateButton>> = buttons.getOptional("buttons")
 
     /**
      * The version of the template definition format
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun definitionVersion(): Optional<String> = definitionVersion.getOptional("definitionVersion")
 
     /**
      * Footer section of a message template
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun footer(): Optional<TemplateFooter> = footer.getOptional("footer")
 
     /**
      * Header section of a message template
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun header(): Optional<TemplateHeader> = header.getOptional("header")
 
@@ -112,13 +111,14 @@ private constructor(
      *
      * Unlike [body], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("body") @ExcludeMissing fun _body(): JsonField<TemplateBody> = body
+    @JsonProperty("body")
+    @ExcludeMissing
+    fun _body(): JsonField<TemplateBody> = body
 
     /**
      * Returns the raw JSON value of [authenticationConfig].
      *
-     * Unlike [authenticationConfig], this method doesn't throw if the JSON field has an unexpected
-     * type.
+     * Unlike [authenticationConfig], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("authenticationConfig")
     @ExcludeMissing
@@ -136,8 +136,7 @@ private constructor(
     /**
      * Returns the raw JSON value of [definitionVersion].
      *
-     * Unlike [definitionVersion], this method doesn't throw if the JSON field has an unexpected
-     * type.
+     * Unlike [definitionVersion], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("definitionVersion")
     @ExcludeMissing
@@ -148,24 +147,27 @@ private constructor(
      *
      * Unlike [footer], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("footer") @ExcludeMissing fun _footer(): JsonField<TemplateFooter> = footer
+    @JsonProperty("footer")
+    @ExcludeMissing
+    fun _footer(): JsonField<TemplateFooter> = footer
 
     /**
      * Returns the raw JSON value of [header].
      *
      * Unlike [header], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("header") @ExcludeMissing fun _header(): JsonField<TemplateHeader> = header
+    @JsonProperty("header")
+    @ExcludeMissing
+    fun _header(): JsonField<TemplateHeader> = header
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
@@ -175,11 +177,13 @@ private constructor(
          * Returns a mutable builder for constructing an instance of [TemplateDefinition].
          *
          * The following fields are required:
+         *
          * ```java
          * .body()
          * ```
          */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [TemplateDefinition]. */
@@ -194,59 +198,59 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(templateDefinition: TemplateDefinition) = apply {
-            body = templateDefinition.body
-            authenticationConfig = templateDefinition.authenticationConfig
-            buttons = templateDefinition.buttons.map { it.toMutableList() }
-            definitionVersion = templateDefinition.definitionVersion
-            footer = templateDefinition.footer
-            header = templateDefinition.header
-            additionalProperties = templateDefinition.additionalProperties.toMutableMap()
-        }
+        internal fun from(templateDefinition: TemplateDefinition) =
+            apply {
+                body = templateDefinition.body
+                authenticationConfig = templateDefinition.authenticationConfig
+                buttons = templateDefinition.buttons.map { it.toMutableList() }
+                definitionVersion = templateDefinition.definitionVersion
+                footer = templateDefinition.footer
+                header = templateDefinition.header
+                additionalProperties = templateDefinition.additionalProperties.toMutableMap()
+            }
 
         /**
          * Body section of a message template.
          *
          * A body picks one of two authoring strategies, and mixing them is refused
-         * (TemplateDefinitionValidator.HaveValidChannelConfiguration): a shared multiChannel body
-         * on its own, or an explicit sms + whatsapp pair, both present.
+         * (TemplateDefinitionValidator.HaveValidChannelConfiguration):
+         * a shared multiChannel body on its own, or
+         * an explicit sms + whatsapp pair, both present.
          *
-         * multiChannel together with sms or whatsapp is rejected, and so is sms or whatsapp on its
-         * own — every template is expected to be deliverable on every channel. rcs is the one true
-         * override: it may accompany either strategy to vary the copy, but cannot stand alone.
+         * multiChannel together with sms or whatsapp is rejected, and so is
+         * sms or whatsapp on its own — every template is expected to be deliverable on every
+         * channel. rcs is the one true override: it may accompany either strategy to vary the copy,
+         * but cannot stand alone.
          */
         fun body(body: TemplateBody) = body(JsonField.of(body))
 
         /**
          * Sets [Builder.body] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.body] with a well-typed [TemplateBody] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.body] with a well-typed [TemplateBody] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun body(body: JsonField<TemplateBody>) = apply { this.body = body }
+        fun body(body: JsonField<TemplateBody>) =
+            apply {
+                this.body = body
+            }
 
         /** Configuration for AUTHENTICATION category templates */
-        fun authenticationConfig(authenticationConfig: AuthenticationConfig?) =
-            authenticationConfig(JsonField.ofNullable(authenticationConfig))
+        fun authenticationConfig(authenticationConfig: AuthenticationConfig?) = authenticationConfig(JsonField.ofNullable(authenticationConfig))
 
-        /**
-         * Alias for calling [Builder.authenticationConfig] with
-         * `authenticationConfig.orElse(null)`.
-         */
-        fun authenticationConfig(authenticationConfig: Optional<AuthenticationConfig>) =
-            authenticationConfig(authenticationConfig.getOrNull())
+        /** Alias for calling [Builder.authenticationConfig] with `authenticationConfig.orElse(null)`. */
+        fun authenticationConfig(authenticationConfig: Optional<AuthenticationConfig>) = authenticationConfig(authenticationConfig.getOrNull())
 
         /**
          * Sets [Builder.authenticationConfig] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.authenticationConfig] with a well-typed
-         * [AuthenticationConfig] value instead. This method is primarily for setting the field to
-         * an undocumented or not yet supported value.
+         * You should usually call [Builder.authenticationConfig] with a well-typed [AuthenticationConfig] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun authenticationConfig(authenticationConfig: JsonField<AuthenticationConfig>) = apply {
-            this.authenticationConfig = authenticationConfig
-        }
+        fun authenticationConfig(authenticationConfig: JsonField<AuthenticationConfig>) =
+            apply {
+                this.authenticationConfig = authenticationConfig
+            }
 
         /** Optional list of interactive buttons (e.g., quick replies, URLs, phone numbers) */
         fun buttons(buttons: List<TemplateButton>?) = buttons(JsonField.ofNullable(buttons))
@@ -257,44 +261,42 @@ private constructor(
         /**
          * Sets [Builder.buttons] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.buttons] with a well-typed `List<TemplateButton>` value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.buttons] with a well-typed `List<TemplateButton>` value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun buttons(buttons: JsonField<List<TemplateButton>>) = apply {
-            this.buttons = buttons.map { it.toMutableList() }
-        }
+        fun buttons(buttons: JsonField<List<TemplateButton>>) =
+            apply {
+                this.buttons = buttons.map { it.toMutableList() }
+            }
 
         /**
          * Adds a single [TemplateButton] to [buttons].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addButton(button: TemplateButton) = apply {
-            buttons =
-                (buttons ?: JsonField.of(mutableListOf())).also {
+        fun addButton(button: TemplateButton) =
+            apply {
+                buttons = (buttons ?: JsonField.of(mutableListOf())).also {
                     checkKnown("buttons", it).add(button)
                 }
-        }
+            }
 
         /** The version of the template definition format */
-        fun definitionVersion(definitionVersion: String?) =
-            definitionVersion(JsonField.ofNullable(definitionVersion))
+        fun definitionVersion(definitionVersion: String?) = definitionVersion(JsonField.ofNullable(definitionVersion))
 
         /** Alias for calling [Builder.definitionVersion] with `definitionVersion.orElse(null)`. */
-        fun definitionVersion(definitionVersion: Optional<String>) =
-            definitionVersion(definitionVersion.getOrNull())
+        fun definitionVersion(definitionVersion: Optional<String>) = definitionVersion(definitionVersion.getOrNull())
 
         /**
          * Sets [Builder.definitionVersion] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.definitionVersion] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.definitionVersion] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun definitionVersion(definitionVersion: JsonField<String>) = apply {
-            this.definitionVersion = definitionVersion
-        }
+        fun definitionVersion(definitionVersion: JsonField<String>) =
+            apply {
+                this.definitionVersion = definitionVersion
+            }
 
         /** Footer section of a message template */
         fun footer(footer: TemplateFooter?) = footer(JsonField.ofNullable(footer))
@@ -305,11 +307,13 @@ private constructor(
         /**
          * Sets [Builder.footer] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.footer] with a well-typed [TemplateFooter] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.footer] with a well-typed [TemplateFooter] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun footer(footer: JsonField<TemplateFooter>) = apply { this.footer = footer }
+        fun footer(footer: JsonField<TemplateFooter>) =
+            apply {
+                this.footer = footer
+            }
 
         /** Header section of a message template */
         fun header(header: TemplateHeader?) = header(JsonField.ofNullable(header))
@@ -320,30 +324,39 @@ private constructor(
         /**
          * Sets [Builder.header] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.header] with a well-typed [TemplateHeader] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.header] with a well-typed [TemplateHeader] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun header(header: JsonField<TemplateHeader>) = apply { this.header = header }
+        fun header(header: JsonField<TemplateHeader>) =
+            apply {
+                this.header = header
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [TemplateDefinition].
@@ -351,6 +364,7 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
+         *
          * ```java
          * .body()
          * ```
@@ -359,13 +373,15 @@ private constructor(
          */
         fun build(): TemplateDefinition =
             TemplateDefinition(
-                checkRequired("body", body),
-                authenticationConfig,
-                (buttons ?: JsonMissing.of()).map { it.toImmutable() },
-                definitionVersion,
-                footer,
-                header,
-                additionalProperties.toMutableMap(),
+              checkRequired(
+                "body", body
+              ),
+              authenticationConfig,
+              (buttons?: JsonMissing.of()).map { it.toImmutable() },
+              definitionVersion,
+              footer,
+              header,
+              additionalProperties.toMutableMap(),
             )
     }
 
@@ -376,22 +392,23 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): TemplateDefinition = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): TemplateDefinition =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        body().validate()
-        authenticationConfig().ifPresent { it.validate() }
-        buttons().ifPresent { it.forEach { it.validate() } }
-        definitionVersion()
-        footer().ifPresent { it.validate() }
-        header().ifPresent { it.validate() }
-        validated = true
-    }
+            body().validate()
+            authenticationConfig().ifPresent { it.validate() }
+            buttons().ifPresent { it.forEach { it.validate() } }
+            definitionVersion()
+            footer().ifPresent { it.validate() }
+            header().ifPresent { it.validate() }
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -407,43 +424,19 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int =
-        (body.asKnown().getOrNull()?.validity() ?: 0) +
-            (authenticationConfig.asKnown().getOrNull()?.validity() ?: 0) +
-            (buttons.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
-            (if (definitionVersion.asKnown().isPresent) 1 else 0) +
-            (footer.asKnown().getOrNull()?.validity() ?: 0) +
-            (header.asKnown().getOrNull()?.validity() ?: 0)
+    internal fun validity(): Int = (body.asKnown().getOrNull()?.validity() ?: 0) + (authenticationConfig.asKnown().getOrNull()?.validity() ?: 0) + (buttons.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (definitionVersion.asKnown().isPresent) 1 else 0) + (footer.asKnown().getOrNull()?.validity() ?: 0) + (header.asKnown().getOrNull()?.validity() ?: 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is TemplateDefinition &&
-            body == other.body &&
-            authenticationConfig == other.authenticationConfig &&
-            buttons == other.buttons &&
-            definitionVersion == other.definitionVersion &&
-            footer == other.footer &&
-            header == other.header &&
-            additionalProperties == other.additionalProperties
+      return other is TemplateDefinition && body == other.body && authenticationConfig == other.authenticationConfig && buttons == other.buttons && definitionVersion == other.definitionVersion && footer == other.footer && header == other.header && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy {
-        Objects.hash(
-            body,
-            authenticationConfig,
-            buttons,
-            definitionVersion,
-            footer,
-            header,
-            additionalProperties,
-        )
-    }
+    private val hashCode: Int by lazy { Objects.hash(body, authenticationConfig, buttons, definitionVersion, footer, header, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "TemplateDefinition{body=$body, authenticationConfig=$authenticationConfig, buttons=$buttons, definitionVersion=$definitionVersion, footer=$footer, header=$header, additionalProperties=$additionalProperties}"
+    override fun toString() = "TemplateDefinition{body=$body, authenticationConfig=$authenticationConfig, buttons=$buttons, definitionVersion=$definitionVersion, footer=$footer, header=$header, additionalProperties=$additionalProperties}"
 }

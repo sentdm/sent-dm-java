@@ -22,51 +22,36 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a
- * future release. It still behaves exactly as before, so nothing needs to change today — but new
- * integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance,
- * brand, campaigns and billing explicitly.
+ * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
  *
- * Final step in the profile compliance workflow. Validates all prerequisites (KYC, brand,
- * campaigns, required documents), connects the profile to the SMS and WhatsApp channels, and marks
- * it onboarded. Prerequisites are always validated first: if any fail the call returns 400 naming
- * every unmet one, and nothing is started. If they pass and the profile is already onboarded, the
- * call returns 200 and does nothing. Otherwise it returns 202 and calls the provided webhook URL
- * when background processing finishes.
+ * Checks setup prerequisites in order. A failure returns 400 at that step; correct it and retry to check the remaining steps. An already onboarded profile that passes the initial checks returns 200. Otherwise a successful request returns 202 and starts background provisioning. Sent attempts to report the outcome to `webHookUrl`. A 202 does not guarantee activation or callback delivery.
  *
- * Callable with the organization's API key or the profile's own key. The key's user must be an
- * admin or owner of the profile, or of the organization it belongs to.
+ * Requires admin role: a signed-in admin, or an API key issued with the admin role. The key can be the organization's or the profile's own, and its account must be an admin or owner of the profile, or of the organization it belongs to. The key a new profile is issued is a developer key and is refused.
  *
- * Prerequisites (all but the last are checked before the already-onboarded short-circuit, matching
- * the previous contract; the last is checked after it, so a profile that is already onboarded is
- * never rejected by it):
- * - Profile must have a name, short name, and description (short name max 50 characters,
- *   description max 5000)
+ * Live setup checks the following prerequisites. The last check applies only to profiles that still need onboarding. Sandbox returns a simulated 202 after access checks and skips provisioning.
+ *
+ * - Profile must have a name, short name, and description (short name max 50 characters, description max 5000)
  * - webHookUrl must be supplied on the request
  * - A KYC form submission is required
  * - A brand is required, either on the profile or inherited from the parent organization
  * - TCR applications must have at least one campaign, own or inherited
- * - Destination countries marked as main must have their required compliance documents uploaded
+ * - Main destinations outside the US must satisfy the applicable document groups
  * - TCR applications must state whether they inherit the organization's TCR brand and campaign
  *
  * Outcome:
- * - Once the prerequisites pass and background processing succeeds, the profile's
- *   conversionFlowStatus becomes ONBOARDED and its public status reads `approved`
- * - A profile with no WhatsApp channel, or one still awaiting TCR registration or country
- *   documents, is onboarded like any other. Those are answered by the brand and campaign records,
- *   not by a status on the profile
- * - If background processing fails, the profile keeps the status it already had and the webhook
- *   reports the reason
+ * - Successful onboarding sets the profile's public status to `approved`. Check the brand, campaigns and channels separately for registration and availability.
+ * - A profile can complete setup without WhatsApp.
+ * - If the callback does not arrive, read the profile before retrying. A failed attempt can leave some setup steps complete.
  */
 @Deprecated("deprecated")
-class ProfileCompleteParams
-private constructor(
+class ProfileCompleteParams private constructor(
     private val profileId: String?,
     private val idempotencyKey: String?,
     private val xProfileId: String?,
     private val body: Body,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
+
 ) : Params {
 
     fun profileId(): Optional<String> = Optional.ofNullable(profileId)
@@ -76,19 +61,16 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
-     * Webhook URL to call when profile completion finishes (success or failure)
+     * Public HTTPS callback. Local and private destinations, numeric host shortcuts and restricted ports are rejected.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
-     *   missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun webHookUrl(): String = body.webHookUrl()
 
@@ -122,11 +104,13 @@ private constructor(
          * Returns a mutable builder for constructing an instance of [ProfileCompleteParams].
          *
          * The following fields are required:
+         *
          * ```java
          * .webHookUrl()
          * ```
          */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [ProfileCompleteParams]. */
@@ -140,27 +124,36 @@ private constructor(
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(profileCompleteParams: ProfileCompleteParams) = apply {
-            profileId = profileCompleteParams.profileId
-            idempotencyKey = profileCompleteParams.idempotencyKey
-            xProfileId = profileCompleteParams.xProfileId
-            body = profileCompleteParams.body.toBuilder()
-            additionalHeaders = profileCompleteParams.additionalHeaders.toBuilder()
-            additionalQueryParams = profileCompleteParams.additionalQueryParams.toBuilder()
-        }
+        internal fun from(profileCompleteParams: ProfileCompleteParams) =
+            apply {
+                profileId = profileCompleteParams.profileId
+                idempotencyKey = profileCompleteParams.idempotencyKey
+                xProfileId = profileCompleteParams.xProfileId
+                body = profileCompleteParams.body.toBuilder()
+                additionalHeaders = profileCompleteParams.additionalHeaders.toBuilder()
+                additionalQueryParams = profileCompleteParams.additionalQueryParams.toBuilder()
+            }
 
-        fun profileId(profileId: String?) = apply { this.profileId = profileId }
+        fun profileId(profileId: String?) =
+            apply {
+                this.profileId = profileId
+            }
 
         /** Alias for calling [Builder.profileId] with `profileId.orElse(null)`. */
         fun profileId(profileId: Optional<String>) = profileId(profileId.getOrNull())
 
-        fun idempotencyKey(idempotencyKey: String?) = apply { this.idempotencyKey = idempotencyKey }
+        fun idempotencyKey(idempotencyKey: String?) =
+            apply {
+                this.idempotencyKey = idempotencyKey
+            }
 
         /** Alias for calling [Builder.idempotencyKey] with `idempotencyKey.orElse(null)`. */
-        fun idempotencyKey(idempotencyKey: Optional<String>) =
-            idempotencyKey(idempotencyKey.getOrNull())
+        fun idempotencyKey(idempotencyKey: Optional<String>) = idempotencyKey(idempotencyKey.getOrNull())
 
-        fun xProfileId(xProfileId: String?) = apply { this.xProfileId = xProfileId }
+        fun xProfileId(xProfileId: String?) =
+            apply {
+                this.xProfileId = xProfileId
+            }
 
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
@@ -168,155 +161,200 @@ private constructor(
         /**
          * Sets the entire request body.
          *
-         * This is generally only useful if you are already constructing the body separately.
-         * Otherwise, it's more convenient to use the top-level setters instead:
+         * This is generally only useful if you are already constructing the body separately. Otherwise,
+         * it's more convenient to use the top-level setters instead:
          * - [sandbox]
          * - [webHookUrl]
          */
-        fun body(body: Body) = apply { this.body = body.toBuilder() }
+        fun body(body: Body) =
+            apply {
+                this.body = body.toBuilder()
+            }
 
-        /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
-         */
-        fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
+        /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
+        fun sandbox(sandbox: Boolean) =
+            apply {
+                body.sandbox(sandbox)
+            }
 
         /**
          * Sets [Builder.sandbox] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
+        fun sandbox(sandbox: JsonField<Boolean>) =
+            apply {
+                body.sandbox(sandbox)
+            }
 
-        /** Webhook URL to call when profile completion finishes (success or failure) */
-        fun webHookUrl(webHookUrl: String) = apply { body.webHookUrl(webHookUrl) }
+        /** Public HTTPS callback. Local and private destinations, numeric host shortcuts and restricted ports are rejected. */
+        fun webHookUrl(webHookUrl: String) =
+            apply {
+                body.webHookUrl(webHookUrl)
+            }
 
         /**
          * Sets [Builder.webHookUrl] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.webHookUrl] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.webHookUrl] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun webHookUrl(webHookUrl: JsonField<String>) = apply { body.webHookUrl(webHookUrl) }
+        fun webHookUrl(webHookUrl: JsonField<String>) =
+            apply {
+                body.webHookUrl(webHookUrl)
+            }
 
-        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
-            body.additionalProperties(additionalBodyProperties)
-        }
+        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
+            apply {
+                body.additionalProperties(additionalBodyProperties)
+            }
 
-        fun putAdditionalBodyProperty(key: String, value: JsonValue) = apply {
-            body.putAdditionalProperty(key, value)
-        }
+        fun putAdditionalBodyProperty(key: String, value: JsonValue) =
+            apply {
+                body.putAdditionalProperty(
+                  key, value
+                )
+            }
 
         fun putAllAdditionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
             apply {
                 body.putAllAdditionalProperties(additionalBodyProperties)
             }
 
-        fun removeAdditionalBodyProperty(key: String) = apply { body.removeAdditionalProperty(key) }
+        fun removeAdditionalBodyProperty(key: String) =
+            apply {
+                body.removeAdditionalProperty(key)
+            }
 
-        fun removeAllAdditionalBodyProperties(keys: Set<String>) = apply {
-            body.removeAllAdditionalProperties(keys)
-        }
+        fun removeAllAdditionalBodyProperties(keys: Set<String>) =
+            apply {
+                body.removeAllAdditionalProperties(keys)
+            }
 
-        fun additionalHeaders(additionalHeaders: Headers) = apply {
-            this.additionalHeaders.clear()
-            putAllAdditionalHeaders(additionalHeaders)
-        }
+        fun additionalHeaders(additionalHeaders: Headers) =
+            apply {
+                this.additionalHeaders.clear()
+                putAllAdditionalHeaders(additionalHeaders)
+            }
 
-        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
-            this.additionalHeaders.clear()
-            putAllAdditionalHeaders(additionalHeaders)
-        }
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalHeaders.clear()
+                putAllAdditionalHeaders(additionalHeaders)
+            }
 
-        fun putAdditionalHeader(name: String, value: String) = apply {
-            additionalHeaders.put(name, value)
-        }
+        fun putAdditionalHeader(name: String, value: String) =
+            apply {
+                additionalHeaders.put(name, value)
+            }
 
-        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
-            additionalHeaders.put(name, values)
-        }
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) =
+            apply {
+                additionalHeaders.put(name, values)
+            }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
-            this.additionalHeaders.putAll(additionalHeaders)
-        }
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) =
+            apply {
+                this.additionalHeaders.putAll(additionalHeaders)
+            }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
-            this.additionalHeaders.putAll(additionalHeaders)
-        }
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalHeaders.putAll(additionalHeaders)
+            }
 
-        fun replaceAdditionalHeaders(name: String, value: String) = apply {
-            additionalHeaders.replace(name, value)
-        }
+        fun replaceAdditionalHeaders(name: String, value: String) =
+            apply {
+                additionalHeaders.replace(name, value)
+            }
 
-        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
-            additionalHeaders.replace(name, values)
-        }
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) =
+            apply {
+                additionalHeaders.replace(name, values)
+            }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
-            this.additionalHeaders.replaceAll(additionalHeaders)
-        }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) =
+            apply {
+                this.additionalHeaders.replaceAll(additionalHeaders)
+            }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
-            this.additionalHeaders.replaceAll(additionalHeaders)
-        }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalHeaders.replaceAll(additionalHeaders)
+            }
 
-        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
+        fun removeAdditionalHeaders(name: String) =
+            apply {
+                additionalHeaders.remove(name)
+            }
 
-        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
-            additionalHeaders.removeAll(names)
-        }
+        fun removeAllAdditionalHeaders(names: Set<String>) =
+            apply {
+                additionalHeaders.removeAll(names)
+            }
 
-        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
-            this.additionalQueryParams.clear()
-            putAllAdditionalQueryParams(additionalQueryParams)
-        }
+        fun additionalQueryParams(additionalQueryParams: QueryParams) =
+            apply {
+                this.additionalQueryParams.clear()
+                putAllAdditionalQueryParams(additionalQueryParams)
+            }
 
-        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
-            this.additionalQueryParams.clear()
-            putAllAdditionalQueryParams(additionalQueryParams)
-        }
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalQueryParams.clear()
+                putAllAdditionalQueryParams(additionalQueryParams)
+            }
 
-        fun putAdditionalQueryParam(key: String, value: String) = apply {
-            additionalQueryParams.put(key, value)
-        }
+        fun putAdditionalQueryParam(key: String, value: String) =
+            apply {
+                additionalQueryParams.put(key, value)
+            }
 
-        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
-            additionalQueryParams.put(key, values)
-        }
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) =
+            apply {
+                additionalQueryParams.put(key, values)
+            }
 
-        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
-            this.additionalQueryParams.putAll(additionalQueryParams)
-        }
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
+            apply {
+                this.additionalQueryParams.putAll(additionalQueryParams)
+            }
 
         fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.putAll(additionalQueryParams)
             }
 
-        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
-            additionalQueryParams.replace(key, value)
-        }
+        fun replaceAdditionalQueryParams(key: String, value: String) =
+            apply {
+                additionalQueryParams.replace(key, value)
+            }
 
-        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
-            additionalQueryParams.replace(key, values)
-        }
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) =
+            apply {
+                additionalQueryParams.replace(key, values)
+            }
 
-        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
-            this.additionalQueryParams.replaceAll(additionalQueryParams)
-        }
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
+            apply {
+                this.additionalQueryParams.replaceAll(additionalQueryParams)
+            }
 
         fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.replaceAll(additionalQueryParams)
             }
 
-        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
+        fun removeAdditionalQueryParams(key: String) =
+            apply {
+                additionalQueryParams.remove(key)
+            }
 
-        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
-            additionalQueryParams.removeAll(keys)
-        }
+        fun removeAllAdditionalQueryParams(keys: Set<String>) =
+            apply {
+                additionalQueryParams.removeAll(keys)
+            }
 
         /**
          * Returns an immutable instance of [ProfileCompleteParams].
@@ -324,6 +362,7 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
+         *
          * ```java
          * .webHookUrl()
          * ```
@@ -332,12 +371,12 @@ private constructor(
          */
         fun build(): ProfileCompleteParams =
             ProfileCompleteParams(
-                profileId,
-                idempotencyKey,
-                xProfileId,
-                body.build(),
-                additionalHeaders.build(),
-                additionalQueryParams.build(),
+              profileId,
+              idempotencyKey,
+              xProfileId,
+              body.build(),
+              additionalHeaders.build(),
+              additionalQueryParams.build(),
             )
     }
 
@@ -361,39 +400,39 @@ private constructor(
     override fun _queryParams(): QueryParams = additionalQueryParams
 
     /** Request to complete a profile setup and connect it to the SMS and WhatsApp channels */
-    class Body
-    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
-    private constructor(
+    class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         private val sandbox: JsonField<Boolean>,
         private val webHookUrl: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
+
     ) {
 
         @JsonCreator
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("webHookUrl")
-            @ExcludeMissing
-            webHookUrl: JsonField<String> = JsonMissing.of(),
-        ) : this(sandbox, webHookUrl, mutableMapOf())
+            @JsonProperty("webHookUrl") @ExcludeMissing webHookUrl: JsonField<String> = JsonMissing.of()
+        ) : this(
+          sandbox,
+          webHookUrl,
+          mutableMapOf(),
+        )
 
         fun toMutationRequest(): MutationRequest =
-            MutationRequest.builder().sandbox(sandbox).build()
+            MutationRequest.builder()
+                .sandbox(sandbox)
+                .build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
          */
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
         /**
-         * Webhook URL to call when profile completion finishes (success or failure)
+         * Public HTTPS callback. Local and private destinations, numeric host shortcuts and restricted ports are rejected.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun webHookUrl(): String = webHookUrl.getRequired("webHookUrl")
 
@@ -402,7 +441,9 @@ private constructor(
          *
          * Unlike [sandbox], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("sandbox") @ExcludeMissing fun _sandbox(): JsonField<Boolean> = sandbox
+        @JsonProperty("sandbox")
+        @ExcludeMissing
+        fun _sandbox(): JsonField<Boolean> = sandbox
 
         /**
          * Returns the raw JSON value of [webHookUrl].
@@ -415,13 +456,12 @@ private constructor(
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
-            additionalProperties.put(key, value)
+          additionalProperties.put(key, value)
         }
 
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
+        fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
         fun toBuilder() = Builder().from(this)
 
@@ -431,11 +471,13 @@ private constructor(
              * Returns a mutable builder for constructing an instance of [Body].
              *
              * The following fields are required:
+             *
              * ```java
              * .webHookUrl()
              * ```
              */
-            @JvmStatic fun builder() = Builder()
+            @JvmStatic
+            fun builder() = Builder()
         }
 
         /** A builder for [Body]. */
@@ -446,57 +488,66 @@ private constructor(
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(body: Body) = apply {
-                sandbox = body.sandbox
-                webHookUrl = body.webHookUrl
-                additionalProperties = body.additionalProperties.toMutableMap()
-            }
+            internal fun from(body: Body) =
+                apply {
+                    sandbox = body.sandbox
+                    webHookUrl = body.webHookUrl
+                    additionalProperties = body.additionalProperties.toMutableMap()
+                }
 
-            /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
-             */
+            /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
             /**
              * Sets [Builder.sandbox] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
+            fun sandbox(sandbox: JsonField<Boolean>) =
+                apply {
+                    this.sandbox = sandbox
+                }
 
-            /** Webhook URL to call when profile completion finishes (success or failure) */
+            /** Public HTTPS callback. Local and private destinations, numeric host shortcuts and restricted ports are rejected. */
             fun webHookUrl(webHookUrl: String) = webHookUrl(JsonField.of(webHookUrl))
 
             /**
              * Sets [Builder.webHookUrl] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.webHookUrl] with a well-typed [String] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.webHookUrl] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun webHookUrl(webHookUrl: JsonField<String>) = apply { this.webHookUrl = webHookUrl }
+            fun webHookUrl(webHookUrl: JsonField<String>) =
+                apply {
+                    this.webHookUrl = webHookUrl
+                }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
 
-            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-                additionalProperties.put(key, value)
-            }
+            fun putAdditionalProperty(key: String, value: JsonValue) =
+                apply {
+                    additionalProperties.put(key, value)
+                }
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                apply {
+                    this.additionalProperties.putAll(additionalProperties)
+                }
 
-            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+            fun removeAdditionalProperty(key: String) =
+                apply {
+                    additionalProperties.remove(key)
+                }
 
-            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+            fun removeAllAdditionalProperties(keys: Set<String>) =
+                apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
 
             /**
              * Returns an immutable instance of [Body].
@@ -504,6 +555,7 @@ private constructor(
              * Further updates to this [Builder] will not mutate the returned instance.
              *
              * The following fields are required:
+             *
              * ```java
              * .webHookUrl()
              * ```
@@ -512,32 +564,34 @@ private constructor(
              */
             fun build(): Body =
                 Body(
-                    sandbox,
-                    checkRequired("webHookUrl", webHookUrl),
-                    additionalProperties.toMutableMap(),
+                  sandbox,
+                  checkRequired(
+                    "webHookUrl", webHookUrl
+                  ),
+                  additionalProperties.toMutableMap(),
                 )
         }
 
         private var validated: Boolean = false
 
         /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
+         * Validates that the types of all values in this object match their expected types recursively.
          *
          * This method is _not_ forwards compatible with new types from the API for existing fields.
          *
          * @throws SentInvalidDataException if any value type in this object doesn't match its
          *   expected type.
          */
-        fun validate(): Body = apply {
-            if (validated) {
-                return@apply
-            }
+        fun validate(): Body =
+            apply {
+                if (validated) {
+                  return@apply
+                }
 
-            sandbox()
-            webHookUrl()
-            validated = true
-        }
+                sandbox()
+                webHookUrl()
+                validated = true
+            }
 
         fun isValid(): Boolean =
             try {
@@ -548,61 +602,37 @@ private constructor(
             }
 
         /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
+         * Returns a score indicating how many valid values are contained in this object recursively.
          *
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int =
-            (if (sandbox.asKnown().isPresent) 1 else 0) +
-                (if (webHookUrl.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (webHookUrl.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
+          if (this === other) {
+              return true
+          }
 
-            return other is Body &&
-                sandbox == other.sandbox &&
-                webHookUrl == other.webHookUrl &&
-                additionalProperties == other.additionalProperties
+          return other is Body && sandbox == other.sandbox && webHookUrl == other.webHookUrl && additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy {
-            Objects.hash(sandbox, webHookUrl, additionalProperties)
-        }
+        private val hashCode: Int by lazy { Objects.hash(sandbox, webHookUrl, additionalProperties) }
 
         override fun hashCode(): Int = hashCode
 
-        override fun toString() =
-            "Body{sandbox=$sandbox, webHookUrl=$webHookUrl, additionalProperties=$additionalProperties}"
+        override fun toString() = "Body{sandbox=$sandbox, webHookUrl=$webHookUrl, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is ProfileCompleteParams &&
-            profileId == other.profileId &&
-            idempotencyKey == other.idempotencyKey &&
-            xProfileId == other.xProfileId &&
-            body == other.body &&
-            additionalHeaders == other.additionalHeaders &&
-            additionalQueryParams == other.additionalQueryParams
+      return other is ProfileCompleteParams && profileId == other.profileId && idempotencyKey == other.idempotencyKey && xProfileId == other.xProfileId && body == other.body && additionalHeaders == other.additionalHeaders && additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int =
-        Objects.hash(
-            profileId,
-            idempotencyKey,
-            xProfileId,
-            body,
-            additionalHeaders,
-            additionalQueryParams,
-        )
+    override fun hashCode(): Int = Objects.hash(profileId, idempotencyKey, xProfileId, body, additionalHeaders, additionalQueryParams)
 
-    override fun toString() =
-        "ProfileCompleteParams{profileId=$profileId, idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+    override fun toString() = "ProfileCompleteParams{profileId=$profileId, idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }
