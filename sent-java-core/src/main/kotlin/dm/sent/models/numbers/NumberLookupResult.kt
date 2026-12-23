@@ -16,9 +16,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-class NumberLookupResult
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class NumberLookupResult @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val carrierName: JsonField<String>,
     private val countryCode: JsonField<String>,
     private val isPorted: JsonField<Boolean>,
@@ -29,94 +27,58 @@ private constructor(
     private val mobileNetworkCode: JsonField<String>,
     private val phoneNumber: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("carrier_name")
-        @ExcludeMissing
-        carrierName: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("country_code")
-        @ExcludeMissing
-        countryCode: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("carrier_name") @ExcludeMissing carrierName: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("country_code") @ExcludeMissing countryCode: JsonField<String> = JsonMissing.of(),
         @JsonProperty("is_ported") @ExcludeMissing isPorted: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("is_valid") @ExcludeMissing isValid_: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("is_voip") @ExcludeMissing isVoip: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("line_type") @ExcludeMissing lineType: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("mobile_country_code")
-        @ExcludeMissing
-        mobileCountryCode: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("mobile_network_code")
-        @ExcludeMissing
-        mobileNetworkCode: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("phone_number")
-        @ExcludeMissing
-        phoneNumber: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("mobile_country_code") @ExcludeMissing mobileCountryCode: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("mobile_network_code") @ExcludeMissing mobileNetworkCode: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("phone_number") @ExcludeMissing phoneNumber: JsonField<String> = JsonMissing.of()
     ) : this(
-        carrierName,
-        countryCode,
-        isPorted,
-        isValid_,
-        isVoip,
-        lineType,
-        mobileCountryCode,
-        mobileNetworkCode,
-        phoneNumber,
-        mutableMapOf(),
+      carrierName,
+      countryCode,
+      isPorted,
+      isValid_,
+      isVoip,
+      lineType,
+      mobileCountryCode,
+      mobileNetworkCode,
+      phoneNumber,
+      mutableMapOf(),
     )
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun carrierName(): Optional<String> = carrierName.getOptional("carrier_name")
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun countryCode(): Optional<String> = countryCode.getOptional("country_code")
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun isPorted(): Optional<Boolean> = isPorted.getOptional("is_ported")
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun isValid_(): Optional<Boolean> = isValid_.getOptional("is_valid")
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun isVoip(): Optional<Boolean> = isVoip.getOptional("is_voip")
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun lineType(): Optional<String> = lineType.getOptional("line_type")
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun mobileCountryCode(): Optional<String> = mobileCountryCode.getOptional("mobile_country_code")
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun mobileNetworkCode(): Optional<String> = mobileNetworkCode.getOptional("mobile_network_code")
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun phoneNumber(): Optional<String> = phoneNumber.getOptional("phone_number")
 
     /**
@@ -142,34 +104,41 @@ private constructor(
      *
      * Unlike [isPorted], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("is_ported") @ExcludeMissing fun _isPorted(): JsonField<Boolean> = isPorted
+    @JsonProperty("is_ported")
+    @ExcludeMissing
+    fun _isPorted(): JsonField<Boolean> = isPorted
 
     /**
      * Returns the raw JSON value of [isValid_].
      *
      * Unlike [isValid_], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("is_valid") @ExcludeMissing fun _isValid_(): JsonField<Boolean> = isValid_
+    @JsonProperty("is_valid")
+    @ExcludeMissing
+    fun _isValid_(): JsonField<Boolean> = isValid_
 
     /**
      * Returns the raw JSON value of [isVoip].
      *
      * Unlike [isVoip], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("is_voip") @ExcludeMissing fun _isVoip(): JsonField<Boolean> = isVoip
+    @JsonProperty("is_voip")
+    @ExcludeMissing
+    fun _isVoip(): JsonField<Boolean> = isVoip
 
     /**
      * Returns the raw JSON value of [lineType].
      *
      * Unlike [lineType], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("line_type") @ExcludeMissing fun _lineType(): JsonField<String> = lineType
+    @JsonProperty("line_type")
+    @ExcludeMissing
+    fun _lineType(): JsonField<String> = lineType
 
     /**
      * Returns the raw JSON value of [mobileCountryCode].
      *
-     * Unlike [mobileCountryCode], this method doesn't throw if the JSON field has an unexpected
-     * type.
+     * Unlike [mobileCountryCode], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("mobile_country_code")
     @ExcludeMissing
@@ -178,8 +147,7 @@ private constructor(
     /**
      * Returns the raw JSON value of [mobileNetworkCode].
      *
-     * Unlike [mobileNetworkCode], this method doesn't throw if the JSON field has an unexpected
-     * type.
+     * Unlike [mobileNetworkCode], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("mobile_network_code")
     @ExcludeMissing
@@ -196,20 +164,20 @@ private constructor(
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [NumberLookupResult]. */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [NumberLookupResult]. */
@@ -227,18 +195,19 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(numberLookupResult: NumberLookupResult) = apply {
-            carrierName = numberLookupResult.carrierName
-            countryCode = numberLookupResult.countryCode
-            isPorted = numberLookupResult.isPorted
-            isValid_ = numberLookupResult.isValid_
-            isVoip = numberLookupResult.isVoip
-            lineType = numberLookupResult.lineType
-            mobileCountryCode = numberLookupResult.mobileCountryCode
-            mobileNetworkCode = numberLookupResult.mobileNetworkCode
-            phoneNumber = numberLookupResult.phoneNumber
-            additionalProperties = numberLookupResult.additionalProperties.toMutableMap()
-        }
+        internal fun from(numberLookupResult: NumberLookupResult) =
+            apply {
+                carrierName = numberLookupResult.carrierName
+                countryCode = numberLookupResult.countryCode
+                isPorted = numberLookupResult.isPorted
+                isValid_ = numberLookupResult.isValid_
+                isVoip = numberLookupResult.isVoip
+                lineType = numberLookupResult.lineType
+                mobileCountryCode = numberLookupResult.mobileCountryCode
+                mobileNetworkCode = numberLookupResult.mobileNetworkCode
+                phoneNumber = numberLookupResult.phoneNumber
+                additionalProperties = numberLookupResult.additionalProperties.toMutableMap()
+            }
 
         fun carrierName(carrierName: String?) = carrierName(JsonField.ofNullable(carrierName))
 
@@ -248,11 +217,13 @@ private constructor(
         /**
          * Sets [Builder.carrierName] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.carrierName] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.carrierName] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun carrierName(carrierName: JsonField<String>) = apply { this.carrierName = carrierName }
+        fun carrierName(carrierName: JsonField<String>) =
+            apply {
+                this.carrierName = carrierName
+            }
 
         fun countryCode(countryCode: String?) = countryCode(JsonField.ofNullable(countryCode))
 
@@ -262,11 +233,13 @@ private constructor(
         /**
          * Sets [Builder.countryCode] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.countryCode] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.countryCode] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun countryCode(countryCode: JsonField<String>) = apply { this.countryCode = countryCode }
+        fun countryCode(countryCode: JsonField<String>) =
+            apply {
+                this.countryCode = countryCode
+            }
 
         fun isPorted(isPorted: Boolean?) = isPorted(JsonField.ofNullable(isPorted))
 
@@ -283,22 +256,26 @@ private constructor(
         /**
          * Sets [Builder.isPorted] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.isPorted] with a well-typed [Boolean] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.isPorted] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun isPorted(isPorted: JsonField<Boolean>) = apply { this.isPorted = isPorted }
+        fun isPorted(isPorted: JsonField<Boolean>) =
+            apply {
+                this.isPorted = isPorted
+            }
 
         fun isValid_(isValid_: Boolean) = isValid_(JsonField.of(isValid_))
 
         /**
          * Sets [Builder.isValid_] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.isValid_] with a well-typed [Boolean] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.isValid_] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun isValid_(isValid_: JsonField<Boolean>) = apply { this.isValid_ = isValid_ }
+        fun isValid_(isValid_: JsonField<Boolean>) =
+            apply {
+                this.isValid_ = isValid_
+            }
 
         fun isVoip(isVoip: Boolean?) = isVoip(JsonField.ofNullable(isVoip))
 
@@ -315,10 +292,13 @@ private constructor(
         /**
          * Sets [Builder.isVoip] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.isVoip] with a well-typed [Boolean] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.isVoip] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun isVoip(isVoip: JsonField<Boolean>) = apply { this.isVoip = isVoip }
+        fun isVoip(isVoip: JsonField<Boolean>) =
+            apply {
+                this.isVoip = isVoip
+            }
 
         fun lineType(lineType: String?) = lineType(JsonField.ofNullable(lineType))
 
@@ -328,76 +308,84 @@ private constructor(
         /**
          * Sets [Builder.lineType] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.lineType] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.lineType] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun lineType(lineType: JsonField<String>) = apply { this.lineType = lineType }
+        fun lineType(lineType: JsonField<String>) =
+            apply {
+                this.lineType = lineType
+            }
 
-        fun mobileCountryCode(mobileCountryCode: String?) =
-            mobileCountryCode(JsonField.ofNullable(mobileCountryCode))
+        fun mobileCountryCode(mobileCountryCode: String?) = mobileCountryCode(JsonField.ofNullable(mobileCountryCode))
 
         /** Alias for calling [Builder.mobileCountryCode] with `mobileCountryCode.orElse(null)`. */
-        fun mobileCountryCode(mobileCountryCode: Optional<String>) =
-            mobileCountryCode(mobileCountryCode.getOrNull())
+        fun mobileCountryCode(mobileCountryCode: Optional<String>) = mobileCountryCode(mobileCountryCode.getOrNull())
 
         /**
          * Sets [Builder.mobileCountryCode] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.mobileCountryCode] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.mobileCountryCode] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun mobileCountryCode(mobileCountryCode: JsonField<String>) = apply {
-            this.mobileCountryCode = mobileCountryCode
-        }
+        fun mobileCountryCode(mobileCountryCode: JsonField<String>) =
+            apply {
+                this.mobileCountryCode = mobileCountryCode
+            }
 
-        fun mobileNetworkCode(mobileNetworkCode: String?) =
-            mobileNetworkCode(JsonField.ofNullable(mobileNetworkCode))
+        fun mobileNetworkCode(mobileNetworkCode: String?) = mobileNetworkCode(JsonField.ofNullable(mobileNetworkCode))
 
         /** Alias for calling [Builder.mobileNetworkCode] with `mobileNetworkCode.orElse(null)`. */
-        fun mobileNetworkCode(mobileNetworkCode: Optional<String>) =
-            mobileNetworkCode(mobileNetworkCode.getOrNull())
+        fun mobileNetworkCode(mobileNetworkCode: Optional<String>) = mobileNetworkCode(mobileNetworkCode.getOrNull())
 
         /**
          * Sets [Builder.mobileNetworkCode] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.mobileNetworkCode] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.mobileNetworkCode] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun mobileNetworkCode(mobileNetworkCode: JsonField<String>) = apply {
-            this.mobileNetworkCode = mobileNetworkCode
-        }
+        fun mobileNetworkCode(mobileNetworkCode: JsonField<String>) =
+            apply {
+                this.mobileNetworkCode = mobileNetworkCode
+            }
 
         fun phoneNumber(phoneNumber: String) = phoneNumber(JsonField.of(phoneNumber))
 
         /**
          * Sets [Builder.phoneNumber] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.phoneNumber] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.phoneNumber] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun phoneNumber(phoneNumber: JsonField<String>) = apply { this.phoneNumber = phoneNumber }
+        fun phoneNumber(phoneNumber: JsonField<String>) =
+            apply {
+                this.phoneNumber = phoneNumber
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [NumberLookupResult].
@@ -406,16 +394,16 @@ private constructor(
          */
         fun build(): NumberLookupResult =
             NumberLookupResult(
-                carrierName,
-                countryCode,
-                isPorted,
-                isValid_,
-                isVoip,
-                lineType,
-                mobileCountryCode,
-                mobileNetworkCode,
-                phoneNumber,
-                additionalProperties.toMutableMap(),
+              carrierName,
+              countryCode,
+              isPorted,
+              isValid_,
+              isVoip,
+              lineType,
+              mobileCountryCode,
+              mobileNetworkCode,
+              phoneNumber,
+              additionalProperties.toMutableMap(),
             )
     }
 
@@ -426,25 +414,26 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): NumberLookupResult = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): NumberLookupResult =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        carrierName()
-        countryCode()
-        isPorted()
-        isValid_()
-        isVoip()
-        lineType()
-        mobileCountryCode()
-        mobileNetworkCode()
-        phoneNumber()
-        validated = true
-    }
+            carrierName()
+            countryCode()
+            isPorted()
+            isValid_()
+            isVoip()
+            lineType()
+            mobileCountryCode()
+            mobileNetworkCode()
+            phoneNumber()
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -460,52 +449,19 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int =
-        (if (carrierName.asKnown().isPresent) 1 else 0) +
-            (if (countryCode.asKnown().isPresent) 1 else 0) +
-            (if (isPorted.asKnown().isPresent) 1 else 0) +
-            (if (isValid_.asKnown().isPresent) 1 else 0) +
-            (if (isVoip.asKnown().isPresent) 1 else 0) +
-            (if (lineType.asKnown().isPresent) 1 else 0) +
-            (if (mobileCountryCode.asKnown().isPresent) 1 else 0) +
-            (if (mobileNetworkCode.asKnown().isPresent) 1 else 0) +
-            (if (phoneNumber.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (if (carrierName.asKnown().isPresent) 1 else 0) + (if (countryCode.asKnown().isPresent) 1 else 0) + (if (isPorted.asKnown().isPresent) 1 else 0) + (if (isValid_.asKnown().isPresent) 1 else 0) + (if (isVoip.asKnown().isPresent) 1 else 0) + (if (lineType.asKnown().isPresent) 1 else 0) + (if (mobileCountryCode.asKnown().isPresent) 1 else 0) + (if (mobileNetworkCode.asKnown().isPresent) 1 else 0) + (if (phoneNumber.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is NumberLookupResult &&
-            carrierName == other.carrierName &&
-            countryCode == other.countryCode &&
-            isPorted == other.isPorted &&
-            isValid_ == other.isValid_ &&
-            isVoip == other.isVoip &&
-            lineType == other.lineType &&
-            mobileCountryCode == other.mobileCountryCode &&
-            mobileNetworkCode == other.mobileNetworkCode &&
-            phoneNumber == other.phoneNumber &&
-            additionalProperties == other.additionalProperties
+      return other is NumberLookupResult && carrierName == other.carrierName && countryCode == other.countryCode && isPorted == other.isPorted && isValid_ == other.isValid_ && isVoip == other.isVoip && lineType == other.lineType && mobileCountryCode == other.mobileCountryCode && mobileNetworkCode == other.mobileNetworkCode && phoneNumber == other.phoneNumber && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy {
-        Objects.hash(
-            carrierName,
-            countryCode,
-            isPorted,
-            isValid_,
-            isVoip,
-            lineType,
-            mobileCountryCode,
-            mobileNetworkCode,
-            phoneNumber,
-            additionalProperties,
-        )
-    }
+    private val hashCode: Int by lazy { Objects.hash(carrierName, countryCode, isPorted, isValid_, isVoip, lineType, mobileCountryCode, mobileNetworkCode, phoneNumber, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "NumberLookupResult{carrierName=$carrierName, countryCode=$countryCode, isPorted=$isPorted, isValid_=$isValid_, isVoip=$isVoip, lineType=$lineType, mobileCountryCode=$mobileCountryCode, mobileNetworkCode=$mobileNetworkCode, phoneNumber=$phoneNumber, additionalProperties=$additionalProperties}"
+    override fun toString() = "NumberLookupResult{carrierName=$carrierName, countryCode=$countryCode, isPorted=$isPorted, isValid_=$isValid_, isVoip=$isVoip, lineType=$lineType, mobileCountryCode=$mobileCountryCode, mobileNetworkCode=$mobileNetworkCode, phoneNumber=$phoneNumber, additionalProperties=$additionalProperties}"
 }

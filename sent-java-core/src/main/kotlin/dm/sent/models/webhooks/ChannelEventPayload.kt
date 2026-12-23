@@ -24,23 +24,24 @@ import kotlin.jvm.optionals.getOrNull
  * resubmission asked for, a sender gone live — so a customer's own onboarding UI does not have to
  * poll GET /v3/channels.
  *
- * The subject is one item, never the account. A customer's "SMS channel" has no status; a market
- * does. Country, NumberType and SenderValue name which one, so a customer terminating only to
- * Kosovo never receives an event about US 10DLC.
+ * The subject is one item, never the account. A customer's "SMS channel" has no
+ * status; a market does. Country, NumberType and
+ * SenderValue name which one, so a customer terminating only to Kosovo never
+ * receives an event about US 10DLC.
  *
- * Status is the stable half of the contract. It is the same four-value set GET /v3/channels
- * publishes, computed through the same code, so an event and a read of the same market cannot
- * disagree. A subscriber that reads nothing but the status and the subject fields is a correct
- * subscriber. The sub-type on the envelope names the specific milestone and is additive — that
- * vocabulary comes from registries and carriers, which are parties Sent does not control.
+ * Status is the stable half of the contract. It is the same five-value
+ * set GET /v3/channels publishes, computed through the same code, so an event and a read of
+ * the same market cannot disagree. A subscriber that reads nothing but the status and the subject
+ * fields is a correct subscriber. The sub-type on the envelope names the specific milestone and is
+ * additive — that vocabulary comes from registries and carriers, which are parties Sent does not
+ * control.
  *
- * Status means provisioning and compliance are complete, not that a send will succeed right now. An
- * account can be suspended, or a destination blocked by a routing rule, without either showing up
- * here. Those are separate surfaces and deliberately not modelled on this payload.
+ * Status means provisioning and compliance are complete, not that a send
+ * will succeed right now. An account can be suspended, or a destination blocked by a routing
+ * rule, without either showing up here. Those are separate surfaces and deliberately not modelled
+ * on this payload.
  */
-class ChannelEventPayload
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class ChannelEventPayload @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val country: JsonField<String>,
     private val accountId: JsonField<String>,
     private val channel: JsonField<String>,
@@ -52,6 +53,7 @@ private constructor(
     private val status: JsonField<String>,
     private val updatedAt: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
@@ -59,159 +61,138 @@ private constructor(
         @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
         @JsonProperty("account_id") @ExcludeMissing accountId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("channel") @ExcludeMissing channel: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("compliance")
-        @ExcludeMissing
-        compliance: JsonField<SuppliedCompliance> = JsonMissing.of(),
-        @JsonProperty("number_type")
-        @ExcludeMissing
-        numberType: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("compliance") @ExcludeMissing compliance: JsonField<SuppliedCompliance> = JsonMissing.of(),
+        @JsonProperty("number_type") @ExcludeMissing numberType: JsonField<String> = JsonMissing.of(),
         @JsonProperty("reason") @ExcludeMissing reason: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("reason_code")
-        @ExcludeMissing
-        reasonCode: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("sender_value")
-        @ExcludeMissing
-        senderValue: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("reason_code") @ExcludeMissing reasonCode: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("sender_value") @ExcludeMissing senderValue: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("updated_at") @ExcludeMissing updatedAt: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("updated_at") @ExcludeMissing updatedAt: JsonField<String> = JsonMissing.of()
     ) : this(
-        country,
-        accountId,
-        channel,
-        compliance,
-        numberType,
-        reason,
-        reasonCode,
-        senderValue,
-        status,
-        updatedAt,
-        mutableMapOf(),
+      country,
+      accountId,
+      channel,
+      compliance,
+      numberType,
+      reason,
+      reasonCode,
+      senderValue,
+      status,
+      updatedAt,
+      mutableMapOf(),
     )
 
     /**
-     * The market's destination country as an ISO 3166-1 alpha-2 code, for example XK. Always
-     * present, and the property that identifies this payload among the delivered envelopes — see
-     * DeliveredWebhookEvents. Every event in this family reports one market, and a market has a
-     * country.
+     * ISO 3166-1 alpha-2 destination, e.g. XK. An empty string means the source supplied
+     * no country, which can occur on rejection, deactivation and WhatsApp events.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
-     *   missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun country(): String = country.getRequired("country")
 
     /**
      * The account whose market this is, named as on every other family. When an organization
      * receives an event for one of its sender profiles this is the profile, so a reseller compares
-     * it with its own id and anything different is one of its profiles. Matches customer_id on GET
-     * /v3/channels and the sender profile's id. Together with channel, country, and number_type, it
-     * identifies the market.
+     * it with its own id and anything different is one of its profiles.
+     * Matches customer_id on GET /v3/channels and the sender profile's id.
+     * Together with channel, country, and number_type, it identifies the market.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun accountId(): Optional<String> = accountId.getOptional("account_id")
 
     /**
-     * The channel this market belongs to: sms, whatsapp, or rcs. Never sent — that value belongs to
-     * message events, where it names the smart-routing brand rather than a channel that can be
-     * provisioned.
+     * The channel this market belongs to: sms, whatsapp, or rcs. Never
+     * sent — that value belongs to message events, where it names the smart-routing brand
+     * rather than a channel that can be provisioned.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun channel(): Optional<String> = channel.getOptional("channel")
 
     /**
-     * What a market has been given: the identity it registers under, its programme, and any
-     * documents attached.
+     * What a market has been given: the identity it registers under, its programme, and any documents attached.
      *
-     * What it does not carry is what the market asks for. That is the subject of GET
-     * /v3/compliance/requirements, and it is the same answer for every caller — a description of
-     * what a compliance regime wants, not a record of one customer's progress through it. It was
-     * reported here as well for a while, which put the same array in six response shapes and left a
-     * caller deciding which of two sources to believe.
+     * What it does not carry is what the market asks for. That is the subject of
+     * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
+     * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
+     * well for a while, which put the same array in six response shapes and left a caller deciding which of two
+     * sources to believe.
      *
      * Present on a list read for markets that register (carrying brand and campaign), but with
-     * documents absent — documents are not fetched for a list, because a catalog lookup and a
-     * document read per market would multiply across a page. Absent documents is distinct from an
-     * empty list: absent says they were not fetched; empty says the market has been given none. The
-     * parent object is null only when the market registers with nobody and compliance was not
-     * computed — nothing to show at all.
+     * documents absent — documents are not fetched for a list, because a catalog lookup and a document
+     * read per market would multiply across a page. Absent documents is distinct from an empty list:
+     * absent says they were not fetched; empty says the market has been given none. The parent object is null
+     * only when the market registers with nobody and compliance was not computed — nothing to show at all.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun compliance(): Optional<SuppliedCompliance> = compliance.getOptional("compliance")
 
     /**
-     * The kind of sender the market uses, for example TEN_DLC, LOCAL, or ALPHANUMERIC. Omitted when
-     * the subject has no sender type of its own.
+     * The kind of sender the market uses, for example TEN_DLC, LOCAL, or
+     * ALPHANUMERIC. Omitted when the subject has no sender type of its own.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun numberType(): Optional<String> = numberType.getOptional("number_type")
 
     /**
-     * Why the market reached this state, as a sentence to show a person: the specific explanation
-     * when one was given (a correction explained, a campaign lapse), otherwise what reason_code
-     * means for this market. Not a value to branch on.
+     * Why the market reached this state, as a sentence to show a person: the specific explanation when one was
+     * given (a correction explained, a campaign lapse), otherwise what reason_code means for this market.
+     * WhatsApp includes a reason only when one was supplied. Use the code when available.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun reason(): Optional<String> = reason.getOptional("reason")
 
     /**
-     * Why the market is not ACTIVE, as a stable code: an ErrorCodes CHANNEL_xxx value such as
-     * CHANNEL_001 (something you owe) or CHANNEL_002 (a correction was requested). The same code
-     * the channels resource reports for the market. Switch on this rather than on reason. Omitted
-     * while ACTIVE.
+     * Why the market is not ACTIVE, as a stable code: an ErrorCodes CHANNEL_xxx value such
+     * as CHANNEL_001 (something you owe) or CHANNEL_002 (a correction was requested). The same code
+     * the channels resource reports for the market. Switch on this rather than on reason. Omitted while
+     * ACTIVE and on WhatsApp events.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun reasonCode(): Optional<String> = reasonCode.getOptional("reason_code")
 
     /**
      * The sender itself — a number in E.164, or an alphanumeric sender ID.
      *
-     * Always present, and null until a sender exists. The key is on every delivery so a subscriber
-     * reads one shape rather than branching on whether the field arrived — the same choice
+     * Always present, and null until a sender exists. The key is on every delivery so a
+     * subscriber reads one shape rather than branching on whether the field arrived — the same choice
      * template_id makes on the message payload.
      *
      * It can carry a value at any point in the lifecycle, not only once the market is live: a
-     * number ordered and not yet active at the carrier is already known during PROVISIONING, and an
-     * alphanumeric sender the customer chose themselves is known before anything is filed. It is
-     * null while the market is still waiting on a number, which for a US 10DLC registration is
+     * number ordered and not yet active at the carrier is already known during PROVISIONING,
+     * and an alphanumeric sender the customer chose themselves is known before anything is filed. It
+     * is null while the market is still waiting on a number, which for a US 10DLC registration is
      * every event up to channel.activated.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun senderValue(): Optional<String> = senderValue.getOptional("sender_value")
 
     /**
-     * Where the market stands: PENDING_REVIEW, ACTION_NEEDED, PROVISIONING, ACTIVE or INACTIVE.
-     * PENDING_REVIEW means a registry or a carrier holds it and the wait is theirs; ACTION_NEEDED
-     * means it is yours; PROVISIONING means the verdict is in and Sent is acquiring the sender;
-     * INACTIVE means it had a working sender and no longer does.
+     * Where the market stands: PENDING_REVIEW, ACTION_NEEDED, PROVISIONING,
+     * ACTIVE or INACTIVE. PENDING_REVIEW means a registry or a carrier holds it
+     * and the wait is theirs; ACTION_NEEDED means it is yours; PROVISIONING means the
+     * verdict is in and Sent is acquiring the sender; INACTIVE means it had a working sender
+     * and no longer does.
      *
-     * Each event name is the transition into one of these, but the two are separate fields and may
-     * legitimately differ. A resubmission filed against a market whose sender is already live is
-     * channel.submitted carrying ACTIVE: a correction is with the registry and the sender keeps
-     * working. Read both.
+     * Each event name is the transition into one of these, but the two are separate fields
+     * and may legitimately differ. A resubmission filed against a market whose sender is already
+     * live is channel.submitted carrying ACTIVE: a correction is with the registry and
+     * the sender keeps working. Read both.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun status(): Optional<String> = status.getOptional("status")
 
     /**
      * When the transition happened, in UTC (yyyy-MM-ddTHH:mm:ssZ).
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun updatedAt(): Optional<String> = updatedAt.getOptional("updated_at")
 
@@ -220,21 +201,27 @@ private constructor(
      *
      * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("country") @ExcludeMissing fun _country(): JsonField<String> = country
+    @JsonProperty("country")
+    @ExcludeMissing
+    fun _country(): JsonField<String> = country
 
     /**
      * Returns the raw JSON value of [accountId].
      *
      * Unlike [accountId], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("account_id") @ExcludeMissing fun _accountId(): JsonField<String> = accountId
+    @JsonProperty("account_id")
+    @ExcludeMissing
+    fun _accountId(): JsonField<String> = accountId
 
     /**
      * Returns the raw JSON value of [channel].
      *
      * Unlike [channel], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("channel") @ExcludeMissing fun _channel(): JsonField<String> = channel
+    @JsonProperty("channel")
+    @ExcludeMissing
+    fun _channel(): JsonField<String> = channel
 
     /**
      * Returns the raw JSON value of [compliance].
@@ -250,21 +237,27 @@ private constructor(
      *
      * Unlike [numberType], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("number_type") @ExcludeMissing fun _numberType(): JsonField<String> = numberType
+    @JsonProperty("number_type")
+    @ExcludeMissing
+    fun _numberType(): JsonField<String> = numberType
 
     /**
      * Returns the raw JSON value of [reason].
      *
      * Unlike [reason], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("reason") @ExcludeMissing fun _reason(): JsonField<String> = reason
+    @JsonProperty("reason")
+    @ExcludeMissing
+    fun _reason(): JsonField<String> = reason
 
     /**
      * Returns the raw JSON value of [reasonCode].
      *
      * Unlike [reasonCode], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("reason_code") @ExcludeMissing fun _reasonCode(): JsonField<String> = reasonCode
+    @JsonProperty("reason_code")
+    @ExcludeMissing
+    fun _reasonCode(): JsonField<String> = reasonCode
 
     /**
      * Returns the raw JSON value of [senderValue].
@@ -280,24 +273,27 @@ private constructor(
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<String> = status
+    @JsonProperty("status")
+    @ExcludeMissing
+    fun _status(): JsonField<String> = status
 
     /**
      * Returns the raw JSON value of [updatedAt].
      *
      * Unlike [updatedAt], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("updated_at") @ExcludeMissing fun _updatedAt(): JsonField<String> = updatedAt
+    @JsonProperty("updated_at")
+    @ExcludeMissing
+    fun _updatedAt(): JsonField<String> = updatedAt
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
@@ -307,11 +303,13 @@ private constructor(
          * Returns a mutable builder for constructing an instance of [ChannelEventPayload].
          *
          * The following fields are required:
+         *
          * ```java
          * .country()
          * ```
          */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [ChannelEventPayload]. */
@@ -330,107 +328,110 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(channelEventPayload: ChannelEventPayload) = apply {
-            country = channelEventPayload.country
-            accountId = channelEventPayload.accountId
-            channel = channelEventPayload.channel
-            compliance = channelEventPayload.compliance
-            numberType = channelEventPayload.numberType
-            reason = channelEventPayload.reason
-            reasonCode = channelEventPayload.reasonCode
-            senderValue = channelEventPayload.senderValue
-            status = channelEventPayload.status
-            updatedAt = channelEventPayload.updatedAt
-            additionalProperties = channelEventPayload.additionalProperties.toMutableMap()
-        }
+        internal fun from(channelEventPayload: ChannelEventPayload) =
+            apply {
+                country = channelEventPayload.country
+                accountId = channelEventPayload.accountId
+                channel = channelEventPayload.channel
+                compliance = channelEventPayload.compliance
+                numberType = channelEventPayload.numberType
+                reason = channelEventPayload.reason
+                reasonCode = channelEventPayload.reasonCode
+                senderValue = channelEventPayload.senderValue
+                status = channelEventPayload.status
+                updatedAt = channelEventPayload.updatedAt
+                additionalProperties = channelEventPayload.additionalProperties.toMutableMap()
+            }
 
         /**
-         * The market's destination country as an ISO 3166-1 alpha-2 code, for example XK. Always
-         * present, and the property that identifies this payload among the delivered envelopes —
-         * see DeliveredWebhookEvents. Every event in this family reports one market, and a market
-         * has a country.
+         * ISO 3166-1 alpha-2 destination, e.g. XK. An empty string means the source supplied
+         * no country, which can occur on rejection, deactivation and WhatsApp events.
          */
         fun country(country: String) = country(JsonField.of(country))
 
         /**
          * Sets [Builder.country] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.country] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.country] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun country(country: JsonField<String>) = apply { this.country = country }
+        fun country(country: JsonField<String>) =
+            apply {
+                this.country = country
+            }
 
         /**
          * The account whose market this is, named as on every other family. When an organization
-         * receives an event for one of its sender profiles this is the profile, so a reseller
-         * compares it with its own id and anything different is one of its profiles. Matches
-         * customer_id on GET /v3/channels and the sender profile's id. Together with channel,
-         * country, and number_type, it identifies the market.
+         * receives an event for one of its sender profiles this is the profile, so a reseller compares
+         * it with its own id and anything different is one of its profiles.
+         * Matches customer_id on GET /v3/channels and the sender profile's id.
+         * Together with channel, country, and number_type, it identifies the market.
          */
         fun accountId(accountId: String) = accountId(JsonField.of(accountId))
 
         /**
          * Sets [Builder.accountId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.accountId] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.accountId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun accountId(accountId: JsonField<String>) = apply { this.accountId = accountId }
+        fun accountId(accountId: JsonField<String>) =
+            apply {
+                this.accountId = accountId
+            }
 
         /**
-         * The channel this market belongs to: sms, whatsapp, or rcs. Never sent — that value
-         * belongs to message events, where it names the smart-routing brand rather than a channel
-         * that can be provisioned.
+         * The channel this market belongs to: sms, whatsapp, or rcs. Never
+         * sent — that value belongs to message events, where it names the smart-routing brand
+         * rather than a channel that can be provisioned.
          */
         fun channel(channel: String) = channel(JsonField.of(channel))
 
         /**
          * Sets [Builder.channel] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.channel] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.channel] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun channel(channel: JsonField<String>) = apply { this.channel = channel }
+        fun channel(channel: JsonField<String>) =
+            apply {
+                this.channel = channel
+            }
 
         /**
-         * What a market has been given: the identity it registers under, its programme, and any
-         * documents attached.
+         * What a market has been given: the identity it registers under, its programme, and any documents attached.
          *
-         * What it does not carry is what the market asks for. That is the subject of GET
-         * /v3/compliance/requirements, and it is the same answer for every caller — a description
-         * of what a compliance regime wants, not a record of one customer's progress through it. It
-         * was reported here as well for a while, which put the same array in six response shapes
-         * and left a caller deciding which of two sources to believe.
+         * What it does not carry is what the market asks for. That is the subject of
+         * GET /v3/compliance/requirements, and it is the same answer for every caller — a description of what
+         * a compliance regime wants, not a record of one customer's progress through it. It was reported here as
+         * well for a while, which put the same array in six response shapes and left a caller deciding which of two
+         * sources to believe.
          *
          * Present on a list read for markets that register (carrying brand and campaign), but with
-         * documents absent — documents are not fetched for a list, because a catalog lookup and a
-         * document read per market would multiply across a page. Absent documents is distinct from
-         * an empty list: absent says they were not fetched; empty says the market has been given
-         * none. The parent object is null only when the market registers with nobody and compliance
-         * was not computed — nothing to show at all.
+         * documents absent — documents are not fetched for a list, because a catalog lookup and a document
+         * read per market would multiply across a page. Absent documents is distinct from an empty list:
+         * absent says they were not fetched; empty says the market has been given none. The parent object is null
+         * only when the market registers with nobody and compliance was not computed — nothing to show at all.
          */
-        fun compliance(compliance: SuppliedCompliance?) =
-            compliance(JsonField.ofNullable(compliance))
+        fun compliance(compliance: SuppliedCompliance?) = compliance(JsonField.ofNullable(compliance))
 
         /** Alias for calling [Builder.compliance] with `compliance.orElse(null)`. */
-        fun compliance(compliance: Optional<SuppliedCompliance>) =
-            compliance(compliance.getOrNull())
+        fun compliance(compliance: Optional<SuppliedCompliance>) = compliance(compliance.getOrNull())
 
         /**
          * Sets [Builder.compliance] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.compliance] with a well-typed [SuppliedCompliance] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.compliance] with a well-typed [SuppliedCompliance] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun compliance(compliance: JsonField<SuppliedCompliance>) = apply {
-            this.compliance = compliance
-        }
+        fun compliance(compliance: JsonField<SuppliedCompliance>) =
+            apply {
+                this.compliance = compliance
+            }
 
         /**
-         * The kind of sender the market uses, for example TEN_DLC, LOCAL, or ALPHANUMERIC. Omitted
-         * when the subject has no sender type of its own.
+         * The kind of sender the market uses, for example TEN_DLC, LOCAL, or
+         * ALPHANUMERIC. Omitted when the subject has no sender type of its own.
          */
         fun numberType(numberType: String?) = numberType(JsonField.ofNullable(numberType))
 
@@ -440,16 +441,18 @@ private constructor(
         /**
          * Sets [Builder.numberType] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.numberType] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.numberType] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun numberType(numberType: JsonField<String>) = apply { this.numberType = numberType }
+        fun numberType(numberType: JsonField<String>) =
+            apply {
+                this.numberType = numberType
+            }
 
         /**
-         * Why the market reached this state, as a sentence to show a person: the specific
-         * explanation when one was given (a correction explained, a campaign lapse), otherwise what
-         * reason_code means for this market. Not a value to branch on.
+         * Why the market reached this state, as a sentence to show a person: the specific explanation when one was
+         * given (a correction explained, a campaign lapse), otherwise what reason_code means for this market.
+         * WhatsApp includes a reason only when one was supplied. Use the code when available.
          */
         fun reason(reason: String?) = reason(JsonField.ofNullable(reason))
 
@@ -459,16 +462,19 @@ private constructor(
         /**
          * Sets [Builder.reason] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.reason] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.reason] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun reason(reason: JsonField<String>) = apply { this.reason = reason }
+        fun reason(reason: JsonField<String>) =
+            apply {
+                this.reason = reason
+            }
 
         /**
-         * Why the market is not ACTIVE, as a stable code: an ErrorCodes CHANNEL_xxx value such as
-         * CHANNEL_001 (something you owe) or CHANNEL_002 (a correction was requested). The same
-         * code the channels resource reports for the market. Switch on this rather than on reason.
-         * Omitted while ACTIVE.
+         * Why the market is not ACTIVE, as a stable code: an ErrorCodes CHANNEL_xxx value such
+         * as CHANNEL_001 (something you owe) or CHANNEL_002 (a correction was requested). The same code
+         * the channels resource reports for the market. Switch on this rather than on reason. Omitted while
+         * ACTIVE and on WhatsApp events.
          */
         fun reasonCode(reasonCode: String?) = reasonCode(JsonField.ofNullable(reasonCode))
 
@@ -478,24 +484,26 @@ private constructor(
         /**
          * Sets [Builder.reasonCode] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.reasonCode] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.reasonCode] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun reasonCode(reasonCode: JsonField<String>) = apply { this.reasonCode = reasonCode }
+        fun reasonCode(reasonCode: JsonField<String>) =
+            apply {
+                this.reasonCode = reasonCode
+            }
 
         /**
          * The sender itself — a number in E.164, or an alphanumeric sender ID.
          *
          * Always present, and null until a sender exists. The key is on every delivery so a
-         * subscriber reads one shape rather than branching on whether the field arrived — the same
-         * choice template_id makes on the message payload.
+         * subscriber reads one shape rather than branching on whether the field arrived — the same choice
+         * template_id makes on the message payload.
          *
          * It can carry a value at any point in the lifecycle, not only once the market is live: a
          * number ordered and not yet active at the carrier is already known during PROVISIONING,
-         * and an alphanumeric sender the customer chose themselves is known before anything is
-         * filed. It is null while the market is still waiting on a number, which for a US 10DLC
-         * registration is every event up to channel.activated.
+         * and an alphanumeric sender the customer chose themselves is known before anything is filed. It
+         * is null while the market is still waiting on a number, which for a US 10DLC registration is
+         * every event up to channel.activated.
          */
         fun senderValue(senderValue: String?) = senderValue(JsonField.ofNullable(senderValue))
 
@@ -505,32 +513,38 @@ private constructor(
         /**
          * Sets [Builder.senderValue] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.senderValue] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.senderValue] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun senderValue(senderValue: JsonField<String>) = apply { this.senderValue = senderValue }
+        fun senderValue(senderValue: JsonField<String>) =
+            apply {
+                this.senderValue = senderValue
+            }
 
         /**
-         * Where the market stands: PENDING_REVIEW, ACTION_NEEDED, PROVISIONING, ACTIVE or INACTIVE.
-         * PENDING_REVIEW means a registry or a carrier holds it and the wait is theirs;
-         * ACTION_NEEDED means it is yours; PROVISIONING means the verdict is in and Sent is
-         * acquiring the sender; INACTIVE means it had a working sender and no longer does.
+         * Where the market stands: PENDING_REVIEW, ACTION_NEEDED, PROVISIONING,
+         * ACTIVE or INACTIVE. PENDING_REVIEW means a registry or a carrier holds it
+         * and the wait is theirs; ACTION_NEEDED means it is yours; PROVISIONING means the
+         * verdict is in and Sent is acquiring the sender; INACTIVE means it had a working sender
+         * and no longer does.
          *
-         * Each event name is the transition into one of these, but the two are separate fields and
-         * may legitimately differ. A resubmission filed against a market whose sender is already
-         * live is channel.submitted carrying ACTIVE: a correction is with the registry and the
-         * sender keeps working. Read both.
+         * Each event name is the transition into one of these, but the two are separate fields
+         * and may legitimately differ. A resubmission filed against a market whose sender is already
+         * live is channel.submitted carrying ACTIVE: a correction is with the registry and
+         * the sender keeps working. Read both.
          */
         fun status(status: String) = status(JsonField.of(status))
 
         /**
          * Sets [Builder.status] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.status] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.status] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun status(status: JsonField<String>) = apply { this.status = status }
+        fun status(status: JsonField<String>) =
+            apply {
+                this.status = status
+            }
 
         /** When the transition happened, in UTC (yyyy-MM-ddTHH:mm:ssZ). */
         fun updatedAt(updatedAt: String) = updatedAt(JsonField.of(updatedAt))
@@ -538,30 +552,39 @@ private constructor(
         /**
          * Sets [Builder.updatedAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.updatedAt] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.updatedAt] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun updatedAt(updatedAt: JsonField<String>) = apply { this.updatedAt = updatedAt }
+        fun updatedAt(updatedAt: JsonField<String>) =
+            apply {
+                this.updatedAt = updatedAt
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [ChannelEventPayload].
@@ -569,6 +592,7 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
+         *
          * ```java
          * .country()
          * ```
@@ -577,17 +601,19 @@ private constructor(
          */
         fun build(): ChannelEventPayload =
             ChannelEventPayload(
-                checkRequired("country", country),
-                accountId,
-                channel,
-                compliance,
-                numberType,
-                reason,
-                reasonCode,
-                senderValue,
-                status,
-                updatedAt,
-                additionalProperties.toMutableMap(),
+              checkRequired(
+                "country", country
+              ),
+              accountId,
+              channel,
+              compliance,
+              numberType,
+              reason,
+              reasonCode,
+              senderValue,
+              status,
+              updatedAt,
+              additionalProperties.toMutableMap(),
             )
     }
 
@@ -598,26 +624,27 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): ChannelEventPayload = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): ChannelEventPayload =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        country()
-        accountId()
-        channel()
-        compliance().ifPresent { it.validate() }
-        numberType()
-        reason()
-        reasonCode()
-        senderValue()
-        status()
-        updatedAt()
-        validated = true
-    }
+            country()
+            accountId()
+            channel()
+            compliance().ifPresent { it.validate() }
+            numberType()
+            reason()
+            reasonCode()
+            senderValue()
+            status()
+            updatedAt()
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -633,55 +660,19 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int =
-        (if (country.asKnown().isPresent) 1 else 0) +
-            (if (accountId.asKnown().isPresent) 1 else 0) +
-            (if (channel.asKnown().isPresent) 1 else 0) +
-            (compliance.asKnown().getOrNull()?.validity() ?: 0) +
-            (if (numberType.asKnown().isPresent) 1 else 0) +
-            (if (reason.asKnown().isPresent) 1 else 0) +
-            (if (reasonCode.asKnown().isPresent) 1 else 0) +
-            (if (senderValue.asKnown().isPresent) 1 else 0) +
-            (if (status.asKnown().isPresent) 1 else 0) +
-            (if (updatedAt.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (if (country.asKnown().isPresent) 1 else 0) + (if (accountId.asKnown().isPresent) 1 else 0) + (if (channel.asKnown().isPresent) 1 else 0) + (compliance.asKnown().getOrNull()?.validity() ?: 0) + (if (numberType.asKnown().isPresent) 1 else 0) + (if (reason.asKnown().isPresent) 1 else 0) + (if (reasonCode.asKnown().isPresent) 1 else 0) + (if (senderValue.asKnown().isPresent) 1 else 0) + (if (status.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is ChannelEventPayload &&
-            country == other.country &&
-            accountId == other.accountId &&
-            channel == other.channel &&
-            compliance == other.compliance &&
-            numberType == other.numberType &&
-            reason == other.reason &&
-            reasonCode == other.reasonCode &&
-            senderValue == other.senderValue &&
-            status == other.status &&
-            updatedAt == other.updatedAt &&
-            additionalProperties == other.additionalProperties
+      return other is ChannelEventPayload && country == other.country && accountId == other.accountId && channel == other.channel && compliance == other.compliance && numberType == other.numberType && reason == other.reason && reasonCode == other.reasonCode && senderValue == other.senderValue && status == other.status && updatedAt == other.updatedAt && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy {
-        Objects.hash(
-            country,
-            accountId,
-            channel,
-            compliance,
-            numberType,
-            reason,
-            reasonCode,
-            senderValue,
-            status,
-            updatedAt,
-            additionalProperties,
-        )
-    }
+    private val hashCode: Int by lazy { Objects.hash(country, accountId, channel, compliance, numberType, reason, reasonCode, senderValue, status, updatedAt, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "ChannelEventPayload{country=$country, accountId=$accountId, channel=$channel, compliance=$compliance, numberType=$numberType, reason=$reason, reasonCode=$reasonCode, senderValue=$senderValue, status=$status, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+    override fun toString() = "ChannelEventPayload{country=$country, accountId=$accountId, channel=$channel, compliance=$compliance, numberType=$numberType, reason=$reason, reasonCode=$reasonCode, senderValue=$senderValue, status=$status, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

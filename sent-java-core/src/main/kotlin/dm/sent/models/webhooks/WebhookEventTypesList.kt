@@ -13,43 +13,42 @@ import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
+import dm.sent.models.webhooks.PaginationMeta
+import dm.sent.models.webhooks.WebhookEventType
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** The webhook event types a customer can subscribe to. */
-class WebhookEventTypesList
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class WebhookEventTypesList @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val eventTypes: JsonField<List<WebhookEventType>>,
     private val pagination: JsonField<PaginationMeta>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("event_types")
-        @ExcludeMissing
-        eventTypes: JsonField<List<WebhookEventType>> = JsonMissing.of(),
-        @JsonProperty("pagination")
-        @ExcludeMissing
-        pagination: JsonField<PaginationMeta> = JsonMissing.of(),
-    ) : this(eventTypes, pagination, mutableMapOf())
+        @JsonProperty("event_types") @ExcludeMissing eventTypes: JsonField<List<WebhookEventType>> = JsonMissing.of(),
+        @JsonProperty("pagination") @ExcludeMissing pagination: JsonField<PaginationMeta> = JsonMissing.of()
+    ) : this(
+      eventTypes,
+      pagination,
+      mutableMapOf(),
+    )
 
     /**
      * The event_types on this page.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun eventTypes(): Optional<List<WebhookEventType>> = eventTypes.getOptional("event_types")
 
     /**
      * Pagination metadata for list responses
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun pagination(): Optional<PaginationMeta> = pagination.getOptional("pagination")
 
@@ -73,20 +72,20 @@ private constructor(
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [WebhookEventTypesList]. */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [WebhookEventTypesList]. */
@@ -97,11 +96,12 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(webhookEventTypesList: WebhookEventTypesList) = apply {
-            eventTypes = webhookEventTypesList.eventTypes.map { it.toMutableList() }
-            pagination = webhookEventTypesList.pagination
-            additionalProperties = webhookEventTypesList.additionalProperties.toMutableMap()
-        }
+        internal fun from(webhookEventTypesList: WebhookEventTypesList) =
+            apply {
+                eventTypes = webhookEventTypesList.eventTypes.map { it.toMutableList() }
+                pagination = webhookEventTypesList.pagination
+                additionalProperties = webhookEventTypesList.additionalProperties.toMutableMap()
+            }
 
         /** The event_types on this page. */
         fun eventTypes(eventTypes: List<WebhookEventType>) = eventTypes(JsonField.of(eventTypes))
@@ -109,25 +109,25 @@ private constructor(
         /**
          * Sets [Builder.eventTypes] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.eventTypes] with a well-typed `List<WebhookEventType>`
-         * value instead. This method is primarily for setting the field to an undocumented or not
-         * yet supported value.
+         * You should usually call [Builder.eventTypes] with a well-typed `List<WebhookEventType>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun eventTypes(eventTypes: JsonField<List<WebhookEventType>>) = apply {
-            this.eventTypes = eventTypes.map { it.toMutableList() }
-        }
+        fun eventTypes(eventTypes: JsonField<List<WebhookEventType>>) =
+            apply {
+                this.eventTypes = eventTypes.map { it.toMutableList() }
+            }
 
         /**
          * Adds a single [WebhookEventType] to [eventTypes].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addEventType(eventType: WebhookEventType) = apply {
-            eventTypes =
-                (eventTypes ?: JsonField.of(mutableListOf())).also {
+        fun addEventType(eventType: WebhookEventType) =
+            apply {
+                eventTypes = (eventTypes ?: JsonField.of(mutableListOf())).also {
                     checkKnown("eventTypes", it).add(eventType)
                 }
-        }
+            }
 
         /** Pagination metadata for list responses */
         fun pagination(pagination: PaginationMeta) = pagination(JsonField.of(pagination))
@@ -135,32 +135,39 @@ private constructor(
         /**
          * Sets [Builder.pagination] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.pagination] with a well-typed [PaginationMeta] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.pagination] with a well-typed [PaginationMeta] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun pagination(pagination: JsonField<PaginationMeta>) = apply {
-            this.pagination = pagination
-        }
+        fun pagination(pagination: JsonField<PaginationMeta>) =
+            apply {
+                this.pagination = pagination
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [WebhookEventTypesList].
@@ -169,9 +176,9 @@ private constructor(
          */
         fun build(): WebhookEventTypesList =
             WebhookEventTypesList(
-                (eventTypes ?: JsonMissing.of()).map { it.toImmutable() },
-                pagination,
-                additionalProperties.toMutableMap(),
+              (eventTypes?: JsonMissing.of()).map { it.toImmutable() },
+              pagination,
+              additionalProperties.toMutableMap(),
             )
     }
 
@@ -182,18 +189,19 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): WebhookEventTypesList = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): WebhookEventTypesList =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        eventTypes().ifPresent { it.forEach { it.validate() } }
-        pagination().ifPresent { it.validate() }
-        validated = true
-    }
+            eventTypes().ifPresent { it.forEach { it.validate() } }
+            pagination().ifPresent { it.validate() }
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -209,25 +217,19 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int =
-        (eventTypes.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
-            (pagination.asKnown().getOrNull()?.validity() ?: 0)
+    internal fun validity(): Int = (eventTypes.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (pagination.asKnown().getOrNull()?.validity() ?: 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is WebhookEventTypesList &&
-            eventTypes == other.eventTypes &&
-            pagination == other.pagination &&
-            additionalProperties == other.additionalProperties
+      return other is WebhookEventTypesList && eventTypes == other.eventTypes && pagination == other.pagination && additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(eventTypes, pagination, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "WebhookEventTypesList{eventTypes=$eventTypes, pagination=$pagination, additionalProperties=$additionalProperties}"
+    override fun toString() = "WebhookEventTypesList{eventTypes=$eventTypes, pagination=$pagination, additionalProperties=$additionalProperties}"
 }

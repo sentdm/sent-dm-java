@@ -5,6 +5,10 @@ package dm.sent.models.voice.agents
 import dm.sent.core.AutoPager
 import dm.sent.core.Page
 import dm.sent.core.checkRequired
+import dm.sent.models.voice.agents.AgentListParams
+import dm.sent.models.voice.agents.ApiResponseOfVoiceAgentsList
+import dm.sent.models.voice.agents.VoiceAgent
+import dm.sent.models.voice.agents.VoiceAgentsList
 import dm.sent.services.blocking.voice.AgentService
 import java.util.Objects
 import java.util.Optional
@@ -12,11 +16,11 @@ import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrNull
 
 /** @see AgentService.list */
-class AgentListPage
-private constructor(
+class AgentListPage private constructor(
     private val service: AgentService,
     private val params: AgentListParams,
     private val response: ApiResponseOfVoiceAgentsList,
+
 ) : Page<VoiceAgent> {
 
     /**
@@ -31,8 +35,10 @@ private constructor(
     override fun hasNextPage(): Boolean = items().isNotEmpty()
 
     fun nextPageParams(): AgentListParams {
-        val pageNumber = params.page().getOrDefault(1)
-        return params.toBuilder().page(pageNumber + 1).build()
+      val pageNumber = params.page().getOrDefault(1)
+      return params.toBuilder()
+          .page(pageNumber + 1)
+          .build()
     }
 
     override fun nextPage(): AgentListPage = service.list(nextPageParams())
@@ -53,13 +59,15 @@ private constructor(
          * Returns a mutable builder for constructing an instance of [AgentListPage].
          *
          * The following fields are required:
+         *
          * ```java
          * .service()
          * .params()
          * .response()
          * ```
          */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [AgentListPage]. */
@@ -70,19 +78,29 @@ private constructor(
         private var response: ApiResponseOfVoiceAgentsList? = null
 
         @JvmSynthetic
-        internal fun from(agentListPage: AgentListPage) = apply {
-            service = agentListPage.service
-            params = agentListPage.params
-            response = agentListPage.response
-        }
+        internal fun from(agentListPage: AgentListPage) =
+            apply {
+                service = agentListPage.service
+                params = agentListPage.params
+                response = agentListPage.response
+            }
 
-        fun service(service: AgentService) = apply { this.service = service }
+        fun service(service: AgentService) =
+            apply {
+                this.service = service
+            }
 
         /** The parameters that were used to request this page. */
-        fun params(params: AgentListParams) = apply { this.params = params }
+        fun params(params: AgentListParams) =
+            apply {
+                this.params = params
+            }
 
         /** The response that this page was parsed from. */
-        fun response(response: ApiResponseOfVoiceAgentsList) = apply { this.response = response }
+        fun response(response: ApiResponseOfVoiceAgentsList) =
+            apply {
+                this.response = response
+            }
 
         /**
          * Returns an immutable instance of [AgentListPage].
@@ -90,6 +108,7 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
+         *
          * ```java
          * .service()
          * .params()
@@ -100,21 +119,24 @@ private constructor(
          */
         fun build(): AgentListPage =
             AgentListPage(
-                checkRequired("service", service),
-                checkRequired("params", params),
-                checkRequired("response", response),
+              checkRequired(
+                "service", service
+              ),
+              checkRequired(
+                "params", params
+              ),
+              checkRequired(
+                "response", response
+              ),
             )
     }
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is AgentListPage &&
-            service == other.service &&
-            params == other.params &&
-            response == other.response
+      return other is AgentListPage && service == other.service && params == other.params && response == other.response
     }
 
     override fun hashCode(): Int = Objects.hash(service, params, response)

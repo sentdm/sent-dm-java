@@ -5,6 +5,10 @@ package dm.sent.models.templates
 import dm.sent.core.AutoPager
 import dm.sent.core.Page
 import dm.sent.core.checkRequired
+import dm.sent.models.templates.ApiResponseOfTemplatesList
+import dm.sent.models.templates.Template
+import dm.sent.models.templates.TemplateListParams
+import dm.sent.models.templates.TemplatesList
 import dm.sent.services.blocking.TemplateService
 import java.util.Objects
 import java.util.Optional
@@ -12,11 +16,11 @@ import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrNull
 
 /** @see TemplateService.list */
-class TemplateListPage
-private constructor(
+class TemplateListPage private constructor(
     private val service: TemplateService,
     private val params: TemplateListParams,
     private val response: ApiResponseOfTemplatesList,
+
 ) : Page<Template> {
 
     /**
@@ -31,8 +35,10 @@ private constructor(
     override fun hasNextPage(): Boolean = items().isNotEmpty()
 
     fun nextPageParams(): TemplateListParams {
-        val pageNumber = params.page().getOrDefault(1)
-        return params.toBuilder().page(pageNumber + 1).build()
+      val pageNumber = params.page().getOrDefault(1)
+      return params.toBuilder()
+          .page(pageNumber + 1)
+          .build()
     }
 
     override fun nextPage(): TemplateListPage = service.list(nextPageParams())
@@ -53,13 +59,15 @@ private constructor(
          * Returns a mutable builder for constructing an instance of [TemplateListPage].
          *
          * The following fields are required:
+         *
          * ```java
          * .service()
          * .params()
          * .response()
          * ```
          */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [TemplateListPage]. */
@@ -70,19 +78,29 @@ private constructor(
         private var response: ApiResponseOfTemplatesList? = null
 
         @JvmSynthetic
-        internal fun from(templateListPage: TemplateListPage) = apply {
-            service = templateListPage.service
-            params = templateListPage.params
-            response = templateListPage.response
-        }
+        internal fun from(templateListPage: TemplateListPage) =
+            apply {
+                service = templateListPage.service
+                params = templateListPage.params
+                response = templateListPage.response
+            }
 
-        fun service(service: TemplateService) = apply { this.service = service }
+        fun service(service: TemplateService) =
+            apply {
+                this.service = service
+            }
 
         /** The parameters that were used to request this page. */
-        fun params(params: TemplateListParams) = apply { this.params = params }
+        fun params(params: TemplateListParams) =
+            apply {
+                this.params = params
+            }
 
         /** The response that this page was parsed from. */
-        fun response(response: ApiResponseOfTemplatesList) = apply { this.response = response }
+        fun response(response: ApiResponseOfTemplatesList) =
+            apply {
+                this.response = response
+            }
 
         /**
          * Returns an immutable instance of [TemplateListPage].
@@ -90,6 +108,7 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
+         *
          * ```java
          * .service()
          * .params()
@@ -100,25 +119,27 @@ private constructor(
          */
         fun build(): TemplateListPage =
             TemplateListPage(
-                checkRequired("service", service),
-                checkRequired("params", params),
-                checkRequired("response", response),
+              checkRequired(
+                "service", service
+              ),
+              checkRequired(
+                "params", params
+              ),
+              checkRequired(
+                "response", response
+              ),
             )
     }
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is TemplateListPage &&
-            service == other.service &&
-            params == other.params &&
-            response == other.response
+      return other is TemplateListPage && service == other.service && params == other.params && response == other.response
     }
 
     override fun hashCode(): Int = Objects.hash(service, params, response)
 
-    override fun toString() =
-        "TemplateListPage{service=$service, params=$params, response=$response}"
+    override fun toString() = "TemplateListPage{service=$service, params=$params, response=$response}"
 }

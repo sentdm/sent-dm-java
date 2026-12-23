@@ -12,16 +12,15 @@ internal class CatalogueServiceTest {
     @Disabled("Mock server tests are disabled")
     @Test
     fun list() {
-        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
-        val catalogueService = client.voice().catalogue()
+      val client = SentOkHttpClient.builder()
+          .apiKey("My API Key")
+          .build()
+      val catalogueService = client.voice().catalogue()
 
-        val apiResponseOfVoiceCatalogue =
-            catalogueService.list(
-                CatalogueListParams.builder()
-                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .build()
-            )
+      val apiResponseOfVoiceCatalogue = catalogueService.list(CatalogueListParams.builder()
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build())
 
-        apiResponseOfVoiceCatalogue.validate()
+      apiResponseOfVoiceCatalogue.validate()
     }
 }
