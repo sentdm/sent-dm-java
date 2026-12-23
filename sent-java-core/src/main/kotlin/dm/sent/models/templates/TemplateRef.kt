@@ -12,61 +12,65 @@ import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.templates.TemplateRef
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** SDK-style template reference: resolve by id, by slug or by name (exactly one), with optional parameters. */
-class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+/**
+ * SDK-style template reference: resolve by id, by slug or by name (exactly one), with optional
+ * parameters.
+ */
+class TemplateRef
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val id: JsonField<String>,
     private val name: JsonField<String>,
     private val parameters: JsonField<Parameters>,
     private val slug: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("parameters") @ExcludeMissing parameters: JsonField<Parameters> = JsonMissing.of(),
-        @JsonProperty("slug") @ExcludeMissing slug: JsonField<String> = JsonMissing.of()
-    ) : this(
-      id,
-      name,
-      parameters,
-      slug,
-      mutableMapOf(),
-    )
+        @JsonProperty("parameters")
+        @ExcludeMissing
+        parameters: JsonField<Parameters> = JsonMissing.of(),
+        @JsonProperty("slug") @ExcludeMissing slug: JsonField<String> = JsonMissing.of(),
+    ) : this(id, name, parameters, slug, mutableMapOf())
 
     /**
      * Template ID (mutually exclusive with slug and name)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun id(): Optional<String> = id.getOptional("id")
 
     /**
      * Template name (mutually exclusive with id and slug)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun name(): Optional<String> = name.getOptional("name")
 
     /**
-     * Values by variable name. Omit or leave blank to use a configured default. Missing media slots are required only when all resolved channels are WhatsApp.
+     * Values by variable name. Omit or leave blank to use a configured default. Missing media slots
+     * are required only when all resolved channels are WhatsApp.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun parameters(): Optional<Parameters> = parameters.getOptional("parameters")
 
     /**
      * Up to 100 characters after normalization. A UUID must be supplied as id.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun slug(): Optional<String> = slug.getOptional("slug")
 
@@ -75,18 +79,14 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id")
-    @ExcludeMissing
-    fun _id(): JsonField<String> = id
+    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
 
     /**
      * Returns the raw JSON value of [name].
      *
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("name")
-    @ExcludeMissing
-    fun _name(): JsonField<String> = name
+    @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
     /**
      * Returns the raw JSON value of [parameters].
@@ -102,26 +102,24 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
      *
      * Unlike [slug], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("slug")
-    @ExcludeMissing
-    fun _slug(): JsonField<String> = slug
+    @JsonProperty("slug") @ExcludeMissing fun _slug(): JsonField<String> = slug
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [TemplateRef]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [TemplateRef]. */
@@ -134,14 +132,13 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(templateRef: TemplateRef) =
-            apply {
-                id = templateRef.id
-                name = templateRef.name
-                parameters = templateRef.parameters
-                slug = templateRef.slug
-                additionalProperties = templateRef.additionalProperties.toMutableMap()
-            }
+        internal fun from(templateRef: TemplateRef) = apply {
+            id = templateRef.id
+            name = templateRef.name
+            parameters = templateRef.parameters
+            slug = templateRef.slug
+            additionalProperties = templateRef.additionalProperties.toMutableMap()
+        }
 
         /** Template ID (mutually exclusive with slug and name) */
         fun id(id: String?) = id(JsonField.ofNullable(id))
@@ -152,13 +149,10 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
         /**
          * Sets [Builder.id] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.id] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.id] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun id(id: JsonField<String>) =
-            apply {
-                this.id = id
-            }
+        fun id(id: JsonField<String>) = apply { this.id = id }
 
         /** Template name (mutually exclusive with id and slug) */
         fun name(name: String?) = name(JsonField.ofNullable(name))
@@ -169,15 +163,15 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
         /**
          * Sets [Builder.name] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.name] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.name] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun name(name: JsonField<String>) =
-            apply {
-                this.name = name
-            }
+        fun name(name: JsonField<String>) = apply { this.name = name }
 
-        /** Values by variable name. Omit or leave blank to use a configured default. Missing media slots are required only when all resolved channels are WhatsApp. */
+        /**
+         * Values by variable name. Omit or leave blank to use a configured default. Missing media
+         * slots are required only when all resolved channels are WhatsApp.
+         */
         fun parameters(parameters: Parameters?) = parameters(JsonField.ofNullable(parameters))
 
         /** Alias for calling [Builder.parameters] with `parameters.orElse(null)`. */
@@ -186,13 +180,11 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
         /**
          * Sets [Builder.parameters] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.parameters] with a well-typed [Parameters] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.parameters] with a well-typed [Parameters] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun parameters(parameters: JsonField<Parameters>) =
-            apply {
-                this.parameters = parameters
-            }
+        fun parameters(parameters: JsonField<Parameters>) = apply { this.parameters = parameters }
 
         /** Up to 100 characters after normalization. A UUID must be supplied as id. */
         fun slug(slug: String?) = slug(JsonField.ofNullable(slug))
@@ -203,39 +195,29 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
         /**
          * Sets [Builder.slug] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.slug] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.slug] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun slug(slug: JsonField<String>) =
-            apply {
-                this.slug = slug
-            }
+        fun slug(slug: JsonField<String>) = apply { this.slug = slug }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [TemplateRef].
@@ -243,13 +225,7 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): TemplateRef =
-            TemplateRef(
-              id,
-              name,
-              parameters,
-              slug,
-              additionalProperties.toMutableMap(),
-            )
+            TemplateRef(id, name, parameters, slug, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -259,21 +235,20 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): TemplateRef =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            id()
-            name()
-            parameters().ifPresent { it.validate() }
-            slug()
-            validated = true
+    fun validate(): TemplateRef = apply {
+        if (validated) {
+            return@apply
         }
+
+        id()
+        name()
+        parameters().ifPresent { it.validate() }
+        slug()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -289,12 +264,21 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (id.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (parameters.asKnown().getOrNull()?.validity() ?: 0) + (if (slug.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (if (id.asKnown().isPresent) 1 else 0) +
+            (if (name.asKnown().isPresent) 1 else 0) +
+            (parameters.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (slug.asKnown().isPresent) 1 else 0)
 
-    /** Values by variable name. Omit or leave blank to use a configured default. Missing media slots are required only when all resolved channels are WhatsApp. */
-    class Parameters @JsonCreator private constructor(
-        @com.fasterxml.jackson.annotation.JsonValue private val additionalProperties: Map<String, JsonValue>,
-
+    /**
+     * Values by variable name. Omit or leave blank to use a configured default. Missing media slots
+     * are required only when all resolved channels are WhatsApp.
+     */
+    class Parameters
+    @JsonCreator
+    private constructor(
+        @com.fasterxml.jackson.annotation.JsonValue
+        private val additionalProperties: Map<String, JsonValue>
     ) {
 
         @JsonAnyGetter
@@ -306,8 +290,7 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
         companion object {
 
             /** Returns a mutable builder for constructing an instance of [Parameters]. */
-            @JvmStatic
-            fun builder() = Builder()
+            @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [Parameters]. */
@@ -316,36 +299,28 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(parameters: Parameters) =
-                apply {
-                    additionalProperties = parameters.additionalProperties.toMutableMap()
-                }
+            internal fun from(parameters: Parameters) = apply {
+                additionalProperties = parameters.additionalProperties.toMutableMap()
+            }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.clear()
-                    putAllAdditionalProperties(additionalProperties)
-                }
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-            fun putAdditionalProperty(key: String, value: JsonValue) =
-                apply {
-                    additionalProperties.put(key, value)
-                }
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.putAll(additionalProperties)
-                }
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-            fun removeAdditionalProperty(key: String) =
-                apply {
-                    additionalProperties.remove(key)
-                }
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-            fun removeAllAdditionalProperties(keys: Set<String>) =
-                apply {
-                    keys.forEach(::removeAdditionalProperty)
-                }
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
             /**
              * Returns an immutable instance of [Parameters].
@@ -358,21 +333,21 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
         private var validated: Boolean = false
 
         /**
-         * Validates that the types of all values in this object match their expected types recursively.
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
          *
          * This method is _not_ forwards compatible with new types from the API for existing fields.
          *
          * @throws SentInvalidDataException if any value type in this object doesn't match its
          *   expected type.
          */
-        fun validate(): Parameters =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                validated = true
+        fun validate(): Parameters = apply {
+            if (validated) {
+                return@apply
             }
+
+            validated = true
+        }
 
         fun isValid(): Boolean =
             try {
@@ -383,19 +358,21 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
             }
 
         /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
          *
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
+        internal fun validity(): Int =
+            additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
 
         override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
+            if (this === other) {
+                return true
+            }
 
-          return other is Parameters && additionalProperties == other.additionalProperties
+            return other is Parameters && additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
@@ -406,16 +383,24 @@ class TemplateRef @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constru
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is TemplateRef && id == other.id && name == other.name && parameters == other.parameters && slug == other.slug && additionalProperties == other.additionalProperties
+        return other is TemplateRef &&
+            id == other.id &&
+            name == other.name &&
+            parameters == other.parameters &&
+            slug == other.slug &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, name, parameters, slug, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(id, name, parameters, slug, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "TemplateRef{id=$id, name=$name, parameters=$parameters, slug=$slug, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "TemplateRef{id=$id, name=$name, parameters=$parameters, slug=$slug, additionalProperties=$additionalProperties}"
 }

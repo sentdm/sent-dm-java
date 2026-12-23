@@ -1,10 +1,10 @@
 package dm.sent.client.okhttp
 
-import dm.sent.core.http.HttpMethod
-import dm.sent.core.http.HttpRequest
 import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo
 import com.github.tomakehurst.wiremock.junit5.WireMockTest
+import dm.sent.core.http.HttpMethod
+import dm.sent.core.http.HttpRequest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

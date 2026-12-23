@@ -15,20 +15,24 @@ import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 
-class WebhookSecret @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class WebhookSecret
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val signingSecret: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("signing_secret") @ExcludeMissing signingSecret: JsonField<String> = JsonMissing.of()
-    ) : this(
-      signingSecret, mutableMapOf()
-    )
+        @JsonProperty("signing_secret")
+        @ExcludeMissing
+        signingSecret: JsonField<String> = JsonMissing.of()
+    ) : this(signingSecret, mutableMapOf())
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun signingSecret(): Optional<String> = signingSecret.getOptional("signing_secret")
 
     /**
@@ -42,20 +46,20 @@ class WebhookSecret @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [WebhookSecret]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [WebhookSecret]. */
@@ -65,50 +69,42 @@ class WebhookSecret @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(webhookSecret: WebhookSecret) =
-            apply {
-                signingSecret = webhookSecret.signingSecret
-                additionalProperties = webhookSecret.additionalProperties.toMutableMap()
-            }
+        internal fun from(webhookSecret: WebhookSecret) = apply {
+            signingSecret = webhookSecret.signingSecret
+            additionalProperties = webhookSecret.additionalProperties.toMutableMap()
+        }
 
         fun signingSecret(signingSecret: String) = signingSecret(JsonField.of(signingSecret))
 
         /**
          * Sets [Builder.signingSecret] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.signingSecret] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.signingSecret] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun signingSecret(signingSecret: JsonField<String>) =
-            apply {
-                this.signingSecret = signingSecret
-            }
+        fun signingSecret(signingSecret: JsonField<String>) = apply {
+            this.signingSecret = signingSecret
+        }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [WebhookSecret].
@@ -116,9 +112,7 @@ class WebhookSecret @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): WebhookSecret =
-            WebhookSecret(
-              signingSecret, additionalProperties.toMutableMap()
-            )
+            WebhookSecret(signingSecret, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -128,18 +122,17 @@ class WebhookSecret @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): WebhookSecret =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            signingSecret()
-            validated = true
+    fun validate(): WebhookSecret = apply {
+        if (validated) {
+            return@apply
         }
+
+        signingSecret()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -154,20 +147,22 @@ class WebhookSecret @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Used for best match union deserialization.
      */
-    @JvmSynthetic
-    internal fun validity(): Int = (if (signingSecret.asKnown().isPresent) 1 else 0)
+    @JvmSynthetic internal fun validity(): Int = (if (signingSecret.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is WebhookSecret && signingSecret == other.signingSecret && additionalProperties == other.additionalProperties
+        return other is WebhookSecret &&
+            signingSecret == other.signingSecret &&
+            additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(signingSecret, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "WebhookSecret{signingSecret=$signingSecret, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "WebhookSecret{signingSecret=$signingSecret, additionalProperties=$additionalProperties}"
 }

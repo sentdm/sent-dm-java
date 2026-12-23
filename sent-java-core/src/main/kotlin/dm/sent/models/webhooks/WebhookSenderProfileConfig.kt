@@ -13,38 +13,45 @@ import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.webhooks.WebhookSenderProfileConfig
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Request-only, accepted and ignored: the selection sender profile copies of a webhook once received. */
-class WebhookSenderProfileConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+/**
+ * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+ * received.
+ */
+class WebhookSenderProfileConfig
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val eventFilters: JsonField<EventFilters>,
     private val eventTypes: JsonField<List<String>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("event_filters") @ExcludeMissing eventFilters: JsonField<EventFilters> = JsonMissing.of(),
-        @JsonProperty("event_types") @ExcludeMissing eventTypes: JsonField<List<String>> = JsonMissing.of()
-    ) : this(
-      eventFilters,
-      eventTypes,
-      mutableMapOf(),
-    )
+        @JsonProperty("event_filters")
+        @ExcludeMissing
+        eventFilters: JsonField<EventFilters> = JsonMissing.of(),
+        @JsonProperty("event_types")
+        @ExcludeMissing
+        eventTypes: JsonField<List<String>> = JsonMissing.of(),
+    ) : this(eventFilters, eventTypes, mutableMapOf())
 
     /**
      * Keys must be recognized customer event parents. Values are subtype lists.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun eventFilters(): Optional<EventFilters> = eventFilters.getOptional("event_filters")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun eventTypes(): Optional<List<String>> = eventTypes.getOptional("event_types")
 
     /**
@@ -67,20 +74,22 @@ class WebhookSenderProfileConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
-        /** Returns a mutable builder for constructing an instance of [WebhookSenderProfileConfig]. */
-        @JvmStatic
-        fun builder() = Builder()
+        /**
+         * Returns a mutable builder for constructing an instance of [WebhookSenderProfileConfig].
+         */
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [WebhookSenderProfileConfig]. */
@@ -91,80 +100,74 @@ class WebhookSenderProfileConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(webhookSenderProfileConfig: WebhookSenderProfileConfig) =
-            apply {
-                eventFilters = webhookSenderProfileConfig.eventFilters
-                eventTypes = webhookSenderProfileConfig.eventTypes.map { it.toMutableList() }
-                additionalProperties = webhookSenderProfileConfig.additionalProperties.toMutableMap()
-            }
+        internal fun from(webhookSenderProfileConfig: WebhookSenderProfileConfig) = apply {
+            eventFilters = webhookSenderProfileConfig.eventFilters
+            eventTypes = webhookSenderProfileConfig.eventTypes.map { it.toMutableList() }
+            additionalProperties = webhookSenderProfileConfig.additionalProperties.toMutableMap()
+        }
 
         /** Keys must be recognized customer event parents. Values are subtype lists. */
-        fun eventFilters(eventFilters: EventFilters?) = eventFilters(JsonField.ofNullable(eventFilters))
+        fun eventFilters(eventFilters: EventFilters?) =
+            eventFilters(JsonField.ofNullable(eventFilters))
 
         /** Alias for calling [Builder.eventFilters] with `eventFilters.orElse(null)`. */
-        fun eventFilters(eventFilters: Optional<EventFilters>) = eventFilters(eventFilters.getOrNull())
+        fun eventFilters(eventFilters: Optional<EventFilters>) =
+            eventFilters(eventFilters.getOrNull())
 
         /**
          * Sets [Builder.eventFilters] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.eventFilters] with a well-typed [EventFilters] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.eventFilters] with a well-typed [EventFilters] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun eventFilters(eventFilters: JsonField<EventFilters>) =
-            apply {
-                this.eventFilters = eventFilters
-            }
+        fun eventFilters(eventFilters: JsonField<EventFilters>) = apply {
+            this.eventFilters = eventFilters
+        }
 
         fun eventTypes(eventTypes: List<String>) = eventTypes(JsonField.of(eventTypes))
 
         /**
          * Sets [Builder.eventTypes] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.eventTypes] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.eventTypes] with a well-typed `List<String>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun eventTypes(eventTypes: JsonField<List<String>>) =
-            apply {
-                this.eventTypes = eventTypes.map { it.toMutableList() }
-            }
+        fun eventTypes(eventTypes: JsonField<List<String>>) = apply {
+            this.eventTypes = eventTypes.map { it.toMutableList() }
+        }
 
         /**
          * Adds a single [String] to [eventTypes].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addEventType(eventType: String) =
-            apply {
-                eventTypes = (eventTypes ?: JsonField.of(mutableListOf())).also {
+        fun addEventType(eventType: String) = apply {
+            eventTypes =
+                (eventTypes ?: JsonField.of(mutableListOf())).also {
                     checkKnown("eventTypes", it).add(eventType)
                 }
-            }
+        }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [WebhookSenderProfileConfig].
@@ -173,9 +176,9 @@ class WebhookSenderProfileConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
          */
         fun build(): WebhookSenderProfileConfig =
             WebhookSenderProfileConfig(
-              eventFilters,
-              (eventTypes?: JsonMissing.of()).map { it.toImmutable() },
-              additionalProperties.toMutableMap(),
+                eventFilters,
+                (eventTypes ?: JsonMissing.of()).map { it.toImmutable() },
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -186,19 +189,18 @@ class WebhookSenderProfileConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): WebhookSenderProfileConfig =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            eventFilters().ifPresent { it.validate() }
-            eventTypes()
-            validated = true
+    fun validate(): WebhookSenderProfileConfig = apply {
+        if (validated) {
+            return@apply
         }
+
+        eventFilters().ifPresent { it.validate() }
+        eventTypes()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -214,12 +216,16 @@ class WebhookSenderProfileConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (eventFilters.asKnown().getOrNull()?.validity() ?: 0) + (eventTypes.asKnown().getOrNull()?.size ?: 0)
+    internal fun validity(): Int =
+        (eventFilters.asKnown().getOrNull()?.validity() ?: 0) +
+            (eventTypes.asKnown().getOrNull()?.size ?: 0)
 
     /** Keys must be recognized customer event parents. Values are subtype lists. */
-    class EventFilters @JsonCreator private constructor(
-        @com.fasterxml.jackson.annotation.JsonValue private val additionalProperties: Map<String, JsonValue>,
-
+    class EventFilters
+    @JsonCreator
+    private constructor(
+        @com.fasterxml.jackson.annotation.JsonValue
+        private val additionalProperties: Map<String, JsonValue>
     ) {
 
         @JsonAnyGetter
@@ -231,8 +237,7 @@ class WebhookSenderProfileConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
         companion object {
 
             /** Returns a mutable builder for constructing an instance of [EventFilters]. */
-            @JvmStatic
-            fun builder() = Builder()
+            @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [EventFilters]. */
@@ -241,36 +246,28 @@ class WebhookSenderProfileConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(eventFilters: EventFilters) =
-                apply {
-                    additionalProperties = eventFilters.additionalProperties.toMutableMap()
-                }
+            internal fun from(eventFilters: EventFilters) = apply {
+                additionalProperties = eventFilters.additionalProperties.toMutableMap()
+            }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.clear()
-                    putAllAdditionalProperties(additionalProperties)
-                }
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-            fun putAdditionalProperty(key: String, value: JsonValue) =
-                apply {
-                    additionalProperties.put(key, value)
-                }
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.putAll(additionalProperties)
-                }
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-            fun removeAdditionalProperty(key: String) =
-                apply {
-                    additionalProperties.remove(key)
-                }
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-            fun removeAllAdditionalProperties(keys: Set<String>) =
-                apply {
-                    keys.forEach(::removeAdditionalProperty)
-                }
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
             /**
              * Returns an immutable instance of [EventFilters].
@@ -283,21 +280,21 @@ class WebhookSenderProfileConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
         private var validated: Boolean = false
 
         /**
-         * Validates that the types of all values in this object match their expected types recursively.
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
          *
          * This method is _not_ forwards compatible with new types from the API for existing fields.
          *
          * @throws SentInvalidDataException if any value type in this object doesn't match its
          *   expected type.
          */
-        fun validate(): EventFilters =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                validated = true
+        fun validate(): EventFilters = apply {
+            if (validated) {
+                return@apply
             }
+
+            validated = true
+        }
 
         fun isValid(): Boolean =
             try {
@@ -308,19 +305,21 @@ class WebhookSenderProfileConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
             }
 
         /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
          *
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
+        internal fun validity(): Int =
+            additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
 
         override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
+            if (this === other) {
+                return true
+            }
 
-          return other is EventFilters && additionalProperties == other.additionalProperties
+            return other is EventFilters && additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
@@ -331,16 +330,22 @@ class WebhookSenderProfileConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) 
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is WebhookSenderProfileConfig && eventFilters == other.eventFilters && eventTypes == other.eventTypes && additionalProperties == other.additionalProperties
+        return other is WebhookSenderProfileConfig &&
+            eventFilters == other.eventFilters &&
+            eventTypes == other.eventTypes &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(eventFilters, eventTypes, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(eventFilters, eventTypes, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "WebhookSenderProfileConfig{eventFilters=$eventFilters, eventTypes=$eventTypes, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "WebhookSenderProfileConfig{eventFilters=$eventFilters, eventTypes=$eventTypes, additionalProperties=$additionalProperties}"
 }

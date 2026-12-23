@@ -9,8 +9,12 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Retrieves a paginated list of message templates for the authenticated customer. Supports filtering by status, category, and search term. */
-class TemplateListParams private constructor(
+/**
+ * Retrieves a paginated list of message templates for the authenticated customer. Supports
+ * filtering by status, category, and search term.
+ */
+class TemplateListParams
+private constructor(
     private val category: String?,
     private val isWelcomePlayground: Boolean?,
     private val page: Int?,
@@ -20,16 +24,15 @@ class TemplateListParams private constructor(
     private val xProfileId: String?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
-
 ) : Params {
 
     /** Optional category filter: MARKETING, UTILITY, AUTHENTICATION */
     fun category(): Optional<String> = Optional.ofNullable(category)
 
     /**
-     * Accepted and ignored. It used to filter on the welcome-playground marker inside a template's LOB
-     * details; that filter is gone and nothing reads this value, so sending it neither narrows nor
-     * widens the result. Retained only so a client still passing is_welcome_playground keeps
+     * Accepted and ignored. It used to filter on the welcome-playground marker inside a template's
+     * LOB details; that filter is gone and nothing reads this value, so sending it neither narrows
+     * nor widens the result. Retained only so a client still passing is_welcome_playground keeps
      * binding instead of the request shape changing under it.
      */
     fun isWelcomePlayground(): Optional<Boolean> = Optional.ofNullable(isWelcomePlayground)
@@ -58,12 +61,10 @@ class TemplateListParams private constructor(
 
     companion object {
 
-        @JvmStatic
-        fun none(): TemplateListParams = builder().build()
+        @JvmStatic fun none(): TemplateListParams = builder().build()
 
         /** Returns a mutable builder for constructing an instance of [TemplateListParams]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [TemplateListParams]. */
@@ -80,54 +81,50 @@ class TemplateListParams private constructor(
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(templateListParams: TemplateListParams) =
-            apply {
-                category = templateListParams.category
-                isWelcomePlayground = templateListParams.isWelcomePlayground
-                page = templateListParams.page
-                pageSize = templateListParams.pageSize
-                search = templateListParams.search
-                status = templateListParams.status
-                xProfileId = templateListParams.xProfileId
-                additionalHeaders = templateListParams.additionalHeaders.toBuilder()
-                additionalQueryParams = templateListParams.additionalQueryParams.toBuilder()
-            }
+        internal fun from(templateListParams: TemplateListParams) = apply {
+            category = templateListParams.category
+            isWelcomePlayground = templateListParams.isWelcomePlayground
+            page = templateListParams.page
+            pageSize = templateListParams.pageSize
+            search = templateListParams.search
+            status = templateListParams.status
+            xProfileId = templateListParams.xProfileId
+            additionalHeaders = templateListParams.additionalHeaders.toBuilder()
+            additionalQueryParams = templateListParams.additionalQueryParams.toBuilder()
+        }
 
         /** Optional category filter: MARKETING, UTILITY, AUTHENTICATION */
-        fun category(category: String?) =
-            apply {
-                this.category = category
-            }
+        fun category(category: String?) = apply { this.category = category }
 
         /** Alias for calling [Builder.category] with `category.orElse(null)`. */
         fun category(category: Optional<String>) = category(category.getOrNull())
 
         /**
-         * Accepted and ignored. It used to filter on the welcome-playground marker inside a template's LOB
-         * details; that filter is gone and nothing reads this value, so sending it neither narrows nor
-         * widens the result. Retained only so a client still passing is_welcome_playground keeps
-         * binding instead of the request shape changing under it.
+         * Accepted and ignored. It used to filter on the welcome-playground marker inside a
+         * template's LOB details; that filter is gone and nothing reads this value, so sending it
+         * neither narrows nor widens the result. Retained only so a client still passing
+         * is_welcome_playground keeps binding instead of the request shape changing under it.
          */
-        fun isWelcomePlayground(isWelcomePlayground: Boolean?) =
-            apply {
-                this.isWelcomePlayground = isWelcomePlayground
-            }
+        fun isWelcomePlayground(isWelcomePlayground: Boolean?) = apply {
+            this.isWelcomePlayground = isWelcomePlayground
+        }
 
         /**
          * Alias for [Builder.isWelcomePlayground].
          *
          * This unboxed primitive overload exists for backwards compatibility.
          */
-        fun isWelcomePlayground(isWelcomePlayground: Boolean) = isWelcomePlayground(isWelcomePlayground as Boolean?)
+        fun isWelcomePlayground(isWelcomePlayground: Boolean) =
+            isWelcomePlayground(isWelcomePlayground as Boolean?)
 
-        /** Alias for calling [Builder.isWelcomePlayground] with `isWelcomePlayground.orElse(null)`. */
-        fun isWelcomePlayground(isWelcomePlayground: Optional<Boolean>) = isWelcomePlayground(isWelcomePlayground.getOrNull())
+        /**
+         * Alias for calling [Builder.isWelcomePlayground] with `isWelcomePlayground.orElse(null)`.
+         */
+        fun isWelcomePlayground(isWelcomePlayground: Optional<Boolean>) =
+            isWelcomePlayground(isWelcomePlayground.getOrNull())
 
         /** Page number (1-indexed) */
-        fun page(page: Int?) =
-            apply {
-                this.page = page
-            }
+        fun page(page: Int?) = apply { this.page = page }
 
         /**
          * Alias for [Builder.page].
@@ -140,10 +137,7 @@ class TemplateListParams private constructor(
         fun page(page: Optional<Int>) = page(page.getOrNull())
 
         /** Number of items per page */
-        fun pageSize(pageSize: Int?) =
-            apply {
-                this.pageSize = pageSize
-            }
+        fun pageSize(pageSize: Int?) = apply { this.pageSize = pageSize }
 
         /**
          * Alias for [Builder.pageSize].
@@ -156,154 +150,119 @@ class TemplateListParams private constructor(
         fun pageSize(pageSize: Optional<Int>) = pageSize(pageSize.getOrNull())
 
         /** Optional search term for filtering templates */
-        fun search(search: String?) =
-            apply {
-                this.search = search
-            }
+        fun search(search: String?) = apply { this.search = search }
 
         /** Alias for calling [Builder.search] with `search.orElse(null)`. */
         fun search(search: Optional<String>) = search(search.getOrNull())
 
         /** Optional status filter: APPROVED, PENDING, REJECTED */
-        fun status(status: String?) =
-            apply {
-                this.status = status
-            }
+        fun status(status: String?) = apply { this.status = status }
 
         /** Alias for calling [Builder.status] with `status.orElse(null)`. */
         fun status(status: Optional<String>) = status(status.getOrNull())
 
-        fun xProfileId(xProfileId: String?) =
-            apply {
-                this.xProfileId = xProfileId
-            }
+        fun xProfileId(xProfileId: String?) = apply { this.xProfileId = xProfileId }
 
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
 
-        fun additionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun putAdditionalHeader(name: String, value: String) =
-            apply {
-                additionalHeaders.put(name, value)
-            }
+        fun putAdditionalHeader(name: String, value: String) = apply {
+            additionalHeaders.put(name, value)
+        }
 
-        fun putAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.put(name, values)
-            }
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.put(name, values)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun replaceAdditionalHeaders(name: String, value: String) =
-            apply {
-                additionalHeaders.replace(name, value)
-            }
+        fun replaceAdditionalHeaders(name: String, value: String) = apply {
+            additionalHeaders.replace(name, value)
+        }
 
-        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.replace(name, values)
-            }
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.replace(name, values)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun removeAdditionalHeaders(name: String) =
-            apply {
-                additionalHeaders.remove(name)
-            }
+        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
 
-        fun removeAllAdditionalHeaders(names: Set<String>) =
-            apply {
-                additionalHeaders.removeAll(names)
-            }
+        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
+            additionalHeaders.removeAll(names)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun putAdditionalQueryParam(key: String, value: String) =
-            apply {
-                additionalQueryParams.put(key, value)
-            }
+        fun putAdditionalQueryParam(key: String, value: String) = apply {
+            additionalQueryParams.put(key, value)
+        }
 
-        fun putAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.put(key, values)
-            }
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.put(key, values)
+        }
 
-        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.putAll(additionalQueryParams)
-            }
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.putAll(additionalQueryParams)
+        }
 
         fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.putAll(additionalQueryParams)
             }
 
-        fun replaceAdditionalQueryParams(key: String, value: String) =
-            apply {
-                additionalQueryParams.replace(key, value)
-            }
+        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
+            additionalQueryParams.replace(key, value)
+        }
 
-        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.replace(key, values)
-            }
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.replace(key, values)
+        }
 
-        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.replaceAll(additionalQueryParams)
-            }
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.replaceAll(additionalQueryParams)
+        }
 
         fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.replaceAll(additionalQueryParams)
             }
 
-        fun removeAdditionalQueryParams(key: String) =
-            apply {
-                additionalQueryParams.remove(key)
-            }
+        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
 
-        fun removeAllAdditionalQueryParams(keys: Set<String>) =
-            apply {
-                additionalQueryParams.removeAll(keys)
-            }
+        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
+            additionalQueryParams.removeAll(keys)
+        }
 
         /**
          * Returns an immutable instance of [TemplateListParams].
@@ -312,15 +271,15 @@ class TemplateListParams private constructor(
          */
         fun build(): TemplateListParams =
             TemplateListParams(
-              category,
-              isWelcomePlayground,
-              page,
-              pageSize,
-              search,
-              status,
-              xProfileId,
-              additionalHeaders.build(),
-              additionalQueryParams.build(),
+                category,
+                isWelcomePlayground,
+                page,
+                pageSize,
+                search,
+                status,
+                xProfileId,
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
             )
     }
 
@@ -346,14 +305,35 @@ class TemplateListParams private constructor(
             .build()
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is TemplateListParams && category == other.category && isWelcomePlayground == other.isWelcomePlayground && page == other.page && pageSize == other.pageSize && search == other.search && status == other.status && xProfileId == other.xProfileId && additionalHeaders == other.additionalHeaders && additionalQueryParams == other.additionalQueryParams
+        return other is TemplateListParams &&
+            category == other.category &&
+            isWelcomePlayground == other.isWelcomePlayground &&
+            page == other.page &&
+            pageSize == other.pageSize &&
+            search == other.search &&
+            status == other.status &&
+            xProfileId == other.xProfileId &&
+            additionalHeaders == other.additionalHeaders &&
+            additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(category, isWelcomePlayground, page, pageSize, search, status, xProfileId, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(
+            category,
+            isWelcomePlayground,
+            page,
+            pageSize,
+            search,
+            status,
+            xProfileId,
+            additionalHeaders,
+            additionalQueryParams,
+        )
 
-    override fun toString() = "TemplateListParams{category=$category, isWelcomePlayground=$isWelcomePlayground, page=$page, pageSize=$pageSize, search=$search, status=$status, xProfileId=$xProfileId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+    override fun toString() =
+        "TemplateListParams{category=$category, isWelcomePlayground=$isWelcomePlayground, page=$page, pageSize=$pageSize, search=$search, status=$status, xProfileId=$xProfileId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

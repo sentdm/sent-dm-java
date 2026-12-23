@@ -13,47 +13,51 @@ import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.channels.markets.MarketNumber
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** The numbers a customer holds in one market: GET /v3/channels/{channel}/{country}/{type}/numbers. */
-class MarketNumbers @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+/**
+ * The numbers a customer holds in one market: GET /v3/channels/{channel}/{country}/{type}/numbers.
+ */
+class MarketNumbers
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val channel: JsonField<String>,
     private val country: JsonField<String>,
     private val numbers: JsonField<List<MarketNumber>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("channel") @ExcludeMissing channel: JsonField<String> = JsonMissing.of(),
         @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("numbers") @ExcludeMissing numbers: JsonField<List<MarketNumber>> = JsonMissing.of()
-    ) : this(
-      channel,
-      country,
-      numbers,
-      mutableMapOf(),
-    )
+        @JsonProperty("numbers")
+        @ExcludeMissing
+        numbers: JsonField<List<MarketNumber>> = JsonMissing.of(),
+    ) : this(channel, country, numbers, mutableMapOf())
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun channel(): Optional<String> = channel.getOptional("channel")
 
     /**
      * ISO 3166-1 alpha-2, uppercase.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun country(): Optional<String> = country.getOptional("country")
 
     /**
      * Empty, never null, when the customer holds nothing there.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun numbers(): Optional<List<MarketNumber>> = numbers.getOptional("numbers")
 
@@ -62,44 +66,38 @@ class MarketNumbers @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [channel], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("channel")
-    @ExcludeMissing
-    fun _channel(): JsonField<String> = channel
+    @JsonProperty("channel") @ExcludeMissing fun _channel(): JsonField<String> = channel
 
     /**
      * Returns the raw JSON value of [country].
      *
      * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("country")
-    @ExcludeMissing
-    fun _country(): JsonField<String> = country
+    @JsonProperty("country") @ExcludeMissing fun _country(): JsonField<String> = country
 
     /**
      * Returns the raw JSON value of [numbers].
      *
      * Unlike [numbers], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("numbers")
-    @ExcludeMissing
-    fun _numbers(): JsonField<List<MarketNumber>> = numbers
+    @JsonProperty("numbers") @ExcludeMissing fun _numbers(): JsonField<List<MarketNumber>> = numbers
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [MarketNumbers]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [MarketNumbers]. */
@@ -111,26 +109,22 @@ class MarketNumbers @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(marketNumbers: MarketNumbers) =
-            apply {
-                channel = marketNumbers.channel
-                country = marketNumbers.country
-                numbers = marketNumbers.numbers.map { it.toMutableList() }
-                additionalProperties = marketNumbers.additionalProperties.toMutableMap()
-            }
+        internal fun from(marketNumbers: MarketNumbers) = apply {
+            channel = marketNumbers.channel
+            country = marketNumbers.country
+            numbers = marketNumbers.numbers.map { it.toMutableList() }
+            additionalProperties = marketNumbers.additionalProperties.toMutableMap()
+        }
 
         fun channel(channel: String) = channel(JsonField.of(channel))
 
         /**
          * Sets [Builder.channel] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.channel] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.channel] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun channel(channel: JsonField<String>) =
-            apply {
-                this.channel = channel
-            }
+        fun channel(channel: JsonField<String>) = apply { this.channel = channel }
 
         /** ISO 3166-1 alpha-2, uppercase. */
         fun country(country: String) = country(JsonField.of(country))
@@ -138,13 +132,10 @@ class MarketNumbers @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.country] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.country] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.country] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun country(country: JsonField<String>) =
-            apply {
-                this.country = country
-            }
+        fun country(country: JsonField<String>) = apply { this.country = country }
 
         /** Empty, never null, when the customer holds nothing there. */
         fun numbers(numbers: List<MarketNumber>) = numbers(JsonField.of(numbers))
@@ -152,51 +143,44 @@ class MarketNumbers @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.numbers] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.numbers] with a well-typed `List<MarketNumber>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.numbers] with a well-typed `List<MarketNumber>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun numbers(numbers: JsonField<List<MarketNumber>>) =
-            apply {
-                this.numbers = numbers.map { it.toMutableList() }
-            }
+        fun numbers(numbers: JsonField<List<MarketNumber>>) = apply {
+            this.numbers = numbers.map { it.toMutableList() }
+        }
 
         /**
          * Adds a single [MarketNumber] to [numbers].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addNumber(number: MarketNumber) =
-            apply {
-                numbers = (numbers ?: JsonField.of(mutableListOf())).also {
+        fun addNumber(number: MarketNumber) = apply {
+            numbers =
+                (numbers ?: JsonField.of(mutableListOf())).also {
                     checkKnown("numbers", it).add(number)
                 }
-            }
+        }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [MarketNumbers].
@@ -205,10 +189,10 @@ class MarketNumbers @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
          */
         fun build(): MarketNumbers =
             MarketNumbers(
-              channel,
-              country,
-              (numbers?: JsonMissing.of()).map { it.toImmutable() },
-              additionalProperties.toMutableMap(),
+                channel,
+                country,
+                (numbers ?: JsonMissing.of()).map { it.toImmutable() },
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -219,20 +203,19 @@ class MarketNumbers @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): MarketNumbers =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            channel()
-            country()
-            numbers().ifPresent { it.forEach { it.validate() } }
-            validated = true
+    fun validate(): MarketNumbers = apply {
+        if (validated) {
+            return@apply
         }
+
+        channel()
+        country()
+        numbers().ifPresent { it.forEach { it.validate() } }
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -248,19 +231,29 @@ class MarketNumbers @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (channel.asKnown().isPresent) 1 else 0) + (if (country.asKnown().isPresent) 1 else 0) + (numbers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+    internal fun validity(): Int =
+        (if (channel.asKnown().isPresent) 1 else 0) +
+            (if (country.asKnown().isPresent) 1 else 0) +
+            (numbers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is MarketNumbers && channel == other.channel && country == other.country && numbers == other.numbers && additionalProperties == other.additionalProperties
+        return other is MarketNumbers &&
+            channel == other.channel &&
+            country == other.country &&
+            numbers == other.numbers &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(channel, country, numbers, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(channel, country, numbers, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "MarketNumbers{channel=$channel, country=$country, numbers=$numbers, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "MarketNumbers{channel=$channel, country=$country, numbers=$numbers, additionalProperties=$additionalProperties}"
 }

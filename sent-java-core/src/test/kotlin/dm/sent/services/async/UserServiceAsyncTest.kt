@@ -17,93 +17,94 @@ internal class UserServiceAsyncTest {
     @Disabled("Mock server tests are disabled")
     @Test
     fun retrieve() {
-      val client = SentOkHttpClientAsync.builder()
-          .apiKey("My API Key")
-          .build()
-      val userServiceAsync = client.users()
+        val client = SentOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val userServiceAsync = client.users()
 
-      val apiResponseOfUserFuture = userServiceAsync.retrieve(UserRetrieveParams.builder()
-          .userId("880e8400-e29b-41d4-a716-446655440003")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build())
+        val apiResponseOfUserFuture =
+            userServiceAsync.retrieve(
+                UserRetrieveParams.builder()
+                    .userId("880e8400-e29b-41d4-a716-446655440003")
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .build()
+            )
 
-      val apiResponseOfUser = apiResponseOfUserFuture.get()
-      apiResponseOfUser.validate()
+        val apiResponseOfUser = apiResponseOfUserFuture.get()
+        apiResponseOfUser.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun list() {
-      val client = SentOkHttpClientAsync.builder()
-          .apiKey("My API Key")
-          .build()
-      val userServiceAsync = client.users()
+        val client = SentOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val userServiceAsync = client.users()
 
-      val apiResponseOfUsersListFuture = userServiceAsync.list(UserListParams.builder()
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build())
+        val apiResponseOfUsersListFuture =
+            userServiceAsync.list(
+                UserListParams.builder().xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e").build()
+            )
 
-      val apiResponseOfUsersList = apiResponseOfUsersListFuture.get()
-      apiResponseOfUsersList.validate()
+        val apiResponseOfUsersList = apiResponseOfUsersListFuture.get()
+        apiResponseOfUsersList.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun invite() {
-      val client = SentOkHttpClientAsync.builder()
-          .apiKey("My API Key")
-          .build()
-      val userServiceAsync = client.users()
+        val client = SentOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val userServiceAsync = client.users()
 
-      val apiResponseOfUserFuture = userServiceAsync.invite(UserInviteParams.builder()
-          .idempotencyKey("req_abc123_retry1")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .sandbox(false)
-          .email("newuser@example.com")
-          .name("New User")
-          .role("developer")
-          .build())
+        val apiResponseOfUserFuture =
+            userServiceAsync.invite(
+                UserInviteParams.builder()
+                    .idempotencyKey("req_abc123_retry1")
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .sandbox(false)
+                    .email("newuser@example.com")
+                    .name("New User")
+                    .role("developer")
+                    .build()
+            )
 
-      val apiResponseOfUser = apiResponseOfUserFuture.get()
-      apiResponseOfUser.validate()
+        val apiResponseOfUser = apiResponseOfUserFuture.get()
+        apiResponseOfUser.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun remove() {
-      val client = SentOkHttpClientAsync.builder()
-          .apiKey("My API Key")
-          .build()
-      val userServiceAsync = client.users()
+        val client = SentOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val userServiceAsync = client.users()
 
-      val future = userServiceAsync.remove(UserRemoveParams.builder()
-          .userId("aa0e8400-e29b-41d4-a716-446655440005")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .mutationRequest(MutationRequest.builder()
-              .sandbox(false)
-              .build())
-          .build())
+        val future =
+            userServiceAsync.remove(
+                UserRemoveParams.builder()
+                    .userId("aa0e8400-e29b-41d4-a716-446655440005")
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                    .build()
+            )
 
-      val response = future.get()
+        val response = future.get()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun updateRole() {
-      val client = SentOkHttpClientAsync.builder()
-          .apiKey("My API Key")
-          .build()
-      val userServiceAsync = client.users()
+        val client = SentOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val userServiceAsync = client.users()
 
-      val apiResponseOfUserFuture = userServiceAsync.updateRole(UserUpdateRoleParams.builder()
-          .userId("aa0e8400-e29b-41d4-a716-446655440005")
-          .idempotencyKey("req_abc123_retry1")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .sandbox(false)
-          .role("billing")
-          .build())
+        val apiResponseOfUserFuture =
+            userServiceAsync.updateRole(
+                UserUpdateRoleParams.builder()
+                    .userId("aa0e8400-e29b-41d4-a716-446655440005")
+                    .idempotencyKey("req_abc123_retry1")
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .sandbox(false)
+                    .role("billing")
+                    .build()
+            )
 
-      val apiResponseOfUser = apiResponseOfUserFuture.get()
-      apiResponseOfUser.validate()
+        val apiResponseOfUser = apiResponseOfUserFuture.get()
+        apiResponseOfUser.validate()
     }
 }

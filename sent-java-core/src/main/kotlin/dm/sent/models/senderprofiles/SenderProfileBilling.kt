@@ -18,27 +18,26 @@ import java.util.Optional
 /**
  * Who pays for a sender profile's traffic, as a read reports it.
  *
- * Its own type, field for field the same as
- * BillingRequest. Same reason as the brand: a response is not
- * a request, whatever it carries.
+ * Its own type, field for field the same as BillingRequest. Same reason as the brand: a response is
+ * not a request, whatever it carries.
  */
-class SenderProfileBilling @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class SenderProfileBilling
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val inherit: JsonField<Boolean>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("inherit") @ExcludeMissing inherit: JsonField<Boolean> = JsonMissing.of()
-    ) : this(
-      inherit, mutableMapOf()
-    )
+    ) : this(inherit, mutableMapOf())
 
     /**
      * Whether the organization pays, rather than the profile.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun inherit(): Optional<Boolean> = inherit.getOptional("inherit")
 
@@ -47,26 +46,24 @@ class SenderProfileBilling @JsonCreator(mode = JsonCreator.Mode.DISABLED) privat
      *
      * Unlike [inherit], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("inherit")
-    @ExcludeMissing
-    fun _inherit(): JsonField<Boolean> = inherit
+    @JsonProperty("inherit") @ExcludeMissing fun _inherit(): JsonField<Boolean> = inherit
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [SenderProfileBilling]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [SenderProfileBilling]. */
@@ -76,11 +73,10 @@ class SenderProfileBilling @JsonCreator(mode = JsonCreator.Mode.DISABLED) privat
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(senderProfileBilling: SenderProfileBilling) =
-            apply {
-                inherit = senderProfileBilling.inherit
-                additionalProperties = senderProfileBilling.additionalProperties.toMutableMap()
-            }
+        internal fun from(senderProfileBilling: SenderProfileBilling) = apply {
+            inherit = senderProfileBilling.inherit
+            additionalProperties = senderProfileBilling.additionalProperties.toMutableMap()
+        }
 
         /** Whether the organization pays, rather than the profile. */
         fun inherit(inherit: Boolean) = inherit(JsonField.of(inherit))
@@ -88,39 +84,29 @@ class SenderProfileBilling @JsonCreator(mode = JsonCreator.Mode.DISABLED) privat
         /**
          * Sets [Builder.inherit] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.inherit] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.inherit] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun inherit(inherit: JsonField<Boolean>) =
-            apply {
-                this.inherit = inherit
-            }
+        fun inherit(inherit: JsonField<Boolean>) = apply { this.inherit = inherit }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [SenderProfileBilling].
@@ -128,9 +114,7 @@ class SenderProfileBilling @JsonCreator(mode = JsonCreator.Mode.DISABLED) privat
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): SenderProfileBilling =
-            SenderProfileBilling(
-              inherit, additionalProperties.toMutableMap()
-            )
+            SenderProfileBilling(inherit, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -140,18 +124,17 @@ class SenderProfileBilling @JsonCreator(mode = JsonCreator.Mode.DISABLED) privat
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): SenderProfileBilling =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            inherit()
-            validated = true
+    fun validate(): SenderProfileBilling = apply {
+        if (validated) {
+            return@apply
         }
+
+        inherit()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -166,20 +149,22 @@ class SenderProfileBilling @JsonCreator(mode = JsonCreator.Mode.DISABLED) privat
      *
      * Used for best match union deserialization.
      */
-    @JvmSynthetic
-    internal fun validity(): Int = (if (inherit.asKnown().isPresent) 1 else 0)
+    @JvmSynthetic internal fun validity(): Int = (if (inherit.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is SenderProfileBilling && inherit == other.inherit && additionalProperties == other.additionalProperties
+        return other is SenderProfileBilling &&
+            inherit == other.inherit &&
+            additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(inherit, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "SenderProfileBilling{inherit=$inherit, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "SenderProfileBilling{inherit=$inherit, additionalProperties=$additionalProperties}"
 }

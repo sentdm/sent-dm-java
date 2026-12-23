@@ -14,8 +14,6 @@ import dm.sent.core.checkKnown
 import dm.sent.core.checkRequired
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.templates.Template
-import dm.sent.models.templates.TemplateDefinition
 import java.time.OffsetDateTime
 import java.util.Collections
 import java.util.Objects
@@ -23,7 +21,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** Template response for v3 API */
-class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class Template
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val customerId: JsonField<String>,
     private val id: JsonField<String>,
     private val autoReplyAction: JsonField<String>,
@@ -44,206 +44,251 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
     private val updatedAt: JsonField<OffsetDateTime>,
     private val variables: JsonField<List<String>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("customer_id") @ExcludeMissing customerId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("customer_id")
+        @ExcludeMissing
+        customerId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("auto_reply_action") @ExcludeMissing autoReplyAction: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("auto_reply_channel") @ExcludeMissing autoReplyChannel: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("auto_reply_number_type") @ExcludeMissing autoReplyNumberType: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("auto_reply_sender") @ExcludeMissing autoReplySender: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_reply_action")
+        @ExcludeMissing
+        autoReplyAction: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_reply_channel")
+        @ExcludeMissing
+        autoReplyChannel: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_reply_number_type")
+        @ExcludeMissing
+        autoReplyNumberType: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_reply_sender")
+        @ExcludeMissing
+        autoReplySender: JsonField<String> = JsonMissing.of(),
         @JsonProperty("category") @ExcludeMissing category: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("channels") @ExcludeMissing channels: JsonField<List<String>> = JsonMissing.of(),
-        @JsonProperty("content_format") @ExcludeMissing contentFormat: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("created_at") @ExcludeMissing createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("definition") @ExcludeMissing definition: JsonField<TemplateDefinition> = JsonMissing.of(),
-        @JsonProperty("is_published") @ExcludeMissing isPublished: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("channels")
+        @ExcludeMissing
+        channels: JsonField<List<String>> = JsonMissing.of(),
+        @JsonProperty("content_format")
+        @ExcludeMissing
+        contentFormat: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("created_at")
+        @ExcludeMissing
+        createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("definition")
+        @ExcludeMissing
+        definition: JsonField<TemplateDefinition> = JsonMissing.of(),
+        @JsonProperty("is_published")
+        @ExcludeMissing
+        isPublished: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("language") @ExcludeMissing language: JsonField<String> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
         @JsonProperty("pending") @ExcludeMissing pending: JsonField<Pending> = JsonMissing.of(),
         @JsonProperty("slug") @ExcludeMissing slug: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("updated_at") @ExcludeMissing updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("variables") @ExcludeMissing variables: JsonField<List<String>> = JsonMissing.of()
+        @JsonProperty("updated_at")
+        @ExcludeMissing
+        updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("variables")
+        @ExcludeMissing
+        variables: JsonField<List<String>> = JsonMissing.of(),
     ) : this(
-      customerId,
-      id,
-      autoReplyAction,
-      autoReplyChannel,
-      autoReplyNumberType,
-      autoReplySender,
-      category,
-      channels,
-      contentFormat,
-      createdAt,
-      definition,
-      isPublished,
-      language,
-      name,
-      pending,
-      slug,
-      status,
-      updatedAt,
-      variables,
-      mutableMapOf(),
+        customerId,
+        id,
+        autoReplyAction,
+        autoReplyChannel,
+        autoReplyNumberType,
+        autoReplySender,
+        category,
+        channels,
+        contentFormat,
+        createdAt,
+        definition,
+        isPublished,
+        language,
+        name,
+        pending,
+        slug,
+        status,
+        updatedAt,
+        variables,
+        mutableMapOf(),
     )
 
     /**
      * Which customer owns this — the key's own, or the profile named in x-profile-id. Says whose
      * resource this is, which the resource's own id does not.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
     fun customerId(): String = customerId.getRequired("customer_id")
 
     /**
      * Unique template identifier
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun id(): Optional<String> = id.getOptional("id")
 
     /**
-     * Which consent keyword this template answers, when it is one of Sent's auto-replies:
-     * OPT_IN, OPT_OUT, HELP, or OTHER for a customer-defined keyword.
-     * Null for an ordinary template, and omitted from the response, so its presence is the answer to
-     * "is this an auto-reply".
+     * Which consent keyword this template answers, when it is one of Sent's auto-replies: OPT_IN,
+     * OPT_OUT, HELP, or OTHER for a customer-defined keyword. Null for an ordinary template, and
+     * omitted from the response, so its presence is the answer to "is this an auto-reply".
      *
-     * Deliberately not required, unlike CustomerId, even though the
-     * same "no single mapper" argument applies: NJsonSchema publishes a C# required member in the
-     * schema's required array, so the contract would have advertised a field this response omits
-     * for every ordinary template, and a generated client could refuse the common case. A compile-time
-     * guard is not worth a wrong published contract. Every mapping site sets it explicitly, and
+     * Deliberately not required, unlike CustomerId, even though the same "no single mapper"
+     * argument applies: NJsonSchema publishes a C# required member in the schema's required array,
+     * so the contract would have advertised a field this response omits for every ordinary
+     * template, and a generated client could refuse the common case. A compile-time guard is not
+     * worth a wrong published contract. Every mapping site sets it explicitly, and
      * TemplateResponseSchemaTests pins the field as optional so it cannot be reintroduced.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun autoReplyAction(): Optional<String> = autoReplyAction.getOptional("auto_reply_action")
 
     /**
-     * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the
-     * channel (sms, whatsapp, rcs), on sms narrowed to one number type or one
-     * of the account's own numbers. All absent: the whole account. Read-only here; set in the dashboard.
+     * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the channel
+     * (sms, whatsapp, rcs), on sms narrowed to one number type or one of the account's own numbers.
+     * All absent: the whole account. Read-only here; set in the dashboard.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun autoReplyChannel(): Optional<String> = autoReplyChannel.getOptional("auto_reply_channel")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun autoReplyNumberType(): Optional<String> = autoReplyNumberType.getOptional("auto_reply_number_type")
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun autoReplyNumberType(): Optional<String> =
+        autoReplyNumberType.getOptional("auto_reply_number_type")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun autoReplySender(): Optional<String> = autoReplySender.getOptional("auto_reply_sender")
 
     /**
      * Template category: MARKETING, UTILITY, AUTHENTICATION
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun category(): Optional<String> = category.getOptional("category")
 
     /**
-     * The channels this template's definition can render on, in canonical order: sms,
-     * whatsapp, rcs, mms.
+     * The channels this template's definition can render on, in canonical order: sms, whatsapp,
+     * rcs, mms.
      *
      * Derived from the definition's body, mirroring each channel's send-time fallback chain, so a
-     * channel is listed only when a real body would be produced for it: SMS reads
-     * sms ?? multiChannel, WhatsApp reads whatsapp ?? multiChannel, and RCS and MMS read
-     * rcs ?? multiChannel ?? sms and mms ?? multiChannel ?? sms. A multiChannel
-     * body therefore reports all four, and the extra SMS fallback is why an sms/whatsapp
-     * pair reports RCS and MMS too.
+     * channel is listed only when a real body would be produced for it: SMS reads sms ??
+     * multiChannel, WhatsApp reads whatsapp ?? multiChannel, and RCS and MMS read rcs ??
+     * multiChannel ?? sms and mms ?? multiChannel ?? sms. A multiChannel body therefore reports all
+     * four, and the extra SMS fallback is why an sms/whatsapp pair reports RCS and MMS too.
      *
      * This says what the content can render on, not what may be sent: sending also needs the
      * template approved for that channel, and MMS needs an attachment, from media_urls or the
      * template's mms body.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun channels(): Optional<List<String>> = channels.getOptional("channels")
 
     /**
      * legacy for a template with a definition, or content for one written as content (STL)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun contentFormat(): Optional<String> = contentFormat.getOptional("content_format")
 
     /**
      * When the template was created
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("created_at")
 
     /**
      * Complete definition of a message template including header, body, footer, and buttons
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun definition(): Optional<TemplateDefinition> = definition.getOptional("definition")
 
     /**
      * Whether the template is published and active
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun isPublished(): Optional<Boolean> = isPublished.getOptional("is_published")
 
     /**
      * Template language code (e.g., en_US)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun language(): Optional<String> = language.getOptional("language")
 
     /**
      * Template display name
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun name(): Optional<String> = name.getOptional("name")
 
     /**
      * An edit of a template that is not what the template sends yet.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun pending(): Optional<Pending> = pending.getOptional("pending")
 
     /**
-     * The template's slug: a stable, URL-safe name a send can use in place of the id (template.slug on
-     * POST /v3/messages). Given at creation from the name and never changed.
+     * The template's slug: a stable, URL-safe name a send can use in place of the id (template.slug
+     * on POST /v3/messages). Given at creation from the name and never changed.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun slug(): Optional<String> = slug.getOptional("slug")
 
     /**
-     * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template created with
-     * submit_for_review: false starts as DRAFT and stays there until it is submitted.
+     * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template
+     * created with submit_for_review: false starts as DRAFT and stays there until it is submitted.
      *
      * Describes what the template sends, as do channels and variables: while an edit of an approved
-     * template is in review, or after it was rejected, the template stays APPROVED and keeps sending its approved
-     * content, and the edit is described by pending.
+     * template is in review, or after it was rejected, the template stays APPROVED and keeps
+     * sending its approved content, and the edit is described by pending.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun status(): Optional<String> = status.getOptional("status")
 
     /**
      * When the template was last updated
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun updatedAt(): Optional<OffsetDateTime> = updatedAt.getOptional("updated_at")
 
     /**
      * Template variables for personalization
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun variables(): Optional<List<String>> = variables.getOptional("variables")
 
@@ -252,18 +297,14 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
      *
      * Unlike [customerId], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("customer_id")
-    @ExcludeMissing
-    fun _customerId(): JsonField<String> = customerId
+    @JsonProperty("customer_id") @ExcludeMissing fun _customerId(): JsonField<String> = customerId
 
     /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id")
-    @ExcludeMissing
-    fun _id(): JsonField<String> = id
+    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
 
     /**
      * Returns the raw JSON value of [autoReplyAction].
@@ -277,7 +318,8 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
     /**
      * Returns the raw JSON value of [autoReplyChannel].
      *
-     * Unlike [autoReplyChannel], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [autoReplyChannel], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("auto_reply_channel")
     @ExcludeMissing
@@ -286,7 +328,8 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
     /**
      * Returns the raw JSON value of [autoReplyNumberType].
      *
-     * Unlike [autoReplyNumberType], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [autoReplyNumberType], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("auto_reply_number_type")
     @ExcludeMissing
@@ -306,18 +349,14 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
      *
      * Unlike [category], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("category")
-    @ExcludeMissing
-    fun _category(): JsonField<String> = category
+    @JsonProperty("category") @ExcludeMissing fun _category(): JsonField<String> = category
 
     /**
      * Returns the raw JSON value of [channels].
      *
      * Unlike [channels], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("channels")
-    @ExcludeMissing
-    fun _channels(): JsonField<List<String>> = channels
+    @JsonProperty("channels") @ExcludeMissing fun _channels(): JsonField<List<String>> = channels
 
     /**
      * Returns the raw JSON value of [contentFormat].
@@ -360,45 +399,35 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
      *
      * Unlike [language], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("language")
-    @ExcludeMissing
-    fun _language(): JsonField<String> = language
+    @JsonProperty("language") @ExcludeMissing fun _language(): JsonField<String> = language
 
     /**
      * Returns the raw JSON value of [name].
      *
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("name")
-    @ExcludeMissing
-    fun _name(): JsonField<String> = name
+    @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
     /**
      * Returns the raw JSON value of [pending].
      *
      * Unlike [pending], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("pending")
-    @ExcludeMissing
-    fun _pending(): JsonField<Pending> = pending
+    @JsonProperty("pending") @ExcludeMissing fun _pending(): JsonField<Pending> = pending
 
     /**
      * Returns the raw JSON value of [slug].
      *
      * Unlike [slug], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("slug")
-    @ExcludeMissing
-    fun _slug(): JsonField<String> = slug
+    @JsonProperty("slug") @ExcludeMissing fun _slug(): JsonField<String> = slug
 
     /**
      * Returns the raw JSON value of [status].
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("status")
-    @ExcludeMissing
-    fun _status(): JsonField<String> = status
+    @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<String> = status
 
     /**
      * Returns the raw JSON value of [updatedAt].
@@ -414,18 +443,17 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
      *
      * Unlike [variables], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("variables")
-    @ExcludeMissing
-    fun _variables(): JsonField<List<String>> = variables
+    @JsonProperty("variables") @ExcludeMissing fun _variables(): JsonField<List<String>> = variables
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
@@ -435,13 +463,11 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
          * Returns a mutable builder for constructing an instance of [Template].
          *
          * The following fields are required:
-         *
          * ```java
          * .customerId()
          * ```
          */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [Template]. */
@@ -469,46 +495,43 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(template: Template) =
-            apply {
-                customerId = template.customerId
-                id = template.id
-                autoReplyAction = template.autoReplyAction
-                autoReplyChannel = template.autoReplyChannel
-                autoReplyNumberType = template.autoReplyNumberType
-                autoReplySender = template.autoReplySender
-                category = template.category
-                channels = template.channels.map { it.toMutableList() }
-                contentFormat = template.contentFormat
-                createdAt = template.createdAt
-                definition = template.definition
-                isPublished = template.isPublished
-                language = template.language
-                name = template.name
-                pending = template.pending
-                slug = template.slug
-                status = template.status
-                updatedAt = template.updatedAt
-                variables = template.variables.map { it.toMutableList() }
-                additionalProperties = template.additionalProperties.toMutableMap()
-            }
+        internal fun from(template: Template) = apply {
+            customerId = template.customerId
+            id = template.id
+            autoReplyAction = template.autoReplyAction
+            autoReplyChannel = template.autoReplyChannel
+            autoReplyNumberType = template.autoReplyNumberType
+            autoReplySender = template.autoReplySender
+            category = template.category
+            channels = template.channels.map { it.toMutableList() }
+            contentFormat = template.contentFormat
+            createdAt = template.createdAt
+            definition = template.definition
+            isPublished = template.isPublished
+            language = template.language
+            name = template.name
+            pending = template.pending
+            slug = template.slug
+            status = template.status
+            updatedAt = template.updatedAt
+            variables = template.variables.map { it.toMutableList() }
+            additionalProperties = template.additionalProperties.toMutableMap()
+        }
 
         /**
-         * Which customer owns this — the key's own, or the profile named in x-profile-id. Says whose
-         * resource this is, which the resource's own id does not.
+         * Which customer owns this — the key's own, or the profile named in x-profile-id. Says
+         * whose resource this is, which the resource's own id does not.
          */
         fun customerId(customerId: String) = customerId(JsonField.of(customerId))
 
         /**
          * Sets [Builder.customerId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.customerId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.customerId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun customerId(customerId: JsonField<String>) =
-            apply {
-                this.customerId = customerId
-            }
+        fun customerId(customerId: JsonField<String>) = apply { this.customerId = customerId }
 
         /** Unique template identifier */
         fun id(id: String) = id(JsonField.of(id))
@@ -516,95 +539,102 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         /**
          * Sets [Builder.id] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.id] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.id] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun id(id: JsonField<String>) =
-            apply {
-                this.id = id
-            }
+        fun id(id: JsonField<String>) = apply { this.id = id }
 
         /**
          * Which consent keyword this template answers, when it is one of Sent's auto-replies:
-         * OPT_IN, OPT_OUT, HELP, or OTHER for a customer-defined keyword.
-         * Null for an ordinary template, and omitted from the response, so its presence is the answer to
-         * "is this an auto-reply".
+         * OPT_IN, OPT_OUT, HELP, or OTHER for a customer-defined keyword. Null for an ordinary
+         * template, and omitted from the response, so its presence is the answer to "is this an
+         * auto-reply".
          *
-         * Deliberately not required, unlike CustomerId, even though the
-         * same "no single mapper" argument applies: NJsonSchema publishes a C# required member in the
-         * schema's required array, so the contract would have advertised a field this response omits
-         * for every ordinary template, and a generated client could refuse the common case. A compile-time
+         * Deliberately not required, unlike CustomerId, even though the same "no single mapper"
+         * argument applies: NJsonSchema publishes a C# required member in the schema's required
+         * array, so the contract would have advertised a field this response omits for every
+         * ordinary template, and a generated client could refuse the common case. A compile-time
          * guard is not worth a wrong published contract. Every mapping site sets it explicitly, and
          * TemplateResponseSchemaTests pins the field as optional so it cannot be reintroduced.
          */
-        fun autoReplyAction(autoReplyAction: String?) = autoReplyAction(JsonField.ofNullable(autoReplyAction))
+        fun autoReplyAction(autoReplyAction: String?) =
+            autoReplyAction(JsonField.ofNullable(autoReplyAction))
 
         /** Alias for calling [Builder.autoReplyAction] with `autoReplyAction.orElse(null)`. */
-        fun autoReplyAction(autoReplyAction: Optional<String>) = autoReplyAction(autoReplyAction.getOrNull())
+        fun autoReplyAction(autoReplyAction: Optional<String>) =
+            autoReplyAction(autoReplyAction.getOrNull())
 
         /**
          * Sets [Builder.autoReplyAction] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.autoReplyAction] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.autoReplyAction] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun autoReplyAction(autoReplyAction: JsonField<String>) =
-            apply {
-                this.autoReplyAction = autoReplyAction
-            }
+        fun autoReplyAction(autoReplyAction: JsonField<String>) = apply {
+            this.autoReplyAction = autoReplyAction
+        }
 
         /**
          * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the
-         * channel (sms, whatsapp, rcs), on sms narrowed to one number type or one
-         * of the account's own numbers. All absent: the whole account. Read-only here; set in the dashboard.
+         * channel (sms, whatsapp, rcs), on sms narrowed to one number type or one of the account's
+         * own numbers. All absent: the whole account. Read-only here; set in the dashboard.
          */
-        fun autoReplyChannel(autoReplyChannel: String?) = autoReplyChannel(JsonField.ofNullable(autoReplyChannel))
+        fun autoReplyChannel(autoReplyChannel: String?) =
+            autoReplyChannel(JsonField.ofNullable(autoReplyChannel))
 
         /** Alias for calling [Builder.autoReplyChannel] with `autoReplyChannel.orElse(null)`. */
-        fun autoReplyChannel(autoReplyChannel: Optional<String>) = autoReplyChannel(autoReplyChannel.getOrNull())
+        fun autoReplyChannel(autoReplyChannel: Optional<String>) =
+            autoReplyChannel(autoReplyChannel.getOrNull())
 
         /**
          * Sets [Builder.autoReplyChannel] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.autoReplyChannel] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.autoReplyChannel] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun autoReplyChannel(autoReplyChannel: JsonField<String>) =
-            apply {
-                this.autoReplyChannel = autoReplyChannel
-            }
+        fun autoReplyChannel(autoReplyChannel: JsonField<String>) = apply {
+            this.autoReplyChannel = autoReplyChannel
+        }
 
-        fun autoReplyNumberType(autoReplyNumberType: String?) = autoReplyNumberType(JsonField.ofNullable(autoReplyNumberType))
+        fun autoReplyNumberType(autoReplyNumberType: String?) =
+            autoReplyNumberType(JsonField.ofNullable(autoReplyNumberType))
 
-        /** Alias for calling [Builder.autoReplyNumberType] with `autoReplyNumberType.orElse(null)`. */
-        fun autoReplyNumberType(autoReplyNumberType: Optional<String>) = autoReplyNumberType(autoReplyNumberType.getOrNull())
+        /**
+         * Alias for calling [Builder.autoReplyNumberType] with `autoReplyNumberType.orElse(null)`.
+         */
+        fun autoReplyNumberType(autoReplyNumberType: Optional<String>) =
+            autoReplyNumberType(autoReplyNumberType.getOrNull())
 
         /**
          * Sets [Builder.autoReplyNumberType] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.autoReplyNumberType] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.autoReplyNumberType] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun autoReplyNumberType(autoReplyNumberType: JsonField<String>) =
-            apply {
-                this.autoReplyNumberType = autoReplyNumberType
-            }
+        fun autoReplyNumberType(autoReplyNumberType: JsonField<String>) = apply {
+            this.autoReplyNumberType = autoReplyNumberType
+        }
 
-        fun autoReplySender(autoReplySender: String?) = autoReplySender(JsonField.ofNullable(autoReplySender))
+        fun autoReplySender(autoReplySender: String?) =
+            autoReplySender(JsonField.ofNullable(autoReplySender))
 
         /** Alias for calling [Builder.autoReplySender] with `autoReplySender.orElse(null)`. */
-        fun autoReplySender(autoReplySender: Optional<String>) = autoReplySender(autoReplySender.getOrNull())
+        fun autoReplySender(autoReplySender: Optional<String>) =
+            autoReplySender(autoReplySender.getOrNull())
 
         /**
          * Sets [Builder.autoReplySender] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.autoReplySender] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.autoReplySender] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun autoReplySender(autoReplySender: JsonField<String>) =
-            apply {
-                this.autoReplySender = autoReplySender
-            }
+        fun autoReplySender(autoReplySender: JsonField<String>) = apply {
+            this.autoReplySender = autoReplySender
+        }
 
         /** Template category: MARKETING, UTILITY, AUTHENTICATION */
         fun category(category: String) = category(JsonField.of(category))
@@ -612,24 +642,20 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         /**
          * Sets [Builder.category] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.category] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.category] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun category(category: JsonField<String>) =
-            apply {
-                this.category = category
-            }
+        fun category(category: JsonField<String>) = apply { this.category = category }
 
         /**
-         * The channels this template's definition can render on, in canonical order: sms,
-         * whatsapp, rcs, mms.
+         * The channels this template's definition can render on, in canonical order: sms, whatsapp,
+         * rcs, mms.
          *
-         * Derived from the definition's body, mirroring each channel's send-time fallback chain, so a
-         * channel is listed only when a real body would be produced for it: SMS reads
-         * sms ?? multiChannel, WhatsApp reads whatsapp ?? multiChannel, and RCS and MMS read
-         * rcs ?? multiChannel ?? sms and mms ?? multiChannel ?? sms. A multiChannel
-         * body therefore reports all four, and the extra SMS fallback is why an sms/whatsapp
-         * pair reports RCS and MMS too.
+         * Derived from the definition's body, mirroring each channel's send-time fallback chain, so
+         * a channel is listed only when a real body would be produced for it: SMS reads sms ??
+         * multiChannel, WhatsApp reads whatsapp ?? multiChannel, and RCS and MMS read rcs ??
+         * multiChannel ?? sms and mms ?? multiChannel ?? sms. A multiChannel body therefore reports
+         * all four, and the extra SMS fallback is why an sms/whatsapp pair reports RCS and MMS too.
          *
          * This says what the content can render on, not what may be sent: sending also needs the
          * template approved for that channel, and MMS needs an attachment, from media_urls or the
@@ -643,25 +669,25 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         /**
          * Sets [Builder.channels] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.channels] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.channels] with a well-typed `List<String>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun channels(channels: JsonField<List<String>>) =
-            apply {
-                this.channels = channels.map { it.toMutableList() }
-            }
+        fun channels(channels: JsonField<List<String>>) = apply {
+            this.channels = channels.map { it.toMutableList() }
+        }
 
         /**
          * Adds a single [String] to [channels].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addChannel(channel: String) =
-            apply {
-                channels = (channels ?: JsonField.of(mutableListOf())).also {
+        fun addChannel(channel: String) = apply {
+            channels =
+                (channels ?: JsonField.of(mutableListOf())).also {
                     checkKnown("channels", it).add(channel)
                 }
-            }
+        }
 
         /** legacy for a template with a definition, or content for one written as content (STL) */
         fun contentFormat(contentFormat: String) = contentFormat(JsonField.of(contentFormat))
@@ -669,13 +695,13 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         /**
          * Sets [Builder.contentFormat] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.contentFormat] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.contentFormat] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun contentFormat(contentFormat: JsonField<String>) =
-            apply {
-                this.contentFormat = contentFormat
-            }
+        fun contentFormat(contentFormat: JsonField<String>) = apply {
+            this.contentFormat = contentFormat
+        }
 
         /** When the template was created */
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
@@ -683,30 +709,30 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         /**
          * Sets [Builder.createdAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun createdAt(createdAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.createdAt = createdAt
-            }
+        fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
 
         /** Complete definition of a message template including header, body, footer, and buttons */
-        fun definition(definition: TemplateDefinition?) = definition(JsonField.ofNullable(definition))
+        fun definition(definition: TemplateDefinition?) =
+            definition(JsonField.ofNullable(definition))
 
         /** Alias for calling [Builder.definition] with `definition.orElse(null)`. */
-        fun definition(definition: Optional<TemplateDefinition>) = definition(definition.getOrNull())
+        fun definition(definition: Optional<TemplateDefinition>) =
+            definition(definition.getOrNull())
 
         /**
          * Sets [Builder.definition] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.definition] with a well-typed [TemplateDefinition] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.definition] with a well-typed [TemplateDefinition] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun definition(definition: JsonField<TemplateDefinition>) =
-            apply {
-                this.definition = definition
-            }
+        fun definition(definition: JsonField<TemplateDefinition>) = apply {
+            this.definition = definition
+        }
 
         /** Whether the template is published and active */
         fun isPublished(isPublished: Boolean) = isPublished(JsonField.of(isPublished))
@@ -714,13 +740,11 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         /**
          * Sets [Builder.isPublished] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.isPublished] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.isPublished] with a well-typed [Boolean] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun isPublished(isPublished: JsonField<Boolean>) =
-            apply {
-                this.isPublished = isPublished
-            }
+        fun isPublished(isPublished: JsonField<Boolean>) = apply { this.isPublished = isPublished }
 
         /** Template language code (e.g., en_US) */
         fun language(language: String) = language(JsonField.of(language))
@@ -728,13 +752,10 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         /**
          * Sets [Builder.language] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.language] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.language] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun language(language: JsonField<String>) =
-            apply {
-                this.language = language
-            }
+        fun language(language: JsonField<String>) = apply { this.language = language }
 
         /** Template display name */
         fun name(name: String) = name(JsonField.of(name))
@@ -742,13 +763,10 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         /**
          * Sets [Builder.name] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.name] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.name] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun name(name: JsonField<String>) =
-            apply {
-                this.name = name
-            }
+        fun name(name: JsonField<String>) = apply { this.name = name }
 
         /** An edit of a template that is not what the template sends yet. */
         fun pending(pending: Pending?) = pending(JsonField.ofNullable(pending))
@@ -759,17 +777,14 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         /**
          * Sets [Builder.pending] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.pending] with a well-typed [Pending] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.pending] with a well-typed [Pending] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun pending(pending: JsonField<Pending>) =
-            apply {
-                this.pending = pending
-            }
+        fun pending(pending: JsonField<Pending>) = apply { this.pending = pending }
 
         /**
-         * The template's slug: a stable, URL-safe name a send can use in place of the id (template.slug on
-         * POST /v3/messages). Given at creation from the name and never changed.
+         * The template's slug: a stable, URL-safe name a send can use in place of the id
+         * (template.slug on POST /v3/messages). Given at creation from the name and never changed.
          */
         fun slug(slug: String?) = slug(JsonField.ofNullable(slug))
 
@@ -779,34 +794,29 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         /**
          * Sets [Builder.slug] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.slug] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.slug] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun slug(slug: JsonField<String>) =
-            apply {
-                this.slug = slug
-            }
+        fun slug(slug: JsonField<String>) = apply { this.slug = slug }
 
         /**
-         * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template created with
-         * submit_for_review: false starts as DRAFT and stays there until it is submitted.
+         * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A
+         * template created with submit_for_review: false starts as DRAFT and stays there until it
+         * is submitted.
          *
-         * Describes what the template sends, as do channels and variables: while an edit of an approved
-         * template is in review, or after it was rejected, the template stays APPROVED and keeps sending its approved
-         * content, and the edit is described by pending.
+         * Describes what the template sends, as do channels and variables: while an edit of an
+         * approved template is in review, or after it was rejected, the template stays APPROVED and
+         * keeps sending its approved content, and the edit is described by pending.
          */
         fun status(status: String) = status(JsonField.of(status))
 
         /**
          * Sets [Builder.status] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.status] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.status] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun status(status: JsonField<String>) =
-            apply {
-                this.status = status
-            }
+        fun status(status: JsonField<String>) = apply { this.status = status }
 
         /** When the template was last updated */
         fun updatedAt(updatedAt: OffsetDateTime?) = updatedAt(JsonField.ofNullable(updatedAt))
@@ -817,13 +827,11 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         /**
          * Sets [Builder.updatedAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.updatedAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.updatedAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun updatedAt(updatedAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.updatedAt = updatedAt
-            }
+        fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply { this.updatedAt = updatedAt }
 
         /** Template variables for personalization */
         fun variables(variables: List<String>?) = variables(JsonField.ofNullable(variables))
@@ -834,51 +842,44 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
         /**
          * Sets [Builder.variables] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.variables] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.variables] with a well-typed `List<String>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun variables(variables: JsonField<List<String>>) =
-            apply {
-                this.variables = variables.map { it.toMutableList() }
-            }
+        fun variables(variables: JsonField<List<String>>) = apply {
+            this.variables = variables.map { it.toMutableList() }
+        }
 
         /**
          * Adds a single [String] to [variables].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addVariable(variable: String) =
-            apply {
-                variables = (variables ?: JsonField.of(mutableListOf())).also {
+        fun addVariable(variable: String) = apply {
+            variables =
+                (variables ?: JsonField.of(mutableListOf())).also {
                     checkKnown("variables", it).add(variable)
                 }
-            }
+        }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [Template].
@@ -886,7 +887,6 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
-         *
          * ```java
          * .customerId()
          * ```
@@ -895,28 +895,26 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
          */
         fun build(): Template =
             Template(
-              checkRequired(
-                "customerId", customerId
-              ),
-              id,
-              autoReplyAction,
-              autoReplyChannel,
-              autoReplyNumberType,
-              autoReplySender,
-              category,
-              (channels?: JsonMissing.of()).map { it.toImmutable() },
-              contentFormat,
-              createdAt,
-              definition,
-              isPublished,
-              language,
-              name,
-              pending,
-              slug,
-              status,
-              updatedAt,
-              (variables?: JsonMissing.of()).map { it.toImmutable() },
-              additionalProperties.toMutableMap(),
+                checkRequired("customerId", customerId),
+                id,
+                autoReplyAction,
+                autoReplyChannel,
+                autoReplyNumberType,
+                autoReplySender,
+                category,
+                (channels ?: JsonMissing.of()).map { it.toImmutable() },
+                contentFormat,
+                createdAt,
+                definition,
+                isPublished,
+                language,
+                name,
+                pending,
+                slug,
+                status,
+                updatedAt,
+                (variables ?: JsonMissing.of()).map { it.toImmutable() },
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -927,36 +925,35 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): Template =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            customerId()
-            id()
-            autoReplyAction()
-            autoReplyChannel()
-            autoReplyNumberType()
-            autoReplySender()
-            category()
-            channels()
-            contentFormat()
-            createdAt()
-            definition().ifPresent { it.validate() }
-            isPublished()
-            language()
-            name()
-            pending().ifPresent { it.validate() }
-            slug()
-            status()
-            updatedAt()
-            variables()
-            validated = true
+    fun validate(): Template = apply {
+        if (validated) {
+            return@apply
         }
+
+        customerId()
+        id()
+        autoReplyAction()
+        autoReplyChannel()
+        autoReplyNumberType()
+        autoReplySender()
+        category()
+        channels()
+        contentFormat()
+        createdAt()
+        definition().ifPresent { it.validate() }
+        isPublished()
+        language()
+        name()
+        pending().ifPresent { it.validate() }
+        slug()
+        status()
+        updatedAt()
+        variables()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -972,47 +969,65 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (customerId.asKnown().isPresent) 1 else 0) + (if (id.asKnown().isPresent) 1 else 0) + (if (autoReplyAction.asKnown().isPresent) 1 else 0) + (if (autoReplyChannel.asKnown().isPresent) 1 else 0) + (if (autoReplyNumberType.asKnown().isPresent) 1 else 0) + (if (autoReplySender.asKnown().isPresent) 1 else 0) + (if (category.asKnown().isPresent) 1 else 0) + (channels.asKnown().getOrNull()?.size ?: 0) + (if (contentFormat.asKnown().isPresent) 1 else 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (definition.asKnown().getOrNull()?.validity() ?: 0) + (if (isPublished.asKnown().isPresent) 1 else 0) + (if (language.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (pending.asKnown().getOrNull()?.validity() ?: 0) + (if (slug.asKnown().isPresent) 1 else 0) + (if (status.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0) + (variables.asKnown().getOrNull()?.size ?: 0)
+    internal fun validity(): Int =
+        (if (customerId.asKnown().isPresent) 1 else 0) +
+            (if (id.asKnown().isPresent) 1 else 0) +
+            (if (autoReplyAction.asKnown().isPresent) 1 else 0) +
+            (if (autoReplyChannel.asKnown().isPresent) 1 else 0) +
+            (if (autoReplyNumberType.asKnown().isPresent) 1 else 0) +
+            (if (autoReplySender.asKnown().isPresent) 1 else 0) +
+            (if (category.asKnown().isPresent) 1 else 0) +
+            (channels.asKnown().getOrNull()?.size ?: 0) +
+            (if (contentFormat.asKnown().isPresent) 1 else 0) +
+            (if (createdAt.asKnown().isPresent) 1 else 0) +
+            (definition.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (isPublished.asKnown().isPresent) 1 else 0) +
+            (if (language.asKnown().isPresent) 1 else 0) +
+            (if (name.asKnown().isPresent) 1 else 0) +
+            (pending.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (slug.asKnown().isPresent) 1 else 0) +
+            (if (status.asKnown().isPresent) 1 else 0) +
+            (if (updatedAt.asKnown().isPresent) 1 else 0) +
+            (variables.asKnown().getOrNull()?.size ?: 0)
 
     /** An edit of a template that is not what the template sends yet. */
-    class Pending @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+    class Pending
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
         private val reason: JsonField<String>,
         private val status: JsonField<String>,
         private val version: JsonField<Int>,
         private val additionalProperties: MutableMap<String, JsonValue>,
-
     ) {
 
         @JsonCreator
         private constructor(
             @JsonProperty("reason") @ExcludeMissing reason: JsonField<String> = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("version") @ExcludeMissing version: JsonField<Int> = JsonMissing.of()
-        ) : this(
-          reason,
-          status,
-          version,
-          mutableMapOf(),
-        )
+            @JsonProperty("version") @ExcludeMissing version: JsonField<Int> = JsonMissing.of(),
+        ) : this(reason, status, version, mutableMapOf())
 
         /**
          * Why it was rejected
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun reason(): Optional<String> = reason.getOptional("reason")
 
         /**
          * PENDING while it is in review, REJECTED once it was rejected
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun status(): Optional<String> = status.getOptional("status")
 
         /**
          * The edit's version number
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun version(): Optional<Int> = version.getOptional("version")
 
@@ -1021,44 +1036,38 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
          *
          * Unlike [reason], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("reason")
-        @ExcludeMissing
-        fun _reason(): JsonField<String> = reason
+        @JsonProperty("reason") @ExcludeMissing fun _reason(): JsonField<String> = reason
 
         /**
          * Returns the raw JSON value of [status].
          *
          * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("status")
-        @ExcludeMissing
-        fun _status(): JsonField<String> = status
+        @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<String> = status
 
         /**
          * Returns the raw JSON value of [version].
          *
          * Unlike [version], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("version")
-        @ExcludeMissing
-        fun _version(): JsonField<Int> = version
+        @JsonProperty("version") @ExcludeMissing fun _version(): JsonField<Int> = version
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
-          additionalProperties.put(key, value)
+            additionalProperties.put(key, value)
         }
 
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
 
         fun toBuilder() = Builder().from(this)
 
         companion object {
 
             /** Returns a mutable builder for constructing an instance of [Pending]. */
-            @JvmStatic
-            fun builder() = Builder()
+            @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [Pending]. */
@@ -1070,13 +1079,12 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(pending: Pending) =
-                apply {
-                    reason = pending.reason
-                    status = pending.status
-                    version = pending.version
-                    additionalProperties = pending.additionalProperties.toMutableMap()
-                }
+            internal fun from(pending: Pending) = apply {
+                reason = pending.reason
+                status = pending.status
+                version = pending.version
+                additionalProperties = pending.additionalProperties.toMutableMap()
+            }
 
             /** Why it was rejected */
             fun reason(reason: String?) = reason(JsonField.ofNullable(reason))
@@ -1087,13 +1095,11 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
             /**
              * Sets [Builder.reason] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.reason] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.reason] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun reason(reason: JsonField<String>) =
-                apply {
-                    this.reason = reason
-                }
+            fun reason(reason: JsonField<String>) = apply { this.reason = reason }
 
             /** PENDING while it is in review, REJECTED once it was rejected */
             fun status(status: String) = status(JsonField.of(status))
@@ -1101,13 +1107,11 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
             /**
              * Sets [Builder.status] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.status] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.status] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun status(status: JsonField<String>) =
-                apply {
-                    this.status = status
-                }
+            fun status(status: JsonField<String>) = apply { this.status = status }
 
             /** The edit's version number */
             fun version(version: Int) = version(JsonField.of(version))
@@ -1115,39 +1119,30 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
             /**
              * Sets [Builder.version] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.version] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
+             * You should usually call [Builder.version] with a well-typed [Int] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
              */
-            fun version(version: JsonField<Int>) =
-                apply {
-                    this.version = version
-                }
+            fun version(version: JsonField<Int>) = apply { this.version = version }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.clear()
-                    putAllAdditionalProperties(additionalProperties)
-                }
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-            fun putAdditionalProperty(key: String, value: JsonValue) =
-                apply {
-                    additionalProperties.put(key, value)
-                }
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.putAll(additionalProperties)
-                }
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-            fun removeAdditionalProperty(key: String) =
-                apply {
-                    additionalProperties.remove(key)
-                }
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-            fun removeAllAdditionalProperties(keys: Set<String>) =
-                apply {
-                    keys.forEach(::removeAdditionalProperty)
-                }
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
             /**
              * Returns an immutable instance of [Pending].
@@ -1155,35 +1150,30 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
              * Further updates to this [Builder] will not mutate the returned instance.
              */
             fun build(): Pending =
-                Pending(
-                  reason,
-                  status,
-                  version,
-                  additionalProperties.toMutableMap(),
-                )
+                Pending(reason, status, version, additionalProperties.toMutableMap())
         }
 
         private var validated: Boolean = false
 
         /**
-         * Validates that the types of all values in this object match their expected types recursively.
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
          *
          * This method is _not_ forwards compatible with new types from the API for existing fields.
          *
          * @throws SentInvalidDataException if any value type in this object doesn't match its
          *   expected type.
          */
-        fun validate(): Pending =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                reason()
-                status()
-                version()
-                validated = true
+        fun validate(): Pending = apply {
+            if (validated) {
+                return@apply
             }
+
+            reason()
+            status()
+            version()
+            validated = true
+        }
 
         fun isValid(): Boolean =
             try {
@@ -1194,39 +1184,94 @@ class Template @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructo
             }
 
         /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
          *
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (reason.asKnown().isPresent) 1 else 0) + (if (status.asKnown().isPresent) 1 else 0) + (if (version.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int =
+            (if (reason.asKnown().isPresent) 1 else 0) +
+                (if (status.asKnown().isPresent) 1 else 0) +
+                (if (version.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
+            if (this === other) {
+                return true
+            }
 
-          return other is Pending && reason == other.reason && status == other.status && version == other.version && additionalProperties == other.additionalProperties
+            return other is Pending &&
+                reason == other.reason &&
+                status == other.status &&
+                version == other.version &&
+                additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(reason, status, version, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(reason, status, version, additionalProperties)
+        }
 
         override fun hashCode(): Int = hashCode
 
-        override fun toString() = "Pending{reason=$reason, status=$status, version=$version, additionalProperties=$additionalProperties}"
+        override fun toString() =
+            "Pending{reason=$reason, status=$status, version=$version, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is Template && customerId == other.customerId && id == other.id && autoReplyAction == other.autoReplyAction && autoReplyChannel == other.autoReplyChannel && autoReplyNumberType == other.autoReplyNumberType && autoReplySender == other.autoReplySender && category == other.category && channels == other.channels && contentFormat == other.contentFormat && createdAt == other.createdAt && definition == other.definition && isPublished == other.isPublished && language == other.language && name == other.name && pending == other.pending && slug == other.slug && status == other.status && updatedAt == other.updatedAt && variables == other.variables && additionalProperties == other.additionalProperties
+        return other is Template &&
+            customerId == other.customerId &&
+            id == other.id &&
+            autoReplyAction == other.autoReplyAction &&
+            autoReplyChannel == other.autoReplyChannel &&
+            autoReplyNumberType == other.autoReplyNumberType &&
+            autoReplySender == other.autoReplySender &&
+            category == other.category &&
+            channels == other.channels &&
+            contentFormat == other.contentFormat &&
+            createdAt == other.createdAt &&
+            definition == other.definition &&
+            isPublished == other.isPublished &&
+            language == other.language &&
+            name == other.name &&
+            pending == other.pending &&
+            slug == other.slug &&
+            status == other.status &&
+            updatedAt == other.updatedAt &&
+            variables == other.variables &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(customerId, id, autoReplyAction, autoReplyChannel, autoReplyNumberType, autoReplySender, category, channels, contentFormat, createdAt, definition, isPublished, language, name, pending, slug, status, updatedAt, variables, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(
+            customerId,
+            id,
+            autoReplyAction,
+            autoReplyChannel,
+            autoReplyNumberType,
+            autoReplySender,
+            category,
+            channels,
+            contentFormat,
+            createdAt,
+            definition,
+            isPublished,
+            language,
+            name,
+            pending,
+            slug,
+            status,
+            updatedAt,
+            variables,
+            additionalProperties,
+        )
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "Template{customerId=$customerId, id=$id, autoReplyAction=$autoReplyAction, autoReplyChannel=$autoReplyChannel, autoReplyNumberType=$autoReplyNumberType, autoReplySender=$autoReplySender, category=$category, channels=$channels, contentFormat=$contentFormat, createdAt=$createdAt, definition=$definition, isPublished=$isPublished, language=$language, name=$name, pending=$pending, slug=$slug, status=$status, updatedAt=$updatedAt, variables=$variables, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "Template{customerId=$customerId, id=$id, autoReplyAction=$autoReplyAction, autoReplyChannel=$autoReplyChannel, autoReplyNumberType=$autoReplyNumberType, autoReplySender=$autoReplySender, category=$category, channels=$channels, contentFormat=$contentFormat, createdAt=$createdAt, definition=$definition, isPublished=$isPublished, language=$language, name=$name, pending=$pending, slug=$slug, status=$status, updatedAt=$updatedAt, variables=$variables, additionalProperties=$additionalProperties}"
 }

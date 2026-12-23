@@ -24,199 +24,211 @@ import dm.sent.models.users.UserListParams
 import dm.sent.models.users.UserRemoveParams
 import dm.sent.models.users.UserRetrieveParams
 import dm.sent.models.users.UserUpdateRoleParams
-import dm.sent.services.blocking.UserService
-import dm.sent.services.blocking.UserServiceImpl
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
 /**
  * The people who can sign in to your organization, and what each may do.
  *
- * Users are dashboard access and nothing else — they do not send, and removing one does not affect traffic. An API key is not a user: it belongs to the organization or to a sender profile, so revoking a person's access leaves your integration running.
+ * Users are dashboard access and nothing else — they do not send, and removing one does not affect
+ * traffic. An API key is not a user: it belongs to the organization or to a sender profile, so
+ * revoking a person's access leaves your integration running.
  */
-class UserServiceImpl internal constructor(
-    private val clientOptions: ClientOptions,
+class UserServiceImpl internal constructor(private val clientOptions: ClientOptions) : UserService {
 
-) : UserService {
-
-    private val withRawResponse: UserService.WithRawResponse by lazy { WithRawResponseImpl(clientOptions) }
+    private val withRawResponse: UserService.WithRawResponse by lazy {
+        WithRawResponseImpl(clientOptions)
+    }
 
     override fun withRawResponse(): UserService.WithRawResponse = withRawResponse
 
-    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): UserService = UserServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): UserService =
+        UserServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
-    override fun retrieve(params: UserRetrieveParams, requestOptions: RequestOptions): ApiResponseOfUser =
+    override fun retrieve(
+        params: UserRetrieveParams,
+        requestOptions: RequestOptions,
+    ): ApiResponseOfUser =
         // get /v3/users/{userId}
         withRawResponse().retrieve(params, requestOptions).parse()
 
-    override fun list(params: UserListParams, requestOptions: RequestOptions): ApiResponseOfUsersList =
+    override fun list(
+        params: UserListParams,
+        requestOptions: RequestOptions,
+    ): ApiResponseOfUsersList =
         // get /v3/users
         withRawResponse().list(params, requestOptions).parse()
 
-    override fun invite(params: UserInviteParams, requestOptions: RequestOptions): ApiResponseOfUser =
+    override fun invite(
+        params: UserInviteParams,
+        requestOptions: RequestOptions,
+    ): ApiResponseOfUser =
         // post /v3/users
         withRawResponse().invite(params, requestOptions).parse()
 
     override fun remove(params: UserRemoveParams, requestOptions: RequestOptions) {
-      // delete /v3/users/{userId}
-      withRawResponse().remove(params, requestOptions)
+        // delete /v3/users/{userId}
+        withRawResponse().remove(params, requestOptions)
     }
 
-    override fun updateRole(params: UserUpdateRoleParams, requestOptions: RequestOptions): ApiResponseOfUser =
+    override fun updateRole(
+        params: UserUpdateRoleParams,
+        requestOptions: RequestOptions,
+    ): ApiResponseOfUser =
         // patch /v3/users/{userId}
         withRawResponse().updateRole(params, requestOptions).parse()
 
-    class WithRawResponseImpl internal constructor(
-        private val clientOptions: ClientOptions,
+    class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
+        UserService.WithRawResponse {
 
-    ) : UserService.WithRawResponse {
+        private val errorHandler: Handler<HttpResponse> =
+            errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
-        private val errorHandler: Handler<HttpResponse> = errorHandler(errorBodyHandler(clientOptions.jsonMapper))
-
-        override fun withOptions(modifier: Consumer<ClientOptions.Builder>): UserService.WithRawResponse = UserServiceImpl.WithRawResponseImpl(clientOptions.toBuilder().apply(modifier::accept).build())
-
-        private val retrieveHandler: Handler<ApiResponseOfUser> = jsonHandler<ApiResponseOfUser>(clientOptions.jsonMapper)
-
-        override fun retrieve(params: UserRetrieveParams, requestOptions: RequestOptions): HttpResponseFor<ApiResponseOfUser> {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("userId", params.userId().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.GET)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "users", params._pathParam(0))
-            .build()
-            .prepare(
-              clientOptions, params
+        override fun withOptions(
+            modifier: Consumer<ClientOptions.Builder>
+        ): UserService.WithRawResponse =
+            UserServiceImpl.WithRawResponseImpl(
+                clientOptions.toBuilder().apply(modifier::accept).build()
             )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  retrieveHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          }
+
+        private val retrieveHandler: Handler<ApiResponseOfUser> =
+            jsonHandler<ApiResponseOfUser>(clientOptions.jsonMapper)
+
+        override fun retrieve(
+            params: UserRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiResponseOfUser> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("userId", params.userId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "users", params._pathParam(0))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { retrieveHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
         }
 
-        private val listHandler: Handler<ApiResponseOfUsersList> = jsonHandler<ApiResponseOfUsersList>(clientOptions.jsonMapper)
+        private val listHandler: Handler<ApiResponseOfUsersList> =
+            jsonHandler<ApiResponseOfUsersList>(clientOptions.jsonMapper)
 
-        override fun list(params: UserListParams, requestOptions: RequestOptions): HttpResponseFor<ApiResponseOfUsersList> {
-          val request = HttpRequest.builder()
-            .method(HttpMethod.GET)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "users")
-            .build()
-            .prepare(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  listHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          }
+        override fun list(
+            params: UserListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiResponseOfUsersList> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "users")
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { listHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
         }
 
-        private val inviteHandler: Handler<ApiResponseOfUser> = jsonHandler<ApiResponseOfUser>(clientOptions.jsonMapper)
+        private val inviteHandler: Handler<ApiResponseOfUser> =
+            jsonHandler<ApiResponseOfUser>(clientOptions.jsonMapper)
 
-        override fun invite(params: UserInviteParams, requestOptions: RequestOptions): HttpResponseFor<ApiResponseOfUser> {
-          val request = HttpRequest.builder()
-            .method(HttpMethod.POST)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "users")
-            .body(json(clientOptions.jsonMapper, params._body()))
-            .build()
-            .prepare(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  inviteHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          }
+        override fun invite(
+            params: UserInviteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiResponseOfUser> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "users")
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { inviteHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
         }
 
         private val removeHandler: Handler<Void?> = emptyHandler()
 
-        override fun remove(params: UserRemoveParams, requestOptions: RequestOptions): HttpResponse {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("userId", params.userId().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.DELETE)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "users", params._pathParam(0))
-            .apply { params._body().ifPresent{ body(json(clientOptions.jsonMapper, it)) } }
-            .build()
-            .prepare(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  removeHandler.handle(it)
-              }
-          }
+        override fun remove(
+            params: UserRemoveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("userId", params.userId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "users", params._pathParam(0))
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response.use { removeHandler.handle(it) }
+            }
         }
 
-        private val updateRoleHandler: Handler<ApiResponseOfUser> = jsonHandler<ApiResponseOfUser>(clientOptions.jsonMapper)
+        private val updateRoleHandler: Handler<ApiResponseOfUser> =
+            jsonHandler<ApiResponseOfUser>(clientOptions.jsonMapper)
 
-        override fun updateRole(params: UserUpdateRoleParams, requestOptions: RequestOptions): HttpResponseFor<ApiResponseOfUser> {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("userId", params.userId().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.PATCH)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "users", params._pathParam(0))
-            .body(json(clientOptions.jsonMapper, params._body()))
-            .build()
-            .prepare(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  updateRoleHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          }
+        override fun updateRole(
+            params: UserUpdateRoleParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiResponseOfUser> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("userId", params.userId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.PATCH)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "users", params._pathParam(0))
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { updateRoleHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
         }
     }
 }

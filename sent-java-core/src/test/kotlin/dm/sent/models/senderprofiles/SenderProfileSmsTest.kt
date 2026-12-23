@@ -5,7 +5,6 @@ package dm.sent.models.senderprofiles
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import dm.sent.core.jsonMapper
 import dm.sent.models.channels.sms.SmsNumberRequest
-import dm.sent.models.senderprofiles.SenderProfileSms
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -14,43 +13,41 @@ internal class SenderProfileSmsTest {
 
     @Test
     fun create() {
-      val senderProfileSms = SenderProfileSms.builder()
-          .country("xx")
-          .addAreaCode("string")
-          .numberType("number_type")
-          .addNumber(SmsNumberRequest.builder()
-              .areaCode("area_code")
-              .quantity(1)
-              .build())
-          .senderValue("sender_value")
-          .build()
+        val senderProfileSms =
+            SenderProfileSms.builder()
+                .country("xx")
+                .addAreaCode("string")
+                .numberType("number_type")
+                .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(1).build())
+                .senderValue("sender_value")
+                .build()
 
-      assertThat(senderProfileSms.country()).isEqualTo("xx")
-      assertThat(senderProfileSms.areaCodes().getOrNull()).containsExactly("string")
-      assertThat(senderProfileSms.numberType()).contains("number_type")
-      assertThat(senderProfileSms.numbers().getOrNull()).containsExactly(SmsNumberRequest.builder()
-          .areaCode("area_code")
-          .quantity(1)
-          .build())
-      assertThat(senderProfileSms.senderValue()).contains("sender_value")
+        assertThat(senderProfileSms.country()).isEqualTo("xx")
+        assertThat(senderProfileSms.areaCodes().getOrNull()).containsExactly("string")
+        assertThat(senderProfileSms.numberType()).contains("number_type")
+        assertThat(senderProfileSms.numbers().getOrNull())
+            .containsExactly(SmsNumberRequest.builder().areaCode("area_code").quantity(1).build())
+        assertThat(senderProfileSms.senderValue()).contains("sender_value")
     }
 
     @Test
     fun roundtrip() {
-      val jsonMapper = jsonMapper()
-      val senderProfileSms = SenderProfileSms.builder()
-          .country("xx")
-          .addAreaCode("string")
-          .numberType("number_type")
-          .addNumber(SmsNumberRequest.builder()
-              .areaCode("area_code")
-              .quantity(1)
-              .build())
-          .senderValue("sender_value")
-          .build()
+        val jsonMapper = jsonMapper()
+        val senderProfileSms =
+            SenderProfileSms.builder()
+                .country("xx")
+                .addAreaCode("string")
+                .numberType("number_type")
+                .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(1).build())
+                .senderValue("sender_value")
+                .build()
 
-      val roundtrippedSenderProfileSms = jsonMapper.readValue(jsonMapper.writeValueAsString(senderProfileSms), jacksonTypeRef<SenderProfileSms>())
+        val roundtrippedSenderProfileSms =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(senderProfileSms),
+                jacksonTypeRef<SenderProfileSms>(),
+            )
 
-      assertThat(roundtrippedSenderProfileSms).isEqualTo(senderProfileSms)
+        assertThat(roundtrippedSenderProfileSms).isEqualTo(senderProfileSms)
     }
 }

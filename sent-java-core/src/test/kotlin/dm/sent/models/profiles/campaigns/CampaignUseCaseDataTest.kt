@@ -4,8 +4,6 @@ package dm.sent.models.profiles.campaigns
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import dm.sent.core.jsonMapper
-import dm.sent.models.profiles.campaigns.CampaignUseCaseData
-import dm.sent.models.profiles.campaigns.MessagingUseCaseUs
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -13,25 +11,31 @@ internal class CampaignUseCaseDataTest {
 
     @Test
     fun create() {
-      val campaignUseCaseData = CampaignUseCaseData.builder()
-          .messagingUseCaseUs(MessagingUseCaseUs.MARKETING)
-          .addSampleMessage("string")
-          .build()
+        val campaignUseCaseData =
+            CampaignUseCaseData.builder()
+                .messagingUseCaseUs(MessagingUseCaseUs.MARKETING)
+                .addSampleMessage("string")
+                .build()
 
-      assertThat(campaignUseCaseData.messagingUseCaseUs()).isEqualTo(MessagingUseCaseUs.MARKETING)
-      assertThat(campaignUseCaseData.sampleMessages()).containsExactly("string")
+        assertThat(campaignUseCaseData.messagingUseCaseUs()).isEqualTo(MessagingUseCaseUs.MARKETING)
+        assertThat(campaignUseCaseData.sampleMessages()).containsExactly("string")
     }
 
     @Test
     fun roundtrip() {
-      val jsonMapper = jsonMapper()
-      val campaignUseCaseData = CampaignUseCaseData.builder()
-          .messagingUseCaseUs(MessagingUseCaseUs.MARKETING)
-          .addSampleMessage("string")
-          .build()
+        val jsonMapper = jsonMapper()
+        val campaignUseCaseData =
+            CampaignUseCaseData.builder()
+                .messagingUseCaseUs(MessagingUseCaseUs.MARKETING)
+                .addSampleMessage("string")
+                .build()
 
-      val roundtrippedCampaignUseCaseData = jsonMapper.readValue(jsonMapper.writeValueAsString(campaignUseCaseData), jacksonTypeRef<CampaignUseCaseData>())
+        val roundtrippedCampaignUseCaseData =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(campaignUseCaseData),
+                jacksonTypeRef<CampaignUseCaseData>(),
+            )
 
-      assertThat(roundtrippedCampaignUseCaseData).isEqualTo(campaignUseCaseData)
+        assertThat(roundtrippedCampaignUseCaseData).isEqualTo(campaignUseCaseData)
     }
 }

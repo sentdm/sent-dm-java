@@ -17,11 +17,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * Contact response for v3 API
- * Uses snake_case for JSON property names
- */
-class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+/** Contact response for v3 API Uses snake_case for JSON property names */
+class ContactResponse
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val id: JsonField<String>,
     private val availableChannels: JsonField<String>,
     private val countryCode: JsonField<String>,
@@ -38,70 +37,97 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
     private val regionCode: JsonField<String>,
     private val updatedAt: JsonField<OffsetDateTime>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("available_channels") @ExcludeMissing availableChannels: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("country_code") @ExcludeMissing countryCode: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("created_at") @ExcludeMissing createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("customer_id") @ExcludeMissing customerId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("default_channel") @ExcludeMissing defaultChannel: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("format_e164") @ExcludeMissing formatE164: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("format_international") @ExcludeMissing formatInternational: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("format_national") @ExcludeMissing formatNational: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("available_channels")
+        @ExcludeMissing
+        availableChannels: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("country_code")
+        @ExcludeMissing
+        countryCode: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("created_at")
+        @ExcludeMissing
+        createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("customer_id")
+        @ExcludeMissing
+        customerId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("default_channel")
+        @ExcludeMissing
+        defaultChannel: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("format_e164")
+        @ExcludeMissing
+        formatE164: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("format_international")
+        @ExcludeMissing
+        formatInternational: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("format_national")
+        @ExcludeMissing
+        formatNational: JsonField<String> = JsonMissing.of(),
         @JsonProperty("format_rfc") @ExcludeMissing formatRfc: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("is_inherited") @ExcludeMissing isInherited: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("is_inherited")
+        @ExcludeMissing
+        isInherited: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("opt_out") @ExcludeMissing optOut: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("phone_number") @ExcludeMissing phoneNumber: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("region_code") @ExcludeMissing regionCode: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("updated_at") @ExcludeMissing updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
+        @JsonProperty("phone_number")
+        @ExcludeMissing
+        phoneNumber: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("region_code")
+        @ExcludeMissing
+        regionCode: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("updated_at")
+        @ExcludeMissing
+        updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
     ) : this(
-      id,
-      availableChannels,
-      countryCode,
-      createdAt,
-      customerId,
-      defaultChannel,
-      formatE164,
-      formatInternational,
-      formatNational,
-      formatRfc,
-      isInherited,
-      optOut,
-      phoneNumber,
-      regionCode,
-      updatedAt,
-      mutableMapOf(),
+        id,
+        availableChannels,
+        countryCode,
+        createdAt,
+        customerId,
+        defaultChannel,
+        formatE164,
+        formatInternational,
+        formatNational,
+        formatRfc,
+        isInherited,
+        optOut,
+        phoneNumber,
+        regionCode,
+        updatedAt,
+        mutableMapOf(),
     )
 
     /**
      * Unique identifier for the contact
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun id(): Optional<String> = id.getOptional("id")
 
     /**
      * Comma-separated list of available messaging channels (e.g., "sms,whatsapp")
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun availableChannels(): Optional<String> = availableChannels.getOptional("available_channels")
 
     /**
      * Country calling code (e.g., 1 for US/Canada)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun countryCode(): Optional<String> = countryCode.getOptional("country_code")
 
     /**
      * When the contact was created
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("created_at")
 
@@ -109,51 +135,59 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      * Which customer owns this — the key's own, or the profile named in x-profile-id. Says whose
      * resource this is, which the resource's own id does not.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun customerId(): Optional<String> = customerId.getOptional("customer_id")
 
     /**
      * Default messaging channel to use (e.g., "sms" or "whatsapp")
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun defaultChannel(): Optional<String> = defaultChannel.getOptional("default_channel")
 
     /**
      * Phone number in E.164 format (e.g., +1234567890)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun formatE164(): Optional<String> = formatE164.getOptional("format_e164")
 
     /**
      * Phone number in international format (e.g., +1 234-567-890)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
-    fun formatInternational(): Optional<String> = formatInternational.getOptional("format_international")
+    fun formatInternational(): Optional<String> =
+        formatInternational.getOptional("format_international")
 
     /**
      * Phone number in national format (e.g., (234) 567-890)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun formatNational(): Optional<String> = formatNational.getOptional("format_national")
 
     /**
      * Phone number in RFC 3966 format (e.g., tel:+1-234-567-890)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun formatRfc(): Optional<String> = formatRfc.getOptional("format_rfc")
 
     /**
-     * Always false. Contacts are no longer shared or inherited between sender profiles — a
-     * profile sees only the contacts it owns. Retained so existing v3 clients reading
-     * is_inherited keep deserializing; it carries no information.
+     * Always false. Contacts are no longer shared or inherited between sender profiles — a profile
+     * sees only the contacts it owns. Retained so existing v3 clients reading is_inherited keep
+     * deserializing; it carries no information.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     @Deprecated("deprecated")
     fun isInherited(): Optional<Boolean> = isInherited.getOptional("is_inherited")
@@ -162,29 +196,33 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      * Whether the contact has opted out of messaging. Single source of truth — opt-out is
      * per-contact, not per-channel.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun optOut(): Optional<Boolean> = optOut.getOptional("opt_out")
 
     /**
-     * Stored numbers contain digits without the leading plus. Use format_e164 for the plus-prefixed number.
-     * Sandbox creation echoes the supplied number and sandbox updates use a sample number.
+     * Stored numbers contain digits without the leading plus. Use format_e164 for the plus-prefixed
+     * number. Sandbox creation echoes the supplied number and sandbox updates use a sample number.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun phoneNumber(): Optional<String> = phoneNumber.getOptional("phone_number")
 
     /**
      * ISO 3166-1 alpha-2 country code (e.g., US, CA, GB)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun regionCode(): Optional<String> = regionCode.getOptional("region_code")
 
     /**
      * When the contact was last updated
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun updatedAt(): Optional<OffsetDateTime> = updatedAt.getOptional("updated_at")
 
@@ -193,14 +231,13 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id")
-    @ExcludeMissing
-    fun _id(): JsonField<String> = id
+    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
 
     /**
      * Returns the raw JSON value of [availableChannels].
      *
-     * Unlike [availableChannels], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [availableChannels], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("available_channels")
     @ExcludeMissing
@@ -229,9 +266,7 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      *
      * Unlike [customerId], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("customer_id")
-    @ExcludeMissing
-    fun _customerId(): JsonField<String> = customerId
+    @JsonProperty("customer_id") @ExcludeMissing fun _customerId(): JsonField<String> = customerId
 
     /**
      * Returns the raw JSON value of [defaultChannel].
@@ -247,14 +282,13 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      *
      * Unlike [formatE164], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("format_e164")
-    @ExcludeMissing
-    fun _formatE164(): JsonField<String> = formatE164
+    @JsonProperty("format_e164") @ExcludeMissing fun _formatE164(): JsonField<String> = formatE164
 
     /**
      * Returns the raw JSON value of [formatInternational].
      *
-     * Unlike [formatInternational], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [formatInternational], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("format_international")
     @ExcludeMissing
@@ -274,9 +308,7 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      *
      * Unlike [formatRfc], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("format_rfc")
-    @ExcludeMissing
-    fun _formatRfc(): JsonField<String> = formatRfc
+    @JsonProperty("format_rfc") @ExcludeMissing fun _formatRfc(): JsonField<String> = formatRfc
 
     /**
      * Returns the raw JSON value of [isInherited].
@@ -293,9 +325,7 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      *
      * Unlike [optOut], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("opt_out")
-    @ExcludeMissing
-    fun _optOut(): JsonField<Boolean> = optOut
+    @JsonProperty("opt_out") @ExcludeMissing fun _optOut(): JsonField<Boolean> = optOut
 
     /**
      * Returns the raw JSON value of [phoneNumber].
@@ -311,9 +341,7 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      *
      * Unlike [regionCode], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("region_code")
-    @ExcludeMissing
-    fun _regionCode(): JsonField<String> = regionCode
+    @JsonProperty("region_code") @ExcludeMissing fun _regionCode(): JsonField<String> = regionCode
 
     /**
      * Returns the raw JSON value of [updatedAt].
@@ -326,20 +354,20 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [ContactResponse]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [ContactResponse]. */
@@ -363,25 +391,24 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(contactResponse: ContactResponse) =
-            apply {
-                id = contactResponse.id
-                availableChannels = contactResponse.availableChannels
-                countryCode = contactResponse.countryCode
-                createdAt = contactResponse.createdAt
-                customerId = contactResponse.customerId
-                defaultChannel = contactResponse.defaultChannel
-                formatE164 = contactResponse.formatE164
-                formatInternational = contactResponse.formatInternational
-                formatNational = contactResponse.formatNational
-                formatRfc = contactResponse.formatRfc
-                isInherited = contactResponse.isInherited
-                optOut = contactResponse.optOut
-                phoneNumber = contactResponse.phoneNumber
-                regionCode = contactResponse.regionCode
-                updatedAt = contactResponse.updatedAt
-                additionalProperties = contactResponse.additionalProperties.toMutableMap()
-            }
+        internal fun from(contactResponse: ContactResponse) = apply {
+            id = contactResponse.id
+            availableChannels = contactResponse.availableChannels
+            countryCode = contactResponse.countryCode
+            createdAt = contactResponse.createdAt
+            customerId = contactResponse.customerId
+            defaultChannel = contactResponse.defaultChannel
+            formatE164 = contactResponse.formatE164
+            formatInternational = contactResponse.formatInternational
+            formatNational = contactResponse.formatNational
+            formatRfc = contactResponse.formatRfc
+            isInherited = contactResponse.isInherited
+            optOut = contactResponse.optOut
+            phoneNumber = contactResponse.phoneNumber
+            regionCode = contactResponse.regionCode
+            updatedAt = contactResponse.updatedAt
+            additionalProperties = contactResponse.additionalProperties.toMutableMap()
+        }
 
         /** Unique identifier for the contact */
         fun id(id: String) = id(JsonField.of(id))
@@ -389,27 +416,25 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.id] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.id] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.id] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun id(id: JsonField<String>) =
-            apply {
-                this.id = id
-            }
+        fun id(id: JsonField<String>) = apply { this.id = id }
 
         /** Comma-separated list of available messaging channels (e.g., "sms,whatsapp") */
-        fun availableChannels(availableChannels: String) = availableChannels(JsonField.of(availableChannels))
+        fun availableChannels(availableChannels: String) =
+            availableChannels(JsonField.of(availableChannels))
 
         /**
          * Sets [Builder.availableChannels] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.availableChannels] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.availableChannels] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun availableChannels(availableChannels: JsonField<String>) =
-            apply {
-                this.availableChannels = availableChannels
-            }
+        fun availableChannels(availableChannels: JsonField<String>) = apply {
+            this.availableChannels = availableChannels
+        }
 
         /** Country calling code (e.g., 1 for US/Canada) */
         fun countryCode(countryCode: String) = countryCode(JsonField.of(countryCode))
@@ -417,13 +442,11 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.countryCode] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.countryCode] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.countryCode] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun countryCode(countryCode: JsonField<String>) =
-            apply {
-                this.countryCode = countryCode
-            }
+        fun countryCode(countryCode: JsonField<String>) = apply { this.countryCode = countryCode }
 
         /** When the contact was created */
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
@@ -431,30 +454,26 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.createdAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun createdAt(createdAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.createdAt = createdAt
-            }
+        fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
 
         /**
-         * Which customer owns this — the key's own, or the profile named in x-profile-id. Says whose
-         * resource this is, which the resource's own id does not.
+         * Which customer owns this — the key's own, or the profile named in x-profile-id. Says
+         * whose resource this is, which the resource's own id does not.
          */
         fun customerId(customerId: String) = customerId(JsonField.of(customerId))
 
         /**
          * Sets [Builder.customerId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.customerId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.customerId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun customerId(customerId: JsonField<String>) =
-            apply {
-                this.customerId = customerId
-            }
+        fun customerId(customerId: JsonField<String>) = apply { this.customerId = customerId }
 
         /** Default messaging channel to use (e.g., "sms" or "whatsapp") */
         fun defaultChannel(defaultChannel: String) = defaultChannel(JsonField.of(defaultChannel))
@@ -462,13 +481,13 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.defaultChannel] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.defaultChannel] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.defaultChannel] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun defaultChannel(defaultChannel: JsonField<String>) =
-            apply {
-                this.defaultChannel = defaultChannel
-            }
+        fun defaultChannel(defaultChannel: JsonField<String>) = apply {
+            this.defaultChannel = defaultChannel
+        }
 
         /** Phone number in E.164 format (e.g., +1234567890) */
         fun formatE164(formatE164: String) = formatE164(JsonField.of(formatE164))
@@ -476,27 +495,26 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.formatE164] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.formatE164] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.formatE164] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun formatE164(formatE164: JsonField<String>) =
-            apply {
-                this.formatE164 = formatE164
-            }
+        fun formatE164(formatE164: JsonField<String>) = apply { this.formatE164 = formatE164 }
 
         /** Phone number in international format (e.g., +1 234-567-890) */
-        fun formatInternational(formatInternational: String) = formatInternational(JsonField.of(formatInternational))
+        fun formatInternational(formatInternational: String) =
+            formatInternational(JsonField.of(formatInternational))
 
         /**
          * Sets [Builder.formatInternational] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.formatInternational] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.formatInternational] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun formatInternational(formatInternational: JsonField<String>) =
-            apply {
-                this.formatInternational = formatInternational
-            }
+        fun formatInternational(formatInternational: JsonField<String>) = apply {
+            this.formatInternational = formatInternational
+        }
 
         /** Phone number in national format (e.g., (234) 567-890) */
         fun formatNational(formatNational: String) = formatNational(JsonField.of(formatNational))
@@ -504,13 +522,13 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.formatNational] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.formatNational] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.formatNational] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun formatNational(formatNational: JsonField<String>) =
-            apply {
-                this.formatNational = formatNational
-            }
+        fun formatNational(formatNational: JsonField<String>) = apply {
+            this.formatNational = formatNational
+        }
 
         /** Phone number in RFC 3966 format (e.g., tel:+1-234-567-890) */
         fun formatRfc(formatRfc: String) = formatRfc(JsonField.of(formatRfc))
@@ -518,13 +536,11 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.formatRfc] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.formatRfc] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.formatRfc] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun formatRfc(formatRfc: JsonField<String>) =
-            apply {
-                this.formatRfc = formatRfc
-            }
+        fun formatRfc(formatRfc: JsonField<String>) = apply { this.formatRfc = formatRfc }
 
         /**
          * Always false. Contacts are no longer shared or inherited between sender profiles — a
@@ -537,14 +553,12 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.isInherited] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.isInherited] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.isInherited] with a well-typed [Boolean] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
         @Deprecated("deprecated")
-        fun isInherited(isInherited: JsonField<Boolean>) =
-            apply {
-                this.isInherited = isInherited
-            }
+        fun isInherited(isInherited: JsonField<Boolean>) = apply { this.isInherited = isInherited }
 
         /**
          * Whether the contact has opted out of messaging. Single source of truth — opt-out is
@@ -555,30 +569,26 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.optOut] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.optOut] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.optOut] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun optOut(optOut: JsonField<Boolean>) =
-            apply {
-                this.optOut = optOut
-            }
+        fun optOut(optOut: JsonField<Boolean>) = apply { this.optOut = optOut }
 
         /**
-         * Stored numbers contain digits without the leading plus. Use format_e164 for the plus-prefixed number.
-         * Sandbox creation echoes the supplied number and sandbox updates use a sample number.
+         * Stored numbers contain digits without the leading plus. Use format_e164 for the
+         * plus-prefixed number. Sandbox creation echoes the supplied number and sandbox updates use
+         * a sample number.
          */
         fun phoneNumber(phoneNumber: String) = phoneNumber(JsonField.of(phoneNumber))
 
         /**
          * Sets [Builder.phoneNumber] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.phoneNumber] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.phoneNumber] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun phoneNumber(phoneNumber: JsonField<String>) =
-            apply {
-                this.phoneNumber = phoneNumber
-            }
+        fun phoneNumber(phoneNumber: JsonField<String>) = apply { this.phoneNumber = phoneNumber }
 
         /** ISO 3166-1 alpha-2 country code (e.g., US, CA, GB) */
         fun regionCode(regionCode: String) = regionCode(JsonField.of(regionCode))
@@ -586,13 +596,11 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.regionCode] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.regionCode] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.regionCode] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun regionCode(regionCode: JsonField<String>) =
-            apply {
-                this.regionCode = regionCode
-            }
+        fun regionCode(regionCode: JsonField<String>) = apply { this.regionCode = regionCode }
 
         /** When the contact was last updated */
         fun updatedAt(updatedAt: OffsetDateTime?) = updatedAt(JsonField.ofNullable(updatedAt))
@@ -603,39 +611,30 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.updatedAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.updatedAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.updatedAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun updatedAt(updatedAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.updatedAt = updatedAt
-            }
+        fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply { this.updatedAt = updatedAt }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [ContactResponse].
@@ -644,22 +643,22 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
          */
         fun build(): ContactResponse =
             ContactResponse(
-              id,
-              availableChannels,
-              countryCode,
-              createdAt,
-              customerId,
-              defaultChannel,
-              formatE164,
-              formatInternational,
-              formatNational,
-              formatRfc,
-              isInherited,
-              optOut,
-              phoneNumber,
-              regionCode,
-              updatedAt,
-              additionalProperties.toMutableMap(),
+                id,
+                availableChannels,
+                countryCode,
+                createdAt,
+                customerId,
+                defaultChannel,
+                formatE164,
+                formatInternational,
+                formatNational,
+                formatRfc,
+                isInherited,
+                optOut,
+                phoneNumber,
+                regionCode,
+                updatedAt,
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -670,32 +669,31 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): ContactResponse =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            id()
-            availableChannels()
-            countryCode()
-            createdAt()
-            customerId()
-            defaultChannel()
-            formatE164()
-            formatInternational()
-            formatNational()
-            formatRfc()
-            isInherited()
-            optOut()
-            phoneNumber()
-            regionCode()
-            updatedAt()
-            validated = true
+    fun validate(): ContactResponse = apply {
+        if (validated) {
+            return@apply
         }
+
+        id()
+        availableChannels()
+        countryCode()
+        createdAt()
+        customerId()
+        defaultChannel()
+        formatE164()
+        formatInternational()
+        formatNational()
+        formatRfc()
+        isInherited()
+        optOut()
+        phoneNumber()
+        regionCode()
+        updatedAt()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -711,19 +709,70 @@ class ContactResponse @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (id.asKnown().isPresent) 1 else 0) + (if (availableChannels.asKnown().isPresent) 1 else 0) + (if (countryCode.asKnown().isPresent) 1 else 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (if (customerId.asKnown().isPresent) 1 else 0) + (if (defaultChannel.asKnown().isPresent) 1 else 0) + (if (formatE164.asKnown().isPresent) 1 else 0) + (if (formatInternational.asKnown().isPresent) 1 else 0) + (if (formatNational.asKnown().isPresent) 1 else 0) + (if (formatRfc.asKnown().isPresent) 1 else 0) + (if (isInherited.asKnown().isPresent) 1 else 0) + (if (optOut.asKnown().isPresent) 1 else 0) + (if (phoneNumber.asKnown().isPresent) 1 else 0) + (if (regionCode.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (if (id.asKnown().isPresent) 1 else 0) +
+            (if (availableChannels.asKnown().isPresent) 1 else 0) +
+            (if (countryCode.asKnown().isPresent) 1 else 0) +
+            (if (createdAt.asKnown().isPresent) 1 else 0) +
+            (if (customerId.asKnown().isPresent) 1 else 0) +
+            (if (defaultChannel.asKnown().isPresent) 1 else 0) +
+            (if (formatE164.asKnown().isPresent) 1 else 0) +
+            (if (formatInternational.asKnown().isPresent) 1 else 0) +
+            (if (formatNational.asKnown().isPresent) 1 else 0) +
+            (if (formatRfc.asKnown().isPresent) 1 else 0) +
+            (if (isInherited.asKnown().isPresent) 1 else 0) +
+            (if (optOut.asKnown().isPresent) 1 else 0) +
+            (if (phoneNumber.asKnown().isPresent) 1 else 0) +
+            (if (regionCode.asKnown().isPresent) 1 else 0) +
+            (if (updatedAt.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is ContactResponse && id == other.id && availableChannels == other.availableChannels && countryCode == other.countryCode && createdAt == other.createdAt && customerId == other.customerId && defaultChannel == other.defaultChannel && formatE164 == other.formatE164 && formatInternational == other.formatInternational && formatNational == other.formatNational && formatRfc == other.formatRfc && isInherited == other.isInherited && optOut == other.optOut && phoneNumber == other.phoneNumber && regionCode == other.regionCode && updatedAt == other.updatedAt && additionalProperties == other.additionalProperties
+        return other is ContactResponse &&
+            id == other.id &&
+            availableChannels == other.availableChannels &&
+            countryCode == other.countryCode &&
+            createdAt == other.createdAt &&
+            customerId == other.customerId &&
+            defaultChannel == other.defaultChannel &&
+            formatE164 == other.formatE164 &&
+            formatInternational == other.formatInternational &&
+            formatNational == other.formatNational &&
+            formatRfc == other.formatRfc &&
+            isInherited == other.isInherited &&
+            optOut == other.optOut &&
+            phoneNumber == other.phoneNumber &&
+            regionCode == other.regionCode &&
+            updatedAt == other.updatedAt &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, availableChannels, countryCode, createdAt, customerId, defaultChannel, formatE164, formatInternational, formatNational, formatRfc, isInherited, optOut, phoneNumber, regionCode, updatedAt, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(
+            id,
+            availableChannels,
+            countryCode,
+            createdAt,
+            customerId,
+            defaultChannel,
+            formatE164,
+            formatInternational,
+            formatNational,
+            formatRfc,
+            isInherited,
+            optOut,
+            phoneNumber,
+            regionCode,
+            updatedAt,
+            additionalProperties,
+        )
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "ContactResponse{id=$id, availableChannels=$availableChannels, countryCode=$countryCode, createdAt=$createdAt, customerId=$customerId, defaultChannel=$defaultChannel, formatE164=$formatE164, formatInternational=$formatInternational, formatNational=$formatNational, formatRfc=$formatRfc, isInherited=$isInherited, optOut=$optOut, phoneNumber=$phoneNumber, regionCode=$regionCode, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "ContactResponse{id=$id, availableChannels=$availableChannels, countryCode=$countryCode, createdAt=$createdAt, customerId=$customerId, defaultChannel=$defaultChannel, formatE164=$formatE164, formatInternational=$formatInternational, formatNational=$formatNational, formatRfc=$formatRfc, isInherited=$isInherited, optOut=$optOut, phoneNumber=$phoneNumber, regionCode=$regionCode, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

@@ -21,34 +21,37 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** A paginated list of messages — used by both conversation read endpoints. */
-class ConversationMessagesList @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class ConversationMessagesList
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val messages: JsonField<List<Message>>,
     private val pagination: JsonField<PaginationMeta>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("messages") @ExcludeMissing messages: JsonField<List<Message>> = JsonMissing.of(),
-        @JsonProperty("pagination") @ExcludeMissing pagination: JsonField<PaginationMeta> = JsonMissing.of()
-    ) : this(
-      messages,
-      pagination,
-      mutableMapOf(),
-    )
+        @JsonProperty("messages")
+        @ExcludeMissing
+        messages: JsonField<List<Message>> = JsonMissing.of(),
+        @JsonProperty("pagination")
+        @ExcludeMissing
+        pagination: JsonField<PaginationMeta> = JsonMissing.of(),
+    ) : this(messages, pagination, mutableMapOf())
 
     /**
      * The messages on this page.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun messages(): Optional<List<Message>> = messages.getOptional("messages")
 
     /**
      * Pagination metadata for list responses
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun pagination(): Optional<PaginationMeta> = pagination.getOptional("pagination")
 
@@ -57,9 +60,7 @@ class ConversationMessagesList @JsonCreator(mode = JsonCreator.Mode.DISABLED) pr
      *
      * Unlike [messages], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("messages")
-    @ExcludeMissing
-    fun _messages(): JsonField<List<Message>> = messages
+    @JsonProperty("messages") @ExcludeMissing fun _messages(): JsonField<List<Message>> = messages
 
     /**
      * Returns the raw JSON value of [pagination].
@@ -72,20 +73,20 @@ class ConversationMessagesList @JsonCreator(mode = JsonCreator.Mode.DISABLED) pr
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [ConversationMessagesList]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [ConversationMessagesList]. */
@@ -96,12 +97,11 @@ class ConversationMessagesList @JsonCreator(mode = JsonCreator.Mode.DISABLED) pr
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(conversationMessagesList: ConversationMessagesList) =
-            apply {
-                messages = conversationMessagesList.messages.map { it.toMutableList() }
-                pagination = conversationMessagesList.pagination
-                additionalProperties = conversationMessagesList.additionalProperties.toMutableMap()
-            }
+        internal fun from(conversationMessagesList: ConversationMessagesList) = apply {
+            messages = conversationMessagesList.messages.map { it.toMutableList() }
+            pagination = conversationMessagesList.pagination
+            additionalProperties = conversationMessagesList.additionalProperties.toMutableMap()
+        }
 
         /** The messages on this page. */
         fun messages(messages: List<Message>) = messages(JsonField.of(messages))
@@ -109,25 +109,25 @@ class ConversationMessagesList @JsonCreator(mode = JsonCreator.Mode.DISABLED) pr
         /**
          * Sets [Builder.messages] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.messages] with a well-typed `List<Message>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.messages] with a well-typed `List<Message>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun messages(messages: JsonField<List<Message>>) =
-            apply {
-                this.messages = messages.map { it.toMutableList() }
-            }
+        fun messages(messages: JsonField<List<Message>>) = apply {
+            this.messages = messages.map { it.toMutableList() }
+        }
 
         /**
          * Adds a single [Message] to [messages].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addMessage(message: Message) =
-            apply {
-                messages = (messages ?: JsonField.of(mutableListOf())).also {
+        fun addMessage(message: Message) = apply {
+            messages =
+                (messages ?: JsonField.of(mutableListOf())).also {
                     checkKnown("messages", it).add(message)
                 }
-            }
+        }
 
         /** Pagination metadata for list responses */
         fun pagination(pagination: PaginationMeta) = pagination(JsonField.of(pagination))
@@ -135,39 +135,32 @@ class ConversationMessagesList @JsonCreator(mode = JsonCreator.Mode.DISABLED) pr
         /**
          * Sets [Builder.pagination] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.pagination] with a well-typed [PaginationMeta] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.pagination] with a well-typed [PaginationMeta] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun pagination(pagination: JsonField<PaginationMeta>) =
-            apply {
-                this.pagination = pagination
-            }
+        fun pagination(pagination: JsonField<PaginationMeta>) = apply {
+            this.pagination = pagination
+        }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [ConversationMessagesList].
@@ -176,9 +169,9 @@ class ConversationMessagesList @JsonCreator(mode = JsonCreator.Mode.DISABLED) pr
          */
         fun build(): ConversationMessagesList =
             ConversationMessagesList(
-              (messages?: JsonMissing.of()).map { it.toImmutable() },
-              pagination,
-              additionalProperties.toMutableMap(),
+                (messages ?: JsonMissing.of()).map { it.toImmutable() },
+                pagination,
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -189,19 +182,18 @@ class ConversationMessagesList @JsonCreator(mode = JsonCreator.Mode.DISABLED) pr
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): ConversationMessagesList =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            messages().ifPresent { it.forEach { it.validate() } }
-            pagination().ifPresent { it.validate() }
-            validated = true
+    fun validate(): ConversationMessagesList = apply {
+        if (validated) {
+            return@apply
         }
+
+        messages().ifPresent { it.forEach { it.validate() } }
+        pagination().ifPresent { it.validate() }
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -217,19 +209,25 @@ class ConversationMessagesList @JsonCreator(mode = JsonCreator.Mode.DISABLED) pr
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (messages.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (pagination.asKnown().getOrNull()?.validity() ?: 0)
+    internal fun validity(): Int =
+        (messages.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (pagination.asKnown().getOrNull()?.validity() ?: 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is ConversationMessagesList && messages == other.messages && pagination == other.pagination && additionalProperties == other.additionalProperties
+        return other is ConversationMessagesList &&
+            messages == other.messages &&
+            pagination == other.pagination &&
+            additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(messages, pagination, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "ConversationMessagesList{messages=$messages, pagination=$pagination, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "ConversationMessagesList{messages=$messages, pagination=$pagination, additionalProperties=$additionalProperties}"
 }

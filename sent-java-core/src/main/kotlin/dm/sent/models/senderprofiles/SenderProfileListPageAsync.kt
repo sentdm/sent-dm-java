@@ -5,10 +5,6 @@ package dm.sent.models.senderprofiles
 import dm.sent.core.AutoPagerAsync
 import dm.sent.core.PageAsync
 import dm.sent.core.checkRequired
-import dm.sent.models.senderprofiles.ApiResponseOfSenderProfilesList
-import dm.sent.models.senderprofiles.SenderProfile
-import dm.sent.models.senderprofiles.SenderProfileListParams
-import dm.sent.models.senderprofiles.SenderProfilesList
 import dm.sent.services.async.SenderProfileServiceAsync
 import java.util.Objects
 import java.util.Optional
@@ -18,12 +14,12 @@ import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrNull
 
 /** @see SenderProfileServiceAsync.list */
-class SenderProfileListPageAsync private constructor(
+class SenderProfileListPageAsync
+private constructor(
     private val service: SenderProfileServiceAsync,
     private val streamHandlerExecutor: Executor,
     private val params: SenderProfileListParams,
     private val response: ApiResponseOfSenderProfilesList,
-
 ) : PageAsync<SenderProfile> {
 
     /**
@@ -38,18 +34,15 @@ class SenderProfileListPageAsync private constructor(
     override fun hasNextPage(): Boolean = items().isNotEmpty()
 
     fun nextPageParams(): SenderProfileListParams {
-      val pageNumber = params.page().getOrDefault(1)
-      return params.toBuilder()
-          .page(pageNumber + 1)
-          .build()
+        val pageNumber = params.page().getOrDefault(1)
+        return params.toBuilder().page(pageNumber + 1).build()
     }
 
-    override fun nextPage(): CompletableFuture<SenderProfileListPageAsync> = service.list(nextPageParams())
+    override fun nextPage(): CompletableFuture<SenderProfileListPageAsync> =
+        service.list(nextPageParams())
 
     fun autoPager(): AutoPagerAsync<SenderProfile> =
-        AutoPagerAsync.from(
-          this, streamHandlerExecutor
-        )
+        AutoPagerAsync.from(this, streamHandlerExecutor)
 
     /** The parameters that were used to request this page. */
     fun params(): SenderProfileListParams = params
@@ -65,7 +58,6 @@ class SenderProfileListPageAsync private constructor(
          * Returns a mutable builder for constructing an instance of [SenderProfileListPageAsync].
          *
          * The following fields are required:
-         *
          * ```java
          * .service()
          * .streamHandlerExecutor()
@@ -73,8 +65,7 @@ class SenderProfileListPageAsync private constructor(
          * .response()
          * ```
          */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [SenderProfileListPageAsync]. */
@@ -86,35 +77,24 @@ class SenderProfileListPageAsync private constructor(
         private var response: ApiResponseOfSenderProfilesList? = null
 
         @JvmSynthetic
-        internal fun from(senderProfileListPageAsync: SenderProfileListPageAsync) =
-            apply {
-                service = senderProfileListPageAsync.service
-                streamHandlerExecutor = senderProfileListPageAsync.streamHandlerExecutor
-                params = senderProfileListPageAsync.params
-                response = senderProfileListPageAsync.response
-            }
+        internal fun from(senderProfileListPageAsync: SenderProfileListPageAsync) = apply {
+            service = senderProfileListPageAsync.service
+            streamHandlerExecutor = senderProfileListPageAsync.streamHandlerExecutor
+            params = senderProfileListPageAsync.params
+            response = senderProfileListPageAsync.response
+        }
 
-        fun service(service: SenderProfileServiceAsync) =
-            apply {
-                this.service = service
-            }
+        fun service(service: SenderProfileServiceAsync) = apply { this.service = service }
 
-        fun streamHandlerExecutor(streamHandlerExecutor: Executor) =
-            apply {
-                this.streamHandlerExecutor = streamHandlerExecutor
-            }
+        fun streamHandlerExecutor(streamHandlerExecutor: Executor) = apply {
+            this.streamHandlerExecutor = streamHandlerExecutor
+        }
 
         /** The parameters that were used to request this page. */
-        fun params(params: SenderProfileListParams) =
-            apply {
-                this.params = params
-            }
+        fun params(params: SenderProfileListParams) = apply { this.params = params }
 
         /** The response that this page was parsed from. */
-        fun response(response: ApiResponseOfSenderProfilesList) =
-            apply {
-                this.response = response
-            }
+        fun response(response: ApiResponseOfSenderProfilesList) = apply { this.response = response }
 
         /**
          * Returns an immutable instance of [SenderProfileListPageAsync].
@@ -122,7 +102,6 @@ class SenderProfileListPageAsync private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
-         *
          * ```java
          * .service()
          * .streamHandlerExecutor()
@@ -134,30 +113,27 @@ class SenderProfileListPageAsync private constructor(
          */
         fun build(): SenderProfileListPageAsync =
             SenderProfileListPageAsync(
-              checkRequired(
-                "service", service
-              ),
-              checkRequired(
-                "streamHandlerExecutor", streamHandlerExecutor
-              ),
-              checkRequired(
-                "params", params
-              ),
-              checkRequired(
-                "response", response
-              ),
+                checkRequired("service", service),
+                checkRequired("streamHandlerExecutor", streamHandlerExecutor),
+                checkRequired("params", params),
+                checkRequired("response", response),
             )
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is SenderProfileListPageAsync && service == other.service && streamHandlerExecutor == other.streamHandlerExecutor && params == other.params && response == other.response
+        return other is SenderProfileListPageAsync &&
+            service == other.service &&
+            streamHandlerExecutor == other.streamHandlerExecutor &&
+            params == other.params &&
+            response == other.response
     }
 
     override fun hashCode(): Int = Objects.hash(service, streamHandlerExecutor, params, response)
 
-    override fun toString() = "SenderProfileListPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, response=$response}"
+    override fun toString() =
+        "SenderProfileListPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, response=$response}"
 }

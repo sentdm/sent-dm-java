@@ -16,23 +16,24 @@ import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.webhooks.MutationRequest
-import dm.sent.models.webhooks.WebhookSenderProfileConfig
-import dm.sent.models.webhooks.WebhookUpdateParams
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Updates an existing webhook for the authenticated customer. sender_profile, retry_count and timeout_seconds are accepted and ignored: a webhook reaches sender profiles through is_inheritable, and deliveries are retried on a fixed schedule. */
-class WebhookUpdateParams private constructor(
+/**
+ * Updates an existing webhook for the authenticated customer. sender_profile, retry_count and
+ * timeout_seconds are accepted and ignored: a webhook reaches sender profiles through
+ * is_inheritable, and deliveries are retried on a fixed schedule.
+ */
+class WebhookUpdateParams
+private constructor(
     private val id: String?,
     private val idempotencyKey: String?,
     private val xProfileId: String?,
     private val body: Body,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
-
 ) : Params {
 
     fun id(): Optional<String> = Optional.ofNullable(id)
@@ -42,48 +43,69 @@ class WebhookUpdateParams private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun displayName(): Optional<String> = body.displayName()
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun endpointUrl(): Optional<String> = body.endpointUrl()
 
     /**
      * Keys must be recognized customer event parents. Values are subtype lists.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun eventFilters(): Optional<EventFilters> = body.eventFilters()
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun eventTypes(): Optional<List<String>> = body.eventTypes()
 
     /**
-     * Makes this webhook inheritable by the organization's sender profiles (see create), or stops it being
-     * inheritable. Omit or pass null to keep it as it is. Only a version 2 webhook can be inheritable, and never an
-     * agent's.
+     * Makes this webhook inheritable by the organization's sender profiles (see create), or stops
+     * it being inheritable. Omit or pass null to keep it as it is. Only a version 2 webhook can be
+     * inheritable, and never an agent's.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun isInheritable(): Optional<Boolean> = body.isInheritable()
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun retryCount(): Optional<Int> = body.retryCount()
 
     /**
-     * Request-only, accepted and ignored: the selection sender profile copies of a webhook once received.
+     * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+     * received.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun senderProfile(): Optional<WebhookSenderProfileConfig> = body.senderProfile()
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun timeoutSeconds(): Optional<Int> = body.timeoutSeconds()
 
     /**
@@ -161,12 +183,10 @@ class WebhookUpdateParams private constructor(
 
     companion object {
 
-        @JvmStatic
-        fun none(): WebhookUpdateParams = builder().build()
+        @JvmStatic fun none(): WebhookUpdateParams = builder().build()
 
         /** Returns a mutable builder for constructing an instance of [WebhookUpdateParams]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [WebhookUpdateParams]. */
@@ -180,36 +200,27 @@ class WebhookUpdateParams private constructor(
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(webhookUpdateParams: WebhookUpdateParams) =
-            apply {
-                id = webhookUpdateParams.id
-                idempotencyKey = webhookUpdateParams.idempotencyKey
-                xProfileId = webhookUpdateParams.xProfileId
-                body = webhookUpdateParams.body.toBuilder()
-                additionalHeaders = webhookUpdateParams.additionalHeaders.toBuilder()
-                additionalQueryParams = webhookUpdateParams.additionalQueryParams.toBuilder()
-            }
+        internal fun from(webhookUpdateParams: WebhookUpdateParams) = apply {
+            id = webhookUpdateParams.id
+            idempotencyKey = webhookUpdateParams.idempotencyKey
+            xProfileId = webhookUpdateParams.xProfileId
+            body = webhookUpdateParams.body.toBuilder()
+            additionalHeaders = webhookUpdateParams.additionalHeaders.toBuilder()
+            additionalQueryParams = webhookUpdateParams.additionalQueryParams.toBuilder()
+        }
 
-        fun id(id: String?) =
-            apply {
-                this.id = id
-            }
+        fun id(id: String?) = apply { this.id = id }
 
         /** Alias for calling [Builder.id] with `id.orElse(null)`. */
         fun id(id: Optional<String>) = id(id.getOrNull())
 
-        fun idempotencyKey(idempotencyKey: String?) =
-            apply {
-                this.idempotencyKey = idempotencyKey
-            }
+        fun idempotencyKey(idempotencyKey: String?) = apply { this.idempotencyKey = idempotencyKey }
 
         /** Alias for calling [Builder.idempotencyKey] with `idempotencyKey.orElse(null)`. */
-        fun idempotencyKey(idempotencyKey: Optional<String>) = idempotencyKey(idempotencyKey.getOrNull())
+        fun idempotencyKey(idempotencyKey: Optional<String>) =
+            idempotencyKey(idempotencyKey.getOrNull())
 
-        fun xProfileId(xProfileId: String?) =
-            apply {
-                this.xProfileId = xProfileId
-            }
+        fun xProfileId(xProfileId: String?) = apply { this.xProfileId = xProfileId }
 
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
@@ -217,8 +228,8 @@ class WebhookUpdateParams private constructor(
         /**
          * Sets the entire request body.
          *
-         * This is generally only useful if you are already constructing the body separately. Otherwise,
-         * it's more convenient to use the top-level setters instead:
+         * This is generally only useful if you are already constructing the body separately.
+         * Otherwise, it's more convenient to use the top-level setters instead:
          * - [sandbox]
          * - [displayName]
          * - [endpointUrl]
@@ -226,115 +237,86 @@ class WebhookUpdateParams private constructor(
          * - [eventTypes]
          * - etc.
          */
-        fun body(body: Body) =
-            apply {
-                this.body = body.toBuilder()
-            }
+        fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
-        fun sandbox(sandbox: Boolean) =
-            apply {
-                body.sandbox(sandbox)
-            }
+        /**
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
+         */
+        fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
         /**
          * Sets [Builder.sandbox] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun sandbox(sandbox: JsonField<Boolean>) =
-            apply {
-                body.sandbox(sandbox)
-            }
+        fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
 
-        fun displayName(displayName: String) =
-            apply {
-                body.displayName(displayName)
-            }
+        fun displayName(displayName: String) = apply { body.displayName(displayName) }
 
         /**
          * Sets [Builder.displayName] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.displayName] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.displayName] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun displayName(displayName: JsonField<String>) =
-            apply {
-                body.displayName(displayName)
-            }
+        fun displayName(displayName: JsonField<String>) = apply { body.displayName(displayName) }
 
-        fun endpointUrl(endpointUrl: String) =
-            apply {
-                body.endpointUrl(endpointUrl)
-            }
+        fun endpointUrl(endpointUrl: String) = apply { body.endpointUrl(endpointUrl) }
 
         /**
          * Sets [Builder.endpointUrl] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.endpointUrl] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.endpointUrl] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun endpointUrl(endpointUrl: JsonField<String>) =
-            apply {
-                body.endpointUrl(endpointUrl)
-            }
+        fun endpointUrl(endpointUrl: JsonField<String>) = apply { body.endpointUrl(endpointUrl) }
 
         /** Keys must be recognized customer event parents. Values are subtype lists. */
-        fun eventFilters(eventFilters: EventFilters?) =
-            apply {
-                body.eventFilters(eventFilters)
-            }
+        fun eventFilters(eventFilters: EventFilters?) = apply { body.eventFilters(eventFilters) }
 
         /** Alias for calling [Builder.eventFilters] with `eventFilters.orElse(null)`. */
-        fun eventFilters(eventFilters: Optional<EventFilters>) = eventFilters(eventFilters.getOrNull())
+        fun eventFilters(eventFilters: Optional<EventFilters>) =
+            eventFilters(eventFilters.getOrNull())
 
         /**
          * Sets [Builder.eventFilters] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.eventFilters] with a well-typed [EventFilters] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.eventFilters] with a well-typed [EventFilters] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun eventFilters(eventFilters: JsonField<EventFilters>) =
-            apply {
-                body.eventFilters(eventFilters)
-            }
+        fun eventFilters(eventFilters: JsonField<EventFilters>) = apply {
+            body.eventFilters(eventFilters)
+        }
 
-        fun eventTypes(eventTypes: List<String>) =
-            apply {
-                body.eventTypes(eventTypes)
-            }
+        fun eventTypes(eventTypes: List<String>) = apply { body.eventTypes(eventTypes) }
 
         /**
          * Sets [Builder.eventTypes] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.eventTypes] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.eventTypes] with a well-typed `List<String>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun eventTypes(eventTypes: JsonField<List<String>>) =
-            apply {
-                body.eventTypes(eventTypes)
-            }
+        fun eventTypes(eventTypes: JsonField<List<String>>) = apply { body.eventTypes(eventTypes) }
 
         /**
          * Adds a single [String] to [eventTypes].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addEventType(eventType: String) =
-            apply {
-                body.addEventType(eventType)
-            }
+        fun addEventType(eventType: String) = apply { body.addEventType(eventType) }
 
         /**
-         * Makes this webhook inheritable by the organization's sender profiles (see create), or stops it being
-         * inheritable. Omit or pass null to keep it as it is. Only a version 2 webhook can be inheritable, and never an
-         * agent's.
+         * Makes this webhook inheritable by the organization's sender profiles (see create), or
+         * stops it being inheritable. Omit or pass null to keep it as it is. Only a version 2
+         * webhook can be inheritable, and never an agent's.
          */
-        fun isInheritable(isInheritable: Boolean?) =
-            apply {
-                body.isInheritable(isInheritable)
-            }
+        fun isInheritable(isInheritable: Boolean?) = apply { body.isInheritable(isInheritable) }
 
         /**
          * Alias for [Builder.isInheritable].
@@ -344,221 +326,182 @@ class WebhookUpdateParams private constructor(
         fun isInheritable(isInheritable: Boolean) = isInheritable(isInheritable as Boolean?)
 
         /** Alias for calling [Builder.isInheritable] with `isInheritable.orElse(null)`. */
-        fun isInheritable(isInheritable: Optional<Boolean>) = isInheritable(isInheritable.getOrNull())
+        fun isInheritable(isInheritable: Optional<Boolean>) =
+            isInheritable(isInheritable.getOrNull())
 
         /**
          * Sets [Builder.isInheritable] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.isInheritable] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.isInheritable] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun isInheritable(isInheritable: JsonField<Boolean>) =
-            apply {
-                body.isInheritable(isInheritable)
-            }
+        fun isInheritable(isInheritable: JsonField<Boolean>) = apply {
+            body.isInheritable(isInheritable)
+        }
 
-        fun retryCount(retryCount: Int) =
-            apply {
-                body.retryCount(retryCount)
-            }
+        fun retryCount(retryCount: Int) = apply { body.retryCount(retryCount) }
 
         /**
          * Sets [Builder.retryCount] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.retryCount] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.retryCount] with a well-typed [Int] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun retryCount(retryCount: JsonField<Int>) =
-            apply {
-                body.retryCount(retryCount)
-            }
+        fun retryCount(retryCount: JsonField<Int>) = apply { body.retryCount(retryCount) }
 
-        /** Request-only, accepted and ignored: the selection sender profile copies of a webhook once received. */
-        fun senderProfile(senderProfile: WebhookSenderProfileConfig?) =
-            apply {
-                body.senderProfile(senderProfile)
-            }
+        /**
+         * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+         * received.
+         */
+        fun senderProfile(senderProfile: WebhookSenderProfileConfig?) = apply {
+            body.senderProfile(senderProfile)
+        }
 
         /** Alias for calling [Builder.senderProfile] with `senderProfile.orElse(null)`. */
-        fun senderProfile(senderProfile: Optional<WebhookSenderProfileConfig>) = senderProfile(senderProfile.getOrNull())
+        fun senderProfile(senderProfile: Optional<WebhookSenderProfileConfig>) =
+            senderProfile(senderProfile.getOrNull())
 
         /**
          * Sets [Builder.senderProfile] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.senderProfile] with a well-typed [WebhookSenderProfileConfig] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.senderProfile] with a well-typed
+         * [WebhookSenderProfileConfig] value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
          */
-        fun senderProfile(senderProfile: JsonField<WebhookSenderProfileConfig>) =
-            apply {
-                body.senderProfile(senderProfile)
-            }
+        fun senderProfile(senderProfile: JsonField<WebhookSenderProfileConfig>) = apply {
+            body.senderProfile(senderProfile)
+        }
 
-        fun timeoutSeconds(timeoutSeconds: Int) =
-            apply {
-                body.timeoutSeconds(timeoutSeconds)
-            }
+        fun timeoutSeconds(timeoutSeconds: Int) = apply { body.timeoutSeconds(timeoutSeconds) }
 
         /**
          * Sets [Builder.timeoutSeconds] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.timeoutSeconds] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.timeoutSeconds] with a well-typed [Int] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun timeoutSeconds(timeoutSeconds: JsonField<Int>) =
-            apply {
-                body.timeoutSeconds(timeoutSeconds)
-            }
+        fun timeoutSeconds(timeoutSeconds: JsonField<Int>) = apply {
+            body.timeoutSeconds(timeoutSeconds)
+        }
 
-        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
-            apply {
-                body.additionalProperties(additionalBodyProperties)
-            }
+        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
+            body.additionalProperties(additionalBodyProperties)
+        }
 
-        fun putAdditionalBodyProperty(key: String, value: JsonValue) =
-            apply {
-                body.putAdditionalProperty(
-                  key, value
-                )
-            }
+        fun putAdditionalBodyProperty(key: String, value: JsonValue) = apply {
+            body.putAdditionalProperty(key, value)
+        }
 
         fun putAllAdditionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
             apply {
                 body.putAllAdditionalProperties(additionalBodyProperties)
             }
 
-        fun removeAdditionalBodyProperty(key: String) =
-            apply {
-                body.removeAdditionalProperty(key)
-            }
+        fun removeAdditionalBodyProperty(key: String) = apply { body.removeAdditionalProperty(key) }
 
-        fun removeAllAdditionalBodyProperties(keys: Set<String>) =
-            apply {
-                body.removeAllAdditionalProperties(keys)
-            }
+        fun removeAllAdditionalBodyProperties(keys: Set<String>) = apply {
+            body.removeAllAdditionalProperties(keys)
+        }
 
-        fun additionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun putAdditionalHeader(name: String, value: String) =
-            apply {
-                additionalHeaders.put(name, value)
-            }
+        fun putAdditionalHeader(name: String, value: String) = apply {
+            additionalHeaders.put(name, value)
+        }
 
-        fun putAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.put(name, values)
-            }
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.put(name, values)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun replaceAdditionalHeaders(name: String, value: String) =
-            apply {
-                additionalHeaders.replace(name, value)
-            }
+        fun replaceAdditionalHeaders(name: String, value: String) = apply {
+            additionalHeaders.replace(name, value)
+        }
 
-        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.replace(name, values)
-            }
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.replace(name, values)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun removeAdditionalHeaders(name: String) =
-            apply {
-                additionalHeaders.remove(name)
-            }
+        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
 
-        fun removeAllAdditionalHeaders(names: Set<String>) =
-            apply {
-                additionalHeaders.removeAll(names)
-            }
+        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
+            additionalHeaders.removeAll(names)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun putAdditionalQueryParam(key: String, value: String) =
-            apply {
-                additionalQueryParams.put(key, value)
-            }
+        fun putAdditionalQueryParam(key: String, value: String) = apply {
+            additionalQueryParams.put(key, value)
+        }
 
-        fun putAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.put(key, values)
-            }
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.put(key, values)
+        }
 
-        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.putAll(additionalQueryParams)
-            }
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.putAll(additionalQueryParams)
+        }
 
         fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.putAll(additionalQueryParams)
             }
 
-        fun replaceAdditionalQueryParams(key: String, value: String) =
-            apply {
-                additionalQueryParams.replace(key, value)
-            }
+        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
+            additionalQueryParams.replace(key, value)
+        }
 
-        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.replace(key, values)
-            }
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.replace(key, values)
+        }
 
-        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.replaceAll(additionalQueryParams)
-            }
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.replaceAll(additionalQueryParams)
+        }
 
         fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.replaceAll(additionalQueryParams)
             }
 
-        fun removeAdditionalQueryParams(key: String) =
-            apply {
-                additionalQueryParams.remove(key)
-            }
+        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
 
-        fun removeAllAdditionalQueryParams(keys: Set<String>) =
-            apply {
-                additionalQueryParams.removeAll(keys)
-            }
+        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
+            additionalQueryParams.removeAll(keys)
+        }
 
         /**
          * Returns an immutable instance of [WebhookUpdateParams].
@@ -567,12 +510,12 @@ class WebhookUpdateParams private constructor(
          */
         fun build(): WebhookUpdateParams =
             WebhookUpdateParams(
-              id,
-              idempotencyKey,
-              xProfileId,
-              body.build(),
-              additionalHeaders.build(),
-              additionalQueryParams.build(),
+                id,
+                idempotencyKey,
+                xProfileId,
+                body.build(),
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
             )
     }
 
@@ -595,7 +538,9 @@ class WebhookUpdateParams private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+    class Body
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
         private val sandbox: JsonField<Boolean>,
         private val displayName: JsonField<String>,
         private val endpointUrl: JsonField<String>,
@@ -606,81 +551,116 @@ class WebhookUpdateParams private constructor(
         private val senderProfile: JsonField<WebhookSenderProfileConfig>,
         private val timeoutSeconds: JsonField<Int>,
         private val additionalProperties: MutableMap<String, JsonValue>,
-
     ) {
 
         @JsonCreator
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("display_name") @ExcludeMissing displayName: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("endpoint_url") @ExcludeMissing endpointUrl: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("event_filters") @ExcludeMissing eventFilters: JsonField<EventFilters> = JsonMissing.of(),
-            @JsonProperty("event_types") @ExcludeMissing eventTypes: JsonField<List<String>> = JsonMissing.of(),
-            @JsonProperty("is_inheritable") @ExcludeMissing isInheritable: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("retry_count") @ExcludeMissing retryCount: JsonField<Int> = JsonMissing.of(),
-            @JsonProperty("sender_profile") @ExcludeMissing senderProfile: JsonField<WebhookSenderProfileConfig> = JsonMissing.of(),
-            @JsonProperty("timeout_seconds") @ExcludeMissing timeoutSeconds: JsonField<Int> = JsonMissing.of()
+            @JsonProperty("display_name")
+            @ExcludeMissing
+            displayName: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("endpoint_url")
+            @ExcludeMissing
+            endpointUrl: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("event_filters")
+            @ExcludeMissing
+            eventFilters: JsonField<EventFilters> = JsonMissing.of(),
+            @JsonProperty("event_types")
+            @ExcludeMissing
+            eventTypes: JsonField<List<String>> = JsonMissing.of(),
+            @JsonProperty("is_inheritable")
+            @ExcludeMissing
+            isInheritable: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("retry_count")
+            @ExcludeMissing
+            retryCount: JsonField<Int> = JsonMissing.of(),
+            @JsonProperty("sender_profile")
+            @ExcludeMissing
+            senderProfile: JsonField<WebhookSenderProfileConfig> = JsonMissing.of(),
+            @JsonProperty("timeout_seconds")
+            @ExcludeMissing
+            timeoutSeconds: JsonField<Int> = JsonMissing.of(),
         ) : this(
-          sandbox,
-          displayName,
-          endpointUrl,
-          eventFilters,
-          eventTypes,
-          isInheritable,
-          retryCount,
-          senderProfile,
-          timeoutSeconds,
-          mutableMapOf(),
+            sandbox,
+            displayName,
+            endpointUrl,
+            eventFilters,
+            eventTypes,
+            isInheritable,
+            retryCount,
+            senderProfile,
+            timeoutSeconds,
+            mutableMapOf(),
         )
 
         fun toMutationRequest(): MutationRequest =
-            MutationRequest.builder()
-                .sandbox(sandbox)
-                .build()
+            MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
-        /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+        /**
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
         fun displayName(): Optional<String> = displayName.getOptional("display_name")
 
-        /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+        /**
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
         fun endpointUrl(): Optional<String> = endpointUrl.getOptional("endpoint_url")
 
         /**
          * Keys must be recognized customer event parents. Values are subtype lists.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun eventFilters(): Optional<EventFilters> = eventFilters.getOptional("event_filters")
 
-        /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+        /**
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
         fun eventTypes(): Optional<List<String>> = eventTypes.getOptional("event_types")
 
         /**
-         * Makes this webhook inheritable by the organization's sender profiles (see create), or stops it being
-         * inheritable. Omit or pass null to keep it as it is. Only a version 2 webhook can be inheritable, and never an
-         * agent's.
+         * Makes this webhook inheritable by the organization's sender profiles (see create), or
+         * stops it being inheritable. Omit or pass null to keep it as it is. Only a version 2
+         * webhook can be inheritable, and never an agent's.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun isInheritable(): Optional<Boolean> = isInheritable.getOptional("is_inheritable")
 
-        /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+        /**
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
         fun retryCount(): Optional<Int> = retryCount.getOptional("retry_count")
 
         /**
-         * Request-only, accepted and ignored: the selection sender profile copies of a webhook once received.
+         * Request-only, accepted and ignored: the selection sender profile copies of a webhook once
+         * received.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
-        fun senderProfile(): Optional<WebhookSenderProfileConfig> = senderProfile.getOptional("sender_profile")
+        fun senderProfile(): Optional<WebhookSenderProfileConfig> =
+            senderProfile.getOptional("sender_profile")
 
-        /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+        /**
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
         fun timeoutSeconds(): Optional<Int> = timeoutSeconds.getOptional("timeout_seconds")
 
         /**
@@ -688,9 +668,7 @@ class WebhookUpdateParams private constructor(
          *
          * Unlike [sandbox], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("sandbox")
-        @ExcludeMissing
-        fun _sandbox(): JsonField<Boolean> = sandbox
+        @JsonProperty("sandbox") @ExcludeMissing fun _sandbox(): JsonField<Boolean> = sandbox
 
         /**
          * Returns the raw JSON value of [displayName].
@@ -713,7 +691,8 @@ class WebhookUpdateParams private constructor(
         /**
          * Returns the raw JSON value of [eventFilters].
          *
-         * Unlike [eventFilters], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [eventFilters], this method doesn't throw if the JSON field has an unexpected
+         * type.
          */
         @JsonProperty("event_filters")
         @ExcludeMissing
@@ -731,7 +710,8 @@ class WebhookUpdateParams private constructor(
         /**
          * Returns the raw JSON value of [isInheritable].
          *
-         * Unlike [isInheritable], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [isInheritable], this method doesn't throw if the JSON field has an unexpected
+         * type.
          */
         @JsonProperty("is_inheritable")
         @ExcludeMissing
@@ -742,14 +722,13 @@ class WebhookUpdateParams private constructor(
          *
          * Unlike [retryCount], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("retry_count")
-        @ExcludeMissing
-        fun _retryCount(): JsonField<Int> = retryCount
+        @JsonProperty("retry_count") @ExcludeMissing fun _retryCount(): JsonField<Int> = retryCount
 
         /**
          * Returns the raw JSON value of [senderProfile].
          *
-         * Unlike [senderProfile], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [senderProfile], this method doesn't throw if the JSON field has an unexpected
+         * type.
          */
         @JsonProperty("sender_profile")
         @ExcludeMissing
@@ -758,7 +737,8 @@ class WebhookUpdateParams private constructor(
         /**
          * Returns the raw JSON value of [timeoutSeconds].
          *
-         * Unlike [timeoutSeconds], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [timeoutSeconds], this method doesn't throw if the JSON field has an unexpected
+         * type.
          */
         @JsonProperty("timeout_seconds")
         @ExcludeMissing
@@ -766,20 +746,20 @@ class WebhookUpdateParams private constructor(
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
-          additionalProperties.put(key, value)
+            additionalProperties.put(key, value)
         }
 
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
 
         fun toBuilder() = Builder().from(this)
 
         companion object {
 
             /** Returns a mutable builder for constructing an instance of [Body]. */
-            @JvmStatic
-            fun builder() = Builder()
+            @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [Body]. */
@@ -797,108 +777,111 @@ class WebhookUpdateParams private constructor(
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(body: Body) =
-                apply {
-                    sandbox = body.sandbox
-                    displayName = body.displayName
-                    endpointUrl = body.endpointUrl
-                    eventFilters = body.eventFilters
-                    eventTypes = body.eventTypes.map { it.toMutableList() }
-                    isInheritable = body.isInheritable
-                    retryCount = body.retryCount
-                    senderProfile = body.senderProfile
-                    timeoutSeconds = body.timeoutSeconds
-                    additionalProperties = body.additionalProperties.toMutableMap()
-                }
+            internal fun from(body: Body) = apply {
+                sandbox = body.sandbox
+                displayName = body.displayName
+                endpointUrl = body.endpointUrl
+                eventFilters = body.eventFilters
+                eventTypes = body.eventTypes.map { it.toMutableList() }
+                isInheritable = body.isInheritable
+                retryCount = body.retryCount
+                senderProfile = body.senderProfile
+                timeoutSeconds = body.timeoutSeconds
+                additionalProperties = body.additionalProperties.toMutableMap()
+            }
 
-            /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
+            /**
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
+             */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
             /**
              * Sets [Builder.sandbox] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun sandbox(sandbox: JsonField<Boolean>) =
-                apply {
-                    this.sandbox = sandbox
-                }
+            fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
 
             fun displayName(displayName: String) = displayName(JsonField.of(displayName))
 
             /**
              * Sets [Builder.displayName] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.displayName] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.displayName] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun displayName(displayName: JsonField<String>) =
-                apply {
-                    this.displayName = displayName
-                }
+            fun displayName(displayName: JsonField<String>) = apply {
+                this.displayName = displayName
+            }
 
             fun endpointUrl(endpointUrl: String) = endpointUrl(JsonField.of(endpointUrl))
 
             /**
              * Sets [Builder.endpointUrl] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.endpointUrl] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.endpointUrl] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun endpointUrl(endpointUrl: JsonField<String>) =
-                apply {
-                    this.endpointUrl = endpointUrl
-                }
+            fun endpointUrl(endpointUrl: JsonField<String>) = apply {
+                this.endpointUrl = endpointUrl
+            }
 
             /** Keys must be recognized customer event parents. Values are subtype lists. */
-            fun eventFilters(eventFilters: EventFilters?) = eventFilters(JsonField.ofNullable(eventFilters))
+            fun eventFilters(eventFilters: EventFilters?) =
+                eventFilters(JsonField.ofNullable(eventFilters))
 
             /** Alias for calling [Builder.eventFilters] with `eventFilters.orElse(null)`. */
-            fun eventFilters(eventFilters: Optional<EventFilters>) = eventFilters(eventFilters.getOrNull())
+            fun eventFilters(eventFilters: Optional<EventFilters>) =
+                eventFilters(eventFilters.getOrNull())
 
             /**
              * Sets [Builder.eventFilters] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.eventFilters] with a well-typed [EventFilters] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.eventFilters] with a well-typed [EventFilters] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun eventFilters(eventFilters: JsonField<EventFilters>) =
-                apply {
-                    this.eventFilters = eventFilters
-                }
+            fun eventFilters(eventFilters: JsonField<EventFilters>) = apply {
+                this.eventFilters = eventFilters
+            }
 
             fun eventTypes(eventTypes: List<String>) = eventTypes(JsonField.of(eventTypes))
 
             /**
              * Sets [Builder.eventTypes] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.eventTypes] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.eventTypes] with a well-typed `List<String>` value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun eventTypes(eventTypes: JsonField<List<String>>) =
-                apply {
-                    this.eventTypes = eventTypes.map { it.toMutableList() }
-                }
+            fun eventTypes(eventTypes: JsonField<List<String>>) = apply {
+                this.eventTypes = eventTypes.map { it.toMutableList() }
+            }
 
             /**
              * Adds a single [String] to [eventTypes].
              *
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
-            fun addEventType(eventType: String) =
-                apply {
-                    eventTypes = (eventTypes ?: JsonField.of(mutableListOf())).also {
+            fun addEventType(eventType: String) = apply {
+                eventTypes =
+                    (eventTypes ?: JsonField.of(mutableListOf())).also {
                         checkKnown("eventTypes", it).add(eventType)
                     }
-                }
+            }
 
             /**
-             * Makes this webhook inheritable by the organization's sender profiles (see create), or stops it being
-             * inheritable. Omit or pass null to keep it as it is. Only a version 2 webhook can be inheritable, and never an
-             * agent's.
+             * Makes this webhook inheritable by the organization's sender profiles (see create), or
+             * stops it being inheritable. Omit or pass null to keep it as it is. Only a version 2
+             * webhook can be inheritable, and never an agent's.
              */
-            fun isInheritable(isInheritable: Boolean?) = isInheritable(JsonField.ofNullable(isInheritable))
+            fun isInheritable(isInheritable: Boolean?) =
+                isInheritable(JsonField.ofNullable(isInheritable))
 
             /**
              * Alias for [Builder.isInheritable].
@@ -908,87 +891,84 @@ class WebhookUpdateParams private constructor(
             fun isInheritable(isInheritable: Boolean) = isInheritable(isInheritable as Boolean?)
 
             /** Alias for calling [Builder.isInheritable] with `isInheritable.orElse(null)`. */
-            fun isInheritable(isInheritable: Optional<Boolean>) = isInheritable(isInheritable.getOrNull())
+            fun isInheritable(isInheritable: Optional<Boolean>) =
+                isInheritable(isInheritable.getOrNull())
 
             /**
              * Sets [Builder.isInheritable] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.isInheritable] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.isInheritable] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun isInheritable(isInheritable: JsonField<Boolean>) =
-                apply {
-                    this.isInheritable = isInheritable
-                }
+            fun isInheritable(isInheritable: JsonField<Boolean>) = apply {
+                this.isInheritable = isInheritable
+            }
 
             fun retryCount(retryCount: Int) = retryCount(JsonField.of(retryCount))
 
             /**
              * Sets [Builder.retryCount] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.retryCount] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.retryCount] with a well-typed [Int] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun retryCount(retryCount: JsonField<Int>) =
-                apply {
-                    this.retryCount = retryCount
-                }
+            fun retryCount(retryCount: JsonField<Int>) = apply { this.retryCount = retryCount }
 
-            /** Request-only, accepted and ignored: the selection sender profile copies of a webhook once received. */
-            fun senderProfile(senderProfile: WebhookSenderProfileConfig?) = senderProfile(JsonField.ofNullable(senderProfile))
+            /**
+             * Request-only, accepted and ignored: the selection sender profile copies of a webhook
+             * once received.
+             */
+            fun senderProfile(senderProfile: WebhookSenderProfileConfig?) =
+                senderProfile(JsonField.ofNullable(senderProfile))
 
             /** Alias for calling [Builder.senderProfile] with `senderProfile.orElse(null)`. */
-            fun senderProfile(senderProfile: Optional<WebhookSenderProfileConfig>) = senderProfile(senderProfile.getOrNull())
+            fun senderProfile(senderProfile: Optional<WebhookSenderProfileConfig>) =
+                senderProfile(senderProfile.getOrNull())
 
             /**
              * Sets [Builder.senderProfile] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.senderProfile] with a well-typed [WebhookSenderProfileConfig] value instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
+             * You should usually call [Builder.senderProfile] with a well-typed
+             * [WebhookSenderProfileConfig] value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
              */
-            fun senderProfile(senderProfile: JsonField<WebhookSenderProfileConfig>) =
-                apply {
-                    this.senderProfile = senderProfile
-                }
+            fun senderProfile(senderProfile: JsonField<WebhookSenderProfileConfig>) = apply {
+                this.senderProfile = senderProfile
+            }
 
             fun timeoutSeconds(timeoutSeconds: Int) = timeoutSeconds(JsonField.of(timeoutSeconds))
 
             /**
              * Sets [Builder.timeoutSeconds] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.timeoutSeconds] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.timeoutSeconds] with a well-typed [Int] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun timeoutSeconds(timeoutSeconds: JsonField<Int>) =
-                apply {
-                    this.timeoutSeconds = timeoutSeconds
-                }
+            fun timeoutSeconds(timeoutSeconds: JsonField<Int>) = apply {
+                this.timeoutSeconds = timeoutSeconds
+            }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.clear()
-                    putAllAdditionalProperties(additionalProperties)
-                }
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-            fun putAdditionalProperty(key: String, value: JsonValue) =
-                apply {
-                    additionalProperties.put(key, value)
-                }
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.putAll(additionalProperties)
-                }
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-            fun removeAdditionalProperty(key: String) =
-                apply {
-                    additionalProperties.remove(key)
-                }
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-            fun removeAllAdditionalProperties(keys: Set<String>) =
-                apply {
-                    keys.forEach(::removeAdditionalProperty)
-                }
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
             /**
              * Returns an immutable instance of [Body].
@@ -997,46 +977,46 @@ class WebhookUpdateParams private constructor(
              */
             fun build(): Body =
                 Body(
-                  sandbox,
-                  displayName,
-                  endpointUrl,
-                  eventFilters,
-                  (eventTypes?: JsonMissing.of()).map { it.toImmutable() },
-                  isInheritable,
-                  retryCount,
-                  senderProfile,
-                  timeoutSeconds,
-                  additionalProperties.toMutableMap(),
+                    sandbox,
+                    displayName,
+                    endpointUrl,
+                    eventFilters,
+                    (eventTypes ?: JsonMissing.of()).map { it.toImmutable() },
+                    isInheritable,
+                    retryCount,
+                    senderProfile,
+                    timeoutSeconds,
+                    additionalProperties.toMutableMap(),
                 )
         }
 
         private var validated: Boolean = false
 
         /**
-         * Validates that the types of all values in this object match their expected types recursively.
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
          *
          * This method is _not_ forwards compatible with new types from the API for existing fields.
          *
          * @throws SentInvalidDataException if any value type in this object doesn't match its
          *   expected type.
          */
-        fun validate(): Body =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                sandbox()
-                displayName()
-                endpointUrl()
-                eventFilters().ifPresent { it.validate() }
-                eventTypes()
-                isInheritable()
-                retryCount()
-                senderProfile().ifPresent { it.validate() }
-                timeoutSeconds()
-                validated = true
+        fun validate(): Body = apply {
+            if (validated) {
+                return@apply
             }
+
+            sandbox()
+            displayName()
+            endpointUrl()
+            eventFilters().ifPresent { it.validate() }
+            eventTypes()
+            isInheritable()
+            retryCount()
+            senderProfile().ifPresent { it.validate() }
+            timeoutSeconds()
+            validated = true
+        }
 
         fun isValid(): Boolean =
             try {
@@ -1047,32 +1027,68 @@ class WebhookUpdateParams private constructor(
             }
 
         /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
          *
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (displayName.asKnown().isPresent) 1 else 0) + (if (endpointUrl.asKnown().isPresent) 1 else 0) + (eventFilters.asKnown().getOrNull()?.validity() ?: 0) + (eventTypes.asKnown().getOrNull()?.size ?: 0) + (if (isInheritable.asKnown().isPresent) 1 else 0) + (if (retryCount.asKnown().isPresent) 1 else 0) + (senderProfile.asKnown().getOrNull()?.validity() ?: 0) + (if (timeoutSeconds.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int =
+            (if (sandbox.asKnown().isPresent) 1 else 0) +
+                (if (displayName.asKnown().isPresent) 1 else 0) +
+                (if (endpointUrl.asKnown().isPresent) 1 else 0) +
+                (eventFilters.asKnown().getOrNull()?.validity() ?: 0) +
+                (eventTypes.asKnown().getOrNull()?.size ?: 0) +
+                (if (isInheritable.asKnown().isPresent) 1 else 0) +
+                (if (retryCount.asKnown().isPresent) 1 else 0) +
+                (senderProfile.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (timeoutSeconds.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
+            if (this === other) {
+                return true
+            }
 
-          return other is Body && sandbox == other.sandbox && displayName == other.displayName && endpointUrl == other.endpointUrl && eventFilters == other.eventFilters && eventTypes == other.eventTypes && isInheritable == other.isInheritable && retryCount == other.retryCount && senderProfile == other.senderProfile && timeoutSeconds == other.timeoutSeconds && additionalProperties == other.additionalProperties
+            return other is Body &&
+                sandbox == other.sandbox &&
+                displayName == other.displayName &&
+                endpointUrl == other.endpointUrl &&
+                eventFilters == other.eventFilters &&
+                eventTypes == other.eventTypes &&
+                isInheritable == other.isInheritable &&
+                retryCount == other.retryCount &&
+                senderProfile == other.senderProfile &&
+                timeoutSeconds == other.timeoutSeconds &&
+                additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(sandbox, displayName, endpointUrl, eventFilters, eventTypes, isInheritable, retryCount, senderProfile, timeoutSeconds, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(
+                sandbox,
+                displayName,
+                endpointUrl,
+                eventFilters,
+                eventTypes,
+                isInheritable,
+                retryCount,
+                senderProfile,
+                timeoutSeconds,
+                additionalProperties,
+            )
+        }
 
         override fun hashCode(): Int = hashCode
 
-        override fun toString() = "Body{sandbox=$sandbox, displayName=$displayName, endpointUrl=$endpointUrl, eventFilters=$eventFilters, eventTypes=$eventTypes, isInheritable=$isInheritable, retryCount=$retryCount, senderProfile=$senderProfile, timeoutSeconds=$timeoutSeconds, additionalProperties=$additionalProperties}"
+        override fun toString() =
+            "Body{sandbox=$sandbox, displayName=$displayName, endpointUrl=$endpointUrl, eventFilters=$eventFilters, eventTypes=$eventTypes, isInheritable=$isInheritable, retryCount=$retryCount, senderProfile=$senderProfile, timeoutSeconds=$timeoutSeconds, additionalProperties=$additionalProperties}"
     }
 
     /** Keys must be recognized customer event parents. Values are subtype lists. */
-    class EventFilters @JsonCreator private constructor(
-        @com.fasterxml.jackson.annotation.JsonValue private val additionalProperties: Map<String, JsonValue>,
-
+    class EventFilters
+    @JsonCreator
+    private constructor(
+        @com.fasterxml.jackson.annotation.JsonValue
+        private val additionalProperties: Map<String, JsonValue>
     ) {
 
         @JsonAnyGetter
@@ -1084,8 +1100,7 @@ class WebhookUpdateParams private constructor(
         companion object {
 
             /** Returns a mutable builder for constructing an instance of [EventFilters]. */
-            @JvmStatic
-            fun builder() = Builder()
+            @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [EventFilters]. */
@@ -1094,36 +1109,28 @@ class WebhookUpdateParams private constructor(
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(eventFilters: EventFilters) =
-                apply {
-                    additionalProperties = eventFilters.additionalProperties.toMutableMap()
-                }
+            internal fun from(eventFilters: EventFilters) = apply {
+                additionalProperties = eventFilters.additionalProperties.toMutableMap()
+            }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.clear()
-                    putAllAdditionalProperties(additionalProperties)
-                }
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-            fun putAdditionalProperty(key: String, value: JsonValue) =
-                apply {
-                    additionalProperties.put(key, value)
-                }
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.putAll(additionalProperties)
-                }
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-            fun removeAdditionalProperty(key: String) =
-                apply {
-                    additionalProperties.remove(key)
-                }
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-            fun removeAllAdditionalProperties(keys: Set<String>) =
-                apply {
-                    keys.forEach(::removeAdditionalProperty)
-                }
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
             /**
              * Returns an immutable instance of [EventFilters].
@@ -1136,21 +1143,21 @@ class WebhookUpdateParams private constructor(
         private var validated: Boolean = false
 
         /**
-         * Validates that the types of all values in this object match their expected types recursively.
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
          *
          * This method is _not_ forwards compatible with new types from the API for existing fields.
          *
          * @throws SentInvalidDataException if any value type in this object doesn't match its
          *   expected type.
          */
-        fun validate(): EventFilters =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                validated = true
+        fun validate(): EventFilters = apply {
+            if (validated) {
+                return@apply
             }
+
+            validated = true
+        }
 
         fun isValid(): Boolean =
             try {
@@ -1161,19 +1168,21 @@ class WebhookUpdateParams private constructor(
             }
 
         /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
          *
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
+        internal fun validity(): Int =
+            additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
 
         override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
+            if (this === other) {
+                return true
+            }
 
-          return other is EventFilters && additionalProperties == other.additionalProperties
+            return other is EventFilters && additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
@@ -1184,14 +1193,22 @@ class WebhookUpdateParams private constructor(
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is WebhookUpdateParams && id == other.id && idempotencyKey == other.idempotencyKey && xProfileId == other.xProfileId && body == other.body && additionalHeaders == other.additionalHeaders && additionalQueryParams == other.additionalQueryParams
+        return other is WebhookUpdateParams &&
+            id == other.id &&
+            idempotencyKey == other.idempotencyKey &&
+            xProfileId == other.xProfileId &&
+            body == other.body &&
+            additionalHeaders == other.additionalHeaders &&
+            additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(id, idempotencyKey, xProfileId, body, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(id, idempotencyKey, xProfileId, body, additionalHeaders, additionalQueryParams)
 
-    override fun toString() = "WebhookUpdateParams{id=$id, idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+    override fun toString() =
+        "WebhookUpdateParams{id=$id, idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

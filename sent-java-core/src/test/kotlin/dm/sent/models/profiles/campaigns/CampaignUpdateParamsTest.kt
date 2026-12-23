@@ -3,10 +3,6 @@
 package dm.sent.models.profiles.campaigns
 
 import dm.sent.core.http.Headers
-import dm.sent.models.profiles.campaigns.CampaignData
-import dm.sent.models.profiles.campaigns.CampaignUpdateParams
-import dm.sent.models.profiles.campaigns.CampaignUseCaseData
-import dm.sent.models.profiles.campaigns.MessagingUseCaseUs
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -14,201 +10,283 @@ internal class CampaignUpdateParamsTest {
 
     @Test
     fun create() {
-      CampaignUpdateParams.builder()
-          .profileId("770e8400-e29b-41d4-a716-446655440002")
-          .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
-          .idempotencyKey("req_abc123_retry1")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .sandbox(false)
-          .campaign(CampaignData.builder()
-              .description("Updated appointment reminders and account notifications")
-              .name("Customer Notifications Updated")
-              .type("App")
-              .addUseCase(CampaignUseCaseData.builder()
-                  .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
-                  .addSampleMessage("Hi {name}, your appointment is confirmed for {date} at {time}.")
-                  .addSampleMessage("Your order #{order_id} has been shipped. Track at {url}")
-                  .build())
-              .helpKeywords("helpKeywords")
-              .helpMessage("helpMessage")
-              .messageFlow("User signs up on website and opts in to receive SMS notifications")
-              .optinKeywords("optinKeywords")
-              .optinMessage("optinMessage")
-              .optoutKeywords("optoutKeywords")
-              .optoutMessage("optoutMessage")
-              .privacyPolicyLink("https://example.com")
-              .termsAndConditionsLink("https://example.com")
-              .volume("\n\t\r\r \t")
-              .build())
-          .build()
+        CampaignUpdateParams.builder()
+            .profileId("770e8400-e29b-41d4-a716-446655440002")
+            .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
+            .idempotencyKey("req_abc123_retry1")
+            .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+            .sandbox(false)
+            .campaign(
+                CampaignData.builder()
+                    .description("Updated appointment reminders and account notifications")
+                    .name("Customer Notifications Updated")
+                    .type("App")
+                    .addUseCase(
+                        CampaignUseCaseData.builder()
+                            .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
+                            .addSampleMessage(
+                                "Hi {name}, your appointment is confirmed for {date} at {time}."
+                            )
+                            .addSampleMessage(
+                                "Your order #{order_id} has been shipped. Track at {url}"
+                            )
+                            .build()
+                    )
+                    .helpKeywords("helpKeywords")
+                    .helpMessage("helpMessage")
+                    .messageFlow(
+                        "User signs up on website and opts in to receive SMS notifications"
+                    )
+                    .optinKeywords("optinKeywords")
+                    .optinMessage("optinMessage")
+                    .optoutKeywords("optoutKeywords")
+                    .optoutMessage("optoutMessage")
+                    .privacyPolicyLink("https://example.com")
+                    .termsAndConditionsLink("https://example.com")
+                    .volume("\n\t\r\r \t")
+                    .build()
+            )
+            .build()
     }
 
     @Test
     fun pathParams() {
-      val params = CampaignUpdateParams.builder()
-          .profileId("770e8400-e29b-41d4-a716-446655440002")
-          .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
-          .campaign(CampaignData.builder()
-              .description("Updated appointment reminders and account notifications")
-              .name("Customer Notifications Updated")
-              .type("App")
-              .addUseCase(CampaignUseCaseData.builder()
-                  .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
-                  .addSampleMessage("Hi {name}, your appointment is confirmed for {date} at {time}.")
-                  .addSampleMessage("Your order #{order_id} has been shipped. Track at {url}")
-                  .build())
-              .build())
-          .build()
+        val params =
+            CampaignUpdateParams.builder()
+                .profileId("770e8400-e29b-41d4-a716-446655440002")
+                .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
+                .campaign(
+                    CampaignData.builder()
+                        .description("Updated appointment reminders and account notifications")
+                        .name("Customer Notifications Updated")
+                        .type("App")
+                        .addUseCase(
+                            CampaignUseCaseData.builder()
+                                .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
+                                .addSampleMessage(
+                                    "Hi {name}, your appointment is confirmed for {date} at {time}."
+                                )
+                                .addSampleMessage(
+                                    "Your order #{order_id} has been shipped. Track at {url}"
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .build()
 
-      assertThat(params._pathParam(0)).isEqualTo("770e8400-e29b-41d4-a716-446655440002")
-      assertThat(params._pathParam(1)).isEqualTo("b2c3d4e5-f6a7-8901-bcde-f12345678901")
-      // out-of-bound path param
-      assertThat(params._pathParam(2)).isEqualTo("")
+        assertThat(params._pathParam(0)).isEqualTo("770e8400-e29b-41d4-a716-446655440002")
+        assertThat(params._pathParam(1)).isEqualTo("b2c3d4e5-f6a7-8901-bcde-f12345678901")
+        // out-of-bound path param
+        assertThat(params._pathParam(2)).isEqualTo("")
     }
 
     @Test
     fun headers() {
-      val params = CampaignUpdateParams.builder()
-          .profileId("770e8400-e29b-41d4-a716-446655440002")
-          .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
-          .idempotencyKey("req_abc123_retry1")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .sandbox(false)
-          .campaign(CampaignData.builder()
-              .description("Updated appointment reminders and account notifications")
-              .name("Customer Notifications Updated")
-              .type("App")
-              .addUseCase(CampaignUseCaseData.builder()
-                  .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
-                  .addSampleMessage("Hi {name}, your appointment is confirmed for {date} at {time}.")
-                  .addSampleMessage("Your order #{order_id} has been shipped. Track at {url}")
-                  .build())
-              .helpKeywords("helpKeywords")
-              .helpMessage("helpMessage")
-              .messageFlow("User signs up on website and opts in to receive SMS notifications")
-              .optinKeywords("optinKeywords")
-              .optinMessage("optinMessage")
-              .optoutKeywords("optoutKeywords")
-              .optoutMessage("optoutMessage")
-              .privacyPolicyLink("https://example.com")
-              .termsAndConditionsLink("https://example.com")
-              .volume("\n\t\r\r \t")
-              .build())
-          .build()
+        val params =
+            CampaignUpdateParams.builder()
+                .profileId("770e8400-e29b-41d4-a716-446655440002")
+                .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
+                .idempotencyKey("req_abc123_retry1")
+                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .sandbox(false)
+                .campaign(
+                    CampaignData.builder()
+                        .description("Updated appointment reminders and account notifications")
+                        .name("Customer Notifications Updated")
+                        .type("App")
+                        .addUseCase(
+                            CampaignUseCaseData.builder()
+                                .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
+                                .addSampleMessage(
+                                    "Hi {name}, your appointment is confirmed for {date} at {time}."
+                                )
+                                .addSampleMessage(
+                                    "Your order #{order_id} has been shipped. Track at {url}"
+                                )
+                                .build()
+                        )
+                        .helpKeywords("helpKeywords")
+                        .helpMessage("helpMessage")
+                        .messageFlow(
+                            "User signs up on website and opts in to receive SMS notifications"
+                        )
+                        .optinKeywords("optinKeywords")
+                        .optinMessage("optinMessage")
+                        .optoutKeywords("optoutKeywords")
+                        .optoutMessage("optoutMessage")
+                        .privacyPolicyLink("https://example.com")
+                        .termsAndConditionsLink("https://example.com")
+                        .volume("\n\t\r\r \t")
+                        .build()
+                )
+                .build()
 
-      val headers = params._headers()
+        val headers = params._headers()
 
-      assertThat(headers).isEqualTo(Headers.builder()
-          .put("Idempotency-Key", "req_abc123_retry1")
-          .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build())
+        assertThat(headers)
+            .isEqualTo(
+                Headers.builder()
+                    .put("Idempotency-Key", "req_abc123_retry1")
+                    .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .build()
+            )
     }
 
     @Test
     fun headersWithoutOptionalFields() {
-      val params = CampaignUpdateParams.builder()
-          .profileId("770e8400-e29b-41d4-a716-446655440002")
-          .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
-          .campaign(CampaignData.builder()
-              .description("Updated appointment reminders and account notifications")
-              .name("Customer Notifications Updated")
-              .type("App")
-              .addUseCase(CampaignUseCaseData.builder()
-                  .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
-                  .addSampleMessage("Hi {name}, your appointment is confirmed for {date} at {time}.")
-                  .addSampleMessage("Your order #{order_id} has been shipped. Track at {url}")
-                  .build())
-              .build())
-          .build()
+        val params =
+            CampaignUpdateParams.builder()
+                .profileId("770e8400-e29b-41d4-a716-446655440002")
+                .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
+                .campaign(
+                    CampaignData.builder()
+                        .description("Updated appointment reminders and account notifications")
+                        .name("Customer Notifications Updated")
+                        .type("App")
+                        .addUseCase(
+                            CampaignUseCaseData.builder()
+                                .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
+                                .addSampleMessage(
+                                    "Hi {name}, your appointment is confirmed for {date} at {time}."
+                                )
+                                .addSampleMessage(
+                                    "Your order #{order_id} has been shipped. Track at {url}"
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .build()
 
-      val headers = params._headers()
+        val headers = params._headers()
 
-      assertThat(headers).isEqualTo(Headers.builder().build())
+        assertThat(headers).isEqualTo(Headers.builder().build())
     }
 
     @Test
     fun body() {
-      val params = CampaignUpdateParams.builder()
-          .profileId("770e8400-e29b-41d4-a716-446655440002")
-          .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
-          .idempotencyKey("req_abc123_retry1")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .sandbox(false)
-          .campaign(CampaignData.builder()
-              .description("Updated appointment reminders and account notifications")
-              .name("Customer Notifications Updated")
-              .type("App")
-              .addUseCase(CampaignUseCaseData.builder()
-                  .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
-                  .addSampleMessage("Hi {name}, your appointment is confirmed for {date} at {time}.")
-                  .addSampleMessage("Your order #{order_id} has been shipped. Track at {url}")
-                  .build())
-              .helpKeywords("helpKeywords")
-              .helpMessage("helpMessage")
-              .messageFlow("User signs up on website and opts in to receive SMS notifications")
-              .optinKeywords("optinKeywords")
-              .optinMessage("optinMessage")
-              .optoutKeywords("optoutKeywords")
-              .optoutMessage("optoutMessage")
-              .privacyPolicyLink("https://example.com")
-              .termsAndConditionsLink("https://example.com")
-              .volume("\n\t\r\r \t")
-              .build())
-          .build()
+        val params =
+            CampaignUpdateParams.builder()
+                .profileId("770e8400-e29b-41d4-a716-446655440002")
+                .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
+                .idempotencyKey("req_abc123_retry1")
+                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .sandbox(false)
+                .campaign(
+                    CampaignData.builder()
+                        .description("Updated appointment reminders and account notifications")
+                        .name("Customer Notifications Updated")
+                        .type("App")
+                        .addUseCase(
+                            CampaignUseCaseData.builder()
+                                .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
+                                .addSampleMessage(
+                                    "Hi {name}, your appointment is confirmed for {date} at {time}."
+                                )
+                                .addSampleMessage(
+                                    "Your order #{order_id} has been shipped. Track at {url}"
+                                )
+                                .build()
+                        )
+                        .helpKeywords("helpKeywords")
+                        .helpMessage("helpMessage")
+                        .messageFlow(
+                            "User signs up on website and opts in to receive SMS notifications"
+                        )
+                        .optinKeywords("optinKeywords")
+                        .optinMessage("optinMessage")
+                        .optoutKeywords("optoutKeywords")
+                        .optoutMessage("optoutMessage")
+                        .privacyPolicyLink("https://example.com")
+                        .termsAndConditionsLink("https://example.com")
+                        .volume("\n\t\r\r \t")
+                        .build()
+                )
+                .build()
 
-      val body = params._body()
+        val body = params._body()
 
-      assertThat(body.sandbox()).contains(false)
-      assertThat(body.campaign()).isEqualTo(CampaignData.builder()
-          .description("Updated appointment reminders and account notifications")
-          .name("Customer Notifications Updated")
-          .type("App")
-          .addUseCase(CampaignUseCaseData.builder()
-              .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
-              .addSampleMessage("Hi {name}, your appointment is confirmed for {date} at {time}.")
-              .addSampleMessage("Your order #{order_id} has been shipped. Track at {url}")
-              .build())
-          .helpKeywords("helpKeywords")
-          .helpMessage("helpMessage")
-          .messageFlow("User signs up on website and opts in to receive SMS notifications")
-          .optinKeywords("optinKeywords")
-          .optinMessage("optinMessage")
-          .optoutKeywords("optoutKeywords")
-          .optoutMessage("optoutMessage")
-          .privacyPolicyLink("https://example.com")
-          .termsAndConditionsLink("https://example.com")
-          .volume("\n\t\r\r \t")
-          .build())
+        assertThat(body.sandbox()).contains(false)
+        assertThat(body.campaign())
+            .isEqualTo(
+                CampaignData.builder()
+                    .description("Updated appointment reminders and account notifications")
+                    .name("Customer Notifications Updated")
+                    .type("App")
+                    .addUseCase(
+                        CampaignUseCaseData.builder()
+                            .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
+                            .addSampleMessage(
+                                "Hi {name}, your appointment is confirmed for {date} at {time}."
+                            )
+                            .addSampleMessage(
+                                "Your order #{order_id} has been shipped. Track at {url}"
+                            )
+                            .build()
+                    )
+                    .helpKeywords("helpKeywords")
+                    .helpMessage("helpMessage")
+                    .messageFlow(
+                        "User signs up on website and opts in to receive SMS notifications"
+                    )
+                    .optinKeywords("optinKeywords")
+                    .optinMessage("optinMessage")
+                    .optoutKeywords("optoutKeywords")
+                    .optoutMessage("optoutMessage")
+                    .privacyPolicyLink("https://example.com")
+                    .termsAndConditionsLink("https://example.com")
+                    .volume("\n\t\r\r \t")
+                    .build()
+            )
     }
 
     @Test
     fun bodyWithoutOptionalFields() {
-      val params = CampaignUpdateParams.builder()
-          .profileId("770e8400-e29b-41d4-a716-446655440002")
-          .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
-          .campaign(CampaignData.builder()
-              .description("Updated appointment reminders and account notifications")
-              .name("Customer Notifications Updated")
-              .type("App")
-              .addUseCase(CampaignUseCaseData.builder()
-                  .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
-                  .addSampleMessage("Hi {name}, your appointment is confirmed for {date} at {time}.")
-                  .addSampleMessage("Your order #{order_id} has been shipped. Track at {url}")
-                  .build())
-              .build())
-          .build()
+        val params =
+            CampaignUpdateParams.builder()
+                .profileId("770e8400-e29b-41d4-a716-446655440002")
+                .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
+                .campaign(
+                    CampaignData.builder()
+                        .description("Updated appointment reminders and account notifications")
+                        .name("Customer Notifications Updated")
+                        .type("App")
+                        .addUseCase(
+                            CampaignUseCaseData.builder()
+                                .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
+                                .addSampleMessage(
+                                    "Hi {name}, your appointment is confirmed for {date} at {time}."
+                                )
+                                .addSampleMessage(
+                                    "Your order #{order_id} has been shipped. Track at {url}"
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .build()
 
-      val body = params._body()
+        val body = params._body()
 
-      assertThat(body.campaign()).isEqualTo(CampaignData.builder()
-          .description("Updated appointment reminders and account notifications")
-          .name("Customer Notifications Updated")
-          .type("App")
-          .addUseCase(CampaignUseCaseData.builder()
-              .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
-              .addSampleMessage("Hi {name}, your appointment is confirmed for {date} at {time}.")
-              .addSampleMessage("Your order #{order_id} has been shipped. Track at {url}")
-              .build())
-          .build())
+        assertThat(body.campaign())
+            .isEqualTo(
+                CampaignData.builder()
+                    .description("Updated appointment reminders and account notifications")
+                    .name("Customer Notifications Updated")
+                    .type("App")
+                    .addUseCase(
+                        CampaignUseCaseData.builder()
+                            .messagingUseCaseUs(MessagingUseCaseUs.ACCOUNT_NOTIFICATION)
+                            .addSampleMessage(
+                                "Hi {name}, your appointment is confirmed for {date} at {time}."
+                            )
+                            .addSampleMessage(
+                                "Your order #{order_id} has been shipped. Track at {url}"
+                            )
+                            .build()
+                    )
+                    .build()
+            )
     }
 }

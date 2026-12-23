@@ -23,8 +23,6 @@ import dm.sent.models.profiles.campaigns.CampaignCreateParams
 import dm.sent.models.profiles.campaigns.CampaignDeleteParams
 import dm.sent.models.profiles.campaigns.CampaignListParams
 import dm.sent.models.profiles.campaigns.CampaignUpdateParams
-import dm.sent.services.async.profiles.CampaignServiceAsync
-import dm.sent.services.async.profiles.CampaignServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
@@ -32,166 +30,211 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * **Deprecated — use Sender Profiles.**
  *
- * The original profile resource, kept because it has live callers. It still works, and its replacement is `/v3/sender-profiles`, which takes the identity and the campaign in one call instead of across three.
+ * The original profile resource, kept because it has live callers. It still works, and its
+ * replacement is `/v3/sender-profiles`, which takes the identity and the campaign in one call
+ * instead of across three.
  *
  * New integrations should not start here.
  */
-class CampaignServiceAsyncImpl internal constructor(
-    private val clientOptions: ClientOptions,
+class CampaignServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
+    CampaignServiceAsync {
 
-) : CampaignServiceAsync {
-
-    private val withRawResponse: CampaignServiceAsync.WithRawResponse by lazy { WithRawResponseImpl(clientOptions) }
+    private val withRawResponse: CampaignServiceAsync.WithRawResponse by lazy {
+        WithRawResponseImpl(clientOptions)
+    }
 
     override fun withRawResponse(): CampaignServiceAsync.WithRawResponse = withRawResponse
 
-    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): CampaignServiceAsync = CampaignServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): CampaignServiceAsync =
+        CampaignServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
     @Deprecated("deprecated")
-    override fun create(params: CampaignCreateParams, requestOptions: RequestOptions): CompletableFuture<ApiResponseOfBrandCampaign> =
+    override fun create(
+        params: CampaignCreateParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<ApiResponseOfBrandCampaign> =
         // post /v3/profiles/{profileId}/campaigns
         withRawResponse().create(params, requestOptions).thenApply { it.parse() }
 
     @Deprecated("deprecated")
-    override fun update(params: CampaignUpdateParams, requestOptions: RequestOptions): CompletableFuture<ApiResponseOfBrandCampaign> =
+    override fun update(
+        params: CampaignUpdateParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<ApiResponseOfBrandCampaign> =
         // put /v3/profiles/{profileId}/campaigns/{campaignId}
         withRawResponse().update(params, requestOptions).thenApply { it.parse() }
 
     @Deprecated("deprecated")
-    override fun list(params: CampaignListParams, requestOptions: RequestOptions): CompletableFuture<ApiResponseOfListOfBrandCampaign> =
+    override fun list(
+        params: CampaignListParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<ApiResponseOfListOfBrandCampaign> =
         // get /v3/profiles/{profileId}/campaigns
         withRawResponse().list(params, requestOptions).thenApply { it.parse() }
 
     @Deprecated("deprecated")
-    override fun delete(params: CampaignDeleteParams, requestOptions: RequestOptions): CompletableFuture<Void?> =
+    override fun delete(
+        params: CampaignDeleteParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<Void?> =
         // delete /v3/profiles/{profileId}/campaigns/{campaignId}
         withRawResponse().delete(params, requestOptions).thenAccept {}
 
-    class WithRawResponseImpl internal constructor(
-        private val clientOptions: ClientOptions,
+    class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
+        CampaignServiceAsync.WithRawResponse {
 
-    ) : CampaignServiceAsync.WithRawResponse {
+        private val errorHandler: Handler<HttpResponse> =
+            errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
-        private val errorHandler: Handler<HttpResponse> = errorHandler(errorBodyHandler(clientOptions.jsonMapper))
+        override fun withOptions(
+            modifier: Consumer<ClientOptions.Builder>
+        ): CampaignServiceAsync.WithRawResponse =
+            CampaignServiceAsyncImpl.WithRawResponseImpl(
+                clientOptions.toBuilder().apply(modifier::accept).build()
+            )
 
-        override fun withOptions(modifier: Consumer<ClientOptions.Builder>): CampaignServiceAsync.WithRawResponse = CampaignServiceAsyncImpl.WithRawResponseImpl(clientOptions.toBuilder().apply(modifier::accept).build())
-
-        private val createHandler: Handler<ApiResponseOfBrandCampaign> = jsonHandler<ApiResponseOfBrandCampaign>(clientOptions.jsonMapper)
+        private val createHandler: Handler<ApiResponseOfBrandCampaign> =
+            jsonHandler<ApiResponseOfBrandCampaign>(clientOptions.jsonMapper)
 
         @Deprecated("deprecated")
-        override fun create(params: CampaignCreateParams, requestOptions: RequestOptions): CompletableFuture<HttpResponseFor<ApiResponseOfBrandCampaign>> {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("profileId", params.profileId().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.POST)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "profiles", params._pathParam(0), "campaigns")
-            .body(json(clientOptions.jsonMapper, params._body()))
-            .build()
-            .prepareAsync(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          return request.thenComposeAsync { clientOptions.httpClient.executeAsync(
-            it, requestOptions
-          ) }.thenApply { response -> errorHandler.handle(response).parseable {
-              response.use {
-                  createHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          } }
+        override fun create(
+            params: CampaignCreateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ApiResponseOfBrandCampaign>> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("profileId", params.profileId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "profiles", params._pathParam(0), "campaigns")
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { createHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
         }
 
-        private val updateHandler: Handler<ApiResponseOfBrandCampaign> = jsonHandler<ApiResponseOfBrandCampaign>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<ApiResponseOfBrandCampaign> =
+            jsonHandler<ApiResponseOfBrandCampaign>(clientOptions.jsonMapper)
 
         @Deprecated("deprecated")
-        override fun update(params: CampaignUpdateParams, requestOptions: RequestOptions): CompletableFuture<HttpResponseFor<ApiResponseOfBrandCampaign>> {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("campaignId", params.campaignId().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.PUT)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "profiles", params._pathParam(0), "campaigns", params._pathParam(1))
-            .body(json(clientOptions.jsonMapper, params._body()))
-            .build()
-            .prepareAsync(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          return request.thenComposeAsync { clientOptions.httpClient.executeAsync(
-            it, requestOptions
-          ) }.thenApply { response -> errorHandler.handle(response).parseable {
-              response.use {
-                  updateHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          } }
+        override fun update(
+            params: CampaignUpdateParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ApiResponseOfBrandCampaign>> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("campaignId", params.campaignId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.PUT)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments(
+                        "v3",
+                        "profiles",
+                        params._pathParam(0),
+                        "campaigns",
+                        params._pathParam(1),
+                    )
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { updateHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
         }
 
-        private val listHandler: Handler<ApiResponseOfListOfBrandCampaign> = jsonHandler<ApiResponseOfListOfBrandCampaign>(clientOptions.jsonMapper)
+        private val listHandler: Handler<ApiResponseOfListOfBrandCampaign> =
+            jsonHandler<ApiResponseOfListOfBrandCampaign>(clientOptions.jsonMapper)
 
         @Deprecated("deprecated")
-        override fun list(params: CampaignListParams, requestOptions: RequestOptions): CompletableFuture<HttpResponseFor<ApiResponseOfListOfBrandCampaign>> {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("profileId", params.profileId().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.GET)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "profiles", params._pathParam(0), "campaigns")
-            .build()
-            .prepareAsync(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          return request.thenComposeAsync { clientOptions.httpClient.executeAsync(
-            it, requestOptions
-          ) }.thenApply { response -> errorHandler.handle(response).parseable {
-              response.use {
-                  listHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          } }
+        override fun list(
+            params: CampaignListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ApiResponseOfListOfBrandCampaign>> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("profileId", params.profileId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "profiles", params._pathParam(0), "campaigns")
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { listHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
         }
 
         private val deleteHandler: Handler<Void?> = emptyHandler()
 
         @Deprecated("deprecated")
-        override fun delete(params: CampaignDeleteParams, requestOptions: RequestOptions): CompletableFuture<HttpResponse> {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("campaignId", params.campaignId().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.DELETE)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "profiles", params._pathParam(0), "campaigns", params._pathParam(1))
-            .apply { params._body().ifPresent{ body(json(clientOptions.jsonMapper, it)) } }
-            .build()
-            .prepareAsync(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          return request.thenComposeAsync { clientOptions.httpClient.executeAsync(
-            it, requestOptions
-          ) }.thenApply { response -> errorHandler.handle(response).parseable {
-              response.use {
-                  deleteHandler.handle(it)
-              }
-          } }
+        override fun delete(
+            params: CampaignDeleteParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("campaignId", params.campaignId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments(
+                        "v3",
+                        "profiles",
+                        params._pathParam(0),
+                        "campaigns",
+                        params._pathParam(1),
+                    )
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response.use { deleteHandler.handle(it) }
+                    }
+                }
         }
     }
 }

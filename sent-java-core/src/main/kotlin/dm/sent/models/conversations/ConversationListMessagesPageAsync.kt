@@ -5,9 +5,6 @@ package dm.sent.models.conversations
 import dm.sent.core.AutoPagerAsync
 import dm.sent.core.PageAsync
 import dm.sent.core.checkRequired
-import dm.sent.models.conversations.ApiResponseOfConversationMessagesList
-import dm.sent.models.conversations.ConversationListMessagesParams
-import dm.sent.models.conversations.ConversationMessagesList
 import dm.sent.models.messages.Message
 import dm.sent.services.async.ConversationServiceAsync
 import java.util.Objects
@@ -18,12 +15,12 @@ import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrNull
 
 /** @see ConversationServiceAsync.listMessages */
-class ConversationListMessagesPageAsync private constructor(
+class ConversationListMessagesPageAsync
+private constructor(
     private val service: ConversationServiceAsync,
     private val streamHandlerExecutor: Executor,
     private val params: ConversationListMessagesParams,
     private val response: ApiResponseOfConversationMessagesList,
-
 ) : PageAsync<Message> {
 
     /**
@@ -38,18 +35,14 @@ class ConversationListMessagesPageAsync private constructor(
     override fun hasNextPage(): Boolean = items().isNotEmpty()
 
     fun nextPageParams(): ConversationListMessagesParams {
-      val pageNumber = params.page().getOrDefault(1)
-      return params.toBuilder()
-          .page(pageNumber + 1)
-          .build()
+        val pageNumber = params.page().getOrDefault(1)
+        return params.toBuilder().page(pageNumber + 1).build()
     }
 
-    override fun nextPage(): CompletableFuture<ConversationListMessagesPageAsync> = service.listMessages(nextPageParams())
+    override fun nextPage(): CompletableFuture<ConversationListMessagesPageAsync> =
+        service.listMessages(nextPageParams())
 
-    fun autoPager(): AutoPagerAsync<Message> =
-        AutoPagerAsync.from(
-          this, streamHandlerExecutor
-        )
+    fun autoPager(): AutoPagerAsync<Message> = AutoPagerAsync.from(this, streamHandlerExecutor)
 
     /** The parameters that were used to request this page. */
     fun params(): ConversationListMessagesParams = params
@@ -62,10 +55,10 @@ class ConversationListMessagesPageAsync private constructor(
     companion object {
 
         /**
-         * Returns a mutable builder for constructing an instance of [ConversationListMessagesPageAsync].
+         * Returns a mutable builder for constructing an instance of
+         * [ConversationListMessagesPageAsync].
          *
          * The following fields are required:
-         *
          * ```java
          * .service()
          * .streamHandlerExecutor()
@@ -73,8 +66,7 @@ class ConversationListMessagesPageAsync private constructor(
          * .response()
          * ```
          */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [ConversationListMessagesPageAsync]. */
@@ -94,27 +86,19 @@ class ConversationListMessagesPageAsync private constructor(
                 response = conversationListMessagesPageAsync.response
             }
 
-        fun service(service: ConversationServiceAsync) =
-            apply {
-                this.service = service
-            }
+        fun service(service: ConversationServiceAsync) = apply { this.service = service }
 
-        fun streamHandlerExecutor(streamHandlerExecutor: Executor) =
-            apply {
-                this.streamHandlerExecutor = streamHandlerExecutor
-            }
+        fun streamHandlerExecutor(streamHandlerExecutor: Executor) = apply {
+            this.streamHandlerExecutor = streamHandlerExecutor
+        }
 
         /** The parameters that were used to request this page. */
-        fun params(params: ConversationListMessagesParams) =
-            apply {
-                this.params = params
-            }
+        fun params(params: ConversationListMessagesParams) = apply { this.params = params }
 
         /** The response that this page was parsed from. */
-        fun response(response: ApiResponseOfConversationMessagesList) =
-            apply {
-                this.response = response
-            }
+        fun response(response: ApiResponseOfConversationMessagesList) = apply {
+            this.response = response
+        }
 
         /**
          * Returns an immutable instance of [ConversationListMessagesPageAsync].
@@ -122,7 +106,6 @@ class ConversationListMessagesPageAsync private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
-         *
          * ```java
          * .service()
          * .streamHandlerExecutor()
@@ -134,30 +117,27 @@ class ConversationListMessagesPageAsync private constructor(
          */
         fun build(): ConversationListMessagesPageAsync =
             ConversationListMessagesPageAsync(
-              checkRequired(
-                "service", service
-              ),
-              checkRequired(
-                "streamHandlerExecutor", streamHandlerExecutor
-              ),
-              checkRequired(
-                "params", params
-              ),
-              checkRequired(
-                "response", response
-              ),
+                checkRequired("service", service),
+                checkRequired("streamHandlerExecutor", streamHandlerExecutor),
+                checkRequired("params", params),
+                checkRequired("response", response),
             )
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is ConversationListMessagesPageAsync && service == other.service && streamHandlerExecutor == other.streamHandlerExecutor && params == other.params && response == other.response
+        return other is ConversationListMessagesPageAsync &&
+            service == other.service &&
+            streamHandlerExecutor == other.streamHandlerExecutor &&
+            params == other.params &&
+            response == other.response
     }
 
     override fun hashCode(): Int = Objects.hash(service, streamHandlerExecutor, params, response)
 
-    override fun toString() = "ConversationListMessagesPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, response=$response}"
+    override fun toString() =
+        "ConversationListMessagesPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, response=$response}"
 }

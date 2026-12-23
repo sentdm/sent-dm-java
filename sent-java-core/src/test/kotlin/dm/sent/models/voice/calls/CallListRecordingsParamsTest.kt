@@ -3,7 +3,6 @@
 package dm.sent.models.voice.calls
 
 import dm.sent.core.http.Headers
-import dm.sent.models.voice.calls.CallListRecordingsParams
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -11,45 +10,51 @@ internal class CallListRecordingsParamsTest {
 
     @Test
     fun create() {
-      CallListRecordingsParams.builder()
-          .id("call_9f2ab000-0000-4000-8000-000000000001")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build()
+        CallListRecordingsParams.builder()
+            .id("call_9f2ab000-0000-4000-8000-000000000001")
+            .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+            .build()
     }
 
     @Test
     fun pathParams() {
-      val params = CallListRecordingsParams.builder()
-          .id("call_9f2ab000-0000-4000-8000-000000000001")
-          .build()
+        val params =
+            CallListRecordingsParams.builder()
+                .id("call_9f2ab000-0000-4000-8000-000000000001")
+                .build()
 
-      assertThat(params._pathParam(0)).isEqualTo("call_9f2ab000-0000-4000-8000-000000000001")
-      // out-of-bound path param
-      assertThat(params._pathParam(1)).isEqualTo("")
+        assertThat(params._pathParam(0)).isEqualTo("call_9f2ab000-0000-4000-8000-000000000001")
+        // out-of-bound path param
+        assertThat(params._pathParam(1)).isEqualTo("")
     }
 
     @Test
     fun headers() {
-      val params = CallListRecordingsParams.builder()
-          .id("call_9f2ab000-0000-4000-8000-000000000001")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build()
+        val params =
+            CallListRecordingsParams.builder()
+                .id("call_9f2ab000-0000-4000-8000-000000000001")
+                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .build()
 
-      val headers = params._headers()
+        val headers = params._headers()
 
-      assertThat(headers).isEqualTo(Headers.builder()
-          .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build())
+        assertThat(headers)
+            .isEqualTo(
+                Headers.builder()
+                    .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .build()
+            )
     }
 
     @Test
     fun headersWithoutOptionalFields() {
-      val params = CallListRecordingsParams.builder()
-          .id("call_9f2ab000-0000-4000-8000-000000000001")
-          .build()
+        val params =
+            CallListRecordingsParams.builder()
+                .id("call_9f2ab000-0000-4000-8000-000000000001")
+                .build()
 
-      val headers = params._headers()
+        val headers = params._headers()
 
-      assertThat(headers).isEqualTo(Headers.builder().build())
+        assertThat(headers).isEqualTo(Headers.builder().build())
     }
 }

@@ -4,7 +4,6 @@ package dm.sent.models.voice.agents
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import dm.sent.core.jsonMapper
-import dm.sent.models.voice.agents.VoiceAgentPartySpec
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -12,25 +11,23 @@ internal class VoiceAgentPartySpecTest {
 
     @Test
     fun create() {
-      val voiceAgentPartySpec = VoiceAgentPartySpec.builder()
-          .kind("kind")
-          .value("value")
-          .build()
+        val voiceAgentPartySpec = VoiceAgentPartySpec.builder().kind("kind").value("value").build()
 
-      assertThat(voiceAgentPartySpec.kind()).contains("kind")
-      assertThat(voiceAgentPartySpec.value()).contains("value")
+        assertThat(voiceAgentPartySpec.kind()).contains("kind")
+        assertThat(voiceAgentPartySpec.value()).contains("value")
     }
 
     @Test
     fun roundtrip() {
-      val jsonMapper = jsonMapper()
-      val voiceAgentPartySpec = VoiceAgentPartySpec.builder()
-          .kind("kind")
-          .value("value")
-          .build()
+        val jsonMapper = jsonMapper()
+        val voiceAgentPartySpec = VoiceAgentPartySpec.builder().kind("kind").value("value").build()
 
-      val roundtrippedVoiceAgentPartySpec = jsonMapper.readValue(jsonMapper.writeValueAsString(voiceAgentPartySpec), jacksonTypeRef<VoiceAgentPartySpec>())
+        val roundtrippedVoiceAgentPartySpec =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(voiceAgentPartySpec),
+                jacksonTypeRef<VoiceAgentPartySpec>(),
+            )
 
-      assertThat(roundtrippedVoiceAgentPartySpec).isEqualTo(voiceAgentPartySpec)
+        assertThat(roundtrippedVoiceAgentPartySpec).isEqualTo(voiceAgentPartySpec)
     }
 }

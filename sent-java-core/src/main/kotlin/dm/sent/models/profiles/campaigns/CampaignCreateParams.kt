@@ -15,7 +15,6 @@ import dm.sent.core.checkRequired
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.profiles.campaigns.CampaignData
 import dm.sent.models.webhooks.MutationRequest
 import java.util.Collections
 import java.util.Objects
@@ -23,19 +22,22 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. New integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
+ * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a
+ * future release. New integrations should use `/v3/sender-profiles`, which models a profile's
+ * markets, compliance, brand, campaigns and billing explicitly.
  *
- * Creates a new campaign scoped under the brand of the specified profile. Each campaign must include at least one use case with sample messages.
+ * Creates a new campaign scoped under the brand of the specified profile. Each campaign must
+ * include at least one use case with sample messages.
  */
 @Deprecated("deprecated")
-class CampaignCreateParams private constructor(
+class CampaignCreateParams
+private constructor(
     private val profileId: String?,
     private val idempotencyKey: String?,
     private val xProfileId: String?,
     private val body: Body,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
-
 ) : Params {
 
     fun profileId(): Optional<String> = Optional.ofNullable(profileId)
@@ -45,16 +47,19 @@ class CampaignCreateParams private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
      * Campaign data for create or update operation
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
     fun campaign(): CampaignData = body.campaign()
 
@@ -88,13 +93,11 @@ class CampaignCreateParams private constructor(
          * Returns a mutable builder for constructing an instance of [CampaignCreateParams].
          *
          * The following fields are required:
-         *
          * ```java
          * .campaign()
          * ```
          */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [CampaignCreateParams]. */
@@ -108,36 +111,27 @@ class CampaignCreateParams private constructor(
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(campaignCreateParams: CampaignCreateParams) =
-            apply {
-                profileId = campaignCreateParams.profileId
-                idempotencyKey = campaignCreateParams.idempotencyKey
-                xProfileId = campaignCreateParams.xProfileId
-                body = campaignCreateParams.body.toBuilder()
-                additionalHeaders = campaignCreateParams.additionalHeaders.toBuilder()
-                additionalQueryParams = campaignCreateParams.additionalQueryParams.toBuilder()
-            }
+        internal fun from(campaignCreateParams: CampaignCreateParams) = apply {
+            profileId = campaignCreateParams.profileId
+            idempotencyKey = campaignCreateParams.idempotencyKey
+            xProfileId = campaignCreateParams.xProfileId
+            body = campaignCreateParams.body.toBuilder()
+            additionalHeaders = campaignCreateParams.additionalHeaders.toBuilder()
+            additionalQueryParams = campaignCreateParams.additionalQueryParams.toBuilder()
+        }
 
-        fun profileId(profileId: String?) =
-            apply {
-                this.profileId = profileId
-            }
+        fun profileId(profileId: String?) = apply { this.profileId = profileId }
 
         /** Alias for calling [Builder.profileId] with `profileId.orElse(null)`. */
         fun profileId(profileId: Optional<String>) = profileId(profileId.getOrNull())
 
-        fun idempotencyKey(idempotencyKey: String?) =
-            apply {
-                this.idempotencyKey = idempotencyKey
-            }
+        fun idempotencyKey(idempotencyKey: String?) = apply { this.idempotencyKey = idempotencyKey }
 
         /** Alias for calling [Builder.idempotencyKey] with `idempotencyKey.orElse(null)`. */
-        fun idempotencyKey(idempotencyKey: Optional<String>) = idempotencyKey(idempotencyKey.getOrNull())
+        fun idempotencyKey(idempotencyKey: Optional<String>) =
+            idempotencyKey(idempotencyKey.getOrNull())
 
-        fun xProfileId(xProfileId: String?) =
-            apply {
-                this.xProfileId = xProfileId
-            }
+        fun xProfileId(xProfileId: String?) = apply { this.xProfileId = xProfileId }
 
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
@@ -145,200 +139,155 @@ class CampaignCreateParams private constructor(
         /**
          * Sets the entire request body.
          *
-         * This is generally only useful if you are already constructing the body separately. Otherwise,
-         * it's more convenient to use the top-level setters instead:
+         * This is generally only useful if you are already constructing the body separately.
+         * Otherwise, it's more convenient to use the top-level setters instead:
          * - [sandbox]
          * - [campaign]
          */
-        fun body(body: Body) =
-            apply {
-                this.body = body.toBuilder()
-            }
+        fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
-        fun sandbox(sandbox: Boolean) =
-            apply {
-                body.sandbox(sandbox)
-            }
+        /**
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
+         */
+        fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
         /**
          * Sets [Builder.sandbox] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun sandbox(sandbox: JsonField<Boolean>) =
-            apply {
-                body.sandbox(sandbox)
-            }
+        fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
 
         /** Campaign data for create or update operation */
-        fun campaign(campaign: CampaignData) =
-            apply {
-                body.campaign(campaign)
-            }
+        fun campaign(campaign: CampaignData) = apply { body.campaign(campaign) }
 
         /**
          * Sets [Builder.campaign] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.campaign] with a well-typed [CampaignData] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.campaign] with a well-typed [CampaignData] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun campaign(campaign: JsonField<CampaignData>) =
-            apply {
-                body.campaign(campaign)
-            }
+        fun campaign(campaign: JsonField<CampaignData>) = apply { body.campaign(campaign) }
 
-        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
-            apply {
-                body.additionalProperties(additionalBodyProperties)
-            }
+        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
+            body.additionalProperties(additionalBodyProperties)
+        }
 
-        fun putAdditionalBodyProperty(key: String, value: JsonValue) =
-            apply {
-                body.putAdditionalProperty(
-                  key, value
-                )
-            }
+        fun putAdditionalBodyProperty(key: String, value: JsonValue) = apply {
+            body.putAdditionalProperty(key, value)
+        }
 
         fun putAllAdditionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
             apply {
                 body.putAllAdditionalProperties(additionalBodyProperties)
             }
 
-        fun removeAdditionalBodyProperty(key: String) =
-            apply {
-                body.removeAdditionalProperty(key)
-            }
+        fun removeAdditionalBodyProperty(key: String) = apply { body.removeAdditionalProperty(key) }
 
-        fun removeAllAdditionalBodyProperties(keys: Set<String>) =
-            apply {
-                body.removeAllAdditionalProperties(keys)
-            }
+        fun removeAllAdditionalBodyProperties(keys: Set<String>) = apply {
+            body.removeAllAdditionalProperties(keys)
+        }
 
-        fun additionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun putAdditionalHeader(name: String, value: String) =
-            apply {
-                additionalHeaders.put(name, value)
-            }
+        fun putAdditionalHeader(name: String, value: String) = apply {
+            additionalHeaders.put(name, value)
+        }
 
-        fun putAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.put(name, values)
-            }
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.put(name, values)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun replaceAdditionalHeaders(name: String, value: String) =
-            apply {
-                additionalHeaders.replace(name, value)
-            }
+        fun replaceAdditionalHeaders(name: String, value: String) = apply {
+            additionalHeaders.replace(name, value)
+        }
 
-        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.replace(name, values)
-            }
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.replace(name, values)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun removeAdditionalHeaders(name: String) =
-            apply {
-                additionalHeaders.remove(name)
-            }
+        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
 
-        fun removeAllAdditionalHeaders(names: Set<String>) =
-            apply {
-                additionalHeaders.removeAll(names)
-            }
+        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
+            additionalHeaders.removeAll(names)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun putAdditionalQueryParam(key: String, value: String) =
-            apply {
-                additionalQueryParams.put(key, value)
-            }
+        fun putAdditionalQueryParam(key: String, value: String) = apply {
+            additionalQueryParams.put(key, value)
+        }
 
-        fun putAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.put(key, values)
-            }
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.put(key, values)
+        }
 
-        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.putAll(additionalQueryParams)
-            }
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.putAll(additionalQueryParams)
+        }
 
         fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.putAll(additionalQueryParams)
             }
 
-        fun replaceAdditionalQueryParams(key: String, value: String) =
-            apply {
-                additionalQueryParams.replace(key, value)
-            }
+        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
+            additionalQueryParams.replace(key, value)
+        }
 
-        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.replace(key, values)
-            }
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.replace(key, values)
+        }
 
-        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.replaceAll(additionalQueryParams)
-            }
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.replaceAll(additionalQueryParams)
+        }
 
         fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.replaceAll(additionalQueryParams)
             }
 
-        fun removeAdditionalQueryParams(key: String) =
-            apply {
-                additionalQueryParams.remove(key)
-            }
+        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
 
-        fun removeAllAdditionalQueryParams(keys: Set<String>) =
-            apply {
-                additionalQueryParams.removeAll(keys)
-            }
+        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
+            additionalQueryParams.removeAll(keys)
+        }
 
         /**
          * Returns an immutable instance of [CampaignCreateParams].
@@ -346,7 +295,6 @@ class CampaignCreateParams private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
-         *
          * ```java
          * .campaign()
          * ```
@@ -355,12 +303,12 @@ class CampaignCreateParams private constructor(
          */
         fun build(): CampaignCreateParams =
             CampaignCreateParams(
-              profileId,
-              idempotencyKey,
-              xProfileId,
-              body.build(),
-              additionalHeaders.build(),
-              additionalQueryParams.build(),
+                profileId,
+                idempotencyKey,
+                xProfileId,
+                body.build(),
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
             )
     }
 
@@ -384,39 +332,39 @@ class CampaignCreateParams private constructor(
     override fun _queryParams(): QueryParams = additionalQueryParams
 
     /** Request to create a campaign for a brand */
-    class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+    class Body
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
         private val sandbox: JsonField<Boolean>,
         private val campaign: JsonField<CampaignData>,
         private val additionalProperties: MutableMap<String, JsonValue>,
-
     ) {
 
         @JsonCreator
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("campaign") @ExcludeMissing campaign: JsonField<CampaignData> = JsonMissing.of()
-        ) : this(
-          sandbox,
-          campaign,
-          mutableMapOf(),
-        )
+            @JsonProperty("campaign")
+            @ExcludeMissing
+            campaign: JsonField<CampaignData> = JsonMissing.of(),
+        ) : this(sandbox, campaign, mutableMapOf())
 
         fun toMutationRequest(): MutationRequest =
-            MutationRequest.builder()
-                .sandbox(sandbox)
-                .build()
+            MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
         /**
          * Campaign data for create or update operation
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun campaign(): CampaignData = campaign.getRequired("campaign")
 
@@ -425,9 +373,7 @@ class CampaignCreateParams private constructor(
          *
          * Unlike [sandbox], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("sandbox")
-        @ExcludeMissing
-        fun _sandbox(): JsonField<Boolean> = sandbox
+        @JsonProperty("sandbox") @ExcludeMissing fun _sandbox(): JsonField<Boolean> = sandbox
 
         /**
          * Returns the raw JSON value of [campaign].
@@ -440,12 +386,13 @@ class CampaignCreateParams private constructor(
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
-          additionalProperties.put(key, value)
+            additionalProperties.put(key, value)
         }
 
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
 
         fun toBuilder() = Builder().from(this)
 
@@ -455,13 +402,11 @@ class CampaignCreateParams private constructor(
              * Returns a mutable builder for constructing an instance of [Body].
              *
              * The following fields are required:
-             *
              * ```java
              * .campaign()
              * ```
              */
-            @JvmStatic
-            fun builder() = Builder()
+            @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [Body]. */
@@ -472,26 +417,26 @@ class CampaignCreateParams private constructor(
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(body: Body) =
-                apply {
-                    sandbox = body.sandbox
-                    campaign = body.campaign
-                    additionalProperties = body.additionalProperties.toMutableMap()
-                }
+            internal fun from(body: Body) = apply {
+                sandbox = body.sandbox
+                campaign = body.campaign
+                additionalProperties = body.additionalProperties.toMutableMap()
+            }
 
-            /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
+            /**
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
+             */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
             /**
              * Sets [Builder.sandbox] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun sandbox(sandbox: JsonField<Boolean>) =
-                apply {
-                    this.sandbox = sandbox
-                }
+            fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
 
             /** Campaign data for create or update operation */
             fun campaign(campaign: CampaignData) = campaign(JsonField.of(campaign))
@@ -499,39 +444,30 @@ class CampaignCreateParams private constructor(
             /**
              * Sets [Builder.campaign] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.campaign] with a well-typed [CampaignData] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.campaign] with a well-typed [CampaignData] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun campaign(campaign: JsonField<CampaignData>) =
-                apply {
-                    this.campaign = campaign
-                }
+            fun campaign(campaign: JsonField<CampaignData>) = apply { this.campaign = campaign }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.clear()
-                    putAllAdditionalProperties(additionalProperties)
-                }
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-            fun putAdditionalProperty(key: String, value: JsonValue) =
-                apply {
-                    additionalProperties.put(key, value)
-                }
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.putAll(additionalProperties)
-                }
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-            fun removeAdditionalProperty(key: String) =
-                apply {
-                    additionalProperties.remove(key)
-                }
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-            fun removeAllAdditionalProperties(keys: Set<String>) =
-                apply {
-                    keys.forEach(::removeAdditionalProperty)
-                }
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
             /**
              * Returns an immutable instance of [Body].
@@ -539,7 +475,6 @@ class CampaignCreateParams private constructor(
              * Further updates to this [Builder] will not mutate the returned instance.
              *
              * The following fields are required:
-             *
              * ```java
              * .campaign()
              * ```
@@ -548,34 +483,32 @@ class CampaignCreateParams private constructor(
              */
             fun build(): Body =
                 Body(
-                  sandbox,
-                  checkRequired(
-                    "campaign", campaign
-                  ),
-                  additionalProperties.toMutableMap(),
+                    sandbox,
+                    checkRequired("campaign", campaign),
+                    additionalProperties.toMutableMap(),
                 )
         }
 
         private var validated: Boolean = false
 
         /**
-         * Validates that the types of all values in this object match their expected types recursively.
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
          *
          * This method is _not_ forwards compatible with new types from the API for existing fields.
          *
          * @throws SentInvalidDataException if any value type in this object doesn't match its
          *   expected type.
          */
-        fun validate(): Body =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                sandbox()
-                campaign().validate()
-                validated = true
+        fun validate(): Body = apply {
+            if (validated) {
+                return@apply
             }
+
+            sandbox()
+            campaign().validate()
+            validated = true
+        }
 
         fun isValid(): Boolean =
             try {
@@ -586,37 +519,59 @@ class CampaignCreateParams private constructor(
             }
 
         /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
          *
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (campaign.asKnown().getOrNull()?.validity() ?: 0)
+        internal fun validity(): Int =
+            (if (sandbox.asKnown().isPresent) 1 else 0) +
+                (campaign.asKnown().getOrNull()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
+            if (this === other) {
+                return true
+            }
 
-          return other is Body && sandbox == other.sandbox && campaign == other.campaign && additionalProperties == other.additionalProperties
+            return other is Body &&
+                sandbox == other.sandbox &&
+                campaign == other.campaign &&
+                additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy { Objects.hash(sandbox, campaign, additionalProperties) }
 
         override fun hashCode(): Int = hashCode
 
-        override fun toString() = "Body{sandbox=$sandbox, campaign=$campaign, additionalProperties=$additionalProperties}"
+        override fun toString() =
+            "Body{sandbox=$sandbox, campaign=$campaign, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is CampaignCreateParams && profileId == other.profileId && idempotencyKey == other.idempotencyKey && xProfileId == other.xProfileId && body == other.body && additionalHeaders == other.additionalHeaders && additionalQueryParams == other.additionalQueryParams
+        return other is CampaignCreateParams &&
+            profileId == other.profileId &&
+            idempotencyKey == other.idempotencyKey &&
+            xProfileId == other.xProfileId &&
+            body == other.body &&
+            additionalHeaders == other.additionalHeaders &&
+            additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(profileId, idempotencyKey, xProfileId, body, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(
+            profileId,
+            idempotencyKey,
+            xProfileId,
+            body,
+            additionalHeaders,
+            additionalQueryParams,
+        )
 
-    override fun toString() = "CampaignCreateParams{profileId=$profileId, idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+    override fun toString() =
+        "CampaignCreateParams{profileId=$profileId, idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

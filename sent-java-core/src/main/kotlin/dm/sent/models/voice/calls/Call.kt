@@ -13,9 +13,6 @@ import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.voice.calls.CallLeg
-import dm.sent.models.voice.calls.CallParty
-import dm.sent.models.voice.calls.CallTimelineEntry
 import java.time.OffsetDateTime
 import java.util.Collections
 import java.util.Objects
@@ -23,7 +20,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** A call record */
-class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class Call
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val id: JsonField<String>,
     private val agentId: JsonField<String>,
     private val answeredAt: JsonField<OffsetDateTime>,
@@ -44,183 +43,232 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val timeline: JsonField<List<CallTimelineEntry>>,
     private val to: JsonField<CallParty>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
         @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("answered_at") @ExcludeMissing answeredAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("caller_id_used") @ExcludeMissing callerIdUsed: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("connected_number") @ExcludeMissing connectedNumber: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("answered_at")
+        @ExcludeMissing
+        answeredAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("caller_id_used")
+        @ExcludeMissing
+        callerIdUsed: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("connected_number")
+        @ExcludeMissing
+        connectedNumber: JsonField<String> = JsonMissing.of(),
         @JsonProperty("direction") @ExcludeMissing direction: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("duration_seconds") @ExcludeMissing durationSeconds: JsonField<Int> = JsonMissing.of(),
-        @JsonProperty("ended_at") @ExcludeMissing endedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("failure_reason") @ExcludeMissing failureReason: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("duration_seconds")
+        @ExcludeMissing
+        durationSeconds: JsonField<Int> = JsonMissing.of(),
+        @JsonProperty("ended_at")
+        @ExcludeMissing
+        endedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("failure_reason")
+        @ExcludeMissing
+        failureReason: JsonField<String> = JsonMissing.of(),
         @JsonProperty("from") @ExcludeMissing from: JsonField<CallParty> = JsonMissing.of(),
         @JsonProperty("legs") @ExcludeMissing legs: JsonField<List<CallLeg>> = JsonMissing.of(),
         @JsonProperty("mode") @ExcludeMissing mode: JsonField<String> = JsonMissing.of(),
         @JsonProperty("number") @ExcludeMissing number: JsonField<String> = JsonMissing.of(),
         @JsonProperty("price") @ExcludeMissing price: JsonField<Double> = JsonMissing.of(),
-        @JsonProperty("recording_available") @ExcludeMissing recordingAvailable: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("started_at") @ExcludeMissing startedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("recording_available")
+        @ExcludeMissing
+        recordingAvailable: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("started_at")
+        @ExcludeMissing
+        startedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("timeline") @ExcludeMissing timeline: JsonField<List<CallTimelineEntry>> = JsonMissing.of(),
-        @JsonProperty("to") @ExcludeMissing to: JsonField<CallParty> = JsonMissing.of()
+        @JsonProperty("timeline")
+        @ExcludeMissing
+        timeline: JsonField<List<CallTimelineEntry>> = JsonMissing.of(),
+        @JsonProperty("to") @ExcludeMissing to: JsonField<CallParty> = JsonMissing.of(),
     ) : this(
-      id,
-      agentId,
-      answeredAt,
-      callerIdUsed,
-      connectedNumber,
-      direction,
-      durationSeconds,
-      endedAt,
-      failureReason,
-      from,
-      legs,
-      mode,
-      number,
-      price,
-      recordingAvailable,
-      startedAt,
-      status,
-      timeline,
-      to,
-      mutableMapOf(),
+        id,
+        agentId,
+        answeredAt,
+        callerIdUsed,
+        connectedNumber,
+        direction,
+        durationSeconds,
+        endedAt,
+        failureReason,
+        from,
+        legs,
+        mode,
+        number,
+        price,
+        recordingAvailable,
+        startedAt,
+        status,
+        timeline,
+        to,
+        mutableMapOf(),
     )
 
     /**
      * The call id, the same one carried by the call.request question and every call webhook
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun id(): Optional<String> = id.getOptional("id")
 
     /**
-     * The voice agent that answered the call, such as agent_9f2ab000-0000-4000-8000-000000000001. Null for an inapp call
+     * The voice agent that answered the call, such as agent_9f2ab000-0000-4000-8000-000000000001.
+     * Null for an inapp call
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun agentId(): Optional<String> = agentId.getOptional("agent_id")
 
     /**
-     * When the call was answered (UTC). Null until then, and always null for a call between two of your app users
+     * When the call was answered (UTC). Null until then, and always null for a call between two of
+     * your app users
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun answeredAt(): Optional<OffsetDateTime> = answeredAt.getOptional("answered_at")
 
     /**
-     * The caller id shown on the phone leg, in E.164 format: the one your answer chose, or the owning number when it chose none. Null for a call with no phone leg
+     * The caller id shown on the phone leg, in E.164 format: the one your answer chose, or the
+     * owning number when it chose none. Null for a call with no phone leg
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun callerIdUsed(): Optional<String> = callerIdUsed.getOptional("caller_id_used")
 
     /**
-     * The phone number the call was connected to, in E.164 format: the number your answer dialed, or the fallback number a call to one of your voice agents reached. Null when the call was not connected to a phone number
+     * The phone number the call was connected to, in E.164 format: the number your answer dialed,
+     * or the fallback number a call to one of your voice agents reached. Null when the call was not
+     * connected to a phone number
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun connectedNumber(): Optional<String> = connectedNumber.getOptional("connected_number")
 
     /**
      * outbound for a call placed from your app, inbound for a call to one of your numbers
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun direction(): Optional<String> = direction.getOptional("direction")
 
     /**
      * Billable duration in seconds. Null while the call is live
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun durationSeconds(): Optional<Int> = durationSeconds.getOptional("duration_seconds")
 
     /**
      * When the call ended (UTC). Null while the call is live
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun endedAt(): Optional<OffsetDateTime> = endedAt.getOptional("ended_at")
 
     /**
-     * Why the call did not complete: callback_timeout, invalid_answer, insufficient_balance, payment_method_missing, destination_blocked, callback_not_configured, concurrent_call_limit, rejected, no_answer, or for an agent call agent_busy or agent_unreachable. Null while the call is live, when it completed, and when it failed without a recorded reason.
+     * Why the call did not complete: callback_timeout, invalid_answer, insufficient_balance,
+     * payment_method_missing, destination_blocked, callback_not_configured, concurrent_call_limit,
+     * rejected, no_answer, or for an agent call agent_busy or agent_unreachable. Null while the
+     * call is live, when it completed, and when it failed without a recorded reason.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun failureReason(): Optional<String> = failureReason.getOptional("failure_reason")
 
     /**
      * One end of a call
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun from(): Optional<CallParty> = from.getOptional("from")
 
     /**
-     * The legs the price covers, one entry per billed leg, each with its own cost: a call your answer connected to a phone number ran the caller's leg to your number and the leg to the connected number at once, and both are billed. Null until the call has been priced
+     * The legs the price covers, one entry per billed leg, each with its own cost: a call your
+     * answer connected to a phone number ran the caller's leg to your number and the leg to the
+     * connected number at once, and both are billed. Null until the call has been priced
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun legs(): Optional<List<CallLeg>> = legs.getOptional("legs")
 
     /**
-     * The calling mode: inapp for a call between people in your app and phone numbers, routed by your number's callback URL; agent for a call one of your voice agents answered
+     * The calling mode: inapp for a call between people in your app and phone numbers, routed by
+     * your number's callback URL; agent for a call one of your voice agents answered
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun mode(): Optional<String> = mode.getOptional("mode")
 
     /**
-     * Your number that owns the call, in E.164 format: the dialed number for an inbound call, the caller's bound number for a call placed from your app
+     * Your number that owns the call, in E.164 format: the dialed number for an inbound call, the
+     * caller's bound number for a call placed from your app
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun number(): Optional<String> = number.getOptional("number")
 
     /**
      * What the call cost. Null until it has been priced
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun price(): Optional<Double> = price.getOptional("price")
 
     /**
      * True once a recording of the call is available
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
-    fun recordingAvailable(): Optional<Boolean> = recordingAvailable.getOptional("recording_available")
+    fun recordingAvailable(): Optional<Boolean> =
+        recordingAvailable.getOptional("recording_available")
 
     /**
      * When the call was placed (UTC)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun startedAt(): Optional<OffsetDateTime> = startedAt.getOptional("started_at")
 
     /**
      * INITIATED, RINGING, ANSWERED, COMPLETED, FAILED, NO_ANSWER or REJECTED
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun status(): Optional<String> = status.getOptional("status")
 
     /**
      * When the call entered each status, oldest first. Only returned when reading one call
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun timeline(): Optional<List<CallTimelineEntry>> = timeline.getOptional("timeline")
 
     /**
      * One end of a call
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun to(): Optional<CallParty> = to.getOptional("to")
 
@@ -229,18 +277,14 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id")
-    @ExcludeMissing
-    fun _id(): JsonField<String> = id
+    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
 
     /**
      * Returns the raw JSON value of [agentId].
      *
      * Unlike [agentId], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("agent_id")
-    @ExcludeMissing
-    fun _agentId(): JsonField<String> = agentId
+    @JsonProperty("agent_id") @ExcludeMissing fun _agentId(): JsonField<String> = agentId
 
     /**
      * Returns the raw JSON value of [answeredAt].
@@ -274,9 +318,7 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
      *
      * Unlike [direction], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("direction")
-    @ExcludeMissing
-    fun _direction(): JsonField<String> = direction
+    @JsonProperty("direction") @ExcludeMissing fun _direction(): JsonField<String> = direction
 
     /**
      * Returns the raw JSON value of [durationSeconds].
@@ -292,9 +334,7 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
      *
      * Unlike [endedAt], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("ended_at")
-    @ExcludeMissing
-    fun _endedAt(): JsonField<OffsetDateTime> = endedAt
+    @JsonProperty("ended_at") @ExcludeMissing fun _endedAt(): JsonField<OffsetDateTime> = endedAt
 
     /**
      * Returns the raw JSON value of [failureReason].
@@ -310,50 +350,41 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
      *
      * Unlike [from], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("from")
-    @ExcludeMissing
-    fun _from(): JsonField<CallParty> = from
+    @JsonProperty("from") @ExcludeMissing fun _from(): JsonField<CallParty> = from
 
     /**
      * Returns the raw JSON value of [legs].
      *
      * Unlike [legs], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("legs")
-    @ExcludeMissing
-    fun _legs(): JsonField<List<CallLeg>> = legs
+    @JsonProperty("legs") @ExcludeMissing fun _legs(): JsonField<List<CallLeg>> = legs
 
     /**
      * Returns the raw JSON value of [mode].
      *
      * Unlike [mode], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("mode")
-    @ExcludeMissing
-    fun _mode(): JsonField<String> = mode
+    @JsonProperty("mode") @ExcludeMissing fun _mode(): JsonField<String> = mode
 
     /**
      * Returns the raw JSON value of [number].
      *
      * Unlike [number], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("number")
-    @ExcludeMissing
-    fun _number(): JsonField<String> = number
+    @JsonProperty("number") @ExcludeMissing fun _number(): JsonField<String> = number
 
     /**
      * Returns the raw JSON value of [price].
      *
      * Unlike [price], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("price")
-    @ExcludeMissing
-    fun _price(): JsonField<Double> = price
+    @JsonProperty("price") @ExcludeMissing fun _price(): JsonField<Double> = price
 
     /**
      * Returns the raw JSON value of [recordingAvailable].
      *
-     * Unlike [recordingAvailable], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [recordingAvailable], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("recording_available")
     @ExcludeMissing
@@ -373,9 +404,7 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("status")
-    @ExcludeMissing
-    fun _status(): JsonField<String> = status
+    @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<String> = status
 
     /**
      * Returns the raw JSON value of [timeline].
@@ -391,26 +420,24 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
      *
      * Unlike [to], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("to")
-    @ExcludeMissing
-    fun _to(): JsonField<CallParty> = to
+    @JsonProperty("to") @ExcludeMissing fun _to(): JsonField<CallParty> = to
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [Call]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [Call]. */
@@ -438,29 +465,28 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(call: Call) =
-            apply {
-                id = call.id
-                agentId = call.agentId
-                answeredAt = call.answeredAt
-                callerIdUsed = call.callerIdUsed
-                connectedNumber = call.connectedNumber
-                direction = call.direction
-                durationSeconds = call.durationSeconds
-                endedAt = call.endedAt
-                failureReason = call.failureReason
-                from = call.from
-                legs = call.legs.map { it.toMutableList() }
-                mode = call.mode
-                number = call.number
-                price = call.price
-                recordingAvailable = call.recordingAvailable
-                startedAt = call.startedAt
-                status = call.status
-                timeline = call.timeline.map { it.toMutableList() }
-                to = call.to
-                additionalProperties = call.additionalProperties.toMutableMap()
-            }
+        internal fun from(call: Call) = apply {
+            id = call.id
+            agentId = call.agentId
+            answeredAt = call.answeredAt
+            callerIdUsed = call.callerIdUsed
+            connectedNumber = call.connectedNumber
+            direction = call.direction
+            durationSeconds = call.durationSeconds
+            endedAt = call.endedAt
+            failureReason = call.failureReason
+            from = call.from
+            legs = call.legs.map { it.toMutableList() }
+            mode = call.mode
+            number = call.number
+            price = call.price
+            recordingAvailable = call.recordingAvailable
+            startedAt = call.startedAt
+            status = call.status
+            timeline = call.timeline.map { it.toMutableList() }
+            to = call.to
+            additionalProperties = call.additionalProperties.toMutableMap()
+        }
 
         /** The call id, the same one carried by the call.request question and every call webhook */
         fun id(id: String) = id(JsonField.of(id))
@@ -468,15 +494,15 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.id] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.id] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.id] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun id(id: JsonField<String>) =
-            apply {
-                this.id = id
-            }
+        fun id(id: JsonField<String>) = apply { this.id = id }
 
-        /** The voice agent that answered the call, such as agent_9f2ab000-0000-4000-8000-000000000001. Null for an inapp call */
+        /**
+         * The voice agent that answered the call, such as
+         * agent_9f2ab000-0000-4000-8000-000000000001. Null for an inapp call
+         */
         fun agentId(agentId: String?) = agentId(JsonField.ofNullable(agentId))
 
         /** Alias for calling [Builder.agentId] with `agentId.orElse(null)`. */
@@ -485,15 +511,15 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.agentId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.agentId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.agentId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun agentId(agentId: JsonField<String>) =
-            apply {
-                this.agentId = agentId
-            }
+        fun agentId(agentId: JsonField<String>) = apply { this.agentId = agentId }
 
-        /** When the call was answered (UTC). Null until then, and always null for a call between two of your app users */
+        /**
+         * When the call was answered (UTC). Null until then, and always null for a call between two
+         * of your app users
+         */
         fun answeredAt(answeredAt: OffsetDateTime?) = answeredAt(JsonField.ofNullable(answeredAt))
 
         /** Alias for calling [Builder.answeredAt] with `answeredAt.orElse(null)`. */
@@ -502,15 +528,18 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.answeredAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.answeredAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.answeredAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun answeredAt(answeredAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.answeredAt = answeredAt
-            }
+        fun answeredAt(answeredAt: JsonField<OffsetDateTime>) = apply {
+            this.answeredAt = answeredAt
+        }
 
-        /** The caller id shown on the phone leg, in E.164 format: the one your answer chose, or the owning number when it chose none. Null for a call with no phone leg */
+        /**
+         * The caller id shown on the phone leg, in E.164 format: the one your answer chose, or the
+         * owning number when it chose none. Null for a call with no phone leg
+         */
         fun callerIdUsed(callerIdUsed: String?) = callerIdUsed(JsonField.ofNullable(callerIdUsed))
 
         /** Alias for calling [Builder.callerIdUsed] with `callerIdUsed.orElse(null)`. */
@@ -519,30 +548,36 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.callerIdUsed] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.callerIdUsed] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.callerIdUsed] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun callerIdUsed(callerIdUsed: JsonField<String>) =
-            apply {
-                this.callerIdUsed = callerIdUsed
-            }
+        fun callerIdUsed(callerIdUsed: JsonField<String>) = apply {
+            this.callerIdUsed = callerIdUsed
+        }
 
-        /** The phone number the call was connected to, in E.164 format: the number your answer dialed, or the fallback number a call to one of your voice agents reached. Null when the call was not connected to a phone number */
-        fun connectedNumber(connectedNumber: String?) = connectedNumber(JsonField.ofNullable(connectedNumber))
+        /**
+         * The phone number the call was connected to, in E.164 format: the number your answer
+         * dialed, or the fallback number a call to one of your voice agents reached. Null when the
+         * call was not connected to a phone number
+         */
+        fun connectedNumber(connectedNumber: String?) =
+            connectedNumber(JsonField.ofNullable(connectedNumber))
 
         /** Alias for calling [Builder.connectedNumber] with `connectedNumber.orElse(null)`. */
-        fun connectedNumber(connectedNumber: Optional<String>) = connectedNumber(connectedNumber.getOrNull())
+        fun connectedNumber(connectedNumber: Optional<String>) =
+            connectedNumber(connectedNumber.getOrNull())
 
         /**
          * Sets [Builder.connectedNumber] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.connectedNumber] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.connectedNumber] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun connectedNumber(connectedNumber: JsonField<String>) =
-            apply {
-                this.connectedNumber = connectedNumber
-            }
+        fun connectedNumber(connectedNumber: JsonField<String>) = apply {
+            this.connectedNumber = connectedNumber
+        }
 
         /** outbound for a call placed from your app, inbound for a call to one of your numbers */
         fun direction(direction: String) = direction(JsonField.of(direction))
@@ -550,16 +585,15 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.direction] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.direction] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.direction] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun direction(direction: JsonField<String>) =
-            apply {
-                this.direction = direction
-            }
+        fun direction(direction: JsonField<String>) = apply { this.direction = direction }
 
         /** Billable duration in seconds. Null while the call is live */
-        fun durationSeconds(durationSeconds: Int?) = durationSeconds(JsonField.ofNullable(durationSeconds))
+        fun durationSeconds(durationSeconds: Int?) =
+            durationSeconds(JsonField.ofNullable(durationSeconds))
 
         /**
          * Alias for [Builder.durationSeconds].
@@ -569,18 +603,19 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         fun durationSeconds(durationSeconds: Int) = durationSeconds(durationSeconds as Int?)
 
         /** Alias for calling [Builder.durationSeconds] with `durationSeconds.orElse(null)`. */
-        fun durationSeconds(durationSeconds: Optional<Int>) = durationSeconds(durationSeconds.getOrNull())
+        fun durationSeconds(durationSeconds: Optional<Int>) =
+            durationSeconds(durationSeconds.getOrNull())
 
         /**
          * Sets [Builder.durationSeconds] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.durationSeconds] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.durationSeconds] with a well-typed [Int] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun durationSeconds(durationSeconds: JsonField<Int>) =
-            apply {
-                this.durationSeconds = durationSeconds
-            }
+        fun durationSeconds(durationSeconds: JsonField<Int>) = apply {
+            this.durationSeconds = durationSeconds
+        }
 
         /** When the call ended (UTC). Null while the call is live */
         fun endedAt(endedAt: OffsetDateTime?) = endedAt(JsonField.ofNullable(endedAt))
@@ -591,30 +626,36 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.endedAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.endedAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.endedAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun endedAt(endedAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.endedAt = endedAt
-            }
+        fun endedAt(endedAt: JsonField<OffsetDateTime>) = apply { this.endedAt = endedAt }
 
-        /** Why the call did not complete: callback_timeout, invalid_answer, insufficient_balance, payment_method_missing, destination_blocked, callback_not_configured, concurrent_call_limit, rejected, no_answer, or for an agent call agent_busy or agent_unreachable. Null while the call is live, when it completed, and when it failed without a recorded reason. */
-        fun failureReason(failureReason: String?) = failureReason(JsonField.ofNullable(failureReason))
+        /**
+         * Why the call did not complete: callback_timeout, invalid_answer, insufficient_balance,
+         * payment_method_missing, destination_blocked, callback_not_configured,
+         * concurrent_call_limit, rejected, no_answer, or for an agent call agent_busy or
+         * agent_unreachable. Null while the call is live, when it completed, and when it failed
+         * without a recorded reason.
+         */
+        fun failureReason(failureReason: String?) =
+            failureReason(JsonField.ofNullable(failureReason))
 
         /** Alias for calling [Builder.failureReason] with `failureReason.orElse(null)`. */
-        fun failureReason(failureReason: Optional<String>) = failureReason(failureReason.getOrNull())
+        fun failureReason(failureReason: Optional<String>) =
+            failureReason(failureReason.getOrNull())
 
         /**
          * Sets [Builder.failureReason] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.failureReason] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.failureReason] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun failureReason(failureReason: JsonField<String>) =
-            apply {
-                this.failureReason = failureReason
-            }
+        fun failureReason(failureReason: JsonField<String>) = apply {
+            this.failureReason = failureReason
+        }
 
         /** One end of a call */
         fun from(from: CallParty) = from(JsonField.of(from))
@@ -622,15 +663,16 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.from] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.from] with a well-typed [CallParty] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.from] with a well-typed [CallParty] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun from(from: JsonField<CallParty>) =
-            apply {
-                this.from = from
-            }
+        fun from(from: JsonField<CallParty>) = apply { this.from = from }
 
-        /** The legs the price covers, one entry per billed leg, each with its own cost: a call your answer connected to a phone number ran the caller's leg to your number and the leg to the connected number at once, and both are billed. Null until the call has been priced */
+        /**
+         * The legs the price covers, one entry per billed leg, each with its own cost: a call your
+         * answer connected to a phone number ran the caller's leg to your number and the leg to the
+         * connected number at once, and both are billed. Null until the call has been priced
+         */
         fun legs(legs: List<CallLeg>?) = legs(JsonField.ofNullable(legs))
 
         /** Alias for calling [Builder.legs] with `legs.orElse(null)`. */
@@ -639,53 +681,50 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.legs] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.legs] with a well-typed `List<CallLeg>` value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.legs] with a well-typed `List<CallLeg>` value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun legs(legs: JsonField<List<CallLeg>>) =
-            apply {
-                this.legs = legs.map { it.toMutableList() }
-            }
+        fun legs(legs: JsonField<List<CallLeg>>) = apply {
+            this.legs = legs.map { it.toMutableList() }
+        }
 
         /**
          * Adds a single [CallLeg] to [legs].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addLeg(leg: CallLeg) =
-            apply {
-                legs = (legs ?: JsonField.of(mutableListOf())).also {
-                    checkKnown("legs", it).add(leg)
-                }
-            }
+        fun addLeg(leg: CallLeg) = apply {
+            legs = (legs ?: JsonField.of(mutableListOf())).also { checkKnown("legs", it).add(leg) }
+        }
 
-        /** The calling mode: inapp for a call between people in your app and phone numbers, routed by your number's callback URL; agent for a call one of your voice agents answered */
+        /**
+         * The calling mode: inapp for a call between people in your app and phone numbers, routed
+         * by your number's callback URL; agent for a call one of your voice agents answered
+         */
         fun mode(mode: String) = mode(JsonField.of(mode))
 
         /**
          * Sets [Builder.mode] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.mode] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.mode] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun mode(mode: JsonField<String>) =
-            apply {
-                this.mode = mode
-            }
+        fun mode(mode: JsonField<String>) = apply { this.mode = mode }
 
-        /** Your number that owns the call, in E.164 format: the dialed number for an inbound call, the caller's bound number for a call placed from your app */
+        /**
+         * Your number that owns the call, in E.164 format: the dialed number for an inbound call,
+         * the caller's bound number for a call placed from your app
+         */
         fun number(number: String) = number(JsonField.of(number))
 
         /**
          * Sets [Builder.number] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.number] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.number] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun number(number: JsonField<String>) =
-            apply {
-                this.number = number
-            }
+        fun number(number: JsonField<String>) = apply { this.number = number }
 
         /** What the call cost. Null until it has been priced */
         fun price(price: Double?) = price(JsonField.ofNullable(price))
@@ -703,27 +742,25 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.price] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.price] with a well-typed [Double] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.price] with a well-typed [Double] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun price(price: JsonField<Double>) =
-            apply {
-                this.price = price
-            }
+        fun price(price: JsonField<Double>) = apply { this.price = price }
 
         /** True once a recording of the call is available */
-        fun recordingAvailable(recordingAvailable: Boolean) = recordingAvailable(JsonField.of(recordingAvailable))
+        fun recordingAvailable(recordingAvailable: Boolean) =
+            recordingAvailable(JsonField.of(recordingAvailable))
 
         /**
          * Sets [Builder.recordingAvailable] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.recordingAvailable] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.recordingAvailable] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun recordingAvailable(recordingAvailable: JsonField<Boolean>) =
-            apply {
-                this.recordingAvailable = recordingAvailable
-            }
+        fun recordingAvailable(recordingAvailable: JsonField<Boolean>) = apply {
+            this.recordingAvailable = recordingAvailable
+        }
 
         /** When the call was placed (UTC) */
         fun startedAt(startedAt: OffsetDateTime) = startedAt(JsonField.of(startedAt))
@@ -731,13 +768,11 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.startedAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.startedAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.startedAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun startedAt(startedAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.startedAt = startedAt
-            }
+        fun startedAt(startedAt: JsonField<OffsetDateTime>) = apply { this.startedAt = startedAt }
 
         /** INITIATED, RINGING, ANSWERED, COMPLETED, FAILED, NO_ANSWER or REJECTED */
         fun status(status: String) = status(JsonField.of(status))
@@ -745,13 +780,10 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.status] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.status] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.status] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun status(status: JsonField<String>) =
-            apply {
-                this.status = status
-            }
+        fun status(status: JsonField<String>) = apply { this.status = status }
 
         /** When the call entered each status, oldest first. Only returned when reading one call */
         fun timeline(timeline: List<CallTimelineEntry>?) = timeline(JsonField.ofNullable(timeline))
@@ -762,25 +794,25 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.timeline] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.timeline] with a well-typed `List<CallTimelineEntry>` value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.timeline] with a well-typed `List<CallTimelineEntry>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun timeline(timeline: JsonField<List<CallTimelineEntry>>) =
-            apply {
-                this.timeline = timeline.map { it.toMutableList() }
-            }
+        fun timeline(timeline: JsonField<List<CallTimelineEntry>>) = apply {
+            this.timeline = timeline.map { it.toMutableList() }
+        }
 
         /**
          * Adds a single [CallTimelineEntry] to [Builder.timeline].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addTimeline(timeline: CallTimelineEntry) =
-            apply {
-                this.timeline = (this.timeline ?: JsonField.of(mutableListOf())).also {
+        fun addTimeline(timeline: CallTimelineEntry) = apply {
+            this.timeline =
+                (this.timeline ?: JsonField.of(mutableListOf())).also {
                     checkKnown("timeline", it).add(timeline)
                 }
-            }
+        }
 
         /** One end of a call */
         fun to(to: CallParty) = to(JsonField.of(to))
@@ -788,39 +820,29 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
         /**
          * Sets [Builder.to] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.to] with a well-typed [CallParty] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.to] with a well-typed [CallParty] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun to(to: JsonField<CallParty>) =
-            apply {
-                this.to = to
-            }
+        fun to(to: JsonField<CallParty>) = apply { this.to = to }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [Call].
@@ -829,26 +851,26 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
          */
         fun build(): Call =
             Call(
-              id,
-              agentId,
-              answeredAt,
-              callerIdUsed,
-              connectedNumber,
-              direction,
-              durationSeconds,
-              endedAt,
-              failureReason,
-              from,
-              (legs?: JsonMissing.of()).map { it.toImmutable() },
-              mode,
-              number,
-              price,
-              recordingAvailable,
-              startedAt,
-              status,
-              (timeline?: JsonMissing.of()).map { it.toImmutable() },
-              to,
-              additionalProperties.toMutableMap(),
+                id,
+                agentId,
+                answeredAt,
+                callerIdUsed,
+                connectedNumber,
+                direction,
+                durationSeconds,
+                endedAt,
+                failureReason,
+                from,
+                (legs ?: JsonMissing.of()).map { it.toImmutable() },
+                mode,
+                number,
+                price,
+                recordingAvailable,
+                startedAt,
+                status,
+                (timeline ?: JsonMissing.of()).map { it.toImmutable() },
+                to,
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -859,36 +881,35 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): Call =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            id()
-            agentId()
-            answeredAt()
-            callerIdUsed()
-            connectedNumber()
-            direction()
-            durationSeconds()
-            endedAt()
-            failureReason()
-            from().ifPresent { it.validate() }
-            legs().ifPresent { it.forEach { it.validate() } }
-            mode()
-            number()
-            price()
-            recordingAvailable()
-            startedAt()
-            status()
-            timeline().ifPresent { it.forEach { it.validate() } }
-            to().ifPresent { it.validate() }
-            validated = true
+    fun validate(): Call = apply {
+        if (validated) {
+            return@apply
         }
+
+        id()
+        agentId()
+        answeredAt()
+        callerIdUsed()
+        connectedNumber()
+        direction()
+        durationSeconds()
+        endedAt()
+        failureReason()
+        from().ifPresent { it.validate() }
+        legs().ifPresent { it.forEach { it.validate() } }
+        mode()
+        number()
+        price()
+        recordingAvailable()
+        startedAt()
+        status()
+        timeline().ifPresent { it.forEach { it.validate() } }
+        to().ifPresent { it.validate() }
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -904,19 +925,82 @@ class Call @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (id.asKnown().isPresent) 1 else 0) + (if (agentId.asKnown().isPresent) 1 else 0) + (if (answeredAt.asKnown().isPresent) 1 else 0) + (if (callerIdUsed.asKnown().isPresent) 1 else 0) + (if (connectedNumber.asKnown().isPresent) 1 else 0) + (if (direction.asKnown().isPresent) 1 else 0) + (if (durationSeconds.asKnown().isPresent) 1 else 0) + (if (endedAt.asKnown().isPresent) 1 else 0) + (if (failureReason.asKnown().isPresent) 1 else 0) + (from.asKnown().getOrNull()?.validity() ?: 0) + (legs.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (mode.asKnown().isPresent) 1 else 0) + (if (number.asKnown().isPresent) 1 else 0) + (if (price.asKnown().isPresent) 1 else 0) + (if (recordingAvailable.asKnown().isPresent) 1 else 0) + (if (startedAt.asKnown().isPresent) 1 else 0) + (if (status.asKnown().isPresent) 1 else 0) + (timeline.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (to.asKnown().getOrNull()?.validity() ?: 0)
+    internal fun validity(): Int =
+        (if (id.asKnown().isPresent) 1 else 0) +
+            (if (agentId.asKnown().isPresent) 1 else 0) +
+            (if (answeredAt.asKnown().isPresent) 1 else 0) +
+            (if (callerIdUsed.asKnown().isPresent) 1 else 0) +
+            (if (connectedNumber.asKnown().isPresent) 1 else 0) +
+            (if (direction.asKnown().isPresent) 1 else 0) +
+            (if (durationSeconds.asKnown().isPresent) 1 else 0) +
+            (if (endedAt.asKnown().isPresent) 1 else 0) +
+            (if (failureReason.asKnown().isPresent) 1 else 0) +
+            (from.asKnown().getOrNull()?.validity() ?: 0) +
+            (legs.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (if (mode.asKnown().isPresent) 1 else 0) +
+            (if (number.asKnown().isPresent) 1 else 0) +
+            (if (price.asKnown().isPresent) 1 else 0) +
+            (if (recordingAvailable.asKnown().isPresent) 1 else 0) +
+            (if (startedAt.asKnown().isPresent) 1 else 0) +
+            (if (status.asKnown().isPresent) 1 else 0) +
+            (timeline.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (to.asKnown().getOrNull()?.validity() ?: 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is Call && id == other.id && agentId == other.agentId && answeredAt == other.answeredAt && callerIdUsed == other.callerIdUsed && connectedNumber == other.connectedNumber && direction == other.direction && durationSeconds == other.durationSeconds && endedAt == other.endedAt && failureReason == other.failureReason && from == other.from && legs == other.legs && mode == other.mode && number == other.number && price == other.price && recordingAvailable == other.recordingAvailable && startedAt == other.startedAt && status == other.status && timeline == other.timeline && to == other.to && additionalProperties == other.additionalProperties
+        return other is Call &&
+            id == other.id &&
+            agentId == other.agentId &&
+            answeredAt == other.answeredAt &&
+            callerIdUsed == other.callerIdUsed &&
+            connectedNumber == other.connectedNumber &&
+            direction == other.direction &&
+            durationSeconds == other.durationSeconds &&
+            endedAt == other.endedAt &&
+            failureReason == other.failureReason &&
+            from == other.from &&
+            legs == other.legs &&
+            mode == other.mode &&
+            number == other.number &&
+            price == other.price &&
+            recordingAvailable == other.recordingAvailable &&
+            startedAt == other.startedAt &&
+            status == other.status &&
+            timeline == other.timeline &&
+            to == other.to &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, agentId, answeredAt, callerIdUsed, connectedNumber, direction, durationSeconds, endedAt, failureReason, from, legs, mode, number, price, recordingAvailable, startedAt, status, timeline, to, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(
+            id,
+            agentId,
+            answeredAt,
+            callerIdUsed,
+            connectedNumber,
+            direction,
+            durationSeconds,
+            endedAt,
+            failureReason,
+            from,
+            legs,
+            mode,
+            number,
+            price,
+            recordingAvailable,
+            startedAt,
+            status,
+            timeline,
+            to,
+            additionalProperties,
+        )
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "Call{id=$id, agentId=$agentId, answeredAt=$answeredAt, callerIdUsed=$callerIdUsed, connectedNumber=$connectedNumber, direction=$direction, durationSeconds=$durationSeconds, endedAt=$endedAt, failureReason=$failureReason, from=$from, legs=$legs, mode=$mode, number=$number, price=$price, recordingAvailable=$recordingAvailable, startedAt=$startedAt, status=$status, timeline=$timeline, to=$to, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "Call{id=$id, agentId=$agentId, answeredAt=$answeredAt, callerIdUsed=$callerIdUsed, connectedNumber=$connectedNumber, direction=$direction, durationSeconds=$durationSeconds, endedAt=$endedAt, failureReason=$failureReason, from=$from, legs=$legs, mode=$mode, number=$number, price=$price, recordingAvailable=$recordingAvailable, startedAt=$startedAt, status=$status, timeline=$timeline, to=$to, additionalProperties=$additionalProperties}"
 }

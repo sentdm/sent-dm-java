@@ -11,49 +11,46 @@ import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.me.AccountRcsChannel
-import dm.sent.models.me.AccountSmsChannel
-import dm.sent.models.me.AccountWhatsappChannel
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Messaging channel configuration. All three channels are always present.
- * Each channel has a "configured" flag; configured channels expose additional details.
+ * Messaging channel configuration. All three channels are always present. Each channel has a
+ * "configured" flag; configured channels expose additional details.
  */
-class AccountChannels @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class AccountChannels
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val rcs: JsonField<AccountRcsChannel>,
     private val sms: JsonField<AccountSmsChannel>,
     private val whatsapp: JsonField<AccountWhatsappChannel>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("rcs") @ExcludeMissing rcs: JsonField<AccountRcsChannel> = JsonMissing.of(),
         @JsonProperty("sms") @ExcludeMissing sms: JsonField<AccountSmsChannel> = JsonMissing.of(),
-        @JsonProperty("whatsapp") @ExcludeMissing whatsapp: JsonField<AccountWhatsappChannel> = JsonMissing.of()
-    ) : this(
-      rcs,
-      sms,
-      whatsapp,
-      mutableMapOf(),
-    )
+        @JsonProperty("whatsapp")
+        @ExcludeMissing
+        whatsapp: JsonField<AccountWhatsappChannel> = JsonMissing.of(),
+    ) : this(rcs, sms, whatsapp, mutableMapOf())
 
     /**
      * RCS channel configuration. When configured, includes the RCS phone number.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun rcs(): Optional<AccountRcsChannel> = rcs.getOptional("rcs")
 
     /**
      * SMS channel configuration. When configured, includes the sending phone number.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun sms(): Optional<AccountSmsChannel> = sms.getOptional("sms")
 
@@ -61,7 +58,8 @@ class AccountChannels @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      * WhatsApp Business channel configuration. When configured, includes the WhatsApp phone number
      * and business name.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun whatsapp(): Optional<AccountWhatsappChannel> = whatsapp.getOptional("whatsapp")
 
@@ -70,18 +68,14 @@ class AccountChannels @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      *
      * Unlike [rcs], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("rcs")
-    @ExcludeMissing
-    fun _rcs(): JsonField<AccountRcsChannel> = rcs
+    @JsonProperty("rcs") @ExcludeMissing fun _rcs(): JsonField<AccountRcsChannel> = rcs
 
     /**
      * Returns the raw JSON value of [sms].
      *
      * Unlike [sms], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("sms")
-    @ExcludeMissing
-    fun _sms(): JsonField<AccountSmsChannel> = sms
+    @JsonProperty("sms") @ExcludeMissing fun _sms(): JsonField<AccountSmsChannel> = sms
 
     /**
      * Returns the raw JSON value of [whatsapp].
@@ -94,20 +88,20 @@ class AccountChannels @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [AccountChannels]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [AccountChannels]. */
@@ -119,13 +113,12 @@ class AccountChannels @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(accountChannels: AccountChannels) =
-            apply {
-                rcs = accountChannels.rcs
-                sms = accountChannels.sms
-                whatsapp = accountChannels.whatsapp
-                additionalProperties = accountChannels.additionalProperties.toMutableMap()
-            }
+        internal fun from(accountChannels: AccountChannels) = apply {
+            rcs = accountChannels.rcs
+            sms = accountChannels.sms
+            whatsapp = accountChannels.whatsapp
+            additionalProperties = accountChannels.additionalProperties.toMutableMap()
+        }
 
         /** RCS channel configuration. When configured, includes the RCS phone number. */
         fun rcs(rcs: AccountRcsChannel) = rcs(JsonField.of(rcs))
@@ -133,13 +126,11 @@ class AccountChannels @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.rcs] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.rcs] with a well-typed [AccountRcsChannel] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.rcs] with a well-typed [AccountRcsChannel] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun rcs(rcs: JsonField<AccountRcsChannel>) =
-            apply {
-                this.rcs = rcs
-            }
+        fun rcs(rcs: JsonField<AccountRcsChannel>) = apply { this.rcs = rcs }
 
         /** SMS channel configuration. When configured, includes the sending phone number. */
         fun sms(sms: AccountSmsChannel) = sms(JsonField.of(sms))
@@ -147,56 +138,47 @@ class AccountChannels @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         /**
          * Sets [Builder.sms] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sms] with a well-typed [AccountSmsChannel] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.sms] with a well-typed [AccountSmsChannel] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun sms(sms: JsonField<AccountSmsChannel>) =
-            apply {
-                this.sms = sms
-            }
+        fun sms(sms: JsonField<AccountSmsChannel>) = apply { this.sms = sms }
 
         /**
-         * WhatsApp Business channel configuration. When configured, includes the WhatsApp phone number
-         * and business name.
+         * WhatsApp Business channel configuration. When configured, includes the WhatsApp phone
+         * number and business name.
          */
         fun whatsapp(whatsapp: AccountWhatsappChannel) = whatsapp(JsonField.of(whatsapp))
 
         /**
          * Sets [Builder.whatsapp] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.whatsapp] with a well-typed [AccountWhatsappChannel] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.whatsapp] with a well-typed [AccountWhatsappChannel]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun whatsapp(whatsapp: JsonField<AccountWhatsappChannel>) =
-            apply {
-                this.whatsapp = whatsapp
-            }
+        fun whatsapp(whatsapp: JsonField<AccountWhatsappChannel>) = apply {
+            this.whatsapp = whatsapp
+        }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [AccountChannels].
@@ -204,12 +186,7 @@ class AccountChannels @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): AccountChannels =
-            AccountChannels(
-              rcs,
-              sms,
-              whatsapp,
-              additionalProperties.toMutableMap(),
-            )
+            AccountChannels(rcs, sms, whatsapp, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -219,20 +196,19 @@ class AccountChannels @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): AccountChannels =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            rcs().ifPresent { it.validate() }
-            sms().ifPresent { it.validate() }
-            whatsapp().ifPresent { it.validate() }
-            validated = true
+    fun validate(): AccountChannels = apply {
+        if (validated) {
+            return@apply
         }
+
+        rcs().ifPresent { it.validate() }
+        sms().ifPresent { it.validate() }
+        whatsapp().ifPresent { it.validate() }
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -248,19 +224,27 @@ class AccountChannels @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (rcs.asKnown().getOrNull()?.validity() ?: 0) + (sms.asKnown().getOrNull()?.validity() ?: 0) + (whatsapp.asKnown().getOrNull()?.validity() ?: 0)
+    internal fun validity(): Int =
+        (rcs.asKnown().getOrNull()?.validity() ?: 0) +
+            (sms.asKnown().getOrNull()?.validity() ?: 0) +
+            (whatsapp.asKnown().getOrNull()?.validity() ?: 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is AccountChannels && rcs == other.rcs && sms == other.sms && whatsapp == other.whatsapp && additionalProperties == other.additionalProperties
+        return other is AccountChannels &&
+            rcs == other.rcs &&
+            sms == other.sms &&
+            whatsapp == other.whatsapp &&
+            additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(rcs, sms, whatsapp, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "AccountChannels{rcs=$rcs, sms=$sms, whatsapp=$whatsapp, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "AccountChannels{rcs=$rcs, sms=$sms, whatsapp=$whatsapp, additionalProperties=$additionalProperties}"
 }

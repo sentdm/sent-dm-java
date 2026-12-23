@@ -16,34 +16,36 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-class VoiceAgentTranscriptsSpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class VoiceAgentTranscriptsSpec
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val retentionDays: JsonField<Int>,
     private val store: JsonField<Boolean>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("retention_days") @ExcludeMissing retentionDays: JsonField<Int> = JsonMissing.of(),
-        @JsonProperty("store") @ExcludeMissing store: JsonField<Boolean> = JsonMissing.of()
-    ) : this(
-      retentionDays,
-      store,
-      mutableMapOf(),
-    )
+        @JsonProperty("retention_days")
+        @ExcludeMissing
+        retentionDays: JsonField<Int> = JsonMissing.of(),
+        @JsonProperty("store") @ExcludeMissing store: JsonField<Boolean> = JsonMissing.of(),
+    ) : this(retentionDays, store, mutableMapOf())
 
     /**
      * How long a stored transcript is kept, 1 to 365 days. Default 30.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun retentionDays(): Optional<Int> = retentionDays.getOptional("retention_days")
 
     /**
-     * Whether Sent keeps the call's transcript. Default false. Stored now, applied when transcripts land.
+     * Whether Sent keeps the call's transcript. Default false. Stored now, applied when transcripts
+     * land.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun store(): Optional<Boolean> = store.getOptional("store")
 
@@ -61,26 +63,26 @@ class VoiceAgentTranscriptsSpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
      *
      * Unlike [store], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("store")
-    @ExcludeMissing
-    fun _store(): JsonField<Boolean> = store
+    @JsonProperty("store") @ExcludeMissing fun _store(): JsonField<Boolean> = store
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
-        /** Returns a mutable builder for constructing an instance of [VoiceAgentTranscriptsSpec]. */
-        @JvmStatic
-        fun builder() = Builder()
+        /**
+         * Returns a mutable builder for constructing an instance of [VoiceAgentTranscriptsSpec].
+         */
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [VoiceAgentTranscriptsSpec]. */
@@ -91,12 +93,11 @@ class VoiceAgentTranscriptsSpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(voiceAgentTranscriptsSpec: VoiceAgentTranscriptsSpec) =
-            apply {
-                retentionDays = voiceAgentTranscriptsSpec.retentionDays
-                store = voiceAgentTranscriptsSpec.store
-                additionalProperties = voiceAgentTranscriptsSpec.additionalProperties.toMutableMap()
-            }
+        internal fun from(voiceAgentTranscriptsSpec: VoiceAgentTranscriptsSpec) = apply {
+            retentionDays = voiceAgentTranscriptsSpec.retentionDays
+            store = voiceAgentTranscriptsSpec.store
+            additionalProperties = voiceAgentTranscriptsSpec.additionalProperties.toMutableMap()
+        }
 
         /** How long a stored transcript is kept, 1 to 365 days. Default 30. */
         fun retentionDays(retentionDays: Int?) = retentionDays(JsonField.ofNullable(retentionDays))
@@ -114,15 +115,18 @@ class VoiceAgentTranscriptsSpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
         /**
          * Sets [Builder.retentionDays] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.retentionDays] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.retentionDays] with a well-typed [Int] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun retentionDays(retentionDays: JsonField<Int>) =
-            apply {
-                this.retentionDays = retentionDays
-            }
+        fun retentionDays(retentionDays: JsonField<Int>) = apply {
+            this.retentionDays = retentionDays
+        }
 
-        /** Whether Sent keeps the call's transcript. Default false. Stored now, applied when transcripts land. */
+        /**
+         * Whether Sent keeps the call's transcript. Default false. Stored now, applied when
+         * transcripts land.
+         */
         fun store(store: Boolean?) = store(JsonField.ofNullable(store))
 
         /**
@@ -138,39 +142,29 @@ class VoiceAgentTranscriptsSpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
         /**
          * Sets [Builder.store] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.store] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.store] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun store(store: JsonField<Boolean>) =
-            apply {
-                this.store = store
-            }
+        fun store(store: JsonField<Boolean>) = apply { this.store = store }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [VoiceAgentTranscriptsSpec].
@@ -178,11 +172,7 @@ class VoiceAgentTranscriptsSpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): VoiceAgentTranscriptsSpec =
-            VoiceAgentTranscriptsSpec(
-              retentionDays,
-              store,
-              additionalProperties.toMutableMap(),
-            )
+            VoiceAgentTranscriptsSpec(retentionDays, store, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -192,19 +182,18 @@ class VoiceAgentTranscriptsSpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): VoiceAgentTranscriptsSpec =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            retentionDays()
-            store()
-            validated = true
+    fun validate(): VoiceAgentTranscriptsSpec = apply {
+        if (validated) {
+            return@apply
         }
+
+        retentionDays()
+        store()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -220,19 +209,25 @@ class VoiceAgentTranscriptsSpec @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (retentionDays.asKnown().isPresent) 1 else 0) + (if (store.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (if (retentionDays.asKnown().isPresent) 1 else 0) +
+            (if (store.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is VoiceAgentTranscriptsSpec && retentionDays == other.retentionDays && store == other.store && additionalProperties == other.additionalProperties
+        return other is VoiceAgentTranscriptsSpec &&
+            retentionDays == other.retentionDays &&
+            store == other.store &&
+            additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(retentionDays, store, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "VoiceAgentTranscriptsSpec{retentionDays=$retentionDays, store=$store, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "VoiceAgentTranscriptsSpec{retentionDays=$retentionDays, store=$store, additionalProperties=$additionalProperties}"
 }

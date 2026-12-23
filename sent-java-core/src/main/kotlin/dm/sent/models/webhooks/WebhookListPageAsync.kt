@@ -5,10 +5,6 @@ package dm.sent.models.webhooks
 import dm.sent.core.AutoPagerAsync
 import dm.sent.core.PageAsync
 import dm.sent.core.checkRequired
-import dm.sent.models.webhooks.ApiResponseOfWebhooksList
-import dm.sent.models.webhooks.WebhookListParams
-import dm.sent.models.webhooks.WebhookResponse
-import dm.sent.models.webhooks.WebhooksList
 import dm.sent.services.async.WebhookServiceAsync
 import java.util.Objects
 import java.util.Optional
@@ -18,12 +14,12 @@ import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrNull
 
 /** @see WebhookServiceAsync.list */
-class WebhookListPageAsync private constructor(
+class WebhookListPageAsync
+private constructor(
     private val service: WebhookServiceAsync,
     private val streamHandlerExecutor: Executor,
     private val params: WebhookListParams,
     private val response: ApiResponseOfWebhooksList,
-
 ) : PageAsync<WebhookResponse> {
 
     /**
@@ -38,18 +34,15 @@ class WebhookListPageAsync private constructor(
     override fun hasNextPage(): Boolean = items().isNotEmpty()
 
     fun nextPageParams(): WebhookListParams {
-      val pageNumber = params.page().getOrDefault(1)
-      return params.toBuilder()
-          .page(pageNumber + 1)
-          .build()
+        val pageNumber = params.page().getOrDefault(1)
+        return params.toBuilder().page(pageNumber + 1).build()
     }
 
-    override fun nextPage(): CompletableFuture<WebhookListPageAsync> = service.list(nextPageParams())
+    override fun nextPage(): CompletableFuture<WebhookListPageAsync> =
+        service.list(nextPageParams())
 
     fun autoPager(): AutoPagerAsync<WebhookResponse> =
-        AutoPagerAsync.from(
-          this, streamHandlerExecutor
-        )
+        AutoPagerAsync.from(this, streamHandlerExecutor)
 
     /** The parameters that were used to request this page. */
     fun params(): WebhookListParams = params
@@ -65,7 +58,6 @@ class WebhookListPageAsync private constructor(
          * Returns a mutable builder for constructing an instance of [WebhookListPageAsync].
          *
          * The following fields are required:
-         *
          * ```java
          * .service()
          * .streamHandlerExecutor()
@@ -73,8 +65,7 @@ class WebhookListPageAsync private constructor(
          * .response()
          * ```
          */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [WebhookListPageAsync]. */
@@ -86,35 +77,24 @@ class WebhookListPageAsync private constructor(
         private var response: ApiResponseOfWebhooksList? = null
 
         @JvmSynthetic
-        internal fun from(webhookListPageAsync: WebhookListPageAsync) =
-            apply {
-                service = webhookListPageAsync.service
-                streamHandlerExecutor = webhookListPageAsync.streamHandlerExecutor
-                params = webhookListPageAsync.params
-                response = webhookListPageAsync.response
-            }
+        internal fun from(webhookListPageAsync: WebhookListPageAsync) = apply {
+            service = webhookListPageAsync.service
+            streamHandlerExecutor = webhookListPageAsync.streamHandlerExecutor
+            params = webhookListPageAsync.params
+            response = webhookListPageAsync.response
+        }
 
-        fun service(service: WebhookServiceAsync) =
-            apply {
-                this.service = service
-            }
+        fun service(service: WebhookServiceAsync) = apply { this.service = service }
 
-        fun streamHandlerExecutor(streamHandlerExecutor: Executor) =
-            apply {
-                this.streamHandlerExecutor = streamHandlerExecutor
-            }
+        fun streamHandlerExecutor(streamHandlerExecutor: Executor) = apply {
+            this.streamHandlerExecutor = streamHandlerExecutor
+        }
 
         /** The parameters that were used to request this page. */
-        fun params(params: WebhookListParams) =
-            apply {
-                this.params = params
-            }
+        fun params(params: WebhookListParams) = apply { this.params = params }
 
         /** The response that this page was parsed from. */
-        fun response(response: ApiResponseOfWebhooksList) =
-            apply {
-                this.response = response
-            }
+        fun response(response: ApiResponseOfWebhooksList) = apply { this.response = response }
 
         /**
          * Returns an immutable instance of [WebhookListPageAsync].
@@ -122,7 +102,6 @@ class WebhookListPageAsync private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
-         *
          * ```java
          * .service()
          * .streamHandlerExecutor()
@@ -134,30 +113,27 @@ class WebhookListPageAsync private constructor(
          */
         fun build(): WebhookListPageAsync =
             WebhookListPageAsync(
-              checkRequired(
-                "service", service
-              ),
-              checkRequired(
-                "streamHandlerExecutor", streamHandlerExecutor
-              ),
-              checkRequired(
-                "params", params
-              ),
-              checkRequired(
-                "response", response
-              ),
+                checkRequired("service", service),
+                checkRequired("streamHandlerExecutor", streamHandlerExecutor),
+                checkRequired("params", params),
+                checkRequired("response", response),
             )
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is WebhookListPageAsync && service == other.service && streamHandlerExecutor == other.streamHandlerExecutor && params == other.params && response == other.response
+        return other is WebhookListPageAsync &&
+            service == other.service &&
+            streamHandlerExecutor == other.streamHandlerExecutor &&
+            params == other.params &&
+            response == other.response
     }
 
     override fun hashCode(): Int = Objects.hash(service, streamHandlerExecutor, params, response)
 
-    override fun toString() = "WebhookListPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, response=$response}"
+    override fun toString() =
+        "WebhookListPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, response=$response}"
 }

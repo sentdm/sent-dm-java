@@ -18,16 +18,17 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Legacy contact validated on explicit profile billing selections at creation and on
- * switches to profile billing. Supplying a contact does not update invoice delivery.
+ * Legacy contact validated on explicit profile billing selections at creation and on switches to
+ * profile billing. Supplying a contact does not update invoice delivery.
  */
-class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class BillingContactInfo
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val email: JsonField<String>,
     private val name: JsonField<String>,
     private val address: JsonField<String>,
     private val phone: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
@@ -35,40 +36,39 @@ class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
         @JsonProperty("email") @ExcludeMissing email: JsonField<String> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
         @JsonProperty("address") @ExcludeMissing address: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("phone") @ExcludeMissing phone: JsonField<String> = JsonMissing.of()
-    ) : this(
-      email,
-      name,
-      address,
-      phone,
-      mutableMapOf(),
-    )
+        @JsonProperty("phone") @ExcludeMissing phone: JsonField<String> = JsonMissing.of(),
+    ) : this(email, name, address, phone, mutableMapOf())
 
     /**
      * Required for validation. This legacy field does not change the invoice recipient.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
     fun email(): String = email.getRequired("email")
 
     /**
      * Full name of the billing contact or company (required)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
     fun name(): String = name.getRequired("name")
 
     /**
-     * Billing address (optional). Free-form text including street, city, state, postal code, and country.
+     * Billing address (optional). Free-form text including street, city, state, postal code, and
+     * country.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun address(): Optional<String> = address.getOptional("address")
 
     /**
      * Phone number for the billing contact (optional)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun phone(): Optional<String> = phone.getOptional("phone")
 
@@ -77,45 +77,38 @@ class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
      *
      * Unlike [email], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("email")
-    @ExcludeMissing
-    fun _email(): JsonField<String> = email
+    @JsonProperty("email") @ExcludeMissing fun _email(): JsonField<String> = email
 
     /**
      * Returns the raw JSON value of [name].
      *
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("name")
-    @ExcludeMissing
-    fun _name(): JsonField<String> = name
+    @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
     /**
      * Returns the raw JSON value of [address].
      *
      * Unlike [address], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("address")
-    @ExcludeMissing
-    fun _address(): JsonField<String> = address
+    @JsonProperty("address") @ExcludeMissing fun _address(): JsonField<String> = address
 
     /**
      * Returns the raw JSON value of [phone].
      *
      * Unlike [phone], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("phone")
-    @ExcludeMissing
-    fun _phone(): JsonField<String> = phone
+    @JsonProperty("phone") @ExcludeMissing fun _phone(): JsonField<String> = phone
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
@@ -125,14 +118,12 @@ class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
          * Returns a mutable builder for constructing an instance of [BillingContactInfo].
          *
          * The following fields are required:
-         *
          * ```java
          * .email()
          * .name()
          * ```
          */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [BillingContactInfo]. */
@@ -145,14 +136,13 @@ class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(billingContactInfo: BillingContactInfo) =
-            apply {
-                email = billingContactInfo.email
-                name = billingContactInfo.name
-                address = billingContactInfo.address
-                phone = billingContactInfo.phone
-                additionalProperties = billingContactInfo.additionalProperties.toMutableMap()
-            }
+        internal fun from(billingContactInfo: BillingContactInfo) = apply {
+            email = billingContactInfo.email
+            name = billingContactInfo.name
+            address = billingContactInfo.address
+            phone = billingContactInfo.phone
+            additionalProperties = billingContactInfo.additionalProperties.toMutableMap()
+        }
 
         /** Required for validation. This legacy field does not change the invoice recipient. */
         fun email(email: String) = email(JsonField.of(email))
@@ -160,13 +150,10 @@ class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
         /**
          * Sets [Builder.email] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.email] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.email] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun email(email: JsonField<String>) =
-            apply {
-                this.email = email
-            }
+        fun email(email: JsonField<String>) = apply { this.email = email }
 
         /** Full name of the billing contact or company (required) */
         fun name(name: String) = name(JsonField.of(name))
@@ -174,15 +161,15 @@ class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
         /**
          * Sets [Builder.name] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.name] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.name] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun name(name: JsonField<String>) =
-            apply {
-                this.name = name
-            }
+        fun name(name: JsonField<String>) = apply { this.name = name }
 
-        /** Billing address (optional). Free-form text including street, city, state, postal code, and country. */
+        /**
+         * Billing address (optional). Free-form text including street, city, state, postal code,
+         * and country.
+         */
         fun address(address: String?) = address(JsonField.ofNullable(address))
 
         /** Alias for calling [Builder.address] with `address.orElse(null)`. */
@@ -191,13 +178,10 @@ class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
         /**
          * Sets [Builder.address] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.address] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.address] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun address(address: JsonField<String>) =
-            apply {
-                this.address = address
-            }
+        fun address(address: JsonField<String>) = apply { this.address = address }
 
         /** Phone number for the billing contact (optional) */
         fun phone(phone: String?) = phone(JsonField.ofNullable(phone))
@@ -208,39 +192,29 @@ class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
         /**
          * Sets [Builder.phone] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.phone] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.phone] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun phone(phone: JsonField<String>) =
-            apply {
-                this.phone = phone
-            }
+        fun phone(phone: JsonField<String>) = apply { this.phone = phone }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [BillingContactInfo].
@@ -248,7 +222,6 @@ class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
-         *
          * ```java
          * .email()
          * .name()
@@ -258,15 +231,11 @@ class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
          */
         fun build(): BillingContactInfo =
             BillingContactInfo(
-              checkRequired(
-                "email", email
-              ),
-              checkRequired(
-                "name", name
-              ),
-              address,
-              phone,
-              additionalProperties.toMutableMap(),
+                checkRequired("email", email),
+                checkRequired("name", name),
+                address,
+                phone,
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -277,21 +246,20 @@ class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): BillingContactInfo =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            email()
-            name()
-            address()
-            phone()
-            validated = true
+    fun validate(): BillingContactInfo = apply {
+        if (validated) {
+            return@apply
         }
+
+        email()
+        name()
+        address()
+        phone()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -307,19 +275,31 @@ class BillingContactInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (email.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (address.asKnown().isPresent) 1 else 0) + (if (phone.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (if (email.asKnown().isPresent) 1 else 0) +
+            (if (name.asKnown().isPresent) 1 else 0) +
+            (if (address.asKnown().isPresent) 1 else 0) +
+            (if (phone.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is BillingContactInfo && email == other.email && name == other.name && address == other.address && phone == other.phone && additionalProperties == other.additionalProperties
+        return other is BillingContactInfo &&
+            email == other.email &&
+            name == other.name &&
+            address == other.address &&
+            phone == other.phone &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(email, name, address, phone, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(email, name, address, phone, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "BillingContactInfo{email=$email, name=$name, address=$address, phone=$phone, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "BillingContactInfo{email=$email, name=$name, address=$address, phone=$phone, additionalProperties=$additionalProperties}"
 }

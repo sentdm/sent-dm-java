@@ -25,212 +25,230 @@ import dm.sent.models.senderprofiles.SenderProfileListPage
 import dm.sent.models.senderprofiles.SenderProfileListParams
 import dm.sent.models.senderprofiles.SenderProfileRetrieveParams
 import dm.sent.models.senderprofiles.SenderProfileUpdateParams
-import dm.sent.services.blocking.SenderProfileService
-import dm.sent.services.blocking.SenderProfileServiceImpl
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
 /**
  * Your customers, each sending as itself.
  *
- * A sender profile is a tenant of yours: it has its own API key, its own balance, and can have its own identity and senders — so your customers send under their own brand and never see Sent. Depth is one; a profile cannot create profiles.
+ * A sender profile is a tenant of yours: it has its own API key, its own balance, and can have its
+ * own identity and senders — so your customers send under their own brand and never see Sent. Depth
+ * is one; a profile cannot create profiles.
  *
- * **Everything is inherited unless the profile owns it.** `{ "name": "…" }` alone gives you a usable profile immediately, running on your identity, your inbox and your billing. Supply a capability's fields and the profile owns that one instead.
+ * **Everything is inherited unless the profile owns it.** `{ "name": "…" }` alone gives you a
+ * usable profile immediately, running on your identity, your inbox and your billing. Supply a
+ * capability's fields and the profile owns that one instead.
  *
- * **A sender is the exception.** A brand and a campaign can be inherited; a number cannot. A profile either has a sender of its own or reaches only the countries Sent runs a shared route for, and the US is not one of them.
+ * **A sender is the exception.** A brand and a campaign can be inherited; a number cannot. A
+ * profile either has a sender of its own or reaches only the countries Sent runs a shared route
+ * for, and the US is not one of them.
  *
- * To act for a profile on any other resource, send `x-profile-id` with your organization key rather than looking for a parallel set of endpoints.
+ * To act for a profile on any other resource, send `x-profile-id` with your organization key rather
+ * than looking for a parallel set of endpoints.
  */
-class SenderProfileServiceImpl internal constructor(
-    private val clientOptions: ClientOptions,
+class SenderProfileServiceImpl internal constructor(private val clientOptions: ClientOptions) :
+    SenderProfileService {
 
-) : SenderProfileService {
-
-    private val withRawResponse: SenderProfileService.WithRawResponse by lazy { WithRawResponseImpl(clientOptions) }
+    private val withRawResponse: SenderProfileService.WithRawResponse by lazy {
+        WithRawResponseImpl(clientOptions)
+    }
 
     override fun withRawResponse(): SenderProfileService.WithRawResponse = withRawResponse
 
-    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SenderProfileService = SenderProfileServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SenderProfileService =
+        SenderProfileServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
-    override fun create(params: SenderProfileCreateParams, requestOptions: RequestOptions): ApiResponseOfSenderProfile =
+    override fun create(
+        params: SenderProfileCreateParams,
+        requestOptions: RequestOptions,
+    ): ApiResponseOfSenderProfile =
         // post /v3/sender-profiles
         withRawResponse().create(params, requestOptions).parse()
 
-    override fun retrieve(params: SenderProfileRetrieveParams, requestOptions: RequestOptions): ApiResponseOfSenderProfile =
+    override fun retrieve(
+        params: SenderProfileRetrieveParams,
+        requestOptions: RequestOptions,
+    ): ApiResponseOfSenderProfile =
         // get /v3/sender-profiles/{id}
         withRawResponse().retrieve(params, requestOptions).parse()
 
-    override fun update(params: SenderProfileUpdateParams, requestOptions: RequestOptions): ApiResponseOfSenderProfile =
+    override fun update(
+        params: SenderProfileUpdateParams,
+        requestOptions: RequestOptions,
+    ): ApiResponseOfSenderProfile =
         // patch /v3/sender-profiles/{id}
         withRawResponse().update(params, requestOptions).parse()
 
-    override fun list(params: SenderProfileListParams, requestOptions: RequestOptions): SenderProfileListPage =
+    override fun list(
+        params: SenderProfileListParams,
+        requestOptions: RequestOptions,
+    ): SenderProfileListPage =
         // get /v3/sender-profiles
         withRawResponse().list(params, requestOptions).parse()
 
     override fun delete(params: SenderProfileDeleteParams, requestOptions: RequestOptions) {
-      // delete /v3/sender-profiles/{id}
-      withRawResponse().delete(params, requestOptions)
+        // delete /v3/sender-profiles/{id}
+        withRawResponse().delete(params, requestOptions)
     }
 
-    class WithRawResponseImpl internal constructor(
-        private val clientOptions: ClientOptions,
+    class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
+        SenderProfileService.WithRawResponse {
 
-    ) : SenderProfileService.WithRawResponse {
+        private val errorHandler: Handler<HttpResponse> =
+            errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
-        private val errorHandler: Handler<HttpResponse> = errorHandler(errorBodyHandler(clientOptions.jsonMapper))
-
-        override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SenderProfileService.WithRawResponse = SenderProfileServiceImpl.WithRawResponseImpl(clientOptions.toBuilder().apply(modifier::accept).build())
-
-        private val createHandler: Handler<ApiResponseOfSenderProfile> = jsonHandler<ApiResponseOfSenderProfile>(clientOptions.jsonMapper)
-
-        override fun create(params: SenderProfileCreateParams, requestOptions: RequestOptions): HttpResponseFor<ApiResponseOfSenderProfile> {
-          val request = HttpRequest.builder()
-            .method(HttpMethod.POST)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "sender-profiles")
-            .body(json(clientOptions.jsonMapper, params._body()))
-            .build()
-            .prepare(
-              clientOptions, params
+        override fun withOptions(
+            modifier: Consumer<ClientOptions.Builder>
+        ): SenderProfileService.WithRawResponse =
+            SenderProfileServiceImpl.WithRawResponseImpl(
+                clientOptions.toBuilder().apply(modifier::accept).build()
             )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  createHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          }
+
+        private val createHandler: Handler<ApiResponseOfSenderProfile> =
+            jsonHandler<ApiResponseOfSenderProfile>(clientOptions.jsonMapper)
+
+        override fun create(
+            params: SenderProfileCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiResponseOfSenderProfile> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "sender-profiles")
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { createHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
         }
 
-        private val retrieveHandler: Handler<ApiResponseOfSenderProfile> = jsonHandler<ApiResponseOfSenderProfile>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<ApiResponseOfSenderProfile> =
+            jsonHandler<ApiResponseOfSenderProfile>(clientOptions.jsonMapper)
 
-        override fun retrieve(params: SenderProfileRetrieveParams, requestOptions: RequestOptions): HttpResponseFor<ApiResponseOfSenderProfile> {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("id", params.id().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.GET)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "sender-profiles", params._pathParam(0))
-            .build()
-            .prepare(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  retrieveHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          }
+        override fun retrieve(
+            params: SenderProfileRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiResponseOfSenderProfile> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "sender-profiles", params._pathParam(0))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { retrieveHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
         }
 
-        private val updateHandler: Handler<ApiResponseOfSenderProfile> = jsonHandler<ApiResponseOfSenderProfile>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<ApiResponseOfSenderProfile> =
+            jsonHandler<ApiResponseOfSenderProfile>(clientOptions.jsonMapper)
 
-        override fun update(params: SenderProfileUpdateParams, requestOptions: RequestOptions): HttpResponseFor<ApiResponseOfSenderProfile> {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("id", params.id().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.PATCH)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "sender-profiles", params._pathParam(0))
-            .body(json(clientOptions.jsonMapper, params._body()))
-            .build()
-            .prepare(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  updateHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          }
+        override fun update(
+            params: SenderProfileUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiResponseOfSenderProfile> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.PATCH)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "sender-profiles", params._pathParam(0))
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { updateHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
         }
 
-        private val listHandler: Handler<ApiResponseOfSenderProfilesList> = jsonHandler<ApiResponseOfSenderProfilesList>(clientOptions.jsonMapper)
+        private val listHandler: Handler<ApiResponseOfSenderProfilesList> =
+            jsonHandler<ApiResponseOfSenderProfilesList>(clientOptions.jsonMapper)
 
-        override fun list(params: SenderProfileListParams, requestOptions: RequestOptions): HttpResponseFor<SenderProfileListPage> {
-          val request = HttpRequest.builder()
-            .method(HttpMethod.GET)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "sender-profiles")
-            .build()
-            .prepare(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  listHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-              .let {
-                  SenderProfileListPage.builder()
-                      .service(SenderProfileServiceImpl(clientOptions))
-                      .params(params)
-                      .response(it)
-                      .build()
-              }
-          }
+        override fun list(
+            params: SenderProfileListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<SenderProfileListPage> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "sender-profiles")
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { listHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+                    .let {
+                        SenderProfileListPage.builder()
+                            .service(SenderProfileServiceImpl(clientOptions))
+                            .params(params)
+                            .response(it)
+                            .build()
+                    }
+            }
         }
 
         private val deleteHandler: Handler<Void?> = emptyHandler()
 
-        override fun delete(params: SenderProfileDeleteParams, requestOptions: RequestOptions): HttpResponse {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("id", params.id().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.DELETE)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "sender-profiles", params._pathParam(0))
-            .apply { params._body().ifPresent{ body(json(clientOptions.jsonMapper, it)) } }
-            .build()
-            .prepare(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  deleteHandler.handle(it)
-              }
-          }
+        override fun delete(
+            params: SenderProfileDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "sender-profiles", params._pathParam(0))
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response.use { deleteHandler.handle(it) }
+            }
         }
     }
 }

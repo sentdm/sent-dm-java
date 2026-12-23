@@ -11,8 +11,6 @@ import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.profiles.BillingContact
-import dm.sent.models.profiles.BrandWithKyc
 import java.time.OffsetDateTime
 import java.util.Collections
 import java.util.Objects
@@ -20,7 +18,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** Detailed profile response for v3 API */
-class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class ProfileDetail
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val id: JsonField<String>,
     private val allowContactSharing: JsonField<Boolean>,
     private val allowNumberChangeDuringOnboarding: JsonField<Boolean>,
@@ -47,69 +47,103 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     private val wabaId: JsonField<String>,
     private val whatsappPhoneNumber: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("allow_contact_sharing") @ExcludeMissing allowContactSharing: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("allow_number_change_during_onboarding") @ExcludeMissing allowNumberChangeDuringOnboarding: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("allow_template_sharing") @ExcludeMissing allowTemplateSharing: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("billing_contact") @ExcludeMissing billingContact: JsonField<BillingContact> = JsonMissing.of(),
-        @JsonProperty("billing_model") @ExcludeMissing billingModel: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("allow_contact_sharing")
+        @ExcludeMissing
+        allowContactSharing: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("allow_number_change_during_onboarding")
+        @ExcludeMissing
+        allowNumberChangeDuringOnboarding: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("allow_template_sharing")
+        @ExcludeMissing
+        allowTemplateSharing: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("billing_contact")
+        @ExcludeMissing
+        billingContact: JsonField<BillingContact> = JsonMissing.of(),
+        @JsonProperty("billing_model")
+        @ExcludeMissing
+        billingModel: JsonField<String> = JsonMissing.of(),
         @JsonProperty("brand") @ExcludeMissing brand: JsonField<BrandWithKyc> = JsonMissing.of(),
-        @JsonProperty("created_at") @ExcludeMissing createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("description") @ExcludeMissing description: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("created_at")
+        @ExcludeMissing
+        createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("description")
+        @ExcludeMissing
+        description: JsonField<String> = JsonMissing.of(),
         @JsonProperty("email") @ExcludeMissing email: JsonField<String> = JsonMissing.of(),
         @JsonProperty("icon") @ExcludeMissing icon: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("inherit_contacts") @ExcludeMissing inheritContacts: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("inherit_tcr_brand") @ExcludeMissing inheritTcrBrand: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("inherit_tcr_campaign") @ExcludeMissing inheritTcrCampaign: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("inherit_templates") @ExcludeMissing inheritTemplates: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("inherit_contacts")
+        @ExcludeMissing
+        inheritContacts: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("inherit_tcr_brand")
+        @ExcludeMissing
+        inheritTcrBrand: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("inherit_tcr_campaign")
+        @ExcludeMissing
+        inheritTcrCampaign: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("inherit_templates")
+        @ExcludeMissing
+        inheritTemplates: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("organization_id") @ExcludeMissing organizationId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("sending_phone_number") @ExcludeMissing sendingPhoneNumber: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("sending_phone_number_profile_id") @ExcludeMissing sendingPhoneNumberProfileId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("sending_whatsapp_number_profile_id") @ExcludeMissing sendingWhatsappNumberProfileId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("organization_id")
+        @ExcludeMissing
+        organizationId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("sending_phone_number")
+        @ExcludeMissing
+        sendingPhoneNumber: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("sending_phone_number_profile_id")
+        @ExcludeMissing
+        sendingPhoneNumberProfileId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("sending_whatsapp_number_profile_id")
+        @ExcludeMissing
+        sendingWhatsappNumberProfileId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("short_name") @ExcludeMissing shortName: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("updated_at") @ExcludeMissing updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("updated_at")
+        @ExcludeMissing
+        updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("waba_id") @ExcludeMissing wabaId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("whatsapp_phone_number") @ExcludeMissing whatsappPhoneNumber: JsonField<String> = JsonMissing.of()
+        @JsonProperty("whatsapp_phone_number")
+        @ExcludeMissing
+        whatsappPhoneNumber: JsonField<String> = JsonMissing.of(),
     ) : this(
-      id,
-      allowContactSharing,
-      allowNumberChangeDuringOnboarding,
-      allowTemplateSharing,
-      billingContact,
-      billingModel,
-      brand,
-      createdAt,
-      description,
-      email,
-      icon,
-      inheritContacts,
-      inheritTcrBrand,
-      inheritTcrCampaign,
-      inheritTemplates,
-      name,
-      organizationId,
-      sendingPhoneNumber,
-      sendingPhoneNumberProfileId,
-      sendingWhatsappNumberProfileId,
-      shortName,
-      status,
-      updatedAt,
-      wabaId,
-      whatsappPhoneNumber,
-      mutableMapOf(),
+        id,
+        allowContactSharing,
+        allowNumberChangeDuringOnboarding,
+        allowTemplateSharing,
+        billingContact,
+        billingModel,
+        brand,
+        createdAt,
+        description,
+        email,
+        icon,
+        inheritContacts,
+        inheritTcrBrand,
+        inheritTcrCampaign,
+        inheritTemplates,
+        name,
+        organizationId,
+        sendingPhoneNumber,
+        sendingPhoneNumberProfileId,
+        sendingWhatsappNumberProfileId,
+        shortName,
+        status,
+        updatedAt,
+        wabaId,
+        whatsappPhoneNumber,
+        mutableMapOf(),
     )
 
     /**
      * Profile unique identifier
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun id(): Optional<String> = id.getOptional("id")
 
@@ -118,74 +152,88 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      * it owns. Retained so existing v3 clients reading allow_contact_sharing keep deserializing; it
      * carries no information.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     @Deprecated("deprecated")
-    fun allowContactSharing(): Optional<Boolean> = allowContactSharing.getOptional("allow_contact_sharing")
+    fun allowContactSharing(): Optional<Boolean> =
+        allowContactSharing.getOptional("allow_contact_sharing")
 
     /**
      * Whether number changes are allowed during onboarding. Populated on writes only.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
-    fun allowNumberChangeDuringOnboarding(): Optional<Boolean> = allowNumberChangeDuringOnboarding.getOptional("allow_number_change_during_onboarding")
+    fun allowNumberChangeDuringOnboarding(): Optional<Boolean> =
+        allowNumberChangeDuringOnboarding.getOptional("allow_number_change_during_onboarding")
 
     /**
      * Always false. A profile no longer shares templates with sibling profiles. Retained so
      * existing v3 clients reading allow_template_sharing keep deserializing; it carries no
      * information.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     @Deprecated("deprecated")
-    fun allowTemplateSharing(): Optional<Boolean> = allowTemplateSharing.getOptional("allow_template_sharing")
+    fun allowTemplateSharing(): Optional<Boolean> =
+        allowTemplateSharing.getOptional("allow_template_sharing")
 
     /**
      * Billing contact info returned in profile responses
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun billingContact(): Optional<BillingContact> = billingContact.getOptional("billing_contact")
 
     /**
      * Billing model: profile, organization, or profile_and_organization
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun billingModel(): Optional<String> = billingModel.getOptional("billing_model")
 
     /**
-     * Brand response with nested contact, business, and compliance sections — mirrors the request structure.
+     * Brand response with nested contact, business, and compliance sections — mirrors the request
+     * structure.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun brand(): Optional<BrandWithKyc> = brand.getOptional("brand")
 
     /**
      * When the profile was created
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("created_at")
 
     /**
      * Profile description
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun description(): Optional<String> = description.getOptional("description")
 
     /**
      * Profile email (inherited from organization)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun email(): Optional<String> = email.getOptional("email")
 
     /**
      * Profile icon URL
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun icon(): Optional<String> = icon.getOptional("icon")
 
@@ -193,7 +241,8 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      * Always false. A profile no longer inherits its organization's contacts. Retained so existing
      * v3 clients reading inherit_contacts keep deserializing; it carries no information.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     @Deprecated("deprecated")
     fun inheritContacts(): Optional<Boolean> = inheritContacts.getOptional("inherit_contacts")
@@ -201,22 +250,26 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     /**
      * Whether this profile inherits TCR brand from the organization
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun inheritTcrBrand(): Optional<Boolean> = inheritTcrBrand.getOptional("inherit_tcr_brand")
 
     /**
      * Whether this profile inherits TCR campaign from the organization
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
-    fun inheritTcrCampaign(): Optional<Boolean> = inheritTcrCampaign.getOptional("inherit_tcr_campaign")
+    fun inheritTcrCampaign(): Optional<Boolean> =
+        inheritTcrCampaign.getOptional("inherit_tcr_campaign")
 
     /**
      * Always false. A profile no longer inherits its organization's templates. Retained so existing
      * v3 clients reading inherit_templates keep deserializing; it carries no information.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     @Deprecated("deprecated")
     fun inheritTemplates(): Optional<Boolean> = inheritTemplates.getOptional("inherit_templates")
@@ -224,95 +277,112 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     /**
      * Profile name
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun name(): Optional<String> = name.getOptional("name")
 
     /**
      * Parent organization ID
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun organizationId(): Optional<String> = organizationId.getOptional("organization_id")
 
     /**
      * SMS number when available on create or update. Unset on list and detail reads.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
-    fun sendingPhoneNumber(): Optional<String> = sendingPhoneNumber.getOptional("sending_phone_number")
+    fun sendingPhoneNumber(): Optional<String> =
+        sendingPhoneNumber.getOptional("sending_phone_number")
 
     /**
      * Deprecated. Always null. Sender borrowing is gone: a profile no longer points at another
      * profile for its SMS sender, and every profile owns the sender it sends from.
      *
-     * Kept on the wire, and never populated, because those are two different promises. Removing the key
-     * changes the response's shape — a generated client loses the property and stops compiling on the next
-     * regenerate, for a value that is now null for every profile in existence. Keeping it null costs a key and
-     * breaks nobody, and null is the honest answer rather than a placeholder: there is no borrowing left to
-     * report.
+     * Kept on the wire, and never populated, because those are two different promises. Removing the
+     * key changes the response's shape — a generated client loses the property and stops compiling
+     * on the next regenerate, for a value that is now null for every profile in existence. Keeping
+     * it null costs a key and breaks nobody, and null is the honest answer rather than a
+     * placeholder: there is no borrowing left to report.
      *
-     * Nothing could populate it. Migration 260813161500 dropped the column and copied each
-     * borrower its own channel-provider row; its Down() says outright that the borrower-to-lender
-     * pairing is not recoverable. The only surviving trace is a notes string on the copied row.
+     * Nothing could populate it. Migration 260813161500 dropped the column and copied each borrower
+     * its own channel-provider row; its Down() says outright that the borrower-to-lender pairing is
+     * not recoverable. The only surviving trace is a notes string on the copied row.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     @Deprecated("deprecated")
-    fun sendingPhoneNumberProfileId(): Optional<String> = sendingPhoneNumberProfileId.getOptional("sending_phone_number_profile_id")
-
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    @Deprecated("deprecated")
-    fun sendingWhatsappNumberProfileId(): Optional<String> = sendingWhatsappNumberProfileId.getOptional("sending_whatsapp_number_profile_id")
+    fun sendingPhoneNumberProfileId(): Optional<String> =
+        sendingPhoneNumberProfileId.getOptional("sending_phone_number_profile_id")
 
     /**
-     * Profile short name/abbreviation. 3–11 characters: letters, numbers, and spaces only, with at least one letter.
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    @Deprecated("deprecated")
+    fun sendingWhatsappNumberProfileId(): Optional<String> =
+        sendingWhatsappNumberProfileId.getOptional("sending_whatsapp_number_profile_id")
+
+    /**
+     * Profile short name/abbreviation. 3–11 characters: letters, numbers, and spaces only, with at
+     * least one letter.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun shortName(): Optional<String> = shortName.getOptional("short_name")
 
     /**
      * Profile setup status: incomplete, processing, pending_review or approved.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun status(): Optional<String> = status.getOptional("status")
 
     /**
      * When the profile was last updated
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun updatedAt(): Optional<OffsetDateTime> = updatedAt.getOptional("updated_at")
 
     /**
-     * WhatsApp Business Account ID on live creation with supplied credentials. Unset on reads and updates.
+     * WhatsApp Business Account ID on live creation with supplied credentials. Unset on reads and
+     * updates.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun wabaId(): Optional<String> = wabaId.getOptional("waba_id")
 
     /**
      * WhatsApp number when available on create or update. Unset on list and detail reads.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
-    fun whatsappPhoneNumber(): Optional<String> = whatsappPhoneNumber.getOptional("whatsapp_phone_number")
+    fun whatsappPhoneNumber(): Optional<String> =
+        whatsappPhoneNumber.getOptional("whatsapp_phone_number")
 
     /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id")
-    @ExcludeMissing
-    fun _id(): JsonField<String> = id
+    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
 
     /**
      * Returns the raw JSON value of [allowContactSharing].
      *
-     * Unlike [allowContactSharing], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [allowContactSharing], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @Deprecated("deprecated")
     @JsonProperty("allow_contact_sharing")
@@ -322,7 +392,8 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     /**
      * Returns the raw JSON value of [allowNumberChangeDuringOnboarding].
      *
-     * Unlike [allowNumberChangeDuringOnboarding], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [allowNumberChangeDuringOnboarding], this method doesn't throw if the JSON field has
+     * an unexpected type.
      */
     @JsonProperty("allow_number_change_during_onboarding")
     @ExcludeMissing
@@ -331,7 +402,8 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     /**
      * Returns the raw JSON value of [allowTemplateSharing].
      *
-     * Unlike [allowTemplateSharing], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [allowTemplateSharing], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @Deprecated("deprecated")
     @JsonProperty("allow_template_sharing")
@@ -361,9 +433,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [brand], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("brand")
-    @ExcludeMissing
-    fun _brand(): JsonField<BrandWithKyc> = brand
+    @JsonProperty("brand") @ExcludeMissing fun _brand(): JsonField<BrandWithKyc> = brand
 
     /**
      * Returns the raw JSON value of [createdAt].
@@ -379,27 +449,21 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [description], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("description")
-    @ExcludeMissing
-    fun _description(): JsonField<String> = description
+    @JsonProperty("description") @ExcludeMissing fun _description(): JsonField<String> = description
 
     /**
      * Returns the raw JSON value of [email].
      *
      * Unlike [email], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("email")
-    @ExcludeMissing
-    fun _email(): JsonField<String> = email
+    @JsonProperty("email") @ExcludeMissing fun _email(): JsonField<String> = email
 
     /**
      * Returns the raw JSON value of [icon].
      *
      * Unlike [icon], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("icon")
-    @ExcludeMissing
-    fun _icon(): JsonField<String> = icon
+    @JsonProperty("icon") @ExcludeMissing fun _icon(): JsonField<String> = icon
 
     /**
      * Returns the raw JSON value of [inheritContacts].
@@ -423,7 +487,8 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     /**
      * Returns the raw JSON value of [inheritTcrCampaign].
      *
-     * Unlike [inheritTcrCampaign], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [inheritTcrCampaign], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("inherit_tcr_campaign")
     @ExcludeMissing
@@ -432,7 +497,8 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     /**
      * Returns the raw JSON value of [inheritTemplates].
      *
-     * Unlike [inheritTemplates], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [inheritTemplates], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @Deprecated("deprecated")
     @JsonProperty("inherit_templates")
@@ -444,9 +510,7 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("name")
-    @ExcludeMissing
-    fun _name(): JsonField<String> = name
+    @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
     /**
      * Returns the raw JSON value of [organizationId].
@@ -460,7 +524,8 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     /**
      * Returns the raw JSON value of [sendingPhoneNumber].
      *
-     * Unlike [sendingPhoneNumber], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [sendingPhoneNumber], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("sending_phone_number")
     @ExcludeMissing
@@ -469,7 +534,8 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     /**
      * Returns the raw JSON value of [sendingPhoneNumberProfileId].
      *
-     * Unlike [sendingPhoneNumberProfileId], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [sendingPhoneNumberProfileId], this method doesn't throw if the JSON field has an
+     * unexpected type.
      */
     @Deprecated("deprecated")
     @JsonProperty("sending_phone_number_profile_id")
@@ -479,7 +545,8 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     /**
      * Returns the raw JSON value of [sendingWhatsappNumberProfileId].
      *
-     * Unlike [sendingWhatsappNumberProfileId], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [sendingWhatsappNumberProfileId], this method doesn't throw if the JSON field has an
+     * unexpected type.
      */
     @Deprecated("deprecated")
     @JsonProperty("sending_whatsapp_number_profile_id")
@@ -491,18 +558,14 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [shortName], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("short_name")
-    @ExcludeMissing
-    fun _shortName(): JsonField<String> = shortName
+    @JsonProperty("short_name") @ExcludeMissing fun _shortName(): JsonField<String> = shortName
 
     /**
      * Returns the raw JSON value of [status].
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("status")
-    @ExcludeMissing
-    fun _status(): JsonField<String> = status
+    @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<String> = status
 
     /**
      * Returns the raw JSON value of [updatedAt].
@@ -518,14 +581,13 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [wabaId], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("waba_id")
-    @ExcludeMissing
-    fun _wabaId(): JsonField<String> = wabaId
+    @JsonProperty("waba_id") @ExcludeMissing fun _wabaId(): JsonField<String> = wabaId
 
     /**
      * Returns the raw JSON value of [whatsappPhoneNumber].
      *
-     * Unlike [whatsappPhoneNumber], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [whatsappPhoneNumber], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("whatsapp_phone_number")
     @ExcludeMissing
@@ -533,20 +595,20 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [ProfileDetail]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [ProfileDetail]. */
@@ -580,35 +642,34 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(profileDetail: ProfileDetail) =
-            apply {
-                id = profileDetail.id
-                allowContactSharing = profileDetail.allowContactSharing
-                allowNumberChangeDuringOnboarding = profileDetail.allowNumberChangeDuringOnboarding
-                allowTemplateSharing = profileDetail.allowTemplateSharing
-                billingContact = profileDetail.billingContact
-                billingModel = profileDetail.billingModel
-                brand = profileDetail.brand
-                createdAt = profileDetail.createdAt
-                description = profileDetail.description
-                email = profileDetail.email
-                icon = profileDetail.icon
-                inheritContacts = profileDetail.inheritContacts
-                inheritTcrBrand = profileDetail.inheritTcrBrand
-                inheritTcrCampaign = profileDetail.inheritTcrCampaign
-                inheritTemplates = profileDetail.inheritTemplates
-                name = profileDetail.name
-                organizationId = profileDetail.organizationId
-                sendingPhoneNumber = profileDetail.sendingPhoneNumber
-                sendingPhoneNumberProfileId = profileDetail.sendingPhoneNumberProfileId
-                sendingWhatsappNumberProfileId = profileDetail.sendingWhatsappNumberProfileId
-                shortName = profileDetail.shortName
-                status = profileDetail.status
-                updatedAt = profileDetail.updatedAt
-                wabaId = profileDetail.wabaId
-                whatsappPhoneNumber = profileDetail.whatsappPhoneNumber
-                additionalProperties = profileDetail.additionalProperties.toMutableMap()
-            }
+        internal fun from(profileDetail: ProfileDetail) = apply {
+            id = profileDetail.id
+            allowContactSharing = profileDetail.allowContactSharing
+            allowNumberChangeDuringOnboarding = profileDetail.allowNumberChangeDuringOnboarding
+            allowTemplateSharing = profileDetail.allowTemplateSharing
+            billingContact = profileDetail.billingContact
+            billingModel = profileDetail.billingModel
+            brand = profileDetail.brand
+            createdAt = profileDetail.createdAt
+            description = profileDetail.description
+            email = profileDetail.email
+            icon = profileDetail.icon
+            inheritContacts = profileDetail.inheritContacts
+            inheritTcrBrand = profileDetail.inheritTcrBrand
+            inheritTcrCampaign = profileDetail.inheritTcrCampaign
+            inheritTemplates = profileDetail.inheritTemplates
+            name = profileDetail.name
+            organizationId = profileDetail.organizationId
+            sendingPhoneNumber = profileDetail.sendingPhoneNumber
+            sendingPhoneNumberProfileId = profileDetail.sendingPhoneNumberProfileId
+            sendingWhatsappNumberProfileId = profileDetail.sendingWhatsappNumberProfileId
+            shortName = profileDetail.shortName
+            status = profileDetail.status
+            updatedAt = profileDetail.updatedAt
+            wabaId = profileDetail.wabaId
+            whatsappPhoneNumber = profileDetail.whatsappPhoneNumber
+            additionalProperties = profileDetail.additionalProperties.toMutableMap()
+        }
 
         /** Profile unique identifier */
         fun id(id: String) = id(JsonField.of(id))
@@ -616,21 +677,19 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.id] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.id] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.id] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun id(id: JsonField<String>) =
-            apply {
-                this.id = id
-            }
+        fun id(id: JsonField<String>) = apply { this.id = id }
 
         /**
-         * Always false. A profile no longer shares contacts with sibling profiles — it sees only what
-         * it owns. Retained so existing v3 clients reading allow_contact_sharing keep deserializing; it
-         * carries no information.
+         * Always false. A profile no longer shares contacts with sibling profiles — it sees only
+         * what it owns. Retained so existing v3 clients reading allow_contact_sharing keep
+         * deserializing; it carries no information.
          */
         @Deprecated("deprecated")
-        fun allowContactSharing(allowContactSharing: Boolean?) = allowContactSharing(JsonField.ofNullable(allowContactSharing))
+        fun allowContactSharing(allowContactSharing: Boolean?) =
+            allowContactSharing(JsonField.ofNullable(allowContactSharing))
 
         /**
          * Alias for [Builder.allowContactSharing].
@@ -638,47 +697,60 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
          * This unboxed primitive overload exists for backwards compatibility.
          */
         @Deprecated("deprecated")
-        fun allowContactSharing(allowContactSharing: Boolean) = allowContactSharing(allowContactSharing as Boolean?)
+        fun allowContactSharing(allowContactSharing: Boolean) =
+            allowContactSharing(allowContactSharing as Boolean?)
 
-        /** Alias for calling [Builder.allowContactSharing] with `allowContactSharing.orElse(null)`. */
+        /**
+         * Alias for calling [Builder.allowContactSharing] with `allowContactSharing.orElse(null)`.
+         */
         @Deprecated("deprecated")
-        fun allowContactSharing(allowContactSharing: Optional<Boolean>) = allowContactSharing(allowContactSharing.getOrNull())
+        fun allowContactSharing(allowContactSharing: Optional<Boolean>) =
+            allowContactSharing(allowContactSharing.getOrNull())
 
         /**
          * Sets [Builder.allowContactSharing] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.allowContactSharing] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.allowContactSharing] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
         @Deprecated("deprecated")
-        fun allowContactSharing(allowContactSharing: JsonField<Boolean>) =
-            apply {
-                this.allowContactSharing = allowContactSharing
-            }
+        fun allowContactSharing(allowContactSharing: JsonField<Boolean>) = apply {
+            this.allowContactSharing = allowContactSharing
+        }
 
         /** Whether number changes are allowed during onboarding. Populated on writes only. */
-        fun allowNumberChangeDuringOnboarding(allowNumberChangeDuringOnboarding: Boolean?) = allowNumberChangeDuringOnboarding(JsonField.ofNullable(allowNumberChangeDuringOnboarding))
+        fun allowNumberChangeDuringOnboarding(allowNumberChangeDuringOnboarding: Boolean?) =
+            allowNumberChangeDuringOnboarding(
+                JsonField.ofNullable(allowNumberChangeDuringOnboarding)
+            )
 
         /**
          * Alias for [Builder.allowNumberChangeDuringOnboarding].
          *
          * This unboxed primitive overload exists for backwards compatibility.
          */
-        fun allowNumberChangeDuringOnboarding(allowNumberChangeDuringOnboarding: Boolean) = allowNumberChangeDuringOnboarding(allowNumberChangeDuringOnboarding as Boolean?)
+        fun allowNumberChangeDuringOnboarding(allowNumberChangeDuringOnboarding: Boolean) =
+            allowNumberChangeDuringOnboarding(allowNumberChangeDuringOnboarding as Boolean?)
 
-        /** Alias for calling [Builder.allowNumberChangeDuringOnboarding] with `allowNumberChangeDuringOnboarding.orElse(null)`. */
-        fun allowNumberChangeDuringOnboarding(allowNumberChangeDuringOnboarding: Optional<Boolean>) = allowNumberChangeDuringOnboarding(allowNumberChangeDuringOnboarding.getOrNull())
+        /**
+         * Alias for calling [Builder.allowNumberChangeDuringOnboarding] with
+         * `allowNumberChangeDuringOnboarding.orElse(null)`.
+         */
+        fun allowNumberChangeDuringOnboarding(
+            allowNumberChangeDuringOnboarding: Optional<Boolean>
+        ) = allowNumberChangeDuringOnboarding(allowNumberChangeDuringOnboarding.getOrNull())
 
         /**
          * Sets [Builder.allowNumberChangeDuringOnboarding] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.allowNumberChangeDuringOnboarding] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.allowNumberChangeDuringOnboarding] with a well-typed
+         * [Boolean] value instead. This method is primarily for setting the field to an
+         * undocumented or not yet supported value.
          */
-        fun allowNumberChangeDuringOnboarding(allowNumberChangeDuringOnboarding: JsonField<Boolean>) =
-            apply {
-                this.allowNumberChangeDuringOnboarding = allowNumberChangeDuringOnboarding
-            }
+        fun allowNumberChangeDuringOnboarding(
+            allowNumberChangeDuringOnboarding: JsonField<Boolean>
+        ) = apply { this.allowNumberChangeDuringOnboarding = allowNumberChangeDuringOnboarding }
 
         /**
          * Always false. A profile no longer shares templates with sibling profiles. Retained so
@@ -686,7 +758,8 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
          * information.
          */
         @Deprecated("deprecated")
-        fun allowTemplateSharing(allowTemplateSharing: Boolean?) = allowTemplateSharing(JsonField.ofNullable(allowTemplateSharing))
+        fun allowTemplateSharing(allowTemplateSharing: Boolean?) =
+            allowTemplateSharing(JsonField.ofNullable(allowTemplateSharing))
 
         /**
          * Alias for [Builder.allowTemplateSharing].
@@ -694,40 +767,47 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
          * This unboxed primitive overload exists for backwards compatibility.
          */
         @Deprecated("deprecated")
-        fun allowTemplateSharing(allowTemplateSharing: Boolean) = allowTemplateSharing(allowTemplateSharing as Boolean?)
+        fun allowTemplateSharing(allowTemplateSharing: Boolean) =
+            allowTemplateSharing(allowTemplateSharing as Boolean?)
 
-        /** Alias for calling [Builder.allowTemplateSharing] with `allowTemplateSharing.orElse(null)`. */
+        /**
+         * Alias for calling [Builder.allowTemplateSharing] with
+         * `allowTemplateSharing.orElse(null)`.
+         */
         @Deprecated("deprecated")
-        fun allowTemplateSharing(allowTemplateSharing: Optional<Boolean>) = allowTemplateSharing(allowTemplateSharing.getOrNull())
+        fun allowTemplateSharing(allowTemplateSharing: Optional<Boolean>) =
+            allowTemplateSharing(allowTemplateSharing.getOrNull())
 
         /**
          * Sets [Builder.allowTemplateSharing] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.allowTemplateSharing] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.allowTemplateSharing] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
         @Deprecated("deprecated")
-        fun allowTemplateSharing(allowTemplateSharing: JsonField<Boolean>) =
-            apply {
-                this.allowTemplateSharing = allowTemplateSharing
-            }
+        fun allowTemplateSharing(allowTemplateSharing: JsonField<Boolean>) = apply {
+            this.allowTemplateSharing = allowTemplateSharing
+        }
 
         /** Billing contact info returned in profile responses */
-        fun billingContact(billingContact: BillingContact?) = billingContact(JsonField.ofNullable(billingContact))
+        fun billingContact(billingContact: BillingContact?) =
+            billingContact(JsonField.ofNullable(billingContact))
 
         /** Alias for calling [Builder.billingContact] with `billingContact.orElse(null)`. */
-        fun billingContact(billingContact: Optional<BillingContact>) = billingContact(billingContact.getOrNull())
+        fun billingContact(billingContact: Optional<BillingContact>) =
+            billingContact(billingContact.getOrNull())
 
         /**
          * Sets [Builder.billingContact] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.billingContact] with a well-typed [BillingContact] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.billingContact] with a well-typed [BillingContact] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun billingContact(billingContact: JsonField<BillingContact>) =
-            apply {
-                this.billingContact = billingContact
-            }
+        fun billingContact(billingContact: JsonField<BillingContact>) = apply {
+            this.billingContact = billingContact
+        }
 
         /** Billing model: profile, organization, or profile_and_organization */
         fun billingModel(billingModel: String) = billingModel(JsonField.of(billingModel))
@@ -735,15 +815,18 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.billingModel] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.billingModel] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.billingModel] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun billingModel(billingModel: JsonField<String>) =
-            apply {
-                this.billingModel = billingModel
-            }
+        fun billingModel(billingModel: JsonField<String>) = apply {
+            this.billingModel = billingModel
+        }
 
-        /** Brand response with nested contact, business, and compliance sections — mirrors the request structure. */
+        /**
+         * Brand response with nested contact, business, and compliance sections — mirrors the
+         * request structure.
+         */
         fun brand(brand: BrandWithKyc?) = brand(JsonField.ofNullable(brand))
 
         /** Alias for calling [Builder.brand] with `brand.orElse(null)`. */
@@ -752,13 +835,11 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.brand] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.brand] with a well-typed [BrandWithKyc] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.brand] with a well-typed [BrandWithKyc] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun brand(brand: JsonField<BrandWithKyc>) =
-            apply {
-                this.brand = brand
-            }
+        fun brand(brand: JsonField<BrandWithKyc>) = apply { this.brand = brand }
 
         /** When the profile was created */
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
@@ -766,13 +847,11 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.createdAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun createdAt(createdAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.createdAt = createdAt
-            }
+        fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
 
         /** Profile description */
         fun description(description: String?) = description(JsonField.ofNullable(description))
@@ -783,13 +862,11 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.description] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.description] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.description] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun description(description: JsonField<String>) =
-            apply {
-                this.description = description
-            }
+        fun description(description: JsonField<String>) = apply { this.description = description }
 
         /** Profile email (inherited from organization) */
         fun email(email: String?) = email(JsonField.ofNullable(email))
@@ -800,13 +877,10 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.email] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.email] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.email] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun email(email: JsonField<String>) =
-            apply {
-                this.email = email
-            }
+        fun email(email: JsonField<String>) = apply { this.email = email }
 
         /** Profile icon URL */
         fun icon(icon: String?) = icon(JsonField.ofNullable(icon))
@@ -817,20 +891,19 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.icon] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.icon] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.icon] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun icon(icon: JsonField<String>) =
-            apply {
-                this.icon = icon
-            }
+        fun icon(icon: JsonField<String>) = apply { this.icon = icon }
 
         /**
-         * Always false. A profile no longer inherits its organization's contacts. Retained so existing
-         * v3 clients reading inherit_contacts keep deserializing; it carries no information.
+         * Always false. A profile no longer inherits its organization's contacts. Retained so
+         * existing v3 clients reading inherit_contacts keep deserializing; it carries no
+         * information.
          */
         @Deprecated("deprecated")
-        fun inheritContacts(inheritContacts: Boolean?) = inheritContacts(JsonField.ofNullable(inheritContacts))
+        fun inheritContacts(inheritContacts: Boolean?) =
+            inheritContacts(JsonField.ofNullable(inheritContacts))
 
         /**
          * Alias for [Builder.inheritContacts].
@@ -842,54 +915,59 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
 
         /** Alias for calling [Builder.inheritContacts] with `inheritContacts.orElse(null)`. */
         @Deprecated("deprecated")
-        fun inheritContacts(inheritContacts: Optional<Boolean>) = inheritContacts(inheritContacts.getOrNull())
+        fun inheritContacts(inheritContacts: Optional<Boolean>) =
+            inheritContacts(inheritContacts.getOrNull())
 
         /**
          * Sets [Builder.inheritContacts] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.inheritContacts] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.inheritContacts] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
         @Deprecated("deprecated")
-        fun inheritContacts(inheritContacts: JsonField<Boolean>) =
-            apply {
-                this.inheritContacts = inheritContacts
-            }
+        fun inheritContacts(inheritContacts: JsonField<Boolean>) = apply {
+            this.inheritContacts = inheritContacts
+        }
 
         /** Whether this profile inherits TCR brand from the organization */
-        fun inheritTcrBrand(inheritTcrBrand: Boolean) = inheritTcrBrand(JsonField.of(inheritTcrBrand))
+        fun inheritTcrBrand(inheritTcrBrand: Boolean) =
+            inheritTcrBrand(JsonField.of(inheritTcrBrand))
 
         /**
          * Sets [Builder.inheritTcrBrand] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.inheritTcrBrand] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.inheritTcrBrand] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun inheritTcrBrand(inheritTcrBrand: JsonField<Boolean>) =
-            apply {
-                this.inheritTcrBrand = inheritTcrBrand
-            }
+        fun inheritTcrBrand(inheritTcrBrand: JsonField<Boolean>) = apply {
+            this.inheritTcrBrand = inheritTcrBrand
+        }
 
         /** Whether this profile inherits TCR campaign from the organization */
-        fun inheritTcrCampaign(inheritTcrCampaign: Boolean) = inheritTcrCampaign(JsonField.of(inheritTcrCampaign))
+        fun inheritTcrCampaign(inheritTcrCampaign: Boolean) =
+            inheritTcrCampaign(JsonField.of(inheritTcrCampaign))
 
         /**
          * Sets [Builder.inheritTcrCampaign] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.inheritTcrCampaign] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.inheritTcrCampaign] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun inheritTcrCampaign(inheritTcrCampaign: JsonField<Boolean>) =
-            apply {
-                this.inheritTcrCampaign = inheritTcrCampaign
-            }
+        fun inheritTcrCampaign(inheritTcrCampaign: JsonField<Boolean>) = apply {
+            this.inheritTcrCampaign = inheritTcrCampaign
+        }
 
         /**
-         * Always false. A profile no longer inherits its organization's templates. Retained so existing
-         * v3 clients reading inherit_templates keep deserializing; it carries no information.
+         * Always false. A profile no longer inherits its organization's templates. Retained so
+         * existing v3 clients reading inherit_templates keep deserializing; it carries no
+         * information.
          */
         @Deprecated("deprecated")
-        fun inheritTemplates(inheritTemplates: Boolean?) = inheritTemplates(JsonField.ofNullable(inheritTemplates))
+        fun inheritTemplates(inheritTemplates: Boolean?) =
+            inheritTemplates(JsonField.ofNullable(inheritTemplates))
 
         /**
          * Alias for [Builder.inheritTemplates].
@@ -897,23 +975,25 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
          * This unboxed primitive overload exists for backwards compatibility.
          */
         @Deprecated("deprecated")
-        fun inheritTemplates(inheritTemplates: Boolean) = inheritTemplates(inheritTemplates as Boolean?)
+        fun inheritTemplates(inheritTemplates: Boolean) =
+            inheritTemplates(inheritTemplates as Boolean?)
 
         /** Alias for calling [Builder.inheritTemplates] with `inheritTemplates.orElse(null)`. */
         @Deprecated("deprecated")
-        fun inheritTemplates(inheritTemplates: Optional<Boolean>) = inheritTemplates(inheritTemplates.getOrNull())
+        fun inheritTemplates(inheritTemplates: Optional<Boolean>) =
+            inheritTemplates(inheritTemplates.getOrNull())
 
         /**
          * Sets [Builder.inheritTemplates] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.inheritTemplates] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.inheritTemplates] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
         @Deprecated("deprecated")
-        fun inheritTemplates(inheritTemplates: JsonField<Boolean>) =
-            apply {
-                this.inheritTemplates = inheritTemplates
-            }
+        fun inheritTemplates(inheritTemplates: JsonField<Boolean>) = apply {
+            this.inheritTemplates = inheritTemplates
+        }
 
         /** Profile name */
         fun name(name: String) = name(JsonField.of(name))
@@ -921,93 +1001,108 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.name] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.name] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.name] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun name(name: JsonField<String>) =
-            apply {
-                this.name = name
-            }
+        fun name(name: JsonField<String>) = apply { this.name = name }
 
         /** Parent organization ID */
-        fun organizationId(organizationId: String?) = organizationId(JsonField.ofNullable(organizationId))
+        fun organizationId(organizationId: String?) =
+            organizationId(JsonField.ofNullable(organizationId))
 
         /** Alias for calling [Builder.organizationId] with `organizationId.orElse(null)`. */
-        fun organizationId(organizationId: Optional<String>) = organizationId(organizationId.getOrNull())
+        fun organizationId(organizationId: Optional<String>) =
+            organizationId(organizationId.getOrNull())
 
         /**
          * Sets [Builder.organizationId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.organizationId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.organizationId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun organizationId(organizationId: JsonField<String>) =
-            apply {
-                this.organizationId = organizationId
-            }
+        fun organizationId(organizationId: JsonField<String>) = apply {
+            this.organizationId = organizationId
+        }
 
         /** SMS number when available on create or update. Unset on list and detail reads. */
-        fun sendingPhoneNumber(sendingPhoneNumber: String?) = sendingPhoneNumber(JsonField.ofNullable(sendingPhoneNumber))
+        fun sendingPhoneNumber(sendingPhoneNumber: String?) =
+            sendingPhoneNumber(JsonField.ofNullable(sendingPhoneNumber))
 
-        /** Alias for calling [Builder.sendingPhoneNumber] with `sendingPhoneNumber.orElse(null)`. */
-        fun sendingPhoneNumber(sendingPhoneNumber: Optional<String>) = sendingPhoneNumber(sendingPhoneNumber.getOrNull())
+        /**
+         * Alias for calling [Builder.sendingPhoneNumber] with `sendingPhoneNumber.orElse(null)`.
+         */
+        fun sendingPhoneNumber(sendingPhoneNumber: Optional<String>) =
+            sendingPhoneNumber(sendingPhoneNumber.getOrNull())
 
         /**
          * Sets [Builder.sendingPhoneNumber] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sendingPhoneNumber] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.sendingPhoneNumber] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun sendingPhoneNumber(sendingPhoneNumber: JsonField<String>) =
-            apply {
-                this.sendingPhoneNumber = sendingPhoneNumber
-            }
+        fun sendingPhoneNumber(sendingPhoneNumber: JsonField<String>) = apply {
+            this.sendingPhoneNumber = sendingPhoneNumber
+        }
 
         /**
          * Deprecated. Always null. Sender borrowing is gone: a profile no longer points at another
          * profile for its SMS sender, and every profile owns the sender it sends from.
          *
-         * Kept on the wire, and never populated, because those are two different promises. Removing the key
-         * changes the response's shape — a generated client loses the property and stops compiling on the next
-         * regenerate, for a value that is now null for every profile in existence. Keeping it null costs a key and
-         * breaks nobody, and null is the honest answer rather than a placeholder: there is no borrowing left to
-         * report.
+         * Kept on the wire, and never populated, because those are two different promises. Removing
+         * the key changes the response's shape — a generated client loses the property and stops
+         * compiling on the next regenerate, for a value that is now null for every profile in
+         * existence. Keeping it null costs a key and breaks nobody, and null is the honest answer
+         * rather than a placeholder: there is no borrowing left to report.
          *
          * Nothing could populate it. Migration 260813161500 dropped the column and copied each
-         * borrower its own channel-provider row; its Down() says outright that the borrower-to-lender
-         * pairing is not recoverable. The only surviving trace is a notes string on the copied row.
+         * borrower its own channel-provider row; its Down() says outright that the
+         * borrower-to-lender pairing is not recoverable. The only surviving trace is a notes string
+         * on the copied row.
          */
         @Deprecated("deprecated")
-        fun sendingPhoneNumberProfileId(sendingPhoneNumberProfileId: String?) = sendingPhoneNumberProfileId(JsonField.ofNullable(sendingPhoneNumberProfileId))
+        fun sendingPhoneNumberProfileId(sendingPhoneNumberProfileId: String?) =
+            sendingPhoneNumberProfileId(JsonField.ofNullable(sendingPhoneNumberProfileId))
 
-        /** Alias for calling [Builder.sendingPhoneNumberProfileId] with `sendingPhoneNumberProfileId.orElse(null)`. */
+        /**
+         * Alias for calling [Builder.sendingPhoneNumberProfileId] with
+         * `sendingPhoneNumberProfileId.orElse(null)`.
+         */
         @Deprecated("deprecated")
-        fun sendingPhoneNumberProfileId(sendingPhoneNumberProfileId: Optional<String>) = sendingPhoneNumberProfileId(sendingPhoneNumberProfileId.getOrNull())
+        fun sendingPhoneNumberProfileId(sendingPhoneNumberProfileId: Optional<String>) =
+            sendingPhoneNumberProfileId(sendingPhoneNumberProfileId.getOrNull())
 
         /**
          * Sets [Builder.sendingPhoneNumberProfileId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sendingPhoneNumberProfileId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.sendingPhoneNumberProfileId] with a well-typed [String]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
         @Deprecated("deprecated")
-        fun sendingPhoneNumberProfileId(sendingPhoneNumberProfileId: JsonField<String>) =
-            apply {
-                this.sendingPhoneNumberProfileId = sendingPhoneNumberProfileId
-            }
+        fun sendingPhoneNumberProfileId(sendingPhoneNumberProfileId: JsonField<String>) = apply {
+            this.sendingPhoneNumberProfileId = sendingPhoneNumberProfileId
+        }
 
         @Deprecated("deprecated")
-        fun sendingWhatsappNumberProfileId(sendingWhatsappNumberProfileId: String?) = sendingWhatsappNumberProfileId(JsonField.ofNullable(sendingWhatsappNumberProfileId))
+        fun sendingWhatsappNumberProfileId(sendingWhatsappNumberProfileId: String?) =
+            sendingWhatsappNumberProfileId(JsonField.ofNullable(sendingWhatsappNumberProfileId))
 
-        /** Alias for calling [Builder.sendingWhatsappNumberProfileId] with `sendingWhatsappNumberProfileId.orElse(null)`. */
+        /**
+         * Alias for calling [Builder.sendingWhatsappNumberProfileId] with
+         * `sendingWhatsappNumberProfileId.orElse(null)`.
+         */
         @Deprecated("deprecated")
-        fun sendingWhatsappNumberProfileId(sendingWhatsappNumberProfileId: Optional<String>) = sendingWhatsappNumberProfileId(sendingWhatsappNumberProfileId.getOrNull())
+        fun sendingWhatsappNumberProfileId(sendingWhatsappNumberProfileId: Optional<String>) =
+            sendingWhatsappNumberProfileId(sendingWhatsappNumberProfileId.getOrNull())
 
         /**
          * Sets [Builder.sendingWhatsappNumberProfileId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sendingWhatsappNumberProfileId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.sendingWhatsappNumberProfileId] with a well-typed
+         * [String] value instead. This method is primarily for setting the field to an undocumented
+         * or not yet supported value.
          */
         @Deprecated("deprecated")
         fun sendingWhatsappNumberProfileId(sendingWhatsappNumberProfileId: JsonField<String>) =
@@ -1015,7 +1110,10 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
                 this.sendingWhatsappNumberProfileId = sendingWhatsappNumberProfileId
             }
 
-        /** Profile short name/abbreviation. 3–11 characters: letters, numbers, and spaces only, with at least one letter. */
+        /**
+         * Profile short name/abbreviation. 3–11 characters: letters, numbers, and spaces only, with
+         * at least one letter.
+         */
         fun shortName(shortName: String?) = shortName(JsonField.ofNullable(shortName))
 
         /** Alias for calling [Builder.shortName] with `shortName.orElse(null)`. */
@@ -1024,13 +1122,11 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.shortName] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.shortName] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.shortName] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun shortName(shortName: JsonField<String>) =
-            apply {
-                this.shortName = shortName
-            }
+        fun shortName(shortName: JsonField<String>) = apply { this.shortName = shortName }
 
         /** Profile setup status: incomplete, processing, pending_review or approved. */
         fun status(status: String) = status(JsonField.of(status))
@@ -1038,13 +1134,10 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.status] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.status] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.status] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun status(status: JsonField<String>) =
-            apply {
-                this.status = status
-            }
+        fun status(status: JsonField<String>) = apply { this.status = status }
 
         /** When the profile was last updated */
         fun updatedAt(updatedAt: OffsetDateTime?) = updatedAt(JsonField.ofNullable(updatedAt))
@@ -1055,15 +1148,16 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.updatedAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.updatedAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.updatedAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun updatedAt(updatedAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.updatedAt = updatedAt
-            }
+        fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply { this.updatedAt = updatedAt }
 
-        /** WhatsApp Business Account ID on live creation with supplied credentials. Unset on reads and updates. */
+        /**
+         * WhatsApp Business Account ID on live creation with supplied credentials. Unset on reads
+         * and updates.
+         */
         fun wabaId(wabaId: String?) = wabaId(JsonField.ofNullable(wabaId))
 
         /** Alias for calling [Builder.wabaId] with `wabaId.orElse(null)`. */
@@ -1072,56 +1166,50 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.wabaId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.wabaId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.wabaId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun wabaId(wabaId: JsonField<String>) =
-            apply {
-                this.wabaId = wabaId
-            }
+        fun wabaId(wabaId: JsonField<String>) = apply { this.wabaId = wabaId }
 
         /** WhatsApp number when available on create or update. Unset on list and detail reads. */
-        fun whatsappPhoneNumber(whatsappPhoneNumber: String?) = whatsappPhoneNumber(JsonField.ofNullable(whatsappPhoneNumber))
+        fun whatsappPhoneNumber(whatsappPhoneNumber: String?) =
+            whatsappPhoneNumber(JsonField.ofNullable(whatsappPhoneNumber))
 
-        /** Alias for calling [Builder.whatsappPhoneNumber] with `whatsappPhoneNumber.orElse(null)`. */
-        fun whatsappPhoneNumber(whatsappPhoneNumber: Optional<String>) = whatsappPhoneNumber(whatsappPhoneNumber.getOrNull())
+        /**
+         * Alias for calling [Builder.whatsappPhoneNumber] with `whatsappPhoneNumber.orElse(null)`.
+         */
+        fun whatsappPhoneNumber(whatsappPhoneNumber: Optional<String>) =
+            whatsappPhoneNumber(whatsappPhoneNumber.getOrNull())
 
         /**
          * Sets [Builder.whatsappPhoneNumber] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.whatsappPhoneNumber] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.whatsappPhoneNumber] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun whatsappPhoneNumber(whatsappPhoneNumber: JsonField<String>) =
-            apply {
-                this.whatsappPhoneNumber = whatsappPhoneNumber
-            }
+        fun whatsappPhoneNumber(whatsappPhoneNumber: JsonField<String>) = apply {
+            this.whatsappPhoneNumber = whatsappPhoneNumber
+        }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [ProfileDetail].
@@ -1130,32 +1218,32 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
          */
         fun build(): ProfileDetail =
             ProfileDetail(
-              id,
-              allowContactSharing,
-              allowNumberChangeDuringOnboarding,
-              allowTemplateSharing,
-              billingContact,
-              billingModel,
-              brand,
-              createdAt,
-              description,
-              email,
-              icon,
-              inheritContacts,
-              inheritTcrBrand,
-              inheritTcrCampaign,
-              inheritTemplates,
-              name,
-              organizationId,
-              sendingPhoneNumber,
-              sendingPhoneNumberProfileId,
-              sendingWhatsappNumberProfileId,
-              shortName,
-              status,
-              updatedAt,
-              wabaId,
-              whatsappPhoneNumber,
-              additionalProperties.toMutableMap(),
+                id,
+                allowContactSharing,
+                allowNumberChangeDuringOnboarding,
+                allowTemplateSharing,
+                billingContact,
+                billingModel,
+                brand,
+                createdAt,
+                description,
+                email,
+                icon,
+                inheritContacts,
+                inheritTcrBrand,
+                inheritTcrCampaign,
+                inheritTemplates,
+                name,
+                organizationId,
+                sendingPhoneNumber,
+                sendingPhoneNumberProfileId,
+                sendingWhatsappNumberProfileId,
+                shortName,
+                status,
+                updatedAt,
+                wabaId,
+                whatsappPhoneNumber,
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -1166,42 +1254,41 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): ProfileDetail =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            id()
-            allowContactSharing()
-            allowNumberChangeDuringOnboarding()
-            allowTemplateSharing()
-            billingContact().ifPresent { it.validate() }
-            billingModel()
-            brand().ifPresent { it.validate() }
-            createdAt()
-            description()
-            email()
-            icon()
-            inheritContacts()
-            inheritTcrBrand()
-            inheritTcrCampaign()
-            inheritTemplates()
-            name()
-            organizationId()
-            sendingPhoneNumber()
-            sendingPhoneNumberProfileId()
-            sendingWhatsappNumberProfileId()
-            shortName()
-            status()
-            updatedAt()
-            wabaId()
-            whatsappPhoneNumber()
-            validated = true
+    fun validate(): ProfileDetail = apply {
+        if (validated) {
+            return@apply
         }
+
+        id()
+        allowContactSharing()
+        allowNumberChangeDuringOnboarding()
+        allowTemplateSharing()
+        billingContact().ifPresent { it.validate() }
+        billingModel()
+        brand().ifPresent { it.validate() }
+        createdAt()
+        description()
+        email()
+        icon()
+        inheritContacts()
+        inheritTcrBrand()
+        inheritTcrCampaign()
+        inheritTemplates()
+        name()
+        organizationId()
+        sendingPhoneNumber()
+        sendingPhoneNumberProfileId()
+        sendingWhatsappNumberProfileId()
+        shortName()
+        status()
+        updatedAt()
+        wabaId()
+        whatsappPhoneNumber()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -1217,19 +1304,100 @@ class ProfileDetail @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (id.asKnown().isPresent) 1 else 0) + (if (allowContactSharing.asKnown().isPresent) 1 else 0) + (if (allowNumberChangeDuringOnboarding.asKnown().isPresent) 1 else 0) + (if (allowTemplateSharing.asKnown().isPresent) 1 else 0) + (billingContact.asKnown().getOrNull()?.validity() ?: 0) + (if (billingModel.asKnown().isPresent) 1 else 0) + (brand.asKnown().getOrNull()?.validity() ?: 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (email.asKnown().isPresent) 1 else 0) + (if (icon.asKnown().isPresent) 1 else 0) + (if (inheritContacts.asKnown().isPresent) 1 else 0) + (if (inheritTcrBrand.asKnown().isPresent) 1 else 0) + (if (inheritTcrCampaign.asKnown().isPresent) 1 else 0) + (if (inheritTemplates.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (organizationId.asKnown().isPresent) 1 else 0) + (if (sendingPhoneNumber.asKnown().isPresent) 1 else 0) + (if (sendingPhoneNumberProfileId.asKnown().isPresent) 1 else 0) + (if (sendingWhatsappNumberProfileId.asKnown().isPresent) 1 else 0) + (if (shortName.asKnown().isPresent) 1 else 0) + (if (status.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0) + (if (wabaId.asKnown().isPresent) 1 else 0) + (if (whatsappPhoneNumber.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (if (id.asKnown().isPresent) 1 else 0) +
+            (if (allowContactSharing.asKnown().isPresent) 1 else 0) +
+            (if (allowNumberChangeDuringOnboarding.asKnown().isPresent) 1 else 0) +
+            (if (allowTemplateSharing.asKnown().isPresent) 1 else 0) +
+            (billingContact.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (billingModel.asKnown().isPresent) 1 else 0) +
+            (brand.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (createdAt.asKnown().isPresent) 1 else 0) +
+            (if (description.asKnown().isPresent) 1 else 0) +
+            (if (email.asKnown().isPresent) 1 else 0) +
+            (if (icon.asKnown().isPresent) 1 else 0) +
+            (if (inheritContacts.asKnown().isPresent) 1 else 0) +
+            (if (inheritTcrBrand.asKnown().isPresent) 1 else 0) +
+            (if (inheritTcrCampaign.asKnown().isPresent) 1 else 0) +
+            (if (inheritTemplates.asKnown().isPresent) 1 else 0) +
+            (if (name.asKnown().isPresent) 1 else 0) +
+            (if (organizationId.asKnown().isPresent) 1 else 0) +
+            (if (sendingPhoneNumber.asKnown().isPresent) 1 else 0) +
+            (if (sendingPhoneNumberProfileId.asKnown().isPresent) 1 else 0) +
+            (if (sendingWhatsappNumberProfileId.asKnown().isPresent) 1 else 0) +
+            (if (shortName.asKnown().isPresent) 1 else 0) +
+            (if (status.asKnown().isPresent) 1 else 0) +
+            (if (updatedAt.asKnown().isPresent) 1 else 0) +
+            (if (wabaId.asKnown().isPresent) 1 else 0) +
+            (if (whatsappPhoneNumber.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is ProfileDetail && id == other.id && allowContactSharing == other.allowContactSharing && allowNumberChangeDuringOnboarding == other.allowNumberChangeDuringOnboarding && allowTemplateSharing == other.allowTemplateSharing && billingContact == other.billingContact && billingModel == other.billingModel && brand == other.brand && createdAt == other.createdAt && description == other.description && email == other.email && icon == other.icon && inheritContacts == other.inheritContacts && inheritTcrBrand == other.inheritTcrBrand && inheritTcrCampaign == other.inheritTcrCampaign && inheritTemplates == other.inheritTemplates && name == other.name && organizationId == other.organizationId && sendingPhoneNumber == other.sendingPhoneNumber && sendingPhoneNumberProfileId == other.sendingPhoneNumberProfileId && sendingWhatsappNumberProfileId == other.sendingWhatsappNumberProfileId && shortName == other.shortName && status == other.status && updatedAt == other.updatedAt && wabaId == other.wabaId && whatsappPhoneNumber == other.whatsappPhoneNumber && additionalProperties == other.additionalProperties
+        return other is ProfileDetail &&
+            id == other.id &&
+            allowContactSharing == other.allowContactSharing &&
+            allowNumberChangeDuringOnboarding == other.allowNumberChangeDuringOnboarding &&
+            allowTemplateSharing == other.allowTemplateSharing &&
+            billingContact == other.billingContact &&
+            billingModel == other.billingModel &&
+            brand == other.brand &&
+            createdAt == other.createdAt &&
+            description == other.description &&
+            email == other.email &&
+            icon == other.icon &&
+            inheritContacts == other.inheritContacts &&
+            inheritTcrBrand == other.inheritTcrBrand &&
+            inheritTcrCampaign == other.inheritTcrCampaign &&
+            inheritTemplates == other.inheritTemplates &&
+            name == other.name &&
+            organizationId == other.organizationId &&
+            sendingPhoneNumber == other.sendingPhoneNumber &&
+            sendingPhoneNumberProfileId == other.sendingPhoneNumberProfileId &&
+            sendingWhatsappNumberProfileId == other.sendingWhatsappNumberProfileId &&
+            shortName == other.shortName &&
+            status == other.status &&
+            updatedAt == other.updatedAt &&
+            wabaId == other.wabaId &&
+            whatsappPhoneNumber == other.whatsappPhoneNumber &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, allowContactSharing, allowNumberChangeDuringOnboarding, allowTemplateSharing, billingContact, billingModel, brand, createdAt, description, email, icon, inheritContacts, inheritTcrBrand, inheritTcrCampaign, inheritTemplates, name, organizationId, sendingPhoneNumber, sendingPhoneNumberProfileId, sendingWhatsappNumberProfileId, shortName, status, updatedAt, wabaId, whatsappPhoneNumber, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(
+            id,
+            allowContactSharing,
+            allowNumberChangeDuringOnboarding,
+            allowTemplateSharing,
+            billingContact,
+            billingModel,
+            brand,
+            createdAt,
+            description,
+            email,
+            icon,
+            inheritContacts,
+            inheritTcrBrand,
+            inheritTcrCampaign,
+            inheritTemplates,
+            name,
+            organizationId,
+            sendingPhoneNumber,
+            sendingPhoneNumberProfileId,
+            sendingWhatsappNumberProfileId,
+            shortName,
+            status,
+            updatedAt,
+            wabaId,
+            whatsappPhoneNumber,
+            additionalProperties,
+        )
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "ProfileDetail{id=$id, allowContactSharing=$allowContactSharing, allowNumberChangeDuringOnboarding=$allowNumberChangeDuringOnboarding, allowTemplateSharing=$allowTemplateSharing, billingContact=$billingContact, billingModel=$billingModel, brand=$brand, createdAt=$createdAt, description=$description, email=$email, icon=$icon, inheritContacts=$inheritContacts, inheritTcrBrand=$inheritTcrBrand, inheritTcrCampaign=$inheritTcrCampaign, inheritTemplates=$inheritTemplates, name=$name, organizationId=$organizationId, sendingPhoneNumber=$sendingPhoneNumber, sendingPhoneNumberProfileId=$sendingPhoneNumberProfileId, sendingWhatsappNumberProfileId=$sendingWhatsappNumberProfileId, shortName=$shortName, status=$status, updatedAt=$updatedAt, wabaId=$wabaId, whatsappPhoneNumber=$whatsappPhoneNumber, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "ProfileDetail{id=$id, allowContactSharing=$allowContactSharing, allowNumberChangeDuringOnboarding=$allowNumberChangeDuringOnboarding, allowTemplateSharing=$allowTemplateSharing, billingContact=$billingContact, billingModel=$billingModel, brand=$brand, createdAt=$createdAt, description=$description, email=$email, icon=$icon, inheritContacts=$inheritContacts, inheritTcrBrand=$inheritTcrBrand, inheritTcrCampaign=$inheritTcrCampaign, inheritTemplates=$inheritTemplates, name=$name, organizationId=$organizationId, sendingPhoneNumber=$sendingPhoneNumber, sendingPhoneNumberProfileId=$sendingPhoneNumberProfileId, sendingWhatsappNumberProfileId=$sendingWhatsappNumberProfileId, shortName=$shortName, status=$status, updatedAt=$updatedAt, wabaId=$wabaId, whatsappPhoneNumber=$whatsappPhoneNumber, additionalProperties=$additionalProperties}"
 }

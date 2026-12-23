@@ -21,8 +21,15 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Mutes or unmutes one participant of the conference room a live call is in, named by the participant's own call id from the participants list: send muted true to silence them, muted false to let them be heard again. Muting a participant who is already muted succeeds, as does unmuting one who is not. A participant who is not in this call's room answers 404. A call that has ended answers 409, as does a call that is not in a conference. */
-class ParticipantUpdateParams private constructor(
+/**
+ * Mutes or unmutes one participant of the conference room a live call is in, named by the
+ * participant's own call id from the participants list: send muted true to silence them, muted
+ * false to let them be heard again. Muting a participant who is already muted succeeds, as does
+ * unmuting one who is not. A participant who is not in this call's room answers 404. A call that
+ * has ended answers 409, as does a call that is not in a conference.
+ */
+class ParticipantUpdateParams
+private constructor(
     private val id: String,
     private val participantId: String?,
     private val idempotencyKey: String?,
@@ -30,7 +37,6 @@ class ParticipantUpdateParams private constructor(
     private val body: Body,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
-
 ) : Params {
 
     fun id(): String = id
@@ -42,16 +48,19 @@ class ParticipantUpdateParams private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
      * true to mute the participant, false to unmute them
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun muted(): Optional<Boolean> = body.muted()
 
@@ -85,13 +94,11 @@ class ParticipantUpdateParams private constructor(
          * Returns a mutable builder for constructing an instance of [ParticipantUpdateParams].
          *
          * The following fields are required:
-         *
          * ```java
          * .id()
          * ```
          */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [ParticipantUpdateParams]. */
@@ -106,42 +113,31 @@ class ParticipantUpdateParams private constructor(
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(participantUpdateParams: ParticipantUpdateParams) =
-            apply {
-                id = participantUpdateParams.id
-                participantId = participantUpdateParams.participantId
-                idempotencyKey = participantUpdateParams.idempotencyKey
-                xProfileId = participantUpdateParams.xProfileId
-                body = participantUpdateParams.body.toBuilder()
-                additionalHeaders = participantUpdateParams.additionalHeaders.toBuilder()
-                additionalQueryParams = participantUpdateParams.additionalQueryParams.toBuilder()
-            }
+        internal fun from(participantUpdateParams: ParticipantUpdateParams) = apply {
+            id = participantUpdateParams.id
+            participantId = participantUpdateParams.participantId
+            idempotencyKey = participantUpdateParams.idempotencyKey
+            xProfileId = participantUpdateParams.xProfileId
+            body = participantUpdateParams.body.toBuilder()
+            additionalHeaders = participantUpdateParams.additionalHeaders.toBuilder()
+            additionalQueryParams = participantUpdateParams.additionalQueryParams.toBuilder()
+        }
 
-        fun id(id: String) =
-            apply {
-                this.id = id
-            }
+        fun id(id: String) = apply { this.id = id }
 
-        fun participantId(participantId: String?) =
-            apply {
-                this.participantId = participantId
-            }
+        fun participantId(participantId: String?) = apply { this.participantId = participantId }
 
         /** Alias for calling [Builder.participantId] with `participantId.orElse(null)`. */
-        fun participantId(participantId: Optional<String>) = participantId(participantId.getOrNull())
+        fun participantId(participantId: Optional<String>) =
+            participantId(participantId.getOrNull())
 
-        fun idempotencyKey(idempotencyKey: String?) =
-            apply {
-                this.idempotencyKey = idempotencyKey
-            }
+        fun idempotencyKey(idempotencyKey: String?) = apply { this.idempotencyKey = idempotencyKey }
 
         /** Alias for calling [Builder.idempotencyKey] with `idempotencyKey.orElse(null)`. */
-        fun idempotencyKey(idempotencyKey: Optional<String>) = idempotencyKey(idempotencyKey.getOrNull())
+        fun idempotencyKey(idempotencyKey: Optional<String>) =
+            idempotencyKey(idempotencyKey.getOrNull())
 
-        fun xProfileId(xProfileId: String?) =
-            apply {
-                this.xProfileId = xProfileId
-            }
+        fun xProfileId(xProfileId: String?) = apply { this.xProfileId = xProfileId }
 
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
@@ -149,200 +145,154 @@ class ParticipantUpdateParams private constructor(
         /**
          * Sets the entire request body.
          *
-         * This is generally only useful if you are already constructing the body separately. Otherwise,
-         * it's more convenient to use the top-level setters instead:
+         * This is generally only useful if you are already constructing the body separately.
+         * Otherwise, it's more convenient to use the top-level setters instead:
          * - [sandbox]
          * - [muted]
          */
-        fun body(body: Body) =
-            apply {
-                this.body = body.toBuilder()
-            }
+        fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
-        fun sandbox(sandbox: Boolean) =
-            apply {
-                body.sandbox(sandbox)
-            }
+        /**
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
+         */
+        fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
         /**
          * Sets [Builder.sandbox] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun sandbox(sandbox: JsonField<Boolean>) =
-            apply {
-                body.sandbox(sandbox)
-            }
+        fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
 
         /** true to mute the participant, false to unmute them */
-        fun muted(muted: Boolean) =
-            apply {
-                body.muted(muted)
-            }
+        fun muted(muted: Boolean) = apply { body.muted(muted) }
 
         /**
          * Sets [Builder.muted] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.muted] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.muted] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun muted(muted: JsonField<Boolean>) =
-            apply {
-                body.muted(muted)
-            }
+        fun muted(muted: JsonField<Boolean>) = apply { body.muted(muted) }
 
-        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
-            apply {
-                body.additionalProperties(additionalBodyProperties)
-            }
+        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
+            body.additionalProperties(additionalBodyProperties)
+        }
 
-        fun putAdditionalBodyProperty(key: String, value: JsonValue) =
-            apply {
-                body.putAdditionalProperty(
-                  key, value
-                )
-            }
+        fun putAdditionalBodyProperty(key: String, value: JsonValue) = apply {
+            body.putAdditionalProperty(key, value)
+        }
 
         fun putAllAdditionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
             apply {
                 body.putAllAdditionalProperties(additionalBodyProperties)
             }
 
-        fun removeAdditionalBodyProperty(key: String) =
-            apply {
-                body.removeAdditionalProperty(key)
-            }
+        fun removeAdditionalBodyProperty(key: String) = apply { body.removeAdditionalProperty(key) }
 
-        fun removeAllAdditionalBodyProperties(keys: Set<String>) =
-            apply {
-                body.removeAllAdditionalProperties(keys)
-            }
+        fun removeAllAdditionalBodyProperties(keys: Set<String>) = apply {
+            body.removeAllAdditionalProperties(keys)
+        }
 
-        fun additionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun putAdditionalHeader(name: String, value: String) =
-            apply {
-                additionalHeaders.put(name, value)
-            }
+        fun putAdditionalHeader(name: String, value: String) = apply {
+            additionalHeaders.put(name, value)
+        }
 
-        fun putAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.put(name, values)
-            }
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.put(name, values)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun replaceAdditionalHeaders(name: String, value: String) =
-            apply {
-                additionalHeaders.replace(name, value)
-            }
+        fun replaceAdditionalHeaders(name: String, value: String) = apply {
+            additionalHeaders.replace(name, value)
+        }
 
-        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.replace(name, values)
-            }
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.replace(name, values)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun removeAdditionalHeaders(name: String) =
-            apply {
-                additionalHeaders.remove(name)
-            }
+        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
 
-        fun removeAllAdditionalHeaders(names: Set<String>) =
-            apply {
-                additionalHeaders.removeAll(names)
-            }
+        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
+            additionalHeaders.removeAll(names)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun putAdditionalQueryParam(key: String, value: String) =
-            apply {
-                additionalQueryParams.put(key, value)
-            }
+        fun putAdditionalQueryParam(key: String, value: String) = apply {
+            additionalQueryParams.put(key, value)
+        }
 
-        fun putAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.put(key, values)
-            }
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.put(key, values)
+        }
 
-        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.putAll(additionalQueryParams)
-            }
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.putAll(additionalQueryParams)
+        }
 
         fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.putAll(additionalQueryParams)
             }
 
-        fun replaceAdditionalQueryParams(key: String, value: String) =
-            apply {
-                additionalQueryParams.replace(key, value)
-            }
+        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
+            additionalQueryParams.replace(key, value)
+        }
 
-        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.replace(key, values)
-            }
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.replace(key, values)
+        }
 
-        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.replaceAll(additionalQueryParams)
-            }
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.replaceAll(additionalQueryParams)
+        }
 
         fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.replaceAll(additionalQueryParams)
             }
 
-        fun removeAdditionalQueryParams(key: String) =
-            apply {
-                additionalQueryParams.remove(key)
-            }
+        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
 
-        fun removeAllAdditionalQueryParams(keys: Set<String>) =
-            apply {
-                additionalQueryParams.removeAll(keys)
-            }
+        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
+            additionalQueryParams.removeAll(keys)
+        }
 
         /**
          * Returns an immutable instance of [ParticipantUpdateParams].
@@ -350,7 +300,6 @@ class ParticipantUpdateParams private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
-         *
          * ```java
          * .id()
          * ```
@@ -359,15 +308,13 @@ class ParticipantUpdateParams private constructor(
          */
         fun build(): ParticipantUpdateParams =
             ParticipantUpdateParams(
-              checkRequired(
-                "id", id
-              ),
-              participantId,
-              idempotencyKey,
-              xProfileId,
-              body.build(),
-              additionalHeaders.build(),
-              additionalQueryParams.build(),
+                checkRequired("id", id),
+                participantId,
+                idempotencyKey,
+                xProfileId,
+                body.build(),
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
             )
     }
 
@@ -392,39 +339,37 @@ class ParticipantUpdateParams private constructor(
     override fun _queryParams(): QueryParams = additionalQueryParams
 
     /** Request to change a participant of one of your conference calls: mute or unmute them */
-    class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+    class Body
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
         private val sandbox: JsonField<Boolean>,
         private val muted: JsonField<Boolean>,
         private val additionalProperties: MutableMap<String, JsonValue>,
-
     ) {
 
         @JsonCreator
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("muted") @ExcludeMissing muted: JsonField<Boolean> = JsonMissing.of()
-        ) : this(
-          sandbox,
-          muted,
-          mutableMapOf(),
-        )
+            @JsonProperty("muted") @ExcludeMissing muted: JsonField<Boolean> = JsonMissing.of(),
+        ) : this(sandbox, muted, mutableMapOf())
 
         fun toMutationRequest(): MutationRequest =
-            MutationRequest.builder()
-                .sandbox(sandbox)
-                .build()
+            MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
         /**
          * true to mute the participant, false to unmute them
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun muted(): Optional<Boolean> = muted.getOptional("muted")
 
@@ -433,35 +378,31 @@ class ParticipantUpdateParams private constructor(
          *
          * Unlike [sandbox], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("sandbox")
-        @ExcludeMissing
-        fun _sandbox(): JsonField<Boolean> = sandbox
+        @JsonProperty("sandbox") @ExcludeMissing fun _sandbox(): JsonField<Boolean> = sandbox
 
         /**
          * Returns the raw JSON value of [muted].
          *
          * Unlike [muted], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("muted")
-        @ExcludeMissing
-        fun _muted(): JsonField<Boolean> = muted
+        @JsonProperty("muted") @ExcludeMissing fun _muted(): JsonField<Boolean> = muted
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
-          additionalProperties.put(key, value)
+            additionalProperties.put(key, value)
         }
 
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
 
         fun toBuilder() = Builder().from(this)
 
         companion object {
 
             /** Returns a mutable builder for constructing an instance of [Body]. */
-            @JvmStatic
-            fun builder() = Builder()
+            @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [Body]. */
@@ -472,26 +413,26 @@ class ParticipantUpdateParams private constructor(
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(body: Body) =
-                apply {
-                    sandbox = body.sandbox
-                    muted = body.muted
-                    additionalProperties = body.additionalProperties.toMutableMap()
-                }
+            internal fun from(body: Body) = apply {
+                sandbox = body.sandbox
+                muted = body.muted
+                additionalProperties = body.additionalProperties.toMutableMap()
+            }
 
-            /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
+            /**
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
+             */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
             /**
              * Sets [Builder.sandbox] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun sandbox(sandbox: JsonField<Boolean>) =
-                apply {
-                    this.sandbox = sandbox
-                }
+            fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
 
             /** true to mute the participant, false to unmute them */
             fun muted(muted: Boolean) = muted(JsonField.of(muted))
@@ -499,73 +440,59 @@ class ParticipantUpdateParams private constructor(
             /**
              * Sets [Builder.muted] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.muted] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.muted] with a well-typed [Boolean] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun muted(muted: JsonField<Boolean>) =
-                apply {
-                    this.muted = muted
-                }
+            fun muted(muted: JsonField<Boolean>) = apply { this.muted = muted }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.clear()
-                    putAllAdditionalProperties(additionalProperties)
-                }
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-            fun putAdditionalProperty(key: String, value: JsonValue) =
-                apply {
-                    additionalProperties.put(key, value)
-                }
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.putAll(additionalProperties)
-                }
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-            fun removeAdditionalProperty(key: String) =
-                apply {
-                    additionalProperties.remove(key)
-                }
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-            fun removeAllAdditionalProperties(keys: Set<String>) =
-                apply {
-                    keys.forEach(::removeAdditionalProperty)
-                }
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
             /**
              * Returns an immutable instance of [Body].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
              */
-            fun build(): Body =
-                Body(
-                  sandbox,
-                  muted,
-                  additionalProperties.toMutableMap(),
-                )
+            fun build(): Body = Body(sandbox, muted, additionalProperties.toMutableMap())
         }
 
         private var validated: Boolean = false
 
         /**
-         * Validates that the types of all values in this object match their expected types recursively.
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
          *
          * This method is _not_ forwards compatible with new types from the API for existing fields.
          *
          * @throws SentInvalidDataException if any value type in this object doesn't match its
          *   expected type.
          */
-        fun validate(): Body =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                sandbox()
-                muted()
-                validated = true
+        fun validate(): Body = apply {
+            if (validated) {
+                return@apply
             }
+
+            sandbox()
+            muted()
+            validated = true
+        }
 
         fun isValid(): Boolean =
             try {
@@ -576,37 +503,60 @@ class ParticipantUpdateParams private constructor(
             }
 
         /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
          *
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (muted.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int =
+            (if (sandbox.asKnown().isPresent) 1 else 0) + (if (muted.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
+            if (this === other) {
+                return true
+            }
 
-          return other is Body && sandbox == other.sandbox && muted == other.muted && additionalProperties == other.additionalProperties
+            return other is Body &&
+                sandbox == other.sandbox &&
+                muted == other.muted &&
+                additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy { Objects.hash(sandbox, muted, additionalProperties) }
 
         override fun hashCode(): Int = hashCode
 
-        override fun toString() = "Body{sandbox=$sandbox, muted=$muted, additionalProperties=$additionalProperties}"
+        override fun toString() =
+            "Body{sandbox=$sandbox, muted=$muted, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is ParticipantUpdateParams && id == other.id && participantId == other.participantId && idempotencyKey == other.idempotencyKey && xProfileId == other.xProfileId && body == other.body && additionalHeaders == other.additionalHeaders && additionalQueryParams == other.additionalQueryParams
+        return other is ParticipantUpdateParams &&
+            id == other.id &&
+            participantId == other.participantId &&
+            idempotencyKey == other.idempotencyKey &&
+            xProfileId == other.xProfileId &&
+            body == other.body &&
+            additionalHeaders == other.additionalHeaders &&
+            additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(id, participantId, idempotencyKey, xProfileId, body, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(
+            id,
+            participantId,
+            idempotencyKey,
+            xProfileId,
+            body,
+            additionalHeaders,
+            additionalQueryParams,
+        )
 
-    override fun toString() = "ParticipantUpdateParams{id=$id, participantId=$participantId, idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+    override fun toString() =
+        "ParticipantUpdateParams{id=$id, participantId=$participantId, idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

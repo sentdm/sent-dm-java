@@ -20,14 +20,21 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Mints a short-lived token for one of your app users. Call this from your backend and return the token to your app, which passes it to the voice client SDK to register. The identity is bound to the given number, or to your default app-call number when omitted, and calls placed by that identity are routed through the bound number. Minting again re-binds the identity, so an identity can move between numbers. Live tokens are never stored for replay. A retry can mint a new token. Sandbox responses can be replayed. */
-class TokenCreateParams private constructor(
+/**
+ * Mints a short-lived token for one of your app users. Call this from your backend and return the
+ * token to your app, which passes it to the voice client SDK to register. The identity is bound to
+ * the given number, or to your default app-call number when omitted, and calls placed by that
+ * identity are routed through the bound number. Minting again re-binds the identity, so an identity
+ * can move between numbers. Live tokens are never stored for replay. A retry can mint a new token.
+ * Sandbox responses can be replayed.
+ */
+class TokenCreateParams
+private constructor(
     private val idempotencyKey: String?,
     private val xProfileId: String?,
     private val body: Body,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
-
 ) : Params {
 
     fun idempotencyKey(): Optional<String> = Optional.ofNullable(idempotencyKey)
@@ -35,30 +42,37 @@ class TokenCreateParams private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
-     * Your identifier for the app user, such as an agent or account id. Letters, digits, hyphens and underscores only, up to 200 characters.
+     * Your identifier for the app user, such as an agent or account id. Letters, digits, hyphens
+     * and underscores only, up to 200 characters.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun identity(): Optional<String> = body.identity()
 
     /**
-     * One of your voice-enabled phone numbers in E.164 format. Calls placed by this identity are routed through that number. Omit to use your default app-call number.
+     * One of your voice-enabled phone numbers in E.164 format. Calls placed by this identity are
+     * routed through that number. Omit to use your default app-call number.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun number(): Optional<String> = body.number()
 
     /**
      * Token lifetime in seconds. Defaults to 600 and cannot exceed 3600.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun ttl(): Optional<Int> = body.ttl()
 
@@ -102,12 +116,10 @@ class TokenCreateParams private constructor(
 
     companion object {
 
-        @JvmStatic
-        fun none(): TokenCreateParams = builder().build()
+        @JvmStatic fun none(): TokenCreateParams = builder().build()
 
         /** Returns a mutable builder for constructing an instance of [TokenCreateParams]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [TokenCreateParams]. */
@@ -120,27 +132,21 @@ class TokenCreateParams private constructor(
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(tokenCreateParams: TokenCreateParams) =
-            apply {
-                idempotencyKey = tokenCreateParams.idempotencyKey
-                xProfileId = tokenCreateParams.xProfileId
-                body = tokenCreateParams.body.toBuilder()
-                additionalHeaders = tokenCreateParams.additionalHeaders.toBuilder()
-                additionalQueryParams = tokenCreateParams.additionalQueryParams.toBuilder()
-            }
+        internal fun from(tokenCreateParams: TokenCreateParams) = apply {
+            idempotencyKey = tokenCreateParams.idempotencyKey
+            xProfileId = tokenCreateParams.xProfileId
+            body = tokenCreateParams.body.toBuilder()
+            additionalHeaders = tokenCreateParams.additionalHeaders.toBuilder()
+            additionalQueryParams = tokenCreateParams.additionalQueryParams.toBuilder()
+        }
 
-        fun idempotencyKey(idempotencyKey: String?) =
-            apply {
-                this.idempotencyKey = idempotencyKey
-            }
+        fun idempotencyKey(idempotencyKey: String?) = apply { this.idempotencyKey = idempotencyKey }
 
         /** Alias for calling [Builder.idempotencyKey] with `idempotencyKey.orElse(null)`. */
-        fun idempotencyKey(idempotencyKey: Optional<String>) = idempotencyKey(idempotencyKey.getOrNull())
+        fun idempotencyKey(idempotencyKey: Optional<String>) =
+            idempotencyKey(idempotencyKey.getOrNull())
 
-        fun xProfileId(xProfileId: String?) =
-            apply {
-                this.xProfileId = xProfileId
-            }
+        fun xProfileId(xProfileId: String?) = apply { this.xProfileId = xProfileId }
 
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
@@ -148,57 +154,48 @@ class TokenCreateParams private constructor(
         /**
          * Sets the entire request body.
          *
-         * This is generally only useful if you are already constructing the body separately. Otherwise,
-         * it's more convenient to use the top-level setters instead:
+         * This is generally only useful if you are already constructing the body separately.
+         * Otherwise, it's more convenient to use the top-level setters instead:
          * - [sandbox]
          * - [identity]
          * - [number]
          * - [ttl]
          */
-        fun body(body: Body) =
-            apply {
-                this.body = body.toBuilder()
-            }
+        fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
-        fun sandbox(sandbox: Boolean) =
-            apply {
-                body.sandbox(sandbox)
-            }
+        /**
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
+         */
+        fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
         /**
          * Sets [Builder.sandbox] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun sandbox(sandbox: JsonField<Boolean>) =
-            apply {
-                body.sandbox(sandbox)
-            }
+        fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
 
-        /** Your identifier for the app user, such as an agent or account id. Letters, digits, hyphens and underscores only, up to 200 characters. */
-        fun identity(identity: String) =
-            apply {
-                body.identity(identity)
-            }
+        /**
+         * Your identifier for the app user, such as an agent or account id. Letters, digits,
+         * hyphens and underscores only, up to 200 characters.
+         */
+        fun identity(identity: String) = apply { body.identity(identity) }
 
         /**
          * Sets [Builder.identity] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.identity] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.identity] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun identity(identity: JsonField<String>) =
-            apply {
-                body.identity(identity)
-            }
+        fun identity(identity: JsonField<String>) = apply { body.identity(identity) }
 
-        /** One of your voice-enabled phone numbers in E.164 format. Calls placed by this identity are routed through that number. Omit to use your default app-call number. */
-        fun number(number: String?) =
-            apply {
-                body.number(number)
-            }
+        /**
+         * One of your voice-enabled phone numbers in E.164 format. Calls placed by this identity
+         * are routed through that number. Omit to use your default app-call number.
+         */
+        fun number(number: String?) = apply { body.number(number) }
 
         /** Alias for calling [Builder.number] with `number.orElse(null)`. */
         fun number(number: Optional<String>) = number(number.getOrNull())
@@ -206,19 +203,13 @@ class TokenCreateParams private constructor(
         /**
          * Sets [Builder.number] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.number] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.number] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun number(number: JsonField<String>) =
-            apply {
-                body.number(number)
-            }
+        fun number(number: JsonField<String>) = apply { body.number(number) }
 
         /** Token lifetime in seconds. Defaults to 600 and cannot exceed 3600. */
-        fun ttl(ttl: Int?) =
-            apply {
-                body.ttl(ttl)
-            }
+        fun ttl(ttl: Int?) = apply { body.ttl(ttl) }
 
         /**
          * Alias for [Builder.ttl].
@@ -233,164 +224,127 @@ class TokenCreateParams private constructor(
         /**
          * Sets [Builder.ttl] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.ttl] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.ttl] with a well-typed [Int] value instead. This method
+         * is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun ttl(ttl: JsonField<Int>) =
-            apply {
-                body.ttl(ttl)
-            }
+        fun ttl(ttl: JsonField<Int>) = apply { body.ttl(ttl) }
 
-        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
-            apply {
-                body.additionalProperties(additionalBodyProperties)
-            }
+        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
+            body.additionalProperties(additionalBodyProperties)
+        }
 
-        fun putAdditionalBodyProperty(key: String, value: JsonValue) =
-            apply {
-                body.putAdditionalProperty(
-                  key, value
-                )
-            }
+        fun putAdditionalBodyProperty(key: String, value: JsonValue) = apply {
+            body.putAdditionalProperty(key, value)
+        }
 
         fun putAllAdditionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
             apply {
                 body.putAllAdditionalProperties(additionalBodyProperties)
             }
 
-        fun removeAdditionalBodyProperty(key: String) =
-            apply {
-                body.removeAdditionalProperty(key)
-            }
+        fun removeAdditionalBodyProperty(key: String) = apply { body.removeAdditionalProperty(key) }
 
-        fun removeAllAdditionalBodyProperties(keys: Set<String>) =
-            apply {
-                body.removeAllAdditionalProperties(keys)
-            }
+        fun removeAllAdditionalBodyProperties(keys: Set<String>) = apply {
+            body.removeAllAdditionalProperties(keys)
+        }
 
-        fun additionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun putAdditionalHeader(name: String, value: String) =
-            apply {
-                additionalHeaders.put(name, value)
-            }
+        fun putAdditionalHeader(name: String, value: String) = apply {
+            additionalHeaders.put(name, value)
+        }
 
-        fun putAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.put(name, values)
-            }
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.put(name, values)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun replaceAdditionalHeaders(name: String, value: String) =
-            apply {
-                additionalHeaders.replace(name, value)
-            }
+        fun replaceAdditionalHeaders(name: String, value: String) = apply {
+            additionalHeaders.replace(name, value)
+        }
 
-        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.replace(name, values)
-            }
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.replace(name, values)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun removeAdditionalHeaders(name: String) =
-            apply {
-                additionalHeaders.remove(name)
-            }
+        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
 
-        fun removeAllAdditionalHeaders(names: Set<String>) =
-            apply {
-                additionalHeaders.removeAll(names)
-            }
+        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
+            additionalHeaders.removeAll(names)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun putAdditionalQueryParam(key: String, value: String) =
-            apply {
-                additionalQueryParams.put(key, value)
-            }
+        fun putAdditionalQueryParam(key: String, value: String) = apply {
+            additionalQueryParams.put(key, value)
+        }
 
-        fun putAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.put(key, values)
-            }
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.put(key, values)
+        }
 
-        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.putAll(additionalQueryParams)
-            }
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.putAll(additionalQueryParams)
+        }
 
         fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.putAll(additionalQueryParams)
             }
 
-        fun replaceAdditionalQueryParams(key: String, value: String) =
-            apply {
-                additionalQueryParams.replace(key, value)
-            }
+        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
+            additionalQueryParams.replace(key, value)
+        }
 
-        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.replace(key, values)
-            }
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.replace(key, values)
+        }
 
-        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.replaceAll(additionalQueryParams)
-            }
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.replaceAll(additionalQueryParams)
+        }
 
         fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.replaceAll(additionalQueryParams)
             }
 
-        fun removeAdditionalQueryParams(key: String) =
-            apply {
-                additionalQueryParams.remove(key)
-            }
+        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
 
-        fun removeAllAdditionalQueryParams(keys: Set<String>) =
-            apply {
-                additionalQueryParams.removeAll(keys)
-            }
+        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
+            additionalQueryParams.removeAll(keys)
+        }
 
         /**
          * Returns an immutable instance of [TokenCreateParams].
@@ -399,11 +353,11 @@ class TokenCreateParams private constructor(
          */
         fun build(): TokenCreateParams =
             TokenCreateParams(
-              idempotencyKey,
-              xProfileId,
-              body.build(),
-              additionalHeaders.build(),
-              additionalQueryParams.build(),
+                idempotencyKey,
+                xProfileId,
+                body.build(),
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
             )
     }
 
@@ -421,59 +375,61 @@ class TokenCreateParams private constructor(
     override fun _queryParams(): QueryParams = additionalQueryParams
 
     /** Request to mint a voice token for one of your app users */
-    class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+    class Body
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
         private val sandbox: JsonField<Boolean>,
         private val identity: JsonField<String>,
         private val number: JsonField<String>,
         private val ttl: JsonField<Int>,
         private val additionalProperties: MutableMap<String, JsonValue>,
-
     ) {
 
         @JsonCreator
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("identity") @ExcludeMissing identity: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("identity")
+            @ExcludeMissing
+            identity: JsonField<String> = JsonMissing.of(),
             @JsonProperty("number") @ExcludeMissing number: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("ttl") @ExcludeMissing ttl: JsonField<Int> = JsonMissing.of()
-        ) : this(
-          sandbox,
-          identity,
-          number,
-          ttl,
-          mutableMapOf(),
-        )
+            @JsonProperty("ttl") @ExcludeMissing ttl: JsonField<Int> = JsonMissing.of(),
+        ) : this(sandbox, identity, number, ttl, mutableMapOf())
 
         fun toMutationRequest(): MutationRequest =
-            MutationRequest.builder()
-                .sandbox(sandbox)
-                .build()
+            MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
         /**
-         * Your identifier for the app user, such as an agent or account id. Letters, digits, hyphens and underscores only, up to 200 characters.
+         * Your identifier for the app user, such as an agent or account id. Letters, digits,
+         * hyphens and underscores only, up to 200 characters.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun identity(): Optional<String> = identity.getOptional("identity")
 
         /**
-         * One of your voice-enabled phone numbers in E.164 format. Calls placed by this identity are routed through that number. Omit to use your default app-call number.
+         * One of your voice-enabled phone numbers in E.164 format. Calls placed by this identity
+         * are routed through that number. Omit to use your default app-call number.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun number(): Optional<String> = number.getOptional("number")
 
         /**
          * Token lifetime in seconds. Defaults to 600 and cannot exceed 3600.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun ttl(): Optional<Int> = ttl.getOptional("ttl")
 
@@ -482,53 +438,45 @@ class TokenCreateParams private constructor(
          *
          * Unlike [sandbox], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("sandbox")
-        @ExcludeMissing
-        fun _sandbox(): JsonField<Boolean> = sandbox
+        @JsonProperty("sandbox") @ExcludeMissing fun _sandbox(): JsonField<Boolean> = sandbox
 
         /**
          * Returns the raw JSON value of [identity].
          *
          * Unlike [identity], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("identity")
-        @ExcludeMissing
-        fun _identity(): JsonField<String> = identity
+        @JsonProperty("identity") @ExcludeMissing fun _identity(): JsonField<String> = identity
 
         /**
          * Returns the raw JSON value of [number].
          *
          * Unlike [number], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("number")
-        @ExcludeMissing
-        fun _number(): JsonField<String> = number
+        @JsonProperty("number") @ExcludeMissing fun _number(): JsonField<String> = number
 
         /**
          * Returns the raw JSON value of [ttl].
          *
          * Unlike [ttl], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("ttl")
-        @ExcludeMissing
-        fun _ttl(): JsonField<Int> = ttl
+        @JsonProperty("ttl") @ExcludeMissing fun _ttl(): JsonField<Int> = ttl
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
-          additionalProperties.put(key, value)
+            additionalProperties.put(key, value)
         }
 
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
 
         fun toBuilder() = Builder().from(this)
 
         companion object {
 
             /** Returns a mutable builder for constructing an instance of [Body]. */
-            @JvmStatic
-            fun builder() = Builder()
+            @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [Body]. */
@@ -541,44 +489,48 @@ class TokenCreateParams private constructor(
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(body: Body) =
-                apply {
-                    sandbox = body.sandbox
-                    identity = body.identity
-                    number = body.number
-                    ttl = body.ttl
-                    additionalProperties = body.additionalProperties.toMutableMap()
-                }
+            internal fun from(body: Body) = apply {
+                sandbox = body.sandbox
+                identity = body.identity
+                number = body.number
+                ttl = body.ttl
+                additionalProperties = body.additionalProperties.toMutableMap()
+            }
 
-            /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
+            /**
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
+             */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
             /**
              * Sets [Builder.sandbox] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun sandbox(sandbox: JsonField<Boolean>) =
-                apply {
-                    this.sandbox = sandbox
-                }
+            fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
 
-            /** Your identifier for the app user, such as an agent or account id. Letters, digits, hyphens and underscores only, up to 200 characters. */
+            /**
+             * Your identifier for the app user, such as an agent or account id. Letters, digits,
+             * hyphens and underscores only, up to 200 characters.
+             */
             fun identity(identity: String) = identity(JsonField.of(identity))
 
             /**
              * Sets [Builder.identity] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.identity] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.identity] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun identity(identity: JsonField<String>) =
-                apply {
-                    this.identity = identity
-                }
+            fun identity(identity: JsonField<String>) = apply { this.identity = identity }
 
-            /** One of your voice-enabled phone numbers in E.164 format. Calls placed by this identity are routed through that number. Omit to use your default app-call number. */
+            /**
+             * One of your voice-enabled phone numbers in E.164 format. Calls placed by this
+             * identity are routed through that number. Omit to use your default app-call number.
+             */
             fun number(number: String?) = number(JsonField.ofNullable(number))
 
             /** Alias for calling [Builder.number] with `number.orElse(null)`. */
@@ -587,13 +539,11 @@ class TokenCreateParams private constructor(
             /**
              * Sets [Builder.number] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.number] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.number] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun number(number: JsonField<String>) =
-                apply {
-                    this.number = number
-                }
+            fun number(number: JsonField<String>) = apply { this.number = number }
 
             /** Token lifetime in seconds. Defaults to 600 and cannot exceed 3600. */
             fun ttl(ttl: Int?) = ttl(JsonField.ofNullable(ttl))
@@ -611,39 +561,30 @@ class TokenCreateParams private constructor(
             /**
              * Sets [Builder.ttl] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.ttl] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
+             * You should usually call [Builder.ttl] with a well-typed [Int] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
              */
-            fun ttl(ttl: JsonField<Int>) =
-                apply {
-                    this.ttl = ttl
-                }
+            fun ttl(ttl: JsonField<Int>) = apply { this.ttl = ttl }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.clear()
-                    putAllAdditionalProperties(additionalProperties)
-                }
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-            fun putAdditionalProperty(key: String, value: JsonValue) =
-                apply {
-                    additionalProperties.put(key, value)
-                }
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.putAll(additionalProperties)
-                }
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-            fun removeAdditionalProperty(key: String) =
-                apply {
-                    additionalProperties.remove(key)
-                }
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-            fun removeAllAdditionalProperties(keys: Set<String>) =
-                apply {
-                    keys.forEach(::removeAdditionalProperty)
-                }
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
             /**
              * Returns an immutable instance of [Body].
@@ -651,37 +592,31 @@ class TokenCreateParams private constructor(
              * Further updates to this [Builder] will not mutate the returned instance.
              */
             fun build(): Body =
-                Body(
-                  sandbox,
-                  identity,
-                  number,
-                  ttl,
-                  additionalProperties.toMutableMap(),
-                )
+                Body(sandbox, identity, number, ttl, additionalProperties.toMutableMap())
         }
 
         private var validated: Boolean = false
 
         /**
-         * Validates that the types of all values in this object match their expected types recursively.
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
          *
          * This method is _not_ forwards compatible with new types from the API for existing fields.
          *
          * @throws SentInvalidDataException if any value type in this object doesn't match its
          *   expected type.
          */
-        fun validate(): Body =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                sandbox()
-                identity()
-                number()
-                ttl()
-                validated = true
+        fun validate(): Body = apply {
+            if (validated) {
+                return@apply
             }
+
+            sandbox()
+            identity()
+            number()
+            ttl()
+            validated = true
+        }
 
         fun isValid(): Boolean =
             try {
@@ -692,37 +627,57 @@ class TokenCreateParams private constructor(
             }
 
         /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
          *
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (identity.asKnown().isPresent) 1 else 0) + (if (number.asKnown().isPresent) 1 else 0) + (if (ttl.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int =
+            (if (sandbox.asKnown().isPresent) 1 else 0) +
+                (if (identity.asKnown().isPresent) 1 else 0) +
+                (if (number.asKnown().isPresent) 1 else 0) +
+                (if (ttl.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
+            if (this === other) {
+                return true
+            }
 
-          return other is Body && sandbox == other.sandbox && identity == other.identity && number == other.number && ttl == other.ttl && additionalProperties == other.additionalProperties
+            return other is Body &&
+                sandbox == other.sandbox &&
+                identity == other.identity &&
+                number == other.number &&
+                ttl == other.ttl &&
+                additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(sandbox, identity, number, ttl, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(sandbox, identity, number, ttl, additionalProperties)
+        }
 
         override fun hashCode(): Int = hashCode
 
-        override fun toString() = "Body{sandbox=$sandbox, identity=$identity, number=$number, ttl=$ttl, additionalProperties=$additionalProperties}"
+        override fun toString() =
+            "Body{sandbox=$sandbox, identity=$identity, number=$number, ttl=$ttl, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is TokenCreateParams && idempotencyKey == other.idempotencyKey && xProfileId == other.xProfileId && body == other.body && additionalHeaders == other.additionalHeaders && additionalQueryParams == other.additionalQueryParams
+        return other is TokenCreateParams &&
+            idempotencyKey == other.idempotencyKey &&
+            xProfileId == other.xProfileId &&
+            body == other.body &&
+            additionalHeaders == other.additionalHeaders &&
+            additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(idempotencyKey, xProfileId, body, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(idempotencyKey, xProfileId, body, additionalHeaders, additionalQueryParams)
 
-    override fun toString() = "TokenCreateParams{idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+    override fun toString() =
+        "TokenCreateParams{idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

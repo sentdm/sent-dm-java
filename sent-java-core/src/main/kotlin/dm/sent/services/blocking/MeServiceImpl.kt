@@ -16,65 +16,71 @@ import dm.sent.core.http.parseable
 import dm.sent.core.prepare
 import dm.sent.models.me.ApiResponseOfAccount
 import dm.sent.models.me.MeRetrieveParams
-import dm.sent.services.blocking.MeService
-import dm.sent.services.blocking.MeServiceImpl
 import java.util.function.Consumer
 
 /**
  * Who the current key is.
  *
- * `GET /v3/me` answers with the account the key authenticates as, which is the quickest way to tell a live key from a test one, an organization key from a sender profile's, and to confirm `x-profile-id` resolved to the profile you meant.
+ * `GET /v3/me` answers with the account the key authenticates as, which is the quickest way to tell
+ * a live key from a test one, an organization key from a sender profile's, and to confirm
+ * `x-profile-id` resolved to the profile you meant.
  */
-class MeServiceImpl internal constructor(
-    private val clientOptions: ClientOptions,
+class MeServiceImpl internal constructor(private val clientOptions: ClientOptions) : MeService {
 
-) : MeService {
-
-    private val withRawResponse: MeService.WithRawResponse by lazy { WithRawResponseImpl(clientOptions) }
+    private val withRawResponse: MeService.WithRawResponse by lazy {
+        WithRawResponseImpl(clientOptions)
+    }
 
     override fun withRawResponse(): MeService.WithRawResponse = withRawResponse
 
-    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): MeService = MeServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): MeService =
+        MeServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
-    override fun retrieve(params: MeRetrieveParams, requestOptions: RequestOptions): ApiResponseOfAccount =
+    override fun retrieve(
+        params: MeRetrieveParams,
+        requestOptions: RequestOptions,
+    ): ApiResponseOfAccount =
         // get /v3/me
         withRawResponse().retrieve(params, requestOptions).parse()
 
-    class WithRawResponseImpl internal constructor(
-        private val clientOptions: ClientOptions,
+    class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
+        MeService.WithRawResponse {
 
-    ) : MeService.WithRawResponse {
+        private val errorHandler: Handler<HttpResponse> =
+            errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
-        private val errorHandler: Handler<HttpResponse> = errorHandler(errorBodyHandler(clientOptions.jsonMapper))
-
-        override fun withOptions(modifier: Consumer<ClientOptions.Builder>): MeService.WithRawResponse = MeServiceImpl.WithRawResponseImpl(clientOptions.toBuilder().apply(modifier::accept).build())
-
-        private val retrieveHandler: Handler<ApiResponseOfAccount> = jsonHandler<ApiResponseOfAccount>(clientOptions.jsonMapper)
-
-        override fun retrieve(params: MeRetrieveParams, requestOptions: RequestOptions): HttpResponseFor<ApiResponseOfAccount> {
-          val request = HttpRequest.builder()
-            .method(HttpMethod.GET)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "me")
-            .build()
-            .prepare(
-              clientOptions, params
+        override fun withOptions(
+            modifier: Consumer<ClientOptions.Builder>
+        ): MeService.WithRawResponse =
+            MeServiceImpl.WithRawResponseImpl(
+                clientOptions.toBuilder().apply(modifier::accept).build()
             )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  retrieveHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          }
+
+        private val retrieveHandler: Handler<ApiResponseOfAccount> =
+            jsonHandler<ApiResponseOfAccount>(clientOptions.jsonMapper)
+
+        override fun retrieve(
+            params: MeRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiResponseOfAccount> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "me")
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { retrieveHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
         }
     }
 }

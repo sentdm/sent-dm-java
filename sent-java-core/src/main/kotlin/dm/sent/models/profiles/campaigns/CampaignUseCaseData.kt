@@ -14,43 +14,49 @@ import dm.sent.core.checkKnown
 import dm.sent.core.checkRequired
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.profiles.campaigns.MessagingUseCaseUs
 import java.util.Collections
 import java.util.Objects
 import kotlin.jvm.optionals.getOrNull
 
 /** Campaign use case with sample messages */
-class CampaignUseCaseData @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class CampaignUseCaseData
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val messagingUseCaseUs: JsonField<MessagingUseCaseUs>,
     private val sampleMessages: JsonField<List<String>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("messagingUseCaseUs") @ExcludeMissing messagingUseCaseUs: JsonField<MessagingUseCaseUs> = JsonMissing.of(),
-        @JsonProperty("sampleMessages") @ExcludeMissing sampleMessages: JsonField<List<String>> = JsonMissing.of()
-    ) : this(
-      messagingUseCaseUs,
-      sampleMessages,
-      mutableMapOf(),
-    )
+        @JsonProperty("messagingUseCaseUs")
+        @ExcludeMissing
+        messagingUseCaseUs: JsonField<MessagingUseCaseUs> = JsonMissing.of(),
+        @JsonProperty("sampleMessages")
+        @ExcludeMissing
+        sampleMessages: JsonField<List<String>> = JsonMissing.of(),
+    ) : this(messagingUseCaseUs, sampleMessages, mutableMapOf())
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value). */
-    fun messagingUseCaseUs(): MessagingUseCaseUs = messagingUseCaseUs.getRequired("messagingUseCaseUs")
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun messagingUseCaseUs(): MessagingUseCaseUs =
+        messagingUseCaseUs.getRequired("messagingUseCaseUs")
 
     /**
      * Sample messages for this use case (1-5 messages, max 1024 characters each)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
     fun sampleMessages(): List<String> = sampleMessages.getRequired("sampleMessages")
 
     /**
      * Returns the raw JSON value of [messagingUseCaseUs].
      *
-     * Unlike [messagingUseCaseUs], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [messagingUseCaseUs], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("messagingUseCaseUs")
     @ExcludeMissing
@@ -67,12 +73,13 @@ class CampaignUseCaseData @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
@@ -82,14 +89,12 @@ class CampaignUseCaseData @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
          * Returns a mutable builder for constructing an instance of [CampaignUseCaseData].
          *
          * The following fields are required:
-         *
          * ```java
          * .messagingUseCaseUs()
          * .sampleMessages()
          * ```
          */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [CampaignUseCaseData]. */
@@ -100,77 +105,71 @@ class CampaignUseCaseData @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(campaignUseCaseData: CampaignUseCaseData) =
-            apply {
-                messagingUseCaseUs = campaignUseCaseData.messagingUseCaseUs
-                sampleMessages = campaignUseCaseData.sampleMessages.map { it.toMutableList() }
-                additionalProperties = campaignUseCaseData.additionalProperties.toMutableMap()
-            }
+        internal fun from(campaignUseCaseData: CampaignUseCaseData) = apply {
+            messagingUseCaseUs = campaignUseCaseData.messagingUseCaseUs
+            sampleMessages = campaignUseCaseData.sampleMessages.map { it.toMutableList() }
+            additionalProperties = campaignUseCaseData.additionalProperties.toMutableMap()
+        }
 
-        fun messagingUseCaseUs(messagingUseCaseUs: MessagingUseCaseUs) = messagingUseCaseUs(JsonField.of(messagingUseCaseUs))
+        fun messagingUseCaseUs(messagingUseCaseUs: MessagingUseCaseUs) =
+            messagingUseCaseUs(JsonField.of(messagingUseCaseUs))
 
         /**
          * Sets [Builder.messagingUseCaseUs] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.messagingUseCaseUs] with a well-typed [MessagingUseCaseUs] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.messagingUseCaseUs] with a well-typed
+         * [MessagingUseCaseUs] value instead. This method is primarily for setting the field to an
+         * undocumented or not yet supported value.
          */
-        fun messagingUseCaseUs(messagingUseCaseUs: JsonField<MessagingUseCaseUs>) =
-            apply {
-                this.messagingUseCaseUs = messagingUseCaseUs
-            }
+        fun messagingUseCaseUs(messagingUseCaseUs: JsonField<MessagingUseCaseUs>) = apply {
+            this.messagingUseCaseUs = messagingUseCaseUs
+        }
 
         /** Sample messages for this use case (1-5 messages, max 1024 characters each) */
-        fun sampleMessages(sampleMessages: List<String>) = sampleMessages(JsonField.of(sampleMessages))
+        fun sampleMessages(sampleMessages: List<String>) =
+            sampleMessages(JsonField.of(sampleMessages))
 
         /**
          * Sets [Builder.sampleMessages] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sampleMessages] with a well-typed `List<String>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.sampleMessages] with a well-typed `List<String>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun sampleMessages(sampleMessages: JsonField<List<String>>) =
-            apply {
-                this.sampleMessages = sampleMessages.map { it.toMutableList() }
-            }
+        fun sampleMessages(sampleMessages: JsonField<List<String>>) = apply {
+            this.sampleMessages = sampleMessages.map { it.toMutableList() }
+        }
 
         /**
          * Adds a single [String] to [sampleMessages].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addSampleMessage(sampleMessage: String) =
-            apply {
-                sampleMessages = (sampleMessages ?: JsonField.of(mutableListOf())).also {
+        fun addSampleMessage(sampleMessage: String) = apply {
+            sampleMessages =
+                (sampleMessages ?: JsonField.of(mutableListOf())).also {
                     checkKnown("sampleMessages", it).add(sampleMessage)
                 }
-            }
+        }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [CampaignUseCaseData].
@@ -178,7 +177,6 @@ class CampaignUseCaseData @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
-         *
          * ```java
          * .messagingUseCaseUs()
          * .sampleMessages()
@@ -188,13 +186,9 @@ class CampaignUseCaseData @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
          */
         fun build(): CampaignUseCaseData =
             CampaignUseCaseData(
-              checkRequired(
-                "messagingUseCaseUs", messagingUseCaseUs
-              ),
-              checkRequired(
-                "sampleMessages", sampleMessages
-              ).map { it.toImmutable() },
-              additionalProperties.toMutableMap(),
+                checkRequired("messagingUseCaseUs", messagingUseCaseUs),
+                checkRequired("sampleMessages", sampleMessages).map { it.toImmutable() },
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -205,19 +199,18 @@ class CampaignUseCaseData @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): CampaignUseCaseData =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            messagingUseCaseUs().validate()
-            sampleMessages()
-            validated = true
+    fun validate(): CampaignUseCaseData = apply {
+        if (validated) {
+            return@apply
         }
+
+        messagingUseCaseUs().validate()
+        sampleMessages()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -233,19 +226,27 @@ class CampaignUseCaseData @JsonCreator(mode = JsonCreator.Mode.DISABLED) private
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (messagingUseCaseUs.asKnown().getOrNull()?.validity() ?: 0) + (sampleMessages.asKnown().getOrNull()?.size ?: 0)
+    internal fun validity(): Int =
+        (messagingUseCaseUs.asKnown().getOrNull()?.validity() ?: 0) +
+            (sampleMessages.asKnown().getOrNull()?.size ?: 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is CampaignUseCaseData && messagingUseCaseUs == other.messagingUseCaseUs && sampleMessages == other.sampleMessages && additionalProperties == other.additionalProperties
+        return other is CampaignUseCaseData &&
+            messagingUseCaseUs == other.messagingUseCaseUs &&
+            sampleMessages == other.sampleMessages &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(messagingUseCaseUs, sampleMessages, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(messagingUseCaseUs, sampleMessages, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "CampaignUseCaseData{messagingUseCaseUs=$messagingUseCaseUs, sampleMessages=$sampleMessages, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "CampaignUseCaseData{messagingUseCaseUs=$messagingUseCaseUs, sampleMessages=$sampleMessages, additionalProperties=$additionalProperties}"
 }

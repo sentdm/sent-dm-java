@@ -16,14 +16,10 @@ import dm.sent.core.http.HttpResponseFor
 import dm.sent.core.http.parseable
 import dm.sent.core.prepareAsync
 import dm.sent.models.conversations.ApiResponseOfConversationMessagesList
-import dm.sent.models.conversations.ConversationListMessagesPage
 import dm.sent.models.conversations.ConversationListMessagesPageAsync
 import dm.sent.models.conversations.ConversationListMessagesParams
-import dm.sent.models.conversations.ConversationListPage
 import dm.sent.models.conversations.ConversationListPageAsync
 import dm.sent.models.conversations.ConversationListParams
-import dm.sent.services.async.ConversationServiceAsync
-import dm.sent.services.async.ConversationServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
@@ -31,108 +27,127 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * Inbound and outbound messages, grouped by the person they are with.
  *
- * A conversation is the thread for one contact across every channel — a reply by SMS and one by WhatsApp belong to the same conversation, because they are the same person talking to you.
+ * A conversation is the thread for one contact across every channel — a reply by SMS and one by
+ * WhatsApp belong to the same conversation, because they are the same person talking to you.
  *
  * Read-only. Sending is **Messages**; a reply arrives here and through your webhooks.
  */
-class ConversationServiceAsyncImpl internal constructor(
-    private val clientOptions: ClientOptions,
+class ConversationServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
+    ConversationServiceAsync {
 
-) : ConversationServiceAsync {
-
-    private val withRawResponse: ConversationServiceAsync.WithRawResponse by lazy { WithRawResponseImpl(clientOptions) }
+    private val withRawResponse: ConversationServiceAsync.WithRawResponse by lazy {
+        WithRawResponseImpl(clientOptions)
+    }
 
     override fun withRawResponse(): ConversationServiceAsync.WithRawResponse = withRawResponse
 
-    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ConversationServiceAsync = ConversationServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ConversationServiceAsync =
+        ConversationServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
-    override fun list(params: ConversationListParams, requestOptions: RequestOptions): CompletableFuture<ConversationListPageAsync> =
+    override fun list(
+        params: ConversationListParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<ConversationListPageAsync> =
         // get /v3/conversations
         withRawResponse().list(params, requestOptions).thenApply { it.parse() }
 
-    override fun listMessages(params: ConversationListMessagesParams, requestOptions: RequestOptions): CompletableFuture<ConversationListMessagesPageAsync> =
+    override fun listMessages(
+        params: ConversationListMessagesParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<ConversationListMessagesPageAsync> =
         // get /v3/conversations/{id}
         withRawResponse().listMessages(params, requestOptions).thenApply { it.parse() }
 
-    class WithRawResponseImpl internal constructor(
-        private val clientOptions: ClientOptions,
+    class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
+        ConversationServiceAsync.WithRawResponse {
 
-    ) : ConversationServiceAsync.WithRawResponse {
+        private val errorHandler: Handler<HttpResponse> =
+            errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
-        private val errorHandler: Handler<HttpResponse> = errorHandler(errorBodyHandler(clientOptions.jsonMapper))
-
-        override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ConversationServiceAsync.WithRawResponse = ConversationServiceAsyncImpl.WithRawResponseImpl(clientOptions.toBuilder().apply(modifier::accept).build())
-
-        private val listHandler: Handler<ApiResponseOfConversationMessagesList> = jsonHandler<ApiResponseOfConversationMessagesList>(clientOptions.jsonMapper)
-
-        override fun list(params: ConversationListParams, requestOptions: RequestOptions): CompletableFuture<HttpResponseFor<ConversationListPageAsync>> {
-          val request = HttpRequest.builder()
-            .method(HttpMethod.GET)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "conversations")
-            .build()
-            .prepareAsync(
-              clientOptions, params
+        override fun withOptions(
+            modifier: Consumer<ClientOptions.Builder>
+        ): ConversationServiceAsync.WithRawResponse =
+            ConversationServiceAsyncImpl.WithRawResponseImpl(
+                clientOptions.toBuilder().apply(modifier::accept).build()
             )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          return request.thenComposeAsync { clientOptions.httpClient.executeAsync(
-            it, requestOptions
-          ) }.thenApply { response -> errorHandler.handle(response).parseable {
-              response.use {
-                  listHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-              .let {
-                  ConversationListPageAsync.builder()
-                      .service(ConversationServiceAsyncImpl(clientOptions))
-                      .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                      .params(params)
-                      .response(it)
-                      .build()
-              }
-          } }
+
+        private val listHandler: Handler<ApiResponseOfConversationMessagesList> =
+            jsonHandler<ApiResponseOfConversationMessagesList>(clientOptions.jsonMapper)
+
+        override fun list(
+            params: ConversationListParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ConversationListPageAsync>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "conversations")
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { listHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                            .let {
+                                ConversationListPageAsync.builder()
+                                    .service(ConversationServiceAsyncImpl(clientOptions))
+                                    .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                    .params(params)
+                                    .response(it)
+                                    .build()
+                            }
+                    }
+                }
         }
 
-        private val listMessagesHandler: Handler<ApiResponseOfConversationMessagesList> = jsonHandler<ApiResponseOfConversationMessagesList>(clientOptions.jsonMapper)
+        private val listMessagesHandler: Handler<ApiResponseOfConversationMessagesList> =
+            jsonHandler<ApiResponseOfConversationMessagesList>(clientOptions.jsonMapper)
 
-        override fun listMessages(params: ConversationListMessagesParams, requestOptions: RequestOptions): CompletableFuture<HttpResponseFor<ConversationListMessagesPageAsync>> {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("id", params.id().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.GET)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "conversations", params._pathParam(0))
-            .build()
-            .prepareAsync(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          return request.thenComposeAsync { clientOptions.httpClient.executeAsync(
-            it, requestOptions
-          ) }.thenApply { response -> errorHandler.handle(response).parseable {
-              response.use {
-                  listMessagesHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-              .let {
-                  ConversationListMessagesPageAsync.builder()
-                      .service(ConversationServiceAsyncImpl(clientOptions))
-                      .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                      .params(params)
-                      .response(it)
-                      .build()
-              }
-          } }
+        override fun listMessages(
+            params: ConversationListMessagesParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ConversationListMessagesPageAsync>> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "conversations", params._pathParam(0))
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { listMessagesHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                            .let {
+                                ConversationListMessagesPageAsync.builder()
+                                    .service(ConversationServiceAsyncImpl(clientOptions))
+                                    .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                    .params(params)
+                                    .response(it)
+                                    .build()
+                            }
+                    }
+                }
         }
     }
 }

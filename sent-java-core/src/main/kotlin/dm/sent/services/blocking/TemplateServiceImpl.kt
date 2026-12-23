@@ -25,206 +25,220 @@ import dm.sent.models.templates.TemplateListPage
 import dm.sent.models.templates.TemplateListParams
 import dm.sent.models.templates.TemplateRetrieveParams
 import dm.sent.models.templates.TemplateUpdateParams
-import dm.sent.services.blocking.TemplateService
-import dm.sent.services.blocking.TemplateServiceImpl
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
 /**
  * Reusable message bodies with named variables.
  *
- * A template is substituted at send time from the values you pass, so the copy lives here rather than in your application. WhatsApp templates additionally need Meta's approval before they can be sent, and a template's channel status reports where that stands — an approved SMS template and an unapproved WhatsApp one are the same template in two states.
+ * A template is substituted at send time from the values you pass, so the copy lives here rather
+ * than in your application. WhatsApp templates additionally need Meta's approval before they can be
+ * sent, and a template's channel status reports where that stands — an approved SMS template and an
+ * unapproved WhatsApp one are the same template in two states.
  */
-class TemplateServiceImpl internal constructor(
-    private val clientOptions: ClientOptions,
+class TemplateServiceImpl internal constructor(private val clientOptions: ClientOptions) :
+    TemplateService {
 
-) : TemplateService {
-
-    private val withRawResponse: TemplateService.WithRawResponse by lazy { WithRawResponseImpl(clientOptions) }
+    private val withRawResponse: TemplateService.WithRawResponse by lazy {
+        WithRawResponseImpl(clientOptions)
+    }
 
     override fun withRawResponse(): TemplateService.WithRawResponse = withRawResponse
 
-    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): TemplateService = TemplateServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): TemplateService =
+        TemplateServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
-    override fun create(params: TemplateCreateParams, requestOptions: RequestOptions): ApiResponseTemplate =
+    override fun create(
+        params: TemplateCreateParams,
+        requestOptions: RequestOptions,
+    ): ApiResponseTemplate =
         // post /v3/templates
         withRawResponse().create(params, requestOptions).parse()
 
-    override fun retrieve(params: TemplateRetrieveParams, requestOptions: RequestOptions): ApiResponseTemplate =
+    override fun retrieve(
+        params: TemplateRetrieveParams,
+        requestOptions: RequestOptions,
+    ): ApiResponseTemplate =
         // get /v3/templates/{id}
         withRawResponse().retrieve(params, requestOptions).parse()
 
-    override fun update(params: TemplateUpdateParams, requestOptions: RequestOptions): ApiResponseTemplate =
+    override fun update(
+        params: TemplateUpdateParams,
+        requestOptions: RequestOptions,
+    ): ApiResponseTemplate =
         // put /v3/templates/{id}
         withRawResponse().update(params, requestOptions).parse()
 
-    override fun list(params: TemplateListParams, requestOptions: RequestOptions): TemplateListPage =
+    override fun list(
+        params: TemplateListParams,
+        requestOptions: RequestOptions,
+    ): TemplateListPage =
         // get /v3/templates
         withRawResponse().list(params, requestOptions).parse()
 
     override fun delete(params: TemplateDeleteParams, requestOptions: RequestOptions) {
-      // delete /v3/templates/{id}
-      withRawResponse().delete(params, requestOptions)
+        // delete /v3/templates/{id}
+        withRawResponse().delete(params, requestOptions)
     }
 
-    class WithRawResponseImpl internal constructor(
-        private val clientOptions: ClientOptions,
+    class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
+        TemplateService.WithRawResponse {
 
-    ) : TemplateService.WithRawResponse {
+        private val errorHandler: Handler<HttpResponse> =
+            errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
-        private val errorHandler: Handler<HttpResponse> = errorHandler(errorBodyHandler(clientOptions.jsonMapper))
-
-        override fun withOptions(modifier: Consumer<ClientOptions.Builder>): TemplateService.WithRawResponse = TemplateServiceImpl.WithRawResponseImpl(clientOptions.toBuilder().apply(modifier::accept).build())
-
-        private val createHandler: Handler<ApiResponseTemplate> = jsonHandler<ApiResponseTemplate>(clientOptions.jsonMapper)
-
-        override fun create(params: TemplateCreateParams, requestOptions: RequestOptions): HttpResponseFor<ApiResponseTemplate> {
-          val request = HttpRequest.builder()
-            .method(HttpMethod.POST)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "templates")
-            .body(json(clientOptions.jsonMapper, params._body()))
-            .build()
-            .prepare(
-              clientOptions, params
+        override fun withOptions(
+            modifier: Consumer<ClientOptions.Builder>
+        ): TemplateService.WithRawResponse =
+            TemplateServiceImpl.WithRawResponseImpl(
+                clientOptions.toBuilder().apply(modifier::accept).build()
             )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  createHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          }
+
+        private val createHandler: Handler<ApiResponseTemplate> =
+            jsonHandler<ApiResponseTemplate>(clientOptions.jsonMapper)
+
+        override fun create(
+            params: TemplateCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiResponseTemplate> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "templates")
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { createHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
         }
 
-        private val retrieveHandler: Handler<ApiResponseTemplate> = jsonHandler<ApiResponseTemplate>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<ApiResponseTemplate> =
+            jsonHandler<ApiResponseTemplate>(clientOptions.jsonMapper)
 
-        override fun retrieve(params: TemplateRetrieveParams, requestOptions: RequestOptions): HttpResponseFor<ApiResponseTemplate> {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("id", params.id().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.GET)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "templates", params._pathParam(0))
-            .build()
-            .prepare(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  retrieveHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          }
+        override fun retrieve(
+            params: TemplateRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiResponseTemplate> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "templates", params._pathParam(0))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { retrieveHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
         }
 
-        private val updateHandler: Handler<ApiResponseTemplate> = jsonHandler<ApiResponseTemplate>(clientOptions.jsonMapper)
+        private val updateHandler: Handler<ApiResponseTemplate> =
+            jsonHandler<ApiResponseTemplate>(clientOptions.jsonMapper)
 
-        override fun update(params: TemplateUpdateParams, requestOptions: RequestOptions): HttpResponseFor<ApiResponseTemplate> {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("id", params.id().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.PUT)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "templates", params._pathParam(0))
-            .body(json(clientOptions.jsonMapper, params._body()))
-            .build()
-            .prepare(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  updateHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-          }
+        override fun update(
+            params: TemplateUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ApiResponseTemplate> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.PUT)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "templates", params._pathParam(0))
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { updateHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
         }
 
-        private val listHandler: Handler<ApiResponseOfTemplatesList> = jsonHandler<ApiResponseOfTemplatesList>(clientOptions.jsonMapper)
+        private val listHandler: Handler<ApiResponseOfTemplatesList> =
+            jsonHandler<ApiResponseOfTemplatesList>(clientOptions.jsonMapper)
 
-        override fun list(params: TemplateListParams, requestOptions: RequestOptions): HttpResponseFor<TemplateListPage> {
-          val request = HttpRequest.builder()
-            .method(HttpMethod.GET)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "templates")
-            .build()
-            .prepare(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  listHandler.handle(it)
-              }
-              .also {
-                  if (requestOptions.responseValidation!!) {
-                    it.validate()
-                  }
-              }
-              .let {
-                  TemplateListPage.builder()
-                      .service(TemplateServiceImpl(clientOptions))
-                      .params(params)
-                      .response(it)
-                      .build()
-              }
-          }
+        override fun list(
+            params: TemplateListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<TemplateListPage> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "templates")
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { listHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+                    .let {
+                        TemplateListPage.builder()
+                            .service(TemplateServiceImpl(clientOptions))
+                            .params(params)
+                            .response(it)
+                            .build()
+                    }
+            }
         }
 
         private val deleteHandler: Handler<Void?> = emptyHandler()
 
-        override fun delete(params: TemplateDeleteParams, requestOptions: RequestOptions): HttpResponse {
-          // We check here instead of in the params builder because this can be specified positionally or in the params class.
-          checkRequired("id", params.id().getOrNull())
-          val request = HttpRequest.builder()
-            .method(HttpMethod.DELETE)
-            .baseUrl(clientOptions.baseUrl())
-            .addPathSegments("v3", "templates", params._pathParam(0))
-            .body(json(clientOptions.jsonMapper, params._body()))
-            .build()
-            .prepare(
-              clientOptions, params
-            )
-          val requestOptions = requestOptions
-              .applyDefaults(RequestOptions.from(clientOptions))
-          val response = clientOptions.httpClient.execute(
-            request, requestOptions
-          )
-          return errorHandler.handle(response).parseable {
-              response.use {
-                  deleteHandler.handle(it)
-              }
-          }
+        override fun delete(
+            params: TemplateDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponse {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v3", "templates", params._pathParam(0))
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response.use { deleteHandler.handle(it) }
+            }
         }
     }
 }

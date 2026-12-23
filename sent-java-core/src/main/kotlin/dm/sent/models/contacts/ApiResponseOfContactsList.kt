@@ -11,8 +11,6 @@ import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.contacts.ContactResponse
-import dm.sent.models.contacts.ContactsList
 import dm.sent.models.webhooks.ApiMeta
 import dm.sent.models.webhooks.ErrorDetail
 import dm.sent.models.webhooks.PaginationMeta
@@ -22,13 +20,14 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** Standard API response envelope for all v3 endpoints */
-class ApiResponseOfContactsList @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class ApiResponseOfContactsList
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val data: JsonField<ContactsList>,
     private val error: JsonField<ErrorDetail>,
     private val meta: JsonField<ApiMeta>,
     private val success: JsonField<Boolean>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
@@ -36,14 +35,8 @@ class ApiResponseOfContactsList @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
         @JsonProperty("data") @ExcludeMissing data: JsonField<ContactsList> = JsonMissing.of(),
         @JsonProperty("error") @ExcludeMissing error: JsonField<ErrorDetail> = JsonMissing.of(),
         @JsonProperty("meta") @ExcludeMissing meta: JsonField<ApiMeta> = JsonMissing.of(),
-        @JsonProperty("success") @ExcludeMissing success: JsonField<Boolean> = JsonMissing.of()
-    ) : this(
-      data,
-      error,
-      meta,
-      success,
-      mutableMapOf(),
-    )
+        @JsonProperty("success") @ExcludeMissing success: JsonField<Boolean> = JsonMissing.of(),
+    ) : this(data, error, meta, success, mutableMapOf())
 
     fun contacts(): Optional<List<ContactResponse>> = data().flatMap { it.contacts() }
 
@@ -52,28 +45,32 @@ class ApiResponseOfContactsList @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
     /**
      * A paginated list of contacts.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun data(): Optional<ContactsList> = data.getOptional("data")
 
     /**
      * Error information
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun error(): Optional<ErrorDetail> = error.getOptional("error")
 
     /**
      * Request and response metadata
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun meta(): Optional<ApiMeta> = meta.getOptional("meta")
 
     /**
      * Indicates whether the request was successful
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun success(): Optional<Boolean> = success.getOptional("success")
 
@@ -82,53 +79,47 @@ class ApiResponseOfContactsList @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
      *
      * Unlike [data], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("data")
-    @ExcludeMissing
-    fun _data(): JsonField<ContactsList> = data
+    @JsonProperty("data") @ExcludeMissing fun _data(): JsonField<ContactsList> = data
 
     /**
      * Returns the raw JSON value of [error].
      *
      * Unlike [error], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("error")
-    @ExcludeMissing
-    fun _error(): JsonField<ErrorDetail> = error
+    @JsonProperty("error") @ExcludeMissing fun _error(): JsonField<ErrorDetail> = error
 
     /**
      * Returns the raw JSON value of [meta].
      *
      * Unlike [meta], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("meta")
-    @ExcludeMissing
-    fun _meta(): JsonField<ApiMeta> = meta
+    @JsonProperty("meta") @ExcludeMissing fun _meta(): JsonField<ApiMeta> = meta
 
     /**
      * Returns the raw JSON value of [success].
      *
      * Unlike [success], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("success")
-    @ExcludeMissing
-    fun _success(): JsonField<Boolean> = success
+    @JsonProperty("success") @ExcludeMissing fun _success(): JsonField<Boolean> = success
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
-        /** Returns a mutable builder for constructing an instance of [ApiResponseOfContactsList]. */
-        @JvmStatic
-        fun builder() = Builder()
+        /**
+         * Returns a mutable builder for constructing an instance of [ApiResponseOfContactsList].
+         */
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [ApiResponseOfContactsList]. */
@@ -141,14 +132,13 @@ class ApiResponseOfContactsList @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(apiResponseOfContactsList: ApiResponseOfContactsList) =
-            apply {
-                data = apiResponseOfContactsList.data
-                error = apiResponseOfContactsList.error
-                meta = apiResponseOfContactsList.meta
-                success = apiResponseOfContactsList.success
-                additionalProperties = apiResponseOfContactsList.additionalProperties.toMutableMap()
-            }
+        internal fun from(apiResponseOfContactsList: ApiResponseOfContactsList) = apply {
+            data = apiResponseOfContactsList.data
+            error = apiResponseOfContactsList.error
+            meta = apiResponseOfContactsList.meta
+            success = apiResponseOfContactsList.success
+            additionalProperties = apiResponseOfContactsList.additionalProperties.toMutableMap()
+        }
 
         /** A paginated list of contacts. */
         fun data(data: ContactsList?) = data(JsonField.ofNullable(data))
@@ -159,13 +149,11 @@ class ApiResponseOfContactsList @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
         /**
          * Sets [Builder.data] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.data] with a well-typed [ContactsList] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.data] with a well-typed [ContactsList] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun data(data: JsonField<ContactsList>) =
-            apply {
-                this.data = data
-            }
+        fun data(data: JsonField<ContactsList>) = apply { this.data = data }
 
         /** Error information */
         fun error(error: ErrorDetail?) = error(JsonField.ofNullable(error))
@@ -176,13 +164,11 @@ class ApiResponseOfContactsList @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
         /**
          * Sets [Builder.error] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.error] with a well-typed [ErrorDetail] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.error] with a well-typed [ErrorDetail] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun error(error: JsonField<ErrorDetail>) =
-            apply {
-                this.error = error
-            }
+        fun error(error: JsonField<ErrorDetail>) = apply { this.error = error }
 
         /** Request and response metadata */
         fun meta(meta: ApiMeta) = meta(JsonField.of(meta))
@@ -190,13 +176,10 @@ class ApiResponseOfContactsList @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
         /**
          * Sets [Builder.meta] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.meta] with a well-typed [ApiMeta] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.meta] with a well-typed [ApiMeta] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun meta(meta: JsonField<ApiMeta>) =
-            apply {
-                this.meta = meta
-            }
+        fun meta(meta: JsonField<ApiMeta>) = apply { this.meta = meta }
 
         /** Indicates whether the request was successful */
         fun success(success: Boolean) = success(JsonField.of(success))
@@ -204,39 +187,29 @@ class ApiResponseOfContactsList @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
         /**
          * Sets [Builder.success] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.success] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.success] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun success(success: JsonField<Boolean>) =
-            apply {
-                this.success = success
-            }
+        fun success(success: JsonField<Boolean>) = apply { this.success = success }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [ApiResponseOfContactsList].
@@ -245,11 +218,11 @@ class ApiResponseOfContactsList @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
          */
         fun build(): ApiResponseOfContactsList =
             ApiResponseOfContactsList(
-              data,
-              error,
-              meta,
-              success,
-              additionalProperties.toMutableMap(),
+                data,
+                error,
+                meta,
+                success,
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -260,21 +233,20 @@ class ApiResponseOfContactsList @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): ApiResponseOfContactsList =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            data().ifPresent { it.validate() }
-            error().ifPresent { it.validate() }
-            meta().ifPresent { it.validate() }
-            success()
-            validated = true
+    fun validate(): ApiResponseOfContactsList = apply {
+        if (validated) {
+            return@apply
         }
+
+        data().ifPresent { it.validate() }
+        error().ifPresent { it.validate() }
+        meta().ifPresent { it.validate() }
+        success()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -290,19 +262,31 @@ class ApiResponseOfContactsList @JsonCreator(mode = JsonCreator.Mode.DISABLED) p
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (data.asKnown().getOrNull()?.validity() ?: 0) + (error.asKnown().getOrNull()?.validity() ?: 0) + (meta.asKnown().getOrNull()?.validity() ?: 0) + (if (success.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (data.asKnown().getOrNull()?.validity() ?: 0) +
+            (error.asKnown().getOrNull()?.validity() ?: 0) +
+            (meta.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (success.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is ApiResponseOfContactsList && data == other.data && error == other.error && meta == other.meta && success == other.success && additionalProperties == other.additionalProperties
+        return other is ApiResponseOfContactsList &&
+            data == other.data &&
+            error == other.error &&
+            meta == other.meta &&
+            success == other.success &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(data, error, meta, success, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(data, error, meta, success, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "ApiResponseOfContactsList{data=$data, error=$error, meta=$meta, success=$success, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "ApiResponseOfContactsList{data=$data, error=$error, meta=$meta, success=$success, additionalProperties=$additionalProperties}"
 }

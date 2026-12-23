@@ -20,14 +20,19 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Soft-deletes a template and can remove its automatic profile copies. Protected onboarding and required auto-reply templates return 400 BUSINESS_030. `delete_from_meta: true` requests best-effort Meta cleanup, skipped for non-imported drafts and previously deleted templates. A 204 confirms local deletion only. */
-class TemplateDeleteParams private constructor(
+/**
+ * Soft-deletes a template and can remove its automatic profile copies. Protected onboarding and
+ * required auto-reply templates return 400 BUSINESS_030. `delete_from_meta: true` requests
+ * best-effort Meta cleanup, skipped for non-imported drafts and previously deleted templates. A 204
+ * confirms local deletion only.
+ */
+class TemplateDeleteParams
+private constructor(
     private val id: String?,
     private val xProfileId: String?,
     private val body: Body,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
-
 ) : Params {
 
     fun id(): Optional<String> = Optional.ofNullable(id)
@@ -35,16 +40,19 @@ class TemplateDeleteParams private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
      * Whether to also delete the template from WhatsApp/Meta (optional, defaults to false)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun deleteFromMeta(): Optional<Boolean> = body.deleteFromMeta()
 
@@ -74,12 +82,10 @@ class TemplateDeleteParams private constructor(
 
     companion object {
 
-        @JvmStatic
-        fun none(): TemplateDeleteParams = builder().build()
+        @JvmStatic fun none(): TemplateDeleteParams = builder().build()
 
         /** Returns a mutable builder for constructing an instance of [TemplateDeleteParams]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [TemplateDeleteParams]. */
@@ -92,27 +98,20 @@ class TemplateDeleteParams private constructor(
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(templateDeleteParams: TemplateDeleteParams) =
-            apply {
-                id = templateDeleteParams.id
-                xProfileId = templateDeleteParams.xProfileId
-                body = templateDeleteParams.body.toBuilder()
-                additionalHeaders = templateDeleteParams.additionalHeaders.toBuilder()
-                additionalQueryParams = templateDeleteParams.additionalQueryParams.toBuilder()
-            }
+        internal fun from(templateDeleteParams: TemplateDeleteParams) = apply {
+            id = templateDeleteParams.id
+            xProfileId = templateDeleteParams.xProfileId
+            body = templateDeleteParams.body.toBuilder()
+            additionalHeaders = templateDeleteParams.additionalHeaders.toBuilder()
+            additionalQueryParams = templateDeleteParams.additionalQueryParams.toBuilder()
+        }
 
-        fun id(id: String?) =
-            apply {
-                this.id = id
-            }
+        fun id(id: String?) = apply { this.id = id }
 
         /** Alias for calling [Builder.id] with `id.orElse(null)`. */
         fun id(id: Optional<String>) = id(id.getOrNull())
 
-        fun xProfileId(xProfileId: String?) =
-            apply {
-                this.xProfileId = xProfileId
-            }
+        fun xProfileId(xProfileId: String?) = apply { this.xProfileId = xProfileId }
 
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
@@ -120,38 +119,29 @@ class TemplateDeleteParams private constructor(
         /**
          * Sets the entire request body.
          *
-         * This is generally only useful if you are already constructing the body separately. Otherwise,
-         * it's more convenient to use the top-level setters instead:
+         * This is generally only useful if you are already constructing the body separately.
+         * Otherwise, it's more convenient to use the top-level setters instead:
          * - [sandbox]
          * - [deleteFromMeta]
          */
-        fun body(body: Body) =
-            apply {
-                this.body = body.toBuilder()
-            }
+        fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
-        fun sandbox(sandbox: Boolean) =
-            apply {
-                body.sandbox(sandbox)
-            }
+        /**
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
+         */
+        fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
         /**
          * Sets [Builder.sandbox] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun sandbox(sandbox: JsonField<Boolean>) =
-            apply {
-                body.sandbox(sandbox)
-            }
+        fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
 
         /** Whether to also delete the template from WhatsApp/Meta (optional, defaults to false) */
-        fun deleteFromMeta(deleteFromMeta: Boolean?) =
-            apply {
-                body.deleteFromMeta(deleteFromMeta)
-            }
+        fun deleteFromMeta(deleteFromMeta: Boolean?) = apply { body.deleteFromMeta(deleteFromMeta) }
 
         /**
          * Alias for [Builder.deleteFromMeta].
@@ -161,169 +151,136 @@ class TemplateDeleteParams private constructor(
         fun deleteFromMeta(deleteFromMeta: Boolean) = deleteFromMeta(deleteFromMeta as Boolean?)
 
         /** Alias for calling [Builder.deleteFromMeta] with `deleteFromMeta.orElse(null)`. */
-        fun deleteFromMeta(deleteFromMeta: Optional<Boolean>) = deleteFromMeta(deleteFromMeta.getOrNull())
+        fun deleteFromMeta(deleteFromMeta: Optional<Boolean>) =
+            deleteFromMeta(deleteFromMeta.getOrNull())
 
         /**
          * Sets [Builder.deleteFromMeta] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.deleteFromMeta] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.deleteFromMeta] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun deleteFromMeta(deleteFromMeta: JsonField<Boolean>) =
-            apply {
-                body.deleteFromMeta(deleteFromMeta)
-            }
+        fun deleteFromMeta(deleteFromMeta: JsonField<Boolean>) = apply {
+            body.deleteFromMeta(deleteFromMeta)
+        }
 
-        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
-            apply {
-                body.additionalProperties(additionalBodyProperties)
-            }
+        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
+            body.additionalProperties(additionalBodyProperties)
+        }
 
-        fun putAdditionalBodyProperty(key: String, value: JsonValue) =
-            apply {
-                body.putAdditionalProperty(
-                  key, value
-                )
-            }
+        fun putAdditionalBodyProperty(key: String, value: JsonValue) = apply {
+            body.putAdditionalProperty(key, value)
+        }
 
         fun putAllAdditionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
             apply {
                 body.putAllAdditionalProperties(additionalBodyProperties)
             }
 
-        fun removeAdditionalBodyProperty(key: String) =
-            apply {
-                body.removeAdditionalProperty(key)
-            }
+        fun removeAdditionalBodyProperty(key: String) = apply { body.removeAdditionalProperty(key) }
 
-        fun removeAllAdditionalBodyProperties(keys: Set<String>) =
-            apply {
-                body.removeAllAdditionalProperties(keys)
-            }
+        fun removeAllAdditionalBodyProperties(keys: Set<String>) = apply {
+            body.removeAllAdditionalProperties(keys)
+        }
 
-        fun additionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun putAdditionalHeader(name: String, value: String) =
-            apply {
-                additionalHeaders.put(name, value)
-            }
+        fun putAdditionalHeader(name: String, value: String) = apply {
+            additionalHeaders.put(name, value)
+        }
 
-        fun putAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.put(name, values)
-            }
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.put(name, values)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun replaceAdditionalHeaders(name: String, value: String) =
-            apply {
-                additionalHeaders.replace(name, value)
-            }
+        fun replaceAdditionalHeaders(name: String, value: String) = apply {
+            additionalHeaders.replace(name, value)
+        }
 
-        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.replace(name, values)
-            }
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.replace(name, values)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun removeAdditionalHeaders(name: String) =
-            apply {
-                additionalHeaders.remove(name)
-            }
+        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
 
-        fun removeAllAdditionalHeaders(names: Set<String>) =
-            apply {
-                additionalHeaders.removeAll(names)
-            }
+        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
+            additionalHeaders.removeAll(names)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun putAdditionalQueryParam(key: String, value: String) =
-            apply {
-                additionalQueryParams.put(key, value)
-            }
+        fun putAdditionalQueryParam(key: String, value: String) = apply {
+            additionalQueryParams.put(key, value)
+        }
 
-        fun putAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.put(key, values)
-            }
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.put(key, values)
+        }
 
-        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.putAll(additionalQueryParams)
-            }
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.putAll(additionalQueryParams)
+        }
 
         fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.putAll(additionalQueryParams)
             }
 
-        fun replaceAdditionalQueryParams(key: String, value: String) =
-            apply {
-                additionalQueryParams.replace(key, value)
-            }
+        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
+            additionalQueryParams.replace(key, value)
+        }
 
-        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.replace(key, values)
-            }
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.replace(key, values)
+        }
 
-        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.replaceAll(additionalQueryParams)
-            }
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.replaceAll(additionalQueryParams)
+        }
 
         fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.replaceAll(additionalQueryParams)
             }
 
-        fun removeAdditionalQueryParams(key: String) =
-            apply {
-                additionalQueryParams.remove(key)
-            }
+        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
 
-        fun removeAllAdditionalQueryParams(keys: Set<String>) =
-            apply {
-                additionalQueryParams.removeAll(keys)
-            }
+        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
+            additionalQueryParams.removeAll(keys)
+        }
 
         /**
          * Returns an immutable instance of [TemplateDeleteParams].
@@ -332,11 +289,11 @@ class TemplateDeleteParams private constructor(
          */
         fun build(): TemplateDeleteParams =
             TemplateDeleteParams(
-              id,
-              xProfileId,
-              body.build(),
-              additionalHeaders.build(),
-              additionalQueryParams.build(),
+                id,
+                xProfileId,
+                body.build(),
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
             )
     }
 
@@ -359,39 +316,39 @@ class TemplateDeleteParams private constructor(
     override fun _queryParams(): QueryParams = additionalQueryParams
 
     /** Request to delete a template */
-    class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+    class Body
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
         private val sandbox: JsonField<Boolean>,
         private val deleteFromMeta: JsonField<Boolean>,
         private val additionalProperties: MutableMap<String, JsonValue>,
-
     ) {
 
         @JsonCreator
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("delete_from_meta") @ExcludeMissing deleteFromMeta: JsonField<Boolean> = JsonMissing.of()
-        ) : this(
-          sandbox,
-          deleteFromMeta,
-          mutableMapOf(),
-        )
+            @JsonProperty("delete_from_meta")
+            @ExcludeMissing
+            deleteFromMeta: JsonField<Boolean> = JsonMissing.of(),
+        ) : this(sandbox, deleteFromMeta, mutableMapOf())
 
         fun toMutationRequest(): MutationRequest =
-            MutationRequest.builder()
-                .sandbox(sandbox)
-                .build()
+            MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
         /**
          * Whether to also delete the template from WhatsApp/Meta (optional, defaults to false)
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun deleteFromMeta(): Optional<Boolean> = deleteFromMeta.getOptional("delete_from_meta")
 
@@ -400,14 +357,13 @@ class TemplateDeleteParams private constructor(
          *
          * Unlike [sandbox], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("sandbox")
-        @ExcludeMissing
-        fun _sandbox(): JsonField<Boolean> = sandbox
+        @JsonProperty("sandbox") @ExcludeMissing fun _sandbox(): JsonField<Boolean> = sandbox
 
         /**
          * Returns the raw JSON value of [deleteFromMeta].
          *
-         * Unlike [deleteFromMeta], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [deleteFromMeta], this method doesn't throw if the JSON field has an unexpected
+         * type.
          */
         @JsonProperty("delete_from_meta")
         @ExcludeMissing
@@ -415,20 +371,20 @@ class TemplateDeleteParams private constructor(
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
-          additionalProperties.put(key, value)
+            additionalProperties.put(key, value)
         }
 
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
 
         fun toBuilder() = Builder().from(this)
 
         companion object {
 
             /** Returns a mutable builder for constructing an instance of [Body]. */
-            @JvmStatic
-            fun builder() = Builder()
+            @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [Body]. */
@@ -439,29 +395,32 @@ class TemplateDeleteParams private constructor(
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(body: Body) =
-                apply {
-                    sandbox = body.sandbox
-                    deleteFromMeta = body.deleteFromMeta
-                    additionalProperties = body.additionalProperties.toMutableMap()
-                }
+            internal fun from(body: Body) = apply {
+                sandbox = body.sandbox
+                deleteFromMeta = body.deleteFromMeta
+                additionalProperties = body.additionalProperties.toMutableMap()
+            }
 
-            /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
+            /**
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
+             */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
             /**
              * Sets [Builder.sandbox] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun sandbox(sandbox: JsonField<Boolean>) =
-                apply {
-                    this.sandbox = sandbox
-                }
+            fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
 
-            /** Whether to also delete the template from WhatsApp/Meta (optional, defaults to false) */
-            fun deleteFromMeta(deleteFromMeta: Boolean?) = deleteFromMeta(JsonField.ofNullable(deleteFromMeta))
+            /**
+             * Whether to also delete the template from WhatsApp/Meta (optional, defaults to false)
+             */
+            fun deleteFromMeta(deleteFromMeta: Boolean?) =
+                deleteFromMeta(JsonField.ofNullable(deleteFromMeta))
 
             /**
              * Alias for [Builder.deleteFromMeta].
@@ -471,78 +430,67 @@ class TemplateDeleteParams private constructor(
             fun deleteFromMeta(deleteFromMeta: Boolean) = deleteFromMeta(deleteFromMeta as Boolean?)
 
             /** Alias for calling [Builder.deleteFromMeta] with `deleteFromMeta.orElse(null)`. */
-            fun deleteFromMeta(deleteFromMeta: Optional<Boolean>) = deleteFromMeta(deleteFromMeta.getOrNull())
+            fun deleteFromMeta(deleteFromMeta: Optional<Boolean>) =
+                deleteFromMeta(deleteFromMeta.getOrNull())
 
             /**
              * Sets [Builder.deleteFromMeta] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.deleteFromMeta] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.deleteFromMeta] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun deleteFromMeta(deleteFromMeta: JsonField<Boolean>) =
-                apply {
-                    this.deleteFromMeta = deleteFromMeta
-                }
+            fun deleteFromMeta(deleteFromMeta: JsonField<Boolean>) = apply {
+                this.deleteFromMeta = deleteFromMeta
+            }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.clear()
-                    putAllAdditionalProperties(additionalProperties)
-                }
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-            fun putAdditionalProperty(key: String, value: JsonValue) =
-                apply {
-                    additionalProperties.put(key, value)
-                }
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.putAll(additionalProperties)
-                }
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-            fun removeAdditionalProperty(key: String) =
-                apply {
-                    additionalProperties.remove(key)
-                }
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-            fun removeAllAdditionalProperties(keys: Set<String>) =
-                apply {
-                    keys.forEach(::removeAdditionalProperty)
-                }
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
             /**
              * Returns an immutable instance of [Body].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
              */
-            fun build(): Body =
-                Body(
-                  sandbox,
-                  deleteFromMeta,
-                  additionalProperties.toMutableMap(),
-                )
+            fun build(): Body = Body(sandbox, deleteFromMeta, additionalProperties.toMutableMap())
         }
 
         private var validated: Boolean = false
 
         /**
-         * Validates that the types of all values in this object match their expected types recursively.
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
          *
          * This method is _not_ forwards compatible with new types from the API for existing fields.
          *
          * @throws SentInvalidDataException if any value type in this object doesn't match its
          *   expected type.
          */
-        fun validate(): Body =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                sandbox()
-                deleteFromMeta()
-                validated = true
+        fun validate(): Body = apply {
+            if (validated) {
+                return@apply
             }
+
+            sandbox()
+            deleteFromMeta()
+            validated = true
+        }
 
         fun isValid(): Boolean =
             try {
@@ -553,37 +501,53 @@ class TemplateDeleteParams private constructor(
             }
 
         /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
          *
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0) + (if (deleteFromMeta.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int =
+            (if (sandbox.asKnown().isPresent) 1 else 0) +
+                (if (deleteFromMeta.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
+            if (this === other) {
+                return true
+            }
 
-          return other is Body && sandbox == other.sandbox && deleteFromMeta == other.deleteFromMeta && additionalProperties == other.additionalProperties
+            return other is Body &&
+                sandbox == other.sandbox &&
+                deleteFromMeta == other.deleteFromMeta &&
+                additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(sandbox, deleteFromMeta, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(sandbox, deleteFromMeta, additionalProperties)
+        }
 
         override fun hashCode(): Int = hashCode
 
-        override fun toString() = "Body{sandbox=$sandbox, deleteFromMeta=$deleteFromMeta, additionalProperties=$additionalProperties}"
+        override fun toString() =
+            "Body{sandbox=$sandbox, deleteFromMeta=$deleteFromMeta, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is TemplateDeleteParams && id == other.id && xProfileId == other.xProfileId && body == other.body && additionalHeaders == other.additionalHeaders && additionalQueryParams == other.additionalQueryParams
+        return other is TemplateDeleteParams &&
+            id == other.id &&
+            xProfileId == other.xProfileId &&
+            body == other.body &&
+            additionalHeaders == other.additionalHeaders &&
+            additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(id, xProfileId, body, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(id, xProfileId, body, additionalHeaders, additionalQueryParams)
 
-    override fun toString() = "TemplateDeleteParams{id=$id, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+    override fun toString() =
+        "TemplateDeleteParams{id=$id, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

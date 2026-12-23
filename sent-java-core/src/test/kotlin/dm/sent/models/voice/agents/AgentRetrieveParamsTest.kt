@@ -3,7 +3,6 @@
 package dm.sent.models.voice.agents
 
 import dm.sent.core.http.Headers
-import dm.sent.models.voice.agents.AgentRetrieveParams
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -11,45 +10,45 @@ internal class AgentRetrieveParamsTest {
 
     @Test
     fun create() {
-      AgentRetrieveParams.builder()
-          .id("id")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build()
+        AgentRetrieveParams.builder()
+            .id("id")
+            .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+            .build()
     }
 
     @Test
     fun pathParams() {
-      val params = AgentRetrieveParams.builder()
-          .id("id")
-          .build()
+        val params = AgentRetrieveParams.builder().id("id").build()
 
-      assertThat(params._pathParam(0)).isEqualTo("id")
-      // out-of-bound path param
-      assertThat(params._pathParam(1)).isEqualTo("")
+        assertThat(params._pathParam(0)).isEqualTo("id")
+        // out-of-bound path param
+        assertThat(params._pathParam(1)).isEqualTo("")
     }
 
     @Test
     fun headers() {
-      val params = AgentRetrieveParams.builder()
-          .id("id")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build()
+        val params =
+            AgentRetrieveParams.builder()
+                .id("id")
+                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .build()
 
-      val headers = params._headers()
+        val headers = params._headers()
 
-      assertThat(headers).isEqualTo(Headers.builder()
-          .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build())
+        assertThat(headers)
+            .isEqualTo(
+                Headers.builder()
+                    .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .build()
+            )
     }
 
     @Test
     fun headersWithoutOptionalFields() {
-      val params = AgentRetrieveParams.builder()
-          .id("id")
-          .build()
+        val params = AgentRetrieveParams.builder().id("id").build()
 
-      val headers = params._headers()
+        val headers = params._headers()
 
-      assertThat(headers).isEqualTo(Headers.builder().build())
+        assertThat(headers).isEqualTo(Headers.builder().build())
     }
 }

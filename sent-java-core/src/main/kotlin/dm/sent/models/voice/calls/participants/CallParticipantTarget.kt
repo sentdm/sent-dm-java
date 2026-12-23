@@ -16,34 +16,33 @@ import java.util.Objects
 import java.util.Optional
 
 /** A participant to add to a call */
-class CallParticipantTarget @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class CallParticipantTarget
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val kind: JsonField<String>,
     private val value: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("kind") @ExcludeMissing kind: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("value") @ExcludeMissing value: JsonField<String> = JsonMissing.of()
-    ) : this(
-      kind,
-      value,
-      mutableMapOf(),
-    )
+        @JsonProperty("value") @ExcludeMissing value: JsonField<String> = JsonMissing.of(),
+    ) : this(kind, value, mutableMapOf())
 
     /**
      * user for one of your app users, number for a phone number
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun kind(): Optional<String> = kind.getOptional("kind")
 
     /**
      * For user, an identity matching ^[A-Za-z0-9_-]{1,200}$. For number, an E.164 phone number.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun value(): Optional<String> = value.getOptional("value")
 
@@ -52,35 +51,31 @@ class CallParticipantTarget @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
      *
      * Unlike [kind], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("kind")
-    @ExcludeMissing
-    fun _kind(): JsonField<String> = kind
+    @JsonProperty("kind") @ExcludeMissing fun _kind(): JsonField<String> = kind
 
     /**
      * Returns the raw JSON value of [value].
      *
      * Unlike [value], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("value")
-    @ExcludeMissing
-    fun _value(): JsonField<String> = value
+    @JsonProperty("value") @ExcludeMissing fun _value(): JsonField<String> = value
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [CallParticipantTarget]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [CallParticipantTarget]. */
@@ -91,12 +86,11 @@ class CallParticipantTarget @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(callParticipantTarget: CallParticipantTarget) =
-            apply {
-                kind = callParticipantTarget.kind
-                value = callParticipantTarget.value
-                additionalProperties = callParticipantTarget.additionalProperties.toMutableMap()
-            }
+        internal fun from(callParticipantTarget: CallParticipantTarget) = apply {
+            kind = callParticipantTarget.kind
+            value = callParticipantTarget.value
+            additionalProperties = callParticipantTarget.additionalProperties.toMutableMap()
+        }
 
         /** user for one of your app users, number for a phone number */
         fun kind(kind: String) = kind(JsonField.of(kind))
@@ -104,53 +98,42 @@ class CallParticipantTarget @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
         /**
          * Sets [Builder.kind] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.kind] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.kind] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun kind(kind: JsonField<String>) =
-            apply {
-                this.kind = kind
-            }
+        fun kind(kind: JsonField<String>) = apply { this.kind = kind }
 
-        /** For user, an identity matching ^[A-Za-z0-9_-]{1,200}$. For number, an E.164 phone number. */
+        /**
+         * For user, an identity matching ^[A-Za-z0-9_-]{1,200}$. For number, an E.164 phone number.
+         */
         fun value(value: String) = value(JsonField.of(value))
 
         /**
          * Sets [Builder.value] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.value] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.value] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun value(value: JsonField<String>) =
-            apply {
-                this.value = value
-            }
+        fun value(value: JsonField<String>) = apply { this.value = value }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [CallParticipantTarget].
@@ -158,11 +141,7 @@ class CallParticipantTarget @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): CallParticipantTarget =
-            CallParticipantTarget(
-              kind,
-              value,
-              additionalProperties.toMutableMap(),
-            )
+            CallParticipantTarget(kind, value, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -172,19 +151,18 @@ class CallParticipantTarget @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): CallParticipantTarget =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            kind()
-            value()
-            validated = true
+    fun validate(): CallParticipantTarget = apply {
+        if (validated) {
+            return@apply
         }
+
+        kind()
+        value()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -200,19 +178,24 @@ class CallParticipantTarget @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (kind.asKnown().isPresent) 1 else 0) + (if (value.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (if (kind.asKnown().isPresent) 1 else 0) + (if (value.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is CallParticipantTarget && kind == other.kind && value == other.value && additionalProperties == other.additionalProperties
+        return other is CallParticipantTarget &&
+            kind == other.kind &&
+            value == other.value &&
+            additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(kind, value, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "CallParticipantTarget{kind=$kind, value=$value, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "CallParticipantTarget{kind=$kind, value=$value, additionalProperties=$additionalProperties}"
 }

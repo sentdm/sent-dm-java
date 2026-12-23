@@ -5,10 +5,6 @@ package dm.sent.models.templates
 import dm.sent.core.AutoPagerAsync
 import dm.sent.core.PageAsync
 import dm.sent.core.checkRequired
-import dm.sent.models.templates.ApiResponseOfTemplatesList
-import dm.sent.models.templates.Template
-import dm.sent.models.templates.TemplateListParams
-import dm.sent.models.templates.TemplatesList
 import dm.sent.services.async.TemplateServiceAsync
 import java.util.Objects
 import java.util.Optional
@@ -18,12 +14,12 @@ import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrNull
 
 /** @see TemplateServiceAsync.list */
-class TemplateListPageAsync private constructor(
+class TemplateListPageAsync
+private constructor(
     private val service: TemplateServiceAsync,
     private val streamHandlerExecutor: Executor,
     private val params: TemplateListParams,
     private val response: ApiResponseOfTemplatesList,
-
 ) : PageAsync<Template> {
 
     /**
@@ -38,18 +34,14 @@ class TemplateListPageAsync private constructor(
     override fun hasNextPage(): Boolean = items().isNotEmpty()
 
     fun nextPageParams(): TemplateListParams {
-      val pageNumber = params.page().getOrDefault(1)
-      return params.toBuilder()
-          .page(pageNumber + 1)
-          .build()
+        val pageNumber = params.page().getOrDefault(1)
+        return params.toBuilder().page(pageNumber + 1).build()
     }
 
-    override fun nextPage(): CompletableFuture<TemplateListPageAsync> = service.list(nextPageParams())
+    override fun nextPage(): CompletableFuture<TemplateListPageAsync> =
+        service.list(nextPageParams())
 
-    fun autoPager(): AutoPagerAsync<Template> =
-        AutoPagerAsync.from(
-          this, streamHandlerExecutor
-        )
+    fun autoPager(): AutoPagerAsync<Template> = AutoPagerAsync.from(this, streamHandlerExecutor)
 
     /** The parameters that were used to request this page. */
     fun params(): TemplateListParams = params
@@ -65,7 +57,6 @@ class TemplateListPageAsync private constructor(
          * Returns a mutable builder for constructing an instance of [TemplateListPageAsync].
          *
          * The following fields are required:
-         *
          * ```java
          * .service()
          * .streamHandlerExecutor()
@@ -73,8 +64,7 @@ class TemplateListPageAsync private constructor(
          * .response()
          * ```
          */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [TemplateListPageAsync]. */
@@ -86,35 +76,24 @@ class TemplateListPageAsync private constructor(
         private var response: ApiResponseOfTemplatesList? = null
 
         @JvmSynthetic
-        internal fun from(templateListPageAsync: TemplateListPageAsync) =
-            apply {
-                service = templateListPageAsync.service
-                streamHandlerExecutor = templateListPageAsync.streamHandlerExecutor
-                params = templateListPageAsync.params
-                response = templateListPageAsync.response
-            }
+        internal fun from(templateListPageAsync: TemplateListPageAsync) = apply {
+            service = templateListPageAsync.service
+            streamHandlerExecutor = templateListPageAsync.streamHandlerExecutor
+            params = templateListPageAsync.params
+            response = templateListPageAsync.response
+        }
 
-        fun service(service: TemplateServiceAsync) =
-            apply {
-                this.service = service
-            }
+        fun service(service: TemplateServiceAsync) = apply { this.service = service }
 
-        fun streamHandlerExecutor(streamHandlerExecutor: Executor) =
-            apply {
-                this.streamHandlerExecutor = streamHandlerExecutor
-            }
+        fun streamHandlerExecutor(streamHandlerExecutor: Executor) = apply {
+            this.streamHandlerExecutor = streamHandlerExecutor
+        }
 
         /** The parameters that were used to request this page. */
-        fun params(params: TemplateListParams) =
-            apply {
-                this.params = params
-            }
+        fun params(params: TemplateListParams) = apply { this.params = params }
 
         /** The response that this page was parsed from. */
-        fun response(response: ApiResponseOfTemplatesList) =
-            apply {
-                this.response = response
-            }
+        fun response(response: ApiResponseOfTemplatesList) = apply { this.response = response }
 
         /**
          * Returns an immutable instance of [TemplateListPageAsync].
@@ -122,7 +101,6 @@ class TemplateListPageAsync private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
-         *
          * ```java
          * .service()
          * .streamHandlerExecutor()
@@ -134,30 +112,27 @@ class TemplateListPageAsync private constructor(
          */
         fun build(): TemplateListPageAsync =
             TemplateListPageAsync(
-              checkRequired(
-                "service", service
-              ),
-              checkRequired(
-                "streamHandlerExecutor", streamHandlerExecutor
-              ),
-              checkRequired(
-                "params", params
-              ),
-              checkRequired(
-                "response", response
-              ),
+                checkRequired("service", service),
+                checkRequired("streamHandlerExecutor", streamHandlerExecutor),
+                checkRequired("params", params),
+                checkRequired("response", response),
             )
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is TemplateListPageAsync && service == other.service && streamHandlerExecutor == other.streamHandlerExecutor && params == other.params && response == other.response
+        return other is TemplateListPageAsync &&
+            service == other.service &&
+            streamHandlerExecutor == other.streamHandlerExecutor &&
+            params == other.params &&
+            response == other.response
     }
 
     override fun hashCode(): Int = Objects.hash(service, streamHandlerExecutor, params, response)
 
-    override fun toString() = "TemplateListPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, response=$response}"
+    override fun toString() =
+        "TemplateListPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, response=$response}"
 }

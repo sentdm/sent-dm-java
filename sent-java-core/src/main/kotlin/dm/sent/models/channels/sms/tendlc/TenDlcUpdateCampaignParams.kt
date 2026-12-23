@@ -16,33 +16,43 @@ import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.channels.sms.tendlc.TenDlcCampaignUseCase
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Changes **one campaign of your own** on the US `TEN_DLC` market, named by its `id` in the market's `compliance.campaigns`.
+ * Changes **one campaign of your own** on the US `TEN_DLC` market, named by its `id` in the
+ * market's `compliance.campaigns`.
  *
  * ## What to send
  *
- * The fields to change, at the top level of the body, under their keys (`description`, `message_flow`, `use_cases`, `help_message`, …). A field you leave out keeps its value, and a rejected one is keyed by its name. `id` and `"inherit": false` are ignored, so an entry of `campaigns` can be sent as read; `"inherit": true` is `400`, because this call changes a campaign's fields, not whose campaign you run on. The campaign only: add numbers with `POST /v3/channels/sms/US/TEN_DLC/numbers`, and change the brand or documents with `PATCH /v3/channels/sms/US/TEN_DLC`.
+ * The fields to change, at the top level of the body, under their keys (`description`,
+ * `message_flow`, `use_cases`, `help_message`, …). A field you leave out keeps its value, and a
+ * rejected one is keyed by its name. `id` and `"inherit": false` are ignored, so an entry of
+ * `campaigns` can be sent as read; `"inherit": true` is `400`, because this call changes a
+ * campaign's fields, not whose campaign you run on. The campaign only: add numbers with `POST
+ * /v3/channels/sms/US/TEN_DLC/numbers`, and change the brand or documents with `PATCH
+ * /v3/channels/sms/US/TEN_DLC`.
  *
  * ## When it can be changed
  *
- * Until it is filed with The Campaign Registry, and again when we ask you to correct it. That correction sends it back for review. A filed campaign is otherwise `409`, and so is a change between low and high volume once it is registered. A campaign you run on from your organization is `409` too: it is the organization's to change. So is one out of service: expired, deactivated or released.
+ * Until it is filed with The Campaign Registry, and again when we ask you to correct it. That
+ * correction sends it back for review. A filed campaign is otherwise `409`, and so is a change
+ * between low and high volume once it is registered. A campaign you run on from your organization
+ * is `409` too: it is the organization's to change. So is one out of service: expired, deactivated
+ * or released.
  *
  * Returns **the market**, in the shape `GET /v3/channels/sms/US/TEN_DLC` returns.
  */
-class TenDlcUpdateCampaignParams private constructor(
+class TenDlcUpdateCampaignParams
+private constructor(
     private val campaignId: String?,
     private val idempotencyKey: String?,
     private val xProfileId: String?,
     private val body: Body,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
-
 ) : Params {
 
     fun campaignId(): Optional<String> = Optional.ofNullable(campaignId)
@@ -52,93 +62,117 @@ class TenDlcUpdateCampaignParams private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * What this programme sends. TCR description: what recipients will get and why, in a sentence. The only one of these TCR takes verbatim as a description of the programme, which is why it is asked for rather than derived from the customer's name.
+     * What this programme sends. TCR description: what recipients will get and why, in a sentence.
+     * The only one of these TCR takes verbatim as a description of the programme, which is why it
+     * is asked for rather than derived from the customer's name.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun description(): Optional<String> = body.description()
 
     /**
      * Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun helpKeywords(): Optional<String> = body.helpKeywords()
 
     /**
      * Help reply. TCR helpMessage. Its presence is what sets subscriberHelp.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun helpMessage(): Optional<String> = body.helpMessage()
 
     /**
-     * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters is refused, and carriers reject vague descriptions — say where opt-in happens, that the box is unchecked by default, and that consent is not a condition of purchase.
+     * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters is
+     * refused, and carriers reject vague descriptions — say where opt-in happens, that the box is
+     * unchecked by default, and that consent is not a condition of purchase.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun messageFlow(): Optional<String> = body.messageFlow()
 
     /**
      * Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun optInKeywords(): Optional<String> = body.optInKeywords()
 
     /**
-     * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may apply. Its presence is what sets subscriberOptin.
+     * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may
+     * apply. Its presence is what sets subscriberOptin.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun optInMessage(): Optional<String> = body.optInMessage()
 
     /**
-     * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and QUIT are honoured regardless of what is declared.
+     * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and
+     * QUIT are honoured regardless of what is declared.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun optOutKeywords(): Optional<String> = body.optOutKeywords()
 
     /**
      * Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun optOutMessage(): Optional<String> = body.optOutMessage()
 
     /**
      * Privacy policy URL. TCR privacyPolicyLink.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun privacyPolicyLink(): Optional<String> = body.privacyPolicyLink()
 
     /**
-     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
      * Terms and conditions URL. TCR termsAndConditionsLink.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun termsAndConditionsLink(): Optional<String> = body.termsAndConditionsLink()
 
     /**
-     * Use cases. What the campaign sends, and an example of each. One to five entries; how they register is decided by volume, never declared.
+     * Use cases. What the campaign sends, and an example of each. One to five entries; how they
+     * register is decided by volume, never declared.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun useCases(): Optional<List<TenDlcCampaignUseCase>> = body.useCases()
 
     /**
-     * Expected monthly volume. Required when submitting a campaign. Omit on a partial update to keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee tier applies: below the low-volume threshold it registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED.
+     * Expected monthly volume. Required when submitting a campaign. Omit on a partial update to
+     * keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the
+     * campaign registers and which fee tier applies: below the low-volume threshold it registers as
+     * LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun volume(): Optional<String> = body.volume()
 
@@ -201,7 +235,8 @@ class TenDlcUpdateCampaignParams private constructor(
     /**
      * Returns the raw JSON value of [privacyPolicyLink].
      *
-     * Unlike [privacyPolicyLink], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [privacyPolicyLink], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     fun _privacyPolicyLink(): JsonField<String> = body._privacyPolicyLink()
 
@@ -215,7 +250,8 @@ class TenDlcUpdateCampaignParams private constructor(
     /**
      * Returns the raw JSON value of [termsAndConditionsLink].
      *
-     * Unlike [termsAndConditionsLink], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [termsAndConditionsLink], this method doesn't throw if the JSON field has an
+     * unexpected type.
      */
     fun _termsAndConditionsLink(): JsonField<String> = body._termsAndConditionsLink()
 
@@ -245,12 +281,12 @@ class TenDlcUpdateCampaignParams private constructor(
 
     companion object {
 
-        @JvmStatic
-        fun none(): TenDlcUpdateCampaignParams = builder().build()
+        @JvmStatic fun none(): TenDlcUpdateCampaignParams = builder().build()
 
-        /** Returns a mutable builder for constructing an instance of [TenDlcUpdateCampaignParams]. */
-        @JvmStatic
-        fun builder() = Builder()
+        /**
+         * Returns a mutable builder for constructing an instance of [TenDlcUpdateCampaignParams].
+         */
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [TenDlcUpdateCampaignParams]. */
@@ -264,36 +300,27 @@ class TenDlcUpdateCampaignParams private constructor(
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(tenDlcUpdateCampaignParams: TenDlcUpdateCampaignParams) =
-            apply {
-                campaignId = tenDlcUpdateCampaignParams.campaignId
-                idempotencyKey = tenDlcUpdateCampaignParams.idempotencyKey
-                xProfileId = tenDlcUpdateCampaignParams.xProfileId
-                body = tenDlcUpdateCampaignParams.body.toBuilder()
-                additionalHeaders = tenDlcUpdateCampaignParams.additionalHeaders.toBuilder()
-                additionalQueryParams = tenDlcUpdateCampaignParams.additionalQueryParams.toBuilder()
-            }
+        internal fun from(tenDlcUpdateCampaignParams: TenDlcUpdateCampaignParams) = apply {
+            campaignId = tenDlcUpdateCampaignParams.campaignId
+            idempotencyKey = tenDlcUpdateCampaignParams.idempotencyKey
+            xProfileId = tenDlcUpdateCampaignParams.xProfileId
+            body = tenDlcUpdateCampaignParams.body.toBuilder()
+            additionalHeaders = tenDlcUpdateCampaignParams.additionalHeaders.toBuilder()
+            additionalQueryParams = tenDlcUpdateCampaignParams.additionalQueryParams.toBuilder()
+        }
 
-        fun campaignId(campaignId: String?) =
-            apply {
-                this.campaignId = campaignId
-            }
+        fun campaignId(campaignId: String?) = apply { this.campaignId = campaignId }
 
         /** Alias for calling [Builder.campaignId] with `campaignId.orElse(null)`. */
         fun campaignId(campaignId: Optional<String>) = campaignId(campaignId.getOrNull())
 
-        fun idempotencyKey(idempotencyKey: String?) =
-            apply {
-                this.idempotencyKey = idempotencyKey
-            }
+        fun idempotencyKey(idempotencyKey: String?) = apply { this.idempotencyKey = idempotencyKey }
 
         /** Alias for calling [Builder.idempotencyKey] with `idempotencyKey.orElse(null)`. */
-        fun idempotencyKey(idempotencyKey: Optional<String>) = idempotencyKey(idempotencyKey.getOrNull())
+        fun idempotencyKey(idempotencyKey: Optional<String>) =
+            idempotencyKey(idempotencyKey.getOrNull())
 
-        fun xProfileId(xProfileId: String?) =
-            apply {
-                this.xProfileId = xProfileId
-            }
+        fun xProfileId(xProfileId: String?) = apply { this.xProfileId = xProfileId }
 
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
@@ -301,8 +328,8 @@ class TenDlcUpdateCampaignParams private constructor(
         /**
          * Sets the entire request body.
          *
-         * This is generally only useful if you are already constructing the body separately. Otherwise,
-         * it's more convenient to use the top-level setters instead:
+         * This is generally only useful if you are already constructing the body separately.
+         * Otherwise, it's more convenient to use the top-level setters instead:
          * - [description]
          * - [helpKeywords]
          * - [helpMessage]
@@ -310,392 +337,330 @@ class TenDlcUpdateCampaignParams private constructor(
          * - [optInKeywords]
          * - etc.
          */
-        fun body(body: Body) =
-            apply {
-                this.body = body.toBuilder()
-            }
+        fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** What this programme sends. TCR description: what recipients will get and why, in a sentence. The only one of these TCR takes verbatim as a description of the programme, which is why it is asked for rather than derived from the customer's name. */
-        fun description(description: String) =
-            apply {
-                body.description(description)
-            }
+        /**
+         * What this programme sends. TCR description: what recipients will get and why, in a
+         * sentence. The only one of these TCR takes verbatim as a description of the programme,
+         * which is why it is asked for rather than derived from the customer's name.
+         */
+        fun description(description: String) = apply { body.description(description) }
 
         /**
          * Sets [Builder.description] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.description] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.description] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun description(description: JsonField<String>) =
-            apply {
-                body.description(description)
-            }
+        fun description(description: JsonField<String>) = apply { body.description(description) }
 
         /** Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. */
-        fun helpKeywords(helpKeywords: String) =
-            apply {
-                body.helpKeywords(helpKeywords)
-            }
+        fun helpKeywords(helpKeywords: String) = apply { body.helpKeywords(helpKeywords) }
 
         /**
          * Sets [Builder.helpKeywords] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.helpKeywords] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.helpKeywords] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun helpKeywords(helpKeywords: JsonField<String>) =
-            apply {
-                body.helpKeywords(helpKeywords)
-            }
+        fun helpKeywords(helpKeywords: JsonField<String>) = apply {
+            body.helpKeywords(helpKeywords)
+        }
 
         /** Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. */
-        fun helpMessage(helpMessage: String) =
-            apply {
-                body.helpMessage(helpMessage)
-            }
+        fun helpMessage(helpMessage: String) = apply { body.helpMessage(helpMessage) }
 
         /**
          * Sets [Builder.helpMessage] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.helpMessage] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.helpMessage] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun helpMessage(helpMessage: JsonField<String>) =
-            apply {
-                body.helpMessage(helpMessage)
-            }
+        fun helpMessage(helpMessage: JsonField<String>) = apply { body.helpMessage(helpMessage) }
 
-        /** Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters is refused, and carriers reject vague descriptions — say where opt-in happens, that the box is unchecked by default, and that consent is not a condition of purchase. */
-        fun messageFlow(messageFlow: String) =
-            apply {
-                body.messageFlow(messageFlow)
-            }
+        /**
+         * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters
+         * is refused, and carriers reject vague descriptions — say where opt-in happens, that the
+         * box is unchecked by default, and that consent is not a condition of purchase.
+         */
+        fun messageFlow(messageFlow: String) = apply { body.messageFlow(messageFlow) }
 
         /**
          * Sets [Builder.messageFlow] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.messageFlow] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.messageFlow] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun messageFlow(messageFlow: JsonField<String>) =
-            apply {
-                body.messageFlow(messageFlow)
-            }
+        fun messageFlow(messageFlow: JsonField<String>) = apply { body.messageFlow(messageFlow) }
 
         /** Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. */
-        fun optInKeywords(optInKeywords: String) =
-            apply {
-                body.optInKeywords(optInKeywords)
-            }
+        fun optInKeywords(optInKeywords: String) = apply { body.optInKeywords(optInKeywords) }
 
         /**
          * Sets [Builder.optInKeywords] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.optInKeywords] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.optInKeywords] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun optInKeywords(optInKeywords: JsonField<String>) =
-            apply {
-                body.optInKeywords(optInKeywords)
-            }
+        fun optInKeywords(optInKeywords: JsonField<String>) = apply {
+            body.optInKeywords(optInKeywords)
+        }
 
-        /** Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may apply. Its presence is what sets subscriberOptin. */
-        fun optInMessage(optInMessage: String) =
-            apply {
-                body.optInMessage(optInMessage)
-            }
+        /**
+         * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may
+         * apply. Its presence is what sets subscriberOptin.
+         */
+        fun optInMessage(optInMessage: String) = apply { body.optInMessage(optInMessage) }
 
         /**
          * Sets [Builder.optInMessage] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.optInMessage] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.optInMessage] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun optInMessage(optInMessage: JsonField<String>) =
-            apply {
-                body.optInMessage(optInMessage)
-            }
+        fun optInMessage(optInMessage: JsonField<String>) = apply {
+            body.optInMessage(optInMessage)
+        }
 
-        /** Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and QUIT are honoured regardless of what is declared. */
-        fun optOutKeywords(optOutKeywords: String) =
-            apply {
-                body.optOutKeywords(optOutKeywords)
-            }
+        /**
+         * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and
+         * QUIT are honoured regardless of what is declared.
+         */
+        fun optOutKeywords(optOutKeywords: String) = apply { body.optOutKeywords(optOutKeywords) }
 
         /**
          * Sets [Builder.optOutKeywords] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.optOutKeywords] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.optOutKeywords] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun optOutKeywords(optOutKeywords: JsonField<String>) =
-            apply {
-                body.optOutKeywords(optOutKeywords)
-            }
+        fun optOutKeywords(optOutKeywords: JsonField<String>) = apply {
+            body.optOutKeywords(optOutKeywords)
+        }
 
         /** Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout. */
-        fun optOutMessage(optOutMessage: String) =
-            apply {
-                body.optOutMessage(optOutMessage)
-            }
+        fun optOutMessage(optOutMessage: String) = apply { body.optOutMessage(optOutMessage) }
 
         /**
          * Sets [Builder.optOutMessage] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.optOutMessage] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.optOutMessage] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun optOutMessage(optOutMessage: JsonField<String>) =
-            apply {
-                body.optOutMessage(optOutMessage)
-            }
+        fun optOutMessage(optOutMessage: JsonField<String>) = apply {
+            body.optOutMessage(optOutMessage)
+        }
 
         /** Privacy policy URL. TCR privacyPolicyLink. */
-        fun privacyPolicyLink(privacyPolicyLink: String) =
-            apply {
-                body.privacyPolicyLink(privacyPolicyLink)
-            }
+        fun privacyPolicyLink(privacyPolicyLink: String) = apply {
+            body.privacyPolicyLink(privacyPolicyLink)
+        }
 
         /**
          * Sets [Builder.privacyPolicyLink] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.privacyPolicyLink] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.privacyPolicyLink] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun privacyPolicyLink(privacyPolicyLink: JsonField<String>) =
-            apply {
-                body.privacyPolicyLink(privacyPolicyLink)
-            }
+        fun privacyPolicyLink(privacyPolicyLink: JsonField<String>) = apply {
+            body.privacyPolicyLink(privacyPolicyLink)
+        }
 
-        /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
-        fun sandbox(sandbox: Boolean) =
-            apply {
-                body.sandbox(sandbox)
-            }
+        /**
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
+         */
+        fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
         /**
          * Sets [Builder.sandbox] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun sandbox(sandbox: JsonField<Boolean>) =
-            apply {
-                body.sandbox(sandbox)
-            }
+        fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
 
         /** Terms and conditions URL. TCR termsAndConditionsLink. */
-        fun termsAndConditionsLink(termsAndConditionsLink: String) =
-            apply {
-                body.termsAndConditionsLink(termsAndConditionsLink)
-            }
+        fun termsAndConditionsLink(termsAndConditionsLink: String) = apply {
+            body.termsAndConditionsLink(termsAndConditionsLink)
+        }
 
         /**
          * Sets [Builder.termsAndConditionsLink] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.termsAndConditionsLink] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.termsAndConditionsLink] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun termsAndConditionsLink(termsAndConditionsLink: JsonField<String>) =
-            apply {
-                body.termsAndConditionsLink(termsAndConditionsLink)
-            }
+        fun termsAndConditionsLink(termsAndConditionsLink: JsonField<String>) = apply {
+            body.termsAndConditionsLink(termsAndConditionsLink)
+        }
 
-        /** Use cases. What the campaign sends, and an example of each. One to five entries; how they register is decided by volume, never declared. */
-        fun useCases(useCases: List<TenDlcCampaignUseCase>) =
-            apply {
-                body.useCases(useCases)
-            }
+        /**
+         * Use cases. What the campaign sends, and an example of each. One to five entries; how they
+         * register is decided by volume, never declared.
+         */
+        fun useCases(useCases: List<TenDlcCampaignUseCase>) = apply { body.useCases(useCases) }
 
         /**
          * Sets [Builder.useCases] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.useCases] with a well-typed `List<TenDlcCampaignUseCase>` value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.useCases] with a well-typed
+         * `List<TenDlcCampaignUseCase>` value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
          */
-        fun useCases(useCases: JsonField<List<TenDlcCampaignUseCase>>) =
-            apply {
-                body.useCases(useCases)
-            }
+        fun useCases(useCases: JsonField<List<TenDlcCampaignUseCase>>) = apply {
+            body.useCases(useCases)
+        }
 
         /**
          * Adds a single [TenDlcCampaignUseCase] to [useCases].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addUseCase(useCase: TenDlcCampaignUseCase) =
-            apply {
-                body.addUseCase(useCase)
-            }
+        fun addUseCase(useCase: TenDlcCampaignUseCase) = apply { body.addUseCase(useCase) }
 
-        /** Expected monthly volume. Required when submitting a campaign. Omit on a partial update to keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee tier applies: below the low-volume threshold it registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED. */
-        fun volume(volume: String) =
-            apply {
-                body.volume(volume)
-            }
+        /**
+         * Expected monthly volume. Required when submitting a campaign. Omit on a partial update to
+         * keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the
+         * campaign registers and which fee tier applies: below the low-volume threshold it
+         * registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED.
+         */
+        fun volume(volume: String) = apply { body.volume(volume) }
 
         /**
          * Sets [Builder.volume] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.volume] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.volume] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun volume(volume: JsonField<String>) =
-            apply {
-                body.volume(volume)
-            }
+        fun volume(volume: JsonField<String>) = apply { body.volume(volume) }
 
-        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
-            apply {
-                body.additionalProperties(additionalBodyProperties)
-            }
+        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
+            body.additionalProperties(additionalBodyProperties)
+        }
 
-        fun putAdditionalBodyProperty(key: String, value: JsonValue) =
-            apply {
-                body.putAdditionalProperty(
-                  key, value
-                )
-            }
+        fun putAdditionalBodyProperty(key: String, value: JsonValue) = apply {
+            body.putAdditionalProperty(key, value)
+        }
 
         fun putAllAdditionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
             apply {
                 body.putAllAdditionalProperties(additionalBodyProperties)
             }
 
-        fun removeAdditionalBodyProperty(key: String) =
-            apply {
-                body.removeAdditionalProperty(key)
-            }
+        fun removeAdditionalBodyProperty(key: String) = apply { body.removeAdditionalProperty(key) }
 
-        fun removeAllAdditionalBodyProperties(keys: Set<String>) =
-            apply {
-                body.removeAllAdditionalProperties(keys)
-            }
+        fun removeAllAdditionalBodyProperties(keys: Set<String>) = apply {
+            body.removeAllAdditionalProperties(keys)
+        }
 
-        fun additionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun putAdditionalHeader(name: String, value: String) =
-            apply {
-                additionalHeaders.put(name, value)
-            }
+        fun putAdditionalHeader(name: String, value: String) = apply {
+            additionalHeaders.put(name, value)
+        }
 
-        fun putAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.put(name, values)
-            }
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.put(name, values)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun replaceAdditionalHeaders(name: String, value: String) =
-            apply {
-                additionalHeaders.replace(name, value)
-            }
+        fun replaceAdditionalHeaders(name: String, value: String) = apply {
+            additionalHeaders.replace(name, value)
+        }
 
-        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.replace(name, values)
-            }
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.replace(name, values)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun removeAdditionalHeaders(name: String) =
-            apply {
-                additionalHeaders.remove(name)
-            }
+        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
 
-        fun removeAllAdditionalHeaders(names: Set<String>) =
-            apply {
-                additionalHeaders.removeAll(names)
-            }
+        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
+            additionalHeaders.removeAll(names)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun putAdditionalQueryParam(key: String, value: String) =
-            apply {
-                additionalQueryParams.put(key, value)
-            }
+        fun putAdditionalQueryParam(key: String, value: String) = apply {
+            additionalQueryParams.put(key, value)
+        }
 
-        fun putAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.put(key, values)
-            }
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.put(key, values)
+        }
 
-        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.putAll(additionalQueryParams)
-            }
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.putAll(additionalQueryParams)
+        }
 
         fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.putAll(additionalQueryParams)
             }
 
-        fun replaceAdditionalQueryParams(key: String, value: String) =
-            apply {
-                additionalQueryParams.replace(key, value)
-            }
+        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
+            additionalQueryParams.replace(key, value)
+        }
 
-        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.replace(key, values)
-            }
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.replace(key, values)
+        }
 
-        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.replaceAll(additionalQueryParams)
-            }
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.replaceAll(additionalQueryParams)
+        }
 
         fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.replaceAll(additionalQueryParams)
             }
 
-        fun removeAdditionalQueryParams(key: String) =
-            apply {
-                additionalQueryParams.remove(key)
-            }
+        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
 
-        fun removeAllAdditionalQueryParams(keys: Set<String>) =
-            apply {
-                additionalQueryParams.removeAll(keys)
-            }
+        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
+            additionalQueryParams.removeAll(keys)
+        }
 
         /**
          * Returns an immutable instance of [TenDlcUpdateCampaignParams].
@@ -704,12 +669,12 @@ class TenDlcUpdateCampaignParams private constructor(
          */
         fun build(): TenDlcUpdateCampaignParams =
             TenDlcUpdateCampaignParams(
-              campaignId,
-              idempotencyKey,
-              xProfileId,
-              body.build(),
-              additionalHeaders.build(),
-              additionalQueryParams.build(),
+                campaignId,
+                idempotencyKey,
+                xProfileId,
+                body.build(),
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
             )
     }
 
@@ -733,7 +698,9 @@ class TenDlcUpdateCampaignParams private constructor(
     override fun _queryParams(): QueryParams = additionalQueryParams
 
     /** The fields to change, at the top level. Partial: a field left out keeps its value. */
-    class Body @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+    class Body
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
         private val description: JsonField<String>,
         private val helpKeywords: JsonField<String>,
         private val helpMessage: JsonField<String>,
@@ -748,129 +715,176 @@ class TenDlcUpdateCampaignParams private constructor(
         private val useCases: JsonField<List<TenDlcCampaignUseCase>>,
         private val volume: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
-
     ) {
 
         @JsonCreator
         private constructor(
-            @JsonProperty("description") @ExcludeMissing description: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("help_keywords") @ExcludeMissing helpKeywords: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("help_message") @ExcludeMissing helpMessage: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("message_flow") @ExcludeMissing messageFlow: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("opt_in_keywords") @ExcludeMissing optInKeywords: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("opt_in_message") @ExcludeMissing optInMessage: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("opt_out_keywords") @ExcludeMissing optOutKeywords: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("opt_out_message") @ExcludeMissing optOutMessage: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("privacy_policy_link") @ExcludeMissing privacyPolicyLink: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("description")
+            @ExcludeMissing
+            description: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("help_keywords")
+            @ExcludeMissing
+            helpKeywords: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("help_message")
+            @ExcludeMissing
+            helpMessage: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("message_flow")
+            @ExcludeMissing
+            messageFlow: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("opt_in_keywords")
+            @ExcludeMissing
+            optInKeywords: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("opt_in_message")
+            @ExcludeMissing
+            optInMessage: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("opt_out_keywords")
+            @ExcludeMissing
+            optOutKeywords: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("opt_out_message")
+            @ExcludeMissing
+            optOutMessage: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("privacy_policy_link")
+            @ExcludeMissing
+            privacyPolicyLink: JsonField<String> = JsonMissing.of(),
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("terms_and_conditions_link") @ExcludeMissing termsAndConditionsLink: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("use_cases") @ExcludeMissing useCases: JsonField<List<TenDlcCampaignUseCase>> = JsonMissing.of(),
-            @JsonProperty("volume") @ExcludeMissing volume: JsonField<String> = JsonMissing.of()
+            @JsonProperty("terms_and_conditions_link")
+            @ExcludeMissing
+            termsAndConditionsLink: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("use_cases")
+            @ExcludeMissing
+            useCases: JsonField<List<TenDlcCampaignUseCase>> = JsonMissing.of(),
+            @JsonProperty("volume") @ExcludeMissing volume: JsonField<String> = JsonMissing.of(),
         ) : this(
-          description,
-          helpKeywords,
-          helpMessage,
-          messageFlow,
-          optInKeywords,
-          optInMessage,
-          optOutKeywords,
-          optOutMessage,
-          privacyPolicyLink,
-          sandbox,
-          termsAndConditionsLink,
-          useCases,
-          volume,
-          mutableMapOf(),
+            description,
+            helpKeywords,
+            helpMessage,
+            messageFlow,
+            optInKeywords,
+            optInMessage,
+            optOutKeywords,
+            optOutMessage,
+            privacyPolicyLink,
+            sandbox,
+            termsAndConditionsLink,
+            useCases,
+            volume,
+            mutableMapOf(),
         )
 
         /**
-         * What this programme sends. TCR description: what recipients will get and why, in a sentence. The only one of these TCR takes verbatim as a description of the programme, which is why it is asked for rather than derived from the customer's name.
+         * What this programme sends. TCR description: what recipients will get and why, in a
+         * sentence. The only one of these TCR takes verbatim as a description of the programme,
+         * which is why it is asked for rather than derived from the customer's name.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun description(): Optional<String> = description.getOptional("description")
 
         /**
          * Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun helpKeywords(): Optional<String> = helpKeywords.getOptional("help_keywords")
 
         /**
          * Help reply. TCR helpMessage. Its presence is what sets subscriberHelp.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun helpMessage(): Optional<String> = helpMessage.getOptional("help_message")
 
         /**
-         * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters is refused, and carriers reject vague descriptions — say where opt-in happens, that the box is unchecked by default, and that consent is not a condition of purchase.
+         * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters
+         * is refused, and carriers reject vague descriptions — say where opt-in happens, that the
+         * box is unchecked by default, and that consent is not a condition of purchase.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun messageFlow(): Optional<String> = messageFlow.getOptional("message_flow")
 
         /**
          * Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun optInKeywords(): Optional<String> = optInKeywords.getOptional("opt_in_keywords")
 
         /**
-         * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may apply. Its presence is what sets subscriberOptin.
+         * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may
+         * apply. Its presence is what sets subscriberOptin.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun optInMessage(): Optional<String> = optInMessage.getOptional("opt_in_message")
 
         /**
-         * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and QUIT are honoured regardless of what is declared.
+         * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and
+         * QUIT are honoured regardless of what is declared.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun optOutKeywords(): Optional<String> = optOutKeywords.getOptional("opt_out_keywords")
 
         /**
          * Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun optOutMessage(): Optional<String> = optOutMessage.getOptional("opt_out_message")
 
         /**
          * Privacy policy URL. TCR privacyPolicyLink.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
-        fun privacyPolicyLink(): Optional<String> = privacyPolicyLink.getOptional("privacy_policy_link")
+        fun privacyPolicyLink(): Optional<String> =
+            privacyPolicyLink.getOptional("privacy_policy_link")
 
         /**
-         * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
         /**
          * Terms and conditions URL. TCR termsAndConditionsLink.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
-        fun termsAndConditionsLink(): Optional<String> = termsAndConditionsLink.getOptional("terms_and_conditions_link")
+        fun termsAndConditionsLink(): Optional<String> =
+            termsAndConditionsLink.getOptional("terms_and_conditions_link")
 
         /**
-         * Use cases. What the campaign sends, and an example of each. One to five entries; how they register is decided by volume, never declared.
+         * Use cases. What the campaign sends, and an example of each. One to five entries; how they
+         * register is decided by volume, never declared.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun useCases(): Optional<List<TenDlcCampaignUseCase>> = useCases.getOptional("use_cases")
 
         /**
-         * Expected monthly volume. Required when submitting a campaign. Omit on a partial update to keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee tier applies: below the low-volume threshold it registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED.
+         * Expected monthly volume. Required when submitting a campaign. Omit on a partial update to
+         * keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the
+         * campaign registers and which fee tier applies: below the low-volume threshold it
+         * registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED.
          *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
         fun volume(): Optional<String> = volume.getOptional("volume")
 
@@ -886,7 +900,8 @@ class TenDlcUpdateCampaignParams private constructor(
         /**
          * Returns the raw JSON value of [helpKeywords].
          *
-         * Unlike [helpKeywords], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [helpKeywords], this method doesn't throw if the JSON field has an unexpected
+         * type.
          */
         @JsonProperty("help_keywords")
         @ExcludeMissing
@@ -913,7 +928,8 @@ class TenDlcUpdateCampaignParams private constructor(
         /**
          * Returns the raw JSON value of [optInKeywords].
          *
-         * Unlike [optInKeywords], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [optInKeywords], this method doesn't throw if the JSON field has an unexpected
+         * type.
          */
         @JsonProperty("opt_in_keywords")
         @ExcludeMissing
@@ -922,7 +938,8 @@ class TenDlcUpdateCampaignParams private constructor(
         /**
          * Returns the raw JSON value of [optInMessage].
          *
-         * Unlike [optInMessage], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [optInMessage], this method doesn't throw if the JSON field has an unexpected
+         * type.
          */
         @JsonProperty("opt_in_message")
         @ExcludeMissing
@@ -931,7 +948,8 @@ class TenDlcUpdateCampaignParams private constructor(
         /**
          * Returns the raw JSON value of [optOutKeywords].
          *
-         * Unlike [optOutKeywords], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [optOutKeywords], this method doesn't throw if the JSON field has an unexpected
+         * type.
          */
         @JsonProperty("opt_out_keywords")
         @ExcludeMissing
@@ -940,7 +958,8 @@ class TenDlcUpdateCampaignParams private constructor(
         /**
          * Returns the raw JSON value of [optOutMessage].
          *
-         * Unlike [optOutMessage], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [optOutMessage], this method doesn't throw if the JSON field has an unexpected
+         * type.
          */
         @JsonProperty("opt_out_message")
         @ExcludeMissing
@@ -949,7 +968,8 @@ class TenDlcUpdateCampaignParams private constructor(
         /**
          * Returns the raw JSON value of [privacyPolicyLink].
          *
-         * Unlike [privacyPolicyLink], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [privacyPolicyLink], this method doesn't throw if the JSON field has an unexpected
+         * type.
          */
         @JsonProperty("privacy_policy_link")
         @ExcludeMissing
@@ -960,14 +980,13 @@ class TenDlcUpdateCampaignParams private constructor(
          *
          * Unlike [sandbox], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("sandbox")
-        @ExcludeMissing
-        fun _sandbox(): JsonField<Boolean> = sandbox
+        @JsonProperty("sandbox") @ExcludeMissing fun _sandbox(): JsonField<Boolean> = sandbox
 
         /**
          * Returns the raw JSON value of [termsAndConditionsLink].
          *
-         * Unlike [termsAndConditionsLink], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [termsAndConditionsLink], this method doesn't throw if the JSON field has an
+         * unexpected type.
          */
         @JsonProperty("terms_and_conditions_link")
         @ExcludeMissing
@@ -987,26 +1006,24 @@ class TenDlcUpdateCampaignParams private constructor(
          *
          * Unlike [volume], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("volume")
-        @ExcludeMissing
-        fun _volume(): JsonField<String> = volume
+        @JsonProperty("volume") @ExcludeMissing fun _volume(): JsonField<String> = volume
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
-          additionalProperties.put(key, value)
+            additionalProperties.put(key, value)
         }
 
         @JsonAnyGetter
         @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
 
         fun toBuilder() = Builder().from(this)
 
         companion object {
 
             /** Returns a mutable builder for constructing an instance of [Body]. */
-            @JvmStatic
-            fun builder() = Builder()
+            @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [Body]. */
@@ -1028,37 +1045,40 @@ class TenDlcUpdateCampaignParams private constructor(
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
-            internal fun from(body: Body) =
-                apply {
-                    description = body.description
-                    helpKeywords = body.helpKeywords
-                    helpMessage = body.helpMessage
-                    messageFlow = body.messageFlow
-                    optInKeywords = body.optInKeywords
-                    optInMessage = body.optInMessage
-                    optOutKeywords = body.optOutKeywords
-                    optOutMessage = body.optOutMessage
-                    privacyPolicyLink = body.privacyPolicyLink
-                    sandbox = body.sandbox
-                    termsAndConditionsLink = body.termsAndConditionsLink
-                    useCases = body.useCases.map { it.toMutableList() }
-                    volume = body.volume
-                    additionalProperties = body.additionalProperties.toMutableMap()
-                }
+            internal fun from(body: Body) = apply {
+                description = body.description
+                helpKeywords = body.helpKeywords
+                helpMessage = body.helpMessage
+                messageFlow = body.messageFlow
+                optInKeywords = body.optInKeywords
+                optInMessage = body.optInMessage
+                optOutKeywords = body.optOutKeywords
+                optOutMessage = body.optOutMessage
+                privacyPolicyLink = body.privacyPolicyLink
+                sandbox = body.sandbox
+                termsAndConditionsLink = body.termsAndConditionsLink
+                useCases = body.useCases.map { it.toMutableList() }
+                volume = body.volume
+                additionalProperties = body.additionalProperties.toMutableMap()
+            }
 
-            /** What this programme sends. TCR description: what recipients will get and why, in a sentence. The only one of these TCR takes verbatim as a description of the programme, which is why it is asked for rather than derived from the customer's name. */
+            /**
+             * What this programme sends. TCR description: what recipients will get and why, in a
+             * sentence. The only one of these TCR takes verbatim as a description of the programme,
+             * which is why it is asked for rather than derived from the customer's name.
+             */
             fun description(description: String) = description(JsonField.of(description))
 
             /**
              * Sets [Builder.description] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.description] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.description] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun description(description: JsonField<String>) =
-                apply {
-                    this.description = description
-                }
+            fun description(description: JsonField<String>) = apply {
+                this.description = description
+            }
 
             /** Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. */
             fun helpKeywords(helpKeywords: String) = helpKeywords(JsonField.of(helpKeywords))
@@ -1066,13 +1086,13 @@ class TenDlcUpdateCampaignParams private constructor(
             /**
              * Sets [Builder.helpKeywords] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.helpKeywords] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.helpKeywords] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun helpKeywords(helpKeywords: JsonField<String>) =
-                apply {
-                    this.helpKeywords = helpKeywords
-                }
+            fun helpKeywords(helpKeywords: JsonField<String>) = apply {
+                this.helpKeywords = helpKeywords
+            }
 
             /** Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. */
             fun helpMessage(helpMessage: String) = helpMessage(JsonField.of(helpMessage))
@@ -1080,27 +1100,32 @@ class TenDlcUpdateCampaignParams private constructor(
             /**
              * Sets [Builder.helpMessage] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.helpMessage] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.helpMessage] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun helpMessage(helpMessage: JsonField<String>) =
-                apply {
-                    this.helpMessage = helpMessage
-                }
+            fun helpMessage(helpMessage: JsonField<String>) = apply {
+                this.helpMessage = helpMessage
+            }
 
-            /** Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters is refused, and carriers reject vague descriptions — say where opt-in happens, that the box is unchecked by default, and that consent is not a condition of purchase. */
+            /**
+             * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40
+             * characters is refused, and carriers reject vague descriptions — say where opt-in
+             * happens, that the box is unchecked by default, and that consent is not a condition of
+             * purchase.
+             */
             fun messageFlow(messageFlow: String) = messageFlow(JsonField.of(messageFlow))
 
             /**
              * Sets [Builder.messageFlow] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.messageFlow] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.messageFlow] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun messageFlow(messageFlow: JsonField<String>) =
-                apply {
-                    this.messageFlow = messageFlow
-                }
+            fun messageFlow(messageFlow: JsonField<String>) = apply {
+                this.messageFlow = messageFlow
+            }
 
             /** Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. */
             fun optInKeywords(optInKeywords: String) = optInKeywords(JsonField.of(optInKeywords))
@@ -1108,163 +1133,175 @@ class TenDlcUpdateCampaignParams private constructor(
             /**
              * Sets [Builder.optInKeywords] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.optInKeywords] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.optInKeywords] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun optInKeywords(optInKeywords: JsonField<String>) =
-                apply {
-                    this.optInKeywords = optInKeywords
-                }
+            fun optInKeywords(optInKeywords: JsonField<String>) = apply {
+                this.optInKeywords = optInKeywords
+            }
 
-            /** Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may apply. Its presence is what sets subscriberOptin. */
+            /**
+             * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates
+             * may apply. Its presence is what sets subscriberOptin.
+             */
             fun optInMessage(optInMessage: String) = optInMessage(JsonField.of(optInMessage))
 
             /**
              * Sets [Builder.optInMessage] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.optInMessage] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.optInMessage] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun optInMessage(optInMessage: JsonField<String>) =
-                apply {
-                    this.optInMessage = optInMessage
-                }
+            fun optInMessage(optInMessage: JsonField<String>) = apply {
+                this.optInMessage = optInMessage
+            }
 
-            /** Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and QUIT are honoured regardless of what is declared. */
-            fun optOutKeywords(optOutKeywords: String) = optOutKeywords(JsonField.of(optOutKeywords))
+            /**
+             * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE
+             * and QUIT are honoured regardless of what is declared.
+             */
+            fun optOutKeywords(optOutKeywords: String) =
+                optOutKeywords(JsonField.of(optOutKeywords))
 
             /**
              * Sets [Builder.optOutKeywords] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.optOutKeywords] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.optOutKeywords] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun optOutKeywords(optOutKeywords: JsonField<String>) =
-                apply {
-                    this.optOutKeywords = optOutKeywords
-                }
+            fun optOutKeywords(optOutKeywords: JsonField<String>) = apply {
+                this.optOutKeywords = optOutKeywords
+            }
 
-            /** Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout. */
+            /**
+             * Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout.
+             */
             fun optOutMessage(optOutMessage: String) = optOutMessage(JsonField.of(optOutMessage))
 
             /**
              * Sets [Builder.optOutMessage] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.optOutMessage] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.optOutMessage] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun optOutMessage(optOutMessage: JsonField<String>) =
-                apply {
-                    this.optOutMessage = optOutMessage
-                }
+            fun optOutMessage(optOutMessage: JsonField<String>) = apply {
+                this.optOutMessage = optOutMessage
+            }
 
             /** Privacy policy URL. TCR privacyPolicyLink. */
-            fun privacyPolicyLink(privacyPolicyLink: String) = privacyPolicyLink(JsonField.of(privacyPolicyLink))
+            fun privacyPolicyLink(privacyPolicyLink: String) =
+                privacyPolicyLink(JsonField.of(privacyPolicyLink))
 
             /**
              * Sets [Builder.privacyPolicyLink] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.privacyPolicyLink] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.privacyPolicyLink] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun privacyPolicyLink(privacyPolicyLink: JsonField<String>) =
-                apply {
-                    this.privacyPolicyLink = privacyPolicyLink
-                }
+            fun privacyPolicyLink(privacyPolicyLink: JsonField<String>) = apply {
+                this.privacyPolicyLink = privacyPolicyLink
+            }
 
-            /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
+            /**
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
+             */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
             /**
              * Sets [Builder.sandbox] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun sandbox(sandbox: JsonField<Boolean>) =
-                apply {
-                    this.sandbox = sandbox
-                }
+            fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
 
             /** Terms and conditions URL. TCR termsAndConditionsLink. */
-            fun termsAndConditionsLink(termsAndConditionsLink: String) = termsAndConditionsLink(JsonField.of(termsAndConditionsLink))
+            fun termsAndConditionsLink(termsAndConditionsLink: String) =
+                termsAndConditionsLink(JsonField.of(termsAndConditionsLink))
 
             /**
              * Sets [Builder.termsAndConditionsLink] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.termsAndConditionsLink] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
+             * You should usually call [Builder.termsAndConditionsLink] with a well-typed [String]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
              */
-            fun termsAndConditionsLink(termsAndConditionsLink: JsonField<String>) =
-                apply {
-                    this.termsAndConditionsLink = termsAndConditionsLink
-                }
+            fun termsAndConditionsLink(termsAndConditionsLink: JsonField<String>) = apply {
+                this.termsAndConditionsLink = termsAndConditionsLink
+            }
 
-            /** Use cases. What the campaign sends, and an example of each. One to five entries; how they register is decided by volume, never declared. */
+            /**
+             * Use cases. What the campaign sends, and an example of each. One to five entries; how
+             * they register is decided by volume, never declared.
+             */
             fun useCases(useCases: List<TenDlcCampaignUseCase>) = useCases(JsonField.of(useCases))
 
             /**
              * Sets [Builder.useCases] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.useCases] with a well-typed `List<TenDlcCampaignUseCase>` value instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
+             * You should usually call [Builder.useCases] with a well-typed
+             * `List<TenDlcCampaignUseCase>` value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
              */
-            fun useCases(useCases: JsonField<List<TenDlcCampaignUseCase>>) =
-                apply {
-                    this.useCases = useCases.map { it.toMutableList() }
-                }
+            fun useCases(useCases: JsonField<List<TenDlcCampaignUseCase>>) = apply {
+                this.useCases = useCases.map { it.toMutableList() }
+            }
 
             /**
              * Adds a single [TenDlcCampaignUseCase] to [useCases].
              *
              * @throws IllegalStateException if the field was previously set to a non-list.
              */
-            fun addUseCase(useCase: TenDlcCampaignUseCase) =
-                apply {
-                    useCases = (useCases ?: JsonField.of(mutableListOf())).also {
+            fun addUseCase(useCase: TenDlcCampaignUseCase) = apply {
+                useCases =
+                    (useCases ?: JsonField.of(mutableListOf())).also {
                         checkKnown("useCases", it).add(useCase)
                     }
-                }
+            }
 
-            /** Expected monthly volume. Required when submitting a campaign. Omit on a partial update to keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee tier applies: below the low-volume threshold it registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED. */
+            /**
+             * Expected monthly volume. Required when submitting a campaign. Omit on a partial
+             * update to keep the stored value. A whole number of messages, e.g. 1000 or 10000.
+             * Decides how the campaign registers and which fee tier applies: below the low-volume
+             * threshold it registers as LOW_VOLUME with sub-use-cases, above it as a single use
+             * case or MIXED.
+             */
             fun volume(volume: String) = volume(JsonField.of(volume))
 
             /**
              * Sets [Builder.volume] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.volume] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.volume] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun volume(volume: JsonField<String>) =
-                apply {
-                    this.volume = volume
-                }
+            fun volume(volume: JsonField<String>) = apply { this.volume = volume }
 
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.clear()
-                    putAllAdditionalProperties(additionalProperties)
-                }
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-            fun putAdditionalProperty(key: String, value: JsonValue) =
-                apply {
-                    additionalProperties.put(key, value)
-                }
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
 
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                apply {
-                    this.additionalProperties.putAll(additionalProperties)
-                }
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-            fun removeAdditionalProperty(key: String) =
-                apply {
-                    additionalProperties.remove(key)
-                }
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-            fun removeAllAdditionalProperties(keys: Set<String>) =
-                apply {
-                    keys.forEach(::removeAdditionalProperty)
-                }
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
             /**
              * Returns an immutable instance of [Body].
@@ -1273,54 +1310,54 @@ class TenDlcUpdateCampaignParams private constructor(
              */
             fun build(): Body =
                 Body(
-                  description,
-                  helpKeywords,
-                  helpMessage,
-                  messageFlow,
-                  optInKeywords,
-                  optInMessage,
-                  optOutKeywords,
-                  optOutMessage,
-                  privacyPolicyLink,
-                  sandbox,
-                  termsAndConditionsLink,
-                  (useCases?: JsonMissing.of()).map { it.toImmutable() },
-                  volume,
-                  additionalProperties.toMutableMap(),
+                    description,
+                    helpKeywords,
+                    helpMessage,
+                    messageFlow,
+                    optInKeywords,
+                    optInMessage,
+                    optOutKeywords,
+                    optOutMessage,
+                    privacyPolicyLink,
+                    sandbox,
+                    termsAndConditionsLink,
+                    (useCases ?: JsonMissing.of()).map { it.toImmutable() },
+                    volume,
+                    additionalProperties.toMutableMap(),
                 )
         }
 
         private var validated: Boolean = false
 
         /**
-         * Validates that the types of all values in this object match their expected types recursively.
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
          *
          * This method is _not_ forwards compatible with new types from the API for existing fields.
          *
          * @throws SentInvalidDataException if any value type in this object doesn't match its
          *   expected type.
          */
-        fun validate(): Body =
-            apply {
-                if (validated) {
-                  return@apply
-                }
-
-                description()
-                helpKeywords()
-                helpMessage()
-                messageFlow()
-                optInKeywords()
-                optInMessage()
-                optOutKeywords()
-                optOutMessage()
-                privacyPolicyLink()
-                sandbox()
-                termsAndConditionsLink()
-                useCases().ifPresent { it.forEach { it.validate() } }
-                volume()
-                validated = true
+        fun validate(): Body = apply {
+            if (validated) {
+                return@apply
             }
+
+            description()
+            helpKeywords()
+            helpMessage()
+            messageFlow()
+            optInKeywords()
+            optInMessage()
+            optOutKeywords()
+            optOutMessage()
+            privacyPolicyLink()
+            sandbox()
+            termsAndConditionsLink()
+            useCases().ifPresent { it.forEach { it.validate() } }
+            volume()
+            validated = true
+        }
 
         fun isValid(): Boolean =
             try {
@@ -1331,37 +1368,98 @@ class TenDlcUpdateCampaignParams private constructor(
             }
 
         /**
-         * Returns a score indicating how many valid values are contained in this object recursively.
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
          *
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (description.asKnown().isPresent) 1 else 0) + (if (helpKeywords.asKnown().isPresent) 1 else 0) + (if (helpMessage.asKnown().isPresent) 1 else 0) + (if (messageFlow.asKnown().isPresent) 1 else 0) + (if (optInKeywords.asKnown().isPresent) 1 else 0) + (if (optInMessage.asKnown().isPresent) 1 else 0) + (if (optOutKeywords.asKnown().isPresent) 1 else 0) + (if (optOutMessage.asKnown().isPresent) 1 else 0) + (if (privacyPolicyLink.asKnown().isPresent) 1 else 0) + (if (sandbox.asKnown().isPresent) 1 else 0) + (if (termsAndConditionsLink.asKnown().isPresent) 1 else 0) + (useCases.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (volume.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int =
+            (if (description.asKnown().isPresent) 1 else 0) +
+                (if (helpKeywords.asKnown().isPresent) 1 else 0) +
+                (if (helpMessage.asKnown().isPresent) 1 else 0) +
+                (if (messageFlow.asKnown().isPresent) 1 else 0) +
+                (if (optInKeywords.asKnown().isPresent) 1 else 0) +
+                (if (optInMessage.asKnown().isPresent) 1 else 0) +
+                (if (optOutKeywords.asKnown().isPresent) 1 else 0) +
+                (if (optOutMessage.asKnown().isPresent) 1 else 0) +
+                (if (privacyPolicyLink.asKnown().isPresent) 1 else 0) +
+                (if (sandbox.asKnown().isPresent) 1 else 0) +
+                (if (termsAndConditionsLink.asKnown().isPresent) 1 else 0) +
+                (useCases.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+                (if (volume.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
-          if (this === other) {
-              return true
-          }
+            if (this === other) {
+                return true
+            }
 
-          return other is Body && description == other.description && helpKeywords == other.helpKeywords && helpMessage == other.helpMessage && messageFlow == other.messageFlow && optInKeywords == other.optInKeywords && optInMessage == other.optInMessage && optOutKeywords == other.optOutKeywords && optOutMessage == other.optOutMessage && privacyPolicyLink == other.privacyPolicyLink && sandbox == other.sandbox && termsAndConditionsLink == other.termsAndConditionsLink && useCases == other.useCases && volume == other.volume && additionalProperties == other.additionalProperties
+            return other is Body &&
+                description == other.description &&
+                helpKeywords == other.helpKeywords &&
+                helpMessage == other.helpMessage &&
+                messageFlow == other.messageFlow &&
+                optInKeywords == other.optInKeywords &&
+                optInMessage == other.optInMessage &&
+                optOutKeywords == other.optOutKeywords &&
+                optOutMessage == other.optOutMessage &&
+                privacyPolicyLink == other.privacyPolicyLink &&
+                sandbox == other.sandbox &&
+                termsAndConditionsLink == other.termsAndConditionsLink &&
+                useCases == other.useCases &&
+                volume == other.volume &&
+                additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(description, helpKeywords, helpMessage, messageFlow, optInKeywords, optInMessage, optOutKeywords, optOutMessage, privacyPolicyLink, sandbox, termsAndConditionsLink, useCases, volume, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(
+                description,
+                helpKeywords,
+                helpMessage,
+                messageFlow,
+                optInKeywords,
+                optInMessage,
+                optOutKeywords,
+                optOutMessage,
+                privacyPolicyLink,
+                sandbox,
+                termsAndConditionsLink,
+                useCases,
+                volume,
+                additionalProperties,
+            )
+        }
 
         override fun hashCode(): Int = hashCode
 
-        override fun toString() = "Body{description=$description, helpKeywords=$helpKeywords, helpMessage=$helpMessage, messageFlow=$messageFlow, optInKeywords=$optInKeywords, optInMessage=$optInMessage, optOutKeywords=$optOutKeywords, optOutMessage=$optOutMessage, privacyPolicyLink=$privacyPolicyLink, sandbox=$sandbox, termsAndConditionsLink=$termsAndConditionsLink, useCases=$useCases, volume=$volume, additionalProperties=$additionalProperties}"
+        override fun toString() =
+            "Body{description=$description, helpKeywords=$helpKeywords, helpMessage=$helpMessage, messageFlow=$messageFlow, optInKeywords=$optInKeywords, optInMessage=$optInMessage, optOutKeywords=$optOutKeywords, optOutMessage=$optOutMessage, privacyPolicyLink=$privacyPolicyLink, sandbox=$sandbox, termsAndConditionsLink=$termsAndConditionsLink, useCases=$useCases, volume=$volume, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is TenDlcUpdateCampaignParams && campaignId == other.campaignId && idempotencyKey == other.idempotencyKey && xProfileId == other.xProfileId && body == other.body && additionalHeaders == other.additionalHeaders && additionalQueryParams == other.additionalQueryParams
+        return other is TenDlcUpdateCampaignParams &&
+            campaignId == other.campaignId &&
+            idempotencyKey == other.idempotencyKey &&
+            xProfileId == other.xProfileId &&
+            body == other.body &&
+            additionalHeaders == other.additionalHeaders &&
+            additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(campaignId, idempotencyKey, xProfileId, body, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(
+            campaignId,
+            idempotencyKey,
+            xProfileId,
+            body,
+            additionalHeaders,
+            additionalQueryParams,
+        )
 
-    override fun toString() = "TenDlcUpdateCampaignParams{campaignId=$campaignId, idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+    override fun toString() =
+        "TenDlcUpdateCampaignParams{campaignId=$campaignId, idempotencyKey=$idempotencyKey, xProfileId=$xProfileId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

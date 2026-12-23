@@ -17,34 +17,33 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** One attachment on an MMS template body. */
-class TemplateMediaItem @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class TemplateMediaItem
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val mediaType: JsonField<String>,
     private val url: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("mediaType") @ExcludeMissing mediaType: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of()
-    ) : this(
-      mediaType,
-      url,
-      mutableMapOf(),
-    )
+        @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of(),
+    ) : this(mediaType, url, mutableMapOf())
 
     /**
      * Optional, case-insensitive: image, video, document or contact.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun mediaType(): Optional<String> = mediaType.getOptional("mediaType")
 
     /**
      * Public HTTPS URL with a DNS hostname. IP literals are refused.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun url(): Optional<String> = url.getOptional("url")
 
@@ -53,35 +52,31 @@ class TemplateMediaItem @JsonCreator(mode = JsonCreator.Mode.DISABLED) private c
      *
      * Unlike [mediaType], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("mediaType")
-    @ExcludeMissing
-    fun _mediaType(): JsonField<String> = mediaType
+    @JsonProperty("mediaType") @ExcludeMissing fun _mediaType(): JsonField<String> = mediaType
 
     /**
      * Returns the raw JSON value of [url].
      *
      * Unlike [url], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("url")
-    @ExcludeMissing
-    fun _url(): JsonField<String> = url
+    @JsonProperty("url") @ExcludeMissing fun _url(): JsonField<String> = url
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [TemplateMediaItem]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [TemplateMediaItem]. */
@@ -92,12 +87,11 @@ class TemplateMediaItem @JsonCreator(mode = JsonCreator.Mode.DISABLED) private c
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(templateMediaItem: TemplateMediaItem) =
-            apply {
-                mediaType = templateMediaItem.mediaType
-                url = templateMediaItem.url
-                additionalProperties = templateMediaItem.additionalProperties.toMutableMap()
-            }
+        internal fun from(templateMediaItem: TemplateMediaItem) = apply {
+            mediaType = templateMediaItem.mediaType
+            url = templateMediaItem.url
+            additionalProperties = templateMediaItem.additionalProperties.toMutableMap()
+        }
 
         /** Optional, case-insensitive: image, video, document or contact. */
         fun mediaType(mediaType: String?) = mediaType(JsonField.ofNullable(mediaType))
@@ -108,13 +102,11 @@ class TemplateMediaItem @JsonCreator(mode = JsonCreator.Mode.DISABLED) private c
         /**
          * Sets [Builder.mediaType] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.mediaType] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.mediaType] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun mediaType(mediaType: JsonField<String>) =
-            apply {
-                this.mediaType = mediaType
-            }
+        fun mediaType(mediaType: JsonField<String>) = apply { this.mediaType = mediaType }
 
         /** Public HTTPS URL with a DNS hostname. IP literals are refused. */
         fun url(url: String) = url(JsonField.of(url))
@@ -122,39 +114,29 @@ class TemplateMediaItem @JsonCreator(mode = JsonCreator.Mode.DISABLED) private c
         /**
          * Sets [Builder.url] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.url] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.url] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun url(url: JsonField<String>) =
-            apply {
-                this.url = url
-            }
+        fun url(url: JsonField<String>) = apply { this.url = url }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [TemplateMediaItem].
@@ -162,11 +144,7 @@ class TemplateMediaItem @JsonCreator(mode = JsonCreator.Mode.DISABLED) private c
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): TemplateMediaItem =
-            TemplateMediaItem(
-              mediaType,
-              url,
-              additionalProperties.toMutableMap(),
-            )
+            TemplateMediaItem(mediaType, url, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -176,19 +154,18 @@ class TemplateMediaItem @JsonCreator(mode = JsonCreator.Mode.DISABLED) private c
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): TemplateMediaItem =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            mediaType()
-            url()
-            validated = true
+    fun validate(): TemplateMediaItem = apply {
+        if (validated) {
+            return@apply
         }
+
+        mediaType()
+        url()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -204,19 +181,24 @@ class TemplateMediaItem @JsonCreator(mode = JsonCreator.Mode.DISABLED) private c
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (mediaType.asKnown().isPresent) 1 else 0) + (if (url.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (if (mediaType.asKnown().isPresent) 1 else 0) + (if (url.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is TemplateMediaItem && mediaType == other.mediaType && url == other.url && additionalProperties == other.additionalProperties
+        return other is TemplateMediaItem &&
+            mediaType == other.mediaType &&
+            url == other.url &&
+            additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(mediaType, url, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "TemplateMediaItem{mediaType=$mediaType, url=$url, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "TemplateMediaItem{mediaType=$mediaType, url=$url, additionalProperties=$additionalProperties}"
 }

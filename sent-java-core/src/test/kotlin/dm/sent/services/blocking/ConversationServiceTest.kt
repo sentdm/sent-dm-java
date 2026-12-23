@@ -3,8 +3,6 @@
 package dm.sent.services.blocking
 
 import dm.sent.client.okhttp.SentOkHttpClient
-import dm.sent.models.conversations.ConversationListMessagesParams
-import dm.sent.models.conversations.ConversationListParams
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
@@ -13,26 +11,22 @@ internal class ConversationServiceTest {
     @Disabled("Mock server tests are disabled")
     @Test
     fun list() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val conversationService = client.conversations()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val conversationService = client.conversations()
 
-      val page = conversationService.list()
+        val page = conversationService.list()
 
-      page.response().validate()
+        page.response().validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun listMessages() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val conversationService = client.conversations()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val conversationService = client.conversations()
 
-      val page = conversationService.listMessages("08fab313-c9e2-502c-975e-08b0356c432e")
+        val page = conversationService.listMessages("08fab313-c9e2-502c-975e-08b0356c432e")
 
-      page.response().validate()
+        page.response().validate()
     }
 }

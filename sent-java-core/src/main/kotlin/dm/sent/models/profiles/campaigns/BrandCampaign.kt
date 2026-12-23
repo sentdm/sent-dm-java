@@ -14,7 +14,6 @@ import dm.sent.core.checkKnown
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.profiles.TcrCampaignStatus
-import dm.sent.models.profiles.campaigns.CampaignUseCase
 import java.time.OffsetDateTime
 import java.util.Collections
 import java.util.Objects
@@ -22,7 +21,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** A 10DLC campaign registered for a brand. */
-class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class BrandCampaign
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val id: JsonField<String>,
     private val billedDate: JsonField<OffsetDateTime>,
     private val brandId: JsonField<String>,
@@ -54,195 +55,322 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     private val useCases: JsonField<List<CampaignUseCase>>,
     private val volume: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("billedDate") @ExcludeMissing billedDate: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("billedDate")
+        @ExcludeMissing
+        billedDate: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("brandId") @ExcludeMissing brandId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("cost") @ExcludeMissing cost: JsonField<Double> = JsonMissing.of(),
-        @JsonProperty("createdAt") @ExcludeMissing createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("customerId") @ExcludeMissing customerId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("dcaElectionsComplete") @ExcludeMissing dcaElectionsComplete: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("dcaElectionsCompletedAt") @ExcludeMissing dcaElectionsCompletedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("description") @ExcludeMissing description: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("hasSubmissionTransaction") @ExcludeMissing hasSubmissionTransaction: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("helpKeywords") @ExcludeMissing helpKeywords: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("helpMessage") @ExcludeMissing helpMessage: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("isInherited") @ExcludeMissing isInherited: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("messageFlow") @ExcludeMissing messageFlow: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("createdAt")
+        @ExcludeMissing
+        createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("customerId")
+        @ExcludeMissing
+        customerId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("dcaElectionsComplete")
+        @ExcludeMissing
+        dcaElectionsComplete: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("dcaElectionsCompletedAt")
+        @ExcludeMissing
+        dcaElectionsCompletedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("description")
+        @ExcludeMissing
+        description: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("hasSubmissionTransaction")
+        @ExcludeMissing
+        hasSubmissionTransaction: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("helpKeywords")
+        @ExcludeMissing
+        helpKeywords: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("helpMessage")
+        @ExcludeMissing
+        helpMessage: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("isInherited")
+        @ExcludeMissing
+        isInherited: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("messageFlow")
+        @ExcludeMissing
+        messageFlow: JsonField<String> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("optinKeywords") @ExcludeMissing optinKeywords: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("optinMessage") @ExcludeMissing optinMessage: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("optoutKeywords") @ExcludeMissing optoutKeywords: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("optoutMessage") @ExcludeMissing optoutMessage: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("privacyPolicyLink") @ExcludeMissing privacyPolicyLink: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("status") @ExcludeMissing status: JsonField<TcrCampaignStatus> = JsonMissing.of(),
-        @JsonProperty("submittedAt") @ExcludeMissing submittedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("submittedToTCR") @ExcludeMissing submittedToTcr: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("tcrCampaignId") @ExcludeMissing tcrCampaignId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("tcrSyncError") @ExcludeMissing tcrSyncError: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("termsAndConditionsLink") @ExcludeMissing termsAndConditionsLink: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("optinKeywords")
+        @ExcludeMissing
+        optinKeywords: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("optinMessage")
+        @ExcludeMissing
+        optinMessage: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("optoutKeywords")
+        @ExcludeMissing
+        optoutKeywords: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("optoutMessage")
+        @ExcludeMissing
+        optoutMessage: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("privacyPolicyLink")
+        @ExcludeMissing
+        privacyPolicyLink: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("status")
+        @ExcludeMissing
+        status: JsonField<TcrCampaignStatus> = JsonMissing.of(),
+        @JsonProperty("submittedAt")
+        @ExcludeMissing
+        submittedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("submittedToTCR")
+        @ExcludeMissing
+        submittedToTcr: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("tcrCampaignId")
+        @ExcludeMissing
+        tcrCampaignId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("tcrSyncError")
+        @ExcludeMissing
+        tcrSyncError: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("termsAndConditionsLink")
+        @ExcludeMissing
+        termsAndConditionsLink: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("updatedAt") @ExcludeMissing updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("useCases") @ExcludeMissing useCases: JsonField<List<CampaignUseCase>> = JsonMissing.of(),
-        @JsonProperty("volume") @ExcludeMissing volume: JsonField<String> = JsonMissing.of()
+        @JsonProperty("updatedAt")
+        @ExcludeMissing
+        updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("useCases")
+        @ExcludeMissing
+        useCases: JsonField<List<CampaignUseCase>> = JsonMissing.of(),
+        @JsonProperty("volume") @ExcludeMissing volume: JsonField<String> = JsonMissing.of(),
     ) : this(
-      id,
-      billedDate,
-      brandId,
-      cost,
-      createdAt,
-      customerId,
-      dcaElectionsComplete,
-      dcaElectionsCompletedAt,
-      description,
-      hasSubmissionTransaction,
-      helpKeywords,
-      helpMessage,
-      isInherited,
-      messageFlow,
-      name,
-      optinKeywords,
-      optinMessage,
-      optoutKeywords,
-      optoutMessage,
-      privacyPolicyLink,
-      status,
-      submittedAt,
-      submittedToTcr,
-      tcrCampaignId,
-      tcrSyncError,
-      termsAndConditionsLink,
-      type,
-      updatedAt,
-      useCases,
-      volume,
-      mutableMapOf(),
+        id,
+        billedDate,
+        brandId,
+        cost,
+        createdAt,
+        customerId,
+        dcaElectionsComplete,
+        dcaElectionsCompletedAt,
+        description,
+        hasSubmissionTransaction,
+        helpKeywords,
+        helpMessage,
+        isInherited,
+        messageFlow,
+        name,
+        optinKeywords,
+        optinMessage,
+        optoutKeywords,
+        optoutMessage,
+        privacyPolicyLink,
+        status,
+        submittedAt,
+        submittedToTcr,
+        tcrCampaignId,
+        tcrSyncError,
+        termsAndConditionsLink,
+        type,
+        updatedAt,
+        useCases,
+        volume,
+        mutableMapOf(),
     )
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun id(): Optional<String> = id.getOptional("id")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun billedDate(): Optional<OffsetDateTime> = billedDate.getOptional("billedDate")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun brandId(): Optional<String> = brandId.getOptional("brandId")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun cost(): Optional<Double> = cost.getOptional("cost")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("createdAt")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun customerId(): Optional<String> = customerId.getOptional("customerId")
 
     /**
-     * True once every carrier has completed its DCA election and the campaign is
-     * operationally ready for traffic.
+     * True once every carrier has completed its DCA election and the campaign is operationally
+     * ready for traffic.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
-    fun dcaElectionsComplete(): Optional<Boolean> = dcaElectionsComplete.getOptional("dcaElectionsComplete")
+    fun dcaElectionsComplete(): Optional<Boolean> =
+        dcaElectionsComplete.getOptional("dcaElectionsComplete")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun dcaElectionsCompletedAt(): Optional<OffsetDateTime> = dcaElectionsCompletedAt.getOptional("dcaElectionsCompletedAt")
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun dcaElectionsCompletedAt(): Optional<OffsetDateTime> =
+        dcaElectionsCompletedAt.getOptional("dcaElectionsCompletedAt")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun description(): Optional<String> = description.getOptional("description")
 
     /**
      * True when the one-time campaign submission fee has already been charged.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
-    fun hasSubmissionTransaction(): Optional<Boolean> = hasSubmissionTransaction.getOptional("hasSubmissionTransaction")
+    fun hasSubmissionTransaction(): Optional<Boolean> =
+        hasSubmissionTransaction.getOptional("hasSubmissionTransaction")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun helpKeywords(): Optional<String> = helpKeywords.getOptional("helpKeywords")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun helpMessage(): Optional<String> = helpMessage.getOptional("helpMessage")
 
     /**
-     * Whether the campaign is the organization's, which the profile runs on, rather than one of the profile's own.
-     * A profile running on its organization's campaign can hold campaigns of its own beside it, and the list
-     * returns both.
+     * Whether the campaign is the organization's, which the profile runs on, rather than one of the
+     * profile's own. A profile running on its organization's campaign can hold campaigns of its own
+     * beside it, and the list returns both.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun isInherited(): Optional<Boolean> = isInherited.getOptional("isInherited")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun messageFlow(): Optional<String> = messageFlow.getOptional("messageFlow")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun name(): Optional<String> = name.getOptional("name")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun optinKeywords(): Optional<String> = optinKeywords.getOptional("optinKeywords")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun optinMessage(): Optional<String> = optinMessage.getOptional("optinMessage")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun optoutKeywords(): Optional<String> = optoutKeywords.getOptional("optoutKeywords")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun optoutMessage(): Optional<String> = optoutMessage.getOptional("optoutMessage")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun privacyPolicyLink(): Optional<String> = privacyPolicyLink.getOptional("privacyPolicyLink")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun status(): Optional<TcrCampaignStatus> = status.getOptional("status")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun submittedAt(): Optional<OffsetDateTime> = submittedAt.getOptional("submittedAt")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun submittedToTcr(): Optional<Boolean> = submittedToTcr.getOptional("submittedToTCR")
 
     /**
      * The Campaign Registry identifier, once the campaign has been accepted.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun tcrCampaignId(): Optional<String> = tcrCampaignId.getOptional("tcrCampaignId")
 
     /**
      * Surfaced so customers can see why a submission did not reach the registry.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun tcrSyncError(): Optional<String> = tcrSyncError.getOptional("tcrSyncError")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun termsAndConditionsLink(): Optional<String> = termsAndConditionsLink.getOptional("termsAndConditionsLink")
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun termsAndConditionsLink(): Optional<String> =
+        termsAndConditionsLink.getOptional("termsAndConditionsLink")
 
     /**
      * Campaign type (for example KYC or App).
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun type(): Optional<String> = type.getOptional("type")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun updatedAt(): Optional<OffsetDateTime> = updatedAt.getOptional("updatedAt")
 
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    /**
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
     fun useCases(): Optional<List<CampaignUseCase>> = useCases.getOptional("useCases")
 
     /**
      * Expected messaging volume for this campaign — customer-supplied on create/update, and the
-     *             input to both the TCR usecase classification (LOW_VOLUME vs MIXED/specific) and the campaign fee
-     *             tier. Surfaced so customers can read back the value they set.
+     * input to both the TCR usecase classification (LOW_VOLUME vs MIXED/specific) and the campaign
+     * fee tier. Surfaced so customers can read back the value they set.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun volume(): Optional<String> = volume.getOptional("volume")
 
@@ -251,9 +379,7 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id")
-    @ExcludeMissing
-    fun _id(): JsonField<String> = id
+    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
 
     /**
      * Returns the raw JSON value of [billedDate].
@@ -269,18 +395,14 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [brandId], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("brandId")
-    @ExcludeMissing
-    fun _brandId(): JsonField<String> = brandId
+    @JsonProperty("brandId") @ExcludeMissing fun _brandId(): JsonField<String> = brandId
 
     /**
      * Returns the raw JSON value of [cost].
      *
      * Unlike [cost], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("cost")
-    @ExcludeMissing
-    fun _cost(): JsonField<Double> = cost
+    @JsonProperty("cost") @ExcludeMissing fun _cost(): JsonField<Double> = cost
 
     /**
      * Returns the raw JSON value of [createdAt].
@@ -296,14 +418,13 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [customerId], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("customerId")
-    @ExcludeMissing
-    fun _customerId(): JsonField<String> = customerId
+    @JsonProperty("customerId") @ExcludeMissing fun _customerId(): JsonField<String> = customerId
 
     /**
      * Returns the raw JSON value of [dcaElectionsComplete].
      *
-     * Unlike [dcaElectionsComplete], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [dcaElectionsComplete], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("dcaElectionsComplete")
     @ExcludeMissing
@@ -312,7 +433,8 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     /**
      * Returns the raw JSON value of [dcaElectionsCompletedAt].
      *
-     * Unlike [dcaElectionsCompletedAt], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [dcaElectionsCompletedAt], this method doesn't throw if the JSON field has an
+     * unexpected type.
      */
     @JsonProperty("dcaElectionsCompletedAt")
     @ExcludeMissing
@@ -323,14 +445,13 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [description], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("description")
-    @ExcludeMissing
-    fun _description(): JsonField<String> = description
+    @JsonProperty("description") @ExcludeMissing fun _description(): JsonField<String> = description
 
     /**
      * Returns the raw JSON value of [hasSubmissionTransaction].
      *
-     * Unlike [hasSubmissionTransaction], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [hasSubmissionTransaction], this method doesn't throw if the JSON field has an
+     * unexpected type.
      */
     @JsonProperty("hasSubmissionTransaction")
     @ExcludeMissing
@@ -350,9 +471,7 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [helpMessage], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("helpMessage")
-    @ExcludeMissing
-    fun _helpMessage(): JsonField<String> = helpMessage
+    @JsonProperty("helpMessage") @ExcludeMissing fun _helpMessage(): JsonField<String> = helpMessage
 
     /**
      * Returns the raw JSON value of [isInherited].
@@ -368,18 +487,14 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [messageFlow], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("messageFlow")
-    @ExcludeMissing
-    fun _messageFlow(): JsonField<String> = messageFlow
+    @JsonProperty("messageFlow") @ExcludeMissing fun _messageFlow(): JsonField<String> = messageFlow
 
     /**
      * Returns the raw JSON value of [name].
      *
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("name")
-    @ExcludeMissing
-    fun _name(): JsonField<String> = name
+    @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
     /**
      * Returns the raw JSON value of [optinKeywords].
@@ -420,7 +535,8 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     /**
      * Returns the raw JSON value of [privacyPolicyLink].
      *
-     * Unlike [privacyPolicyLink], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [privacyPolicyLink], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("privacyPolicyLink")
     @ExcludeMissing
@@ -431,9 +547,7 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("status")
-    @ExcludeMissing
-    fun _status(): JsonField<TcrCampaignStatus> = status
+    @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<TcrCampaignStatus> = status
 
     /**
      * Returns the raw JSON value of [submittedAt].
@@ -474,7 +588,8 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     /**
      * Returns the raw JSON value of [termsAndConditionsLink].
      *
-     * Unlike [termsAndConditionsLink], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [termsAndConditionsLink], this method doesn't throw if the JSON field has an
+     * unexpected type.
      */
     @JsonProperty("termsAndConditionsLink")
     @ExcludeMissing
@@ -485,9 +600,7 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("type")
-    @ExcludeMissing
-    fun _type(): JsonField<String> = type
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<String> = type
 
     /**
      * Returns the raw JSON value of [updatedAt].
@@ -512,26 +625,24 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [volume], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("volume")
-    @ExcludeMissing
-    fun _volume(): JsonField<String> = volume
+    @JsonProperty("volume") @ExcludeMissing fun _volume(): JsonField<String> = volume
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [BrandCampaign]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [BrandCampaign]. */
@@ -570,53 +681,49 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(brandCampaign: BrandCampaign) =
-            apply {
-                id = brandCampaign.id
-                billedDate = brandCampaign.billedDate
-                brandId = brandCampaign.brandId
-                cost = brandCampaign.cost
-                createdAt = brandCampaign.createdAt
-                customerId = brandCampaign.customerId
-                dcaElectionsComplete = brandCampaign.dcaElectionsComplete
-                dcaElectionsCompletedAt = brandCampaign.dcaElectionsCompletedAt
-                description = brandCampaign.description
-                hasSubmissionTransaction = brandCampaign.hasSubmissionTransaction
-                helpKeywords = brandCampaign.helpKeywords
-                helpMessage = brandCampaign.helpMessage
-                isInherited = brandCampaign.isInherited
-                messageFlow = brandCampaign.messageFlow
-                name = brandCampaign.name
-                optinKeywords = brandCampaign.optinKeywords
-                optinMessage = brandCampaign.optinMessage
-                optoutKeywords = brandCampaign.optoutKeywords
-                optoutMessage = brandCampaign.optoutMessage
-                privacyPolicyLink = brandCampaign.privacyPolicyLink
-                status = brandCampaign.status
-                submittedAt = brandCampaign.submittedAt
-                submittedToTcr = brandCampaign.submittedToTcr
-                tcrCampaignId = brandCampaign.tcrCampaignId
-                tcrSyncError = brandCampaign.tcrSyncError
-                termsAndConditionsLink = brandCampaign.termsAndConditionsLink
-                type = brandCampaign.type
-                updatedAt = brandCampaign.updatedAt
-                useCases = brandCampaign.useCases.map { it.toMutableList() }
-                volume = brandCampaign.volume
-                additionalProperties = brandCampaign.additionalProperties.toMutableMap()
-            }
+        internal fun from(brandCampaign: BrandCampaign) = apply {
+            id = brandCampaign.id
+            billedDate = brandCampaign.billedDate
+            brandId = brandCampaign.brandId
+            cost = brandCampaign.cost
+            createdAt = brandCampaign.createdAt
+            customerId = brandCampaign.customerId
+            dcaElectionsComplete = brandCampaign.dcaElectionsComplete
+            dcaElectionsCompletedAt = brandCampaign.dcaElectionsCompletedAt
+            description = brandCampaign.description
+            hasSubmissionTransaction = brandCampaign.hasSubmissionTransaction
+            helpKeywords = brandCampaign.helpKeywords
+            helpMessage = brandCampaign.helpMessage
+            isInherited = brandCampaign.isInherited
+            messageFlow = brandCampaign.messageFlow
+            name = brandCampaign.name
+            optinKeywords = brandCampaign.optinKeywords
+            optinMessage = brandCampaign.optinMessage
+            optoutKeywords = brandCampaign.optoutKeywords
+            optoutMessage = brandCampaign.optoutMessage
+            privacyPolicyLink = brandCampaign.privacyPolicyLink
+            status = brandCampaign.status
+            submittedAt = brandCampaign.submittedAt
+            submittedToTcr = brandCampaign.submittedToTcr
+            tcrCampaignId = brandCampaign.tcrCampaignId
+            tcrSyncError = brandCampaign.tcrSyncError
+            termsAndConditionsLink = brandCampaign.termsAndConditionsLink
+            type = brandCampaign.type
+            updatedAt = brandCampaign.updatedAt
+            useCases = brandCampaign.useCases.map { it.toMutableList() }
+            volume = brandCampaign.volume
+            additionalProperties = brandCampaign.additionalProperties.toMutableMap()
+        }
 
         fun id(id: String) = id(JsonField.of(id))
 
         /**
          * Sets [Builder.id] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.id] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.id] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun id(id: JsonField<String>) =
-            apply {
-                this.id = id
-            }
+        fun id(id: JsonField<String>) = apply { this.id = id }
 
         fun billedDate(billedDate: OffsetDateTime?) = billedDate(JsonField.ofNullable(billedDate))
 
@@ -626,13 +733,13 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.billedDate] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.billedDate] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.billedDate] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun billedDate(billedDate: JsonField<OffsetDateTime>) =
-            apply {
-                this.billedDate = billedDate
-            }
+        fun billedDate(billedDate: JsonField<OffsetDateTime>) = apply {
+            this.billedDate = billedDate
+        }
 
         fun brandId(brandId: String?) = brandId(JsonField.ofNullable(brandId))
 
@@ -642,13 +749,10 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.brandId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.brandId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.brandId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun brandId(brandId: JsonField<String>) =
-            apply {
-                this.brandId = brandId
-            }
+        fun brandId(brandId: JsonField<String>) = apply { this.brandId = brandId }
 
         fun cost(cost: Double?) = cost(JsonField.ofNullable(cost))
 
@@ -665,109 +769,112 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.cost] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.cost] with a well-typed [Double] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.cost] with a well-typed [Double] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun cost(cost: JsonField<Double>) =
-            apply {
-                this.cost = cost
-            }
+        fun cost(cost: JsonField<Double>) = apply { this.cost = cost }
 
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
 
         /**
          * Sets [Builder.createdAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.createdAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun createdAt(createdAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.createdAt = createdAt
-            }
+        fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
 
         fun customerId(customerId: String) = customerId(JsonField.of(customerId))
 
         /**
          * Sets [Builder.customerId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.customerId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.customerId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun customerId(customerId: JsonField<String>) =
-            apply {
-                this.customerId = customerId
-            }
+        fun customerId(customerId: JsonField<String>) = apply { this.customerId = customerId }
 
         /**
-         * True once every carrier has completed its DCA election and the campaign is
-         * operationally ready for traffic.
+         * True once every carrier has completed its DCA election and the campaign is operationally
+         * ready for traffic.
          */
-        fun dcaElectionsComplete(dcaElectionsComplete: Boolean?) = dcaElectionsComplete(JsonField.ofNullable(dcaElectionsComplete))
+        fun dcaElectionsComplete(dcaElectionsComplete: Boolean?) =
+            dcaElectionsComplete(JsonField.ofNullable(dcaElectionsComplete))
 
         /**
          * Alias for [Builder.dcaElectionsComplete].
          *
          * This unboxed primitive overload exists for backwards compatibility.
          */
-        fun dcaElectionsComplete(dcaElectionsComplete: Boolean) = dcaElectionsComplete(dcaElectionsComplete as Boolean?)
+        fun dcaElectionsComplete(dcaElectionsComplete: Boolean) =
+            dcaElectionsComplete(dcaElectionsComplete as Boolean?)
 
-        /** Alias for calling [Builder.dcaElectionsComplete] with `dcaElectionsComplete.orElse(null)`. */
-        fun dcaElectionsComplete(dcaElectionsComplete: Optional<Boolean>) = dcaElectionsComplete(dcaElectionsComplete.getOrNull())
+        /**
+         * Alias for calling [Builder.dcaElectionsComplete] with
+         * `dcaElectionsComplete.orElse(null)`.
+         */
+        fun dcaElectionsComplete(dcaElectionsComplete: Optional<Boolean>) =
+            dcaElectionsComplete(dcaElectionsComplete.getOrNull())
 
         /**
          * Sets [Builder.dcaElectionsComplete] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.dcaElectionsComplete] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.dcaElectionsComplete] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun dcaElectionsComplete(dcaElectionsComplete: JsonField<Boolean>) =
-            apply {
-                this.dcaElectionsComplete = dcaElectionsComplete
-            }
+        fun dcaElectionsComplete(dcaElectionsComplete: JsonField<Boolean>) = apply {
+            this.dcaElectionsComplete = dcaElectionsComplete
+        }
 
-        fun dcaElectionsCompletedAt(dcaElectionsCompletedAt: OffsetDateTime?) = dcaElectionsCompletedAt(JsonField.ofNullable(dcaElectionsCompletedAt))
+        fun dcaElectionsCompletedAt(dcaElectionsCompletedAt: OffsetDateTime?) =
+            dcaElectionsCompletedAt(JsonField.ofNullable(dcaElectionsCompletedAt))
 
-        /** Alias for calling [Builder.dcaElectionsCompletedAt] with `dcaElectionsCompletedAt.orElse(null)`. */
-        fun dcaElectionsCompletedAt(dcaElectionsCompletedAt: Optional<OffsetDateTime>) = dcaElectionsCompletedAt(dcaElectionsCompletedAt.getOrNull())
+        /**
+         * Alias for calling [Builder.dcaElectionsCompletedAt] with
+         * `dcaElectionsCompletedAt.orElse(null)`.
+         */
+        fun dcaElectionsCompletedAt(dcaElectionsCompletedAt: Optional<OffsetDateTime>) =
+            dcaElectionsCompletedAt(dcaElectionsCompletedAt.getOrNull())
 
         /**
          * Sets [Builder.dcaElectionsCompletedAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.dcaElectionsCompletedAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.dcaElectionsCompletedAt] with a well-typed
+         * [OffsetDateTime] value instead. This method is primarily for setting the field to an
+         * undocumented or not yet supported value.
          */
-        fun dcaElectionsCompletedAt(dcaElectionsCompletedAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.dcaElectionsCompletedAt = dcaElectionsCompletedAt
-            }
+        fun dcaElectionsCompletedAt(dcaElectionsCompletedAt: JsonField<OffsetDateTime>) = apply {
+            this.dcaElectionsCompletedAt = dcaElectionsCompletedAt
+        }
 
         fun description(description: String) = description(JsonField.of(description))
 
         /**
          * Sets [Builder.description] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.description] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.description] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun description(description: JsonField<String>) =
-            apply {
-                this.description = description
-            }
+        fun description(description: JsonField<String>) = apply { this.description = description }
 
         /** True when the one-time campaign submission fee has already been charged. */
-        fun hasSubmissionTransaction(hasSubmissionTransaction: Boolean) = hasSubmissionTransaction(JsonField.of(hasSubmissionTransaction))
+        fun hasSubmissionTransaction(hasSubmissionTransaction: Boolean) =
+            hasSubmissionTransaction(JsonField.of(hasSubmissionTransaction))
 
         /**
          * Sets [Builder.hasSubmissionTransaction] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.hasSubmissionTransaction] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.hasSubmissionTransaction] with a well-typed [Boolean]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun hasSubmissionTransaction(hasSubmissionTransaction: JsonField<Boolean>) =
-            apply {
-                this.hasSubmissionTransaction = hasSubmissionTransaction
-            }
+        fun hasSubmissionTransaction(hasSubmissionTransaction: JsonField<Boolean>) = apply {
+            this.hasSubmissionTransaction = hasSubmissionTransaction
+        }
 
         fun helpKeywords(helpKeywords: String?) = helpKeywords(JsonField.ofNullable(helpKeywords))
 
@@ -777,13 +884,13 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.helpKeywords] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.helpKeywords] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.helpKeywords] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun helpKeywords(helpKeywords: JsonField<String>) =
-            apply {
-                this.helpKeywords = helpKeywords
-            }
+        fun helpKeywords(helpKeywords: JsonField<String>) = apply {
+            this.helpKeywords = helpKeywords
+        }
 
         fun helpMessage(helpMessage: String?) = helpMessage(JsonField.ofNullable(helpMessage))
 
@@ -793,31 +900,27 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.helpMessage] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.helpMessage] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.helpMessage] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun helpMessage(helpMessage: JsonField<String>) =
-            apply {
-                this.helpMessage = helpMessage
-            }
+        fun helpMessage(helpMessage: JsonField<String>) = apply { this.helpMessage = helpMessage }
 
         /**
-         * Whether the campaign is the organization's, which the profile runs on, rather than one of the profile's own.
-         * A profile running on its organization's campaign can hold campaigns of its own beside it, and the list
-         * returns both.
+         * Whether the campaign is the organization's, which the profile runs on, rather than one of
+         * the profile's own. A profile running on its organization's campaign can hold campaigns of
+         * its own beside it, and the list returns both.
          */
         fun isInherited(isInherited: Boolean) = isInherited(JsonField.of(isInherited))
 
         /**
          * Sets [Builder.isInherited] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.isInherited] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.isInherited] with a well-typed [Boolean] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun isInherited(isInherited: JsonField<Boolean>) =
-            apply {
-                this.isInherited = isInherited
-            }
+        fun isInherited(isInherited: JsonField<Boolean>) = apply { this.isInherited = isInherited }
 
         fun messageFlow(messageFlow: String?) = messageFlow(JsonField.ofNullable(messageFlow))
 
@@ -827,42 +930,39 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.messageFlow] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.messageFlow] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.messageFlow] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun messageFlow(messageFlow: JsonField<String>) =
-            apply {
-                this.messageFlow = messageFlow
-            }
+        fun messageFlow(messageFlow: JsonField<String>) = apply { this.messageFlow = messageFlow }
 
         fun name(name: String) = name(JsonField.of(name))
 
         /**
          * Sets [Builder.name] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.name] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.name] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun name(name: JsonField<String>) =
-            apply {
-                this.name = name
-            }
+        fun name(name: JsonField<String>) = apply { this.name = name }
 
-        fun optinKeywords(optinKeywords: String?) = optinKeywords(JsonField.ofNullable(optinKeywords))
+        fun optinKeywords(optinKeywords: String?) =
+            optinKeywords(JsonField.ofNullable(optinKeywords))
 
         /** Alias for calling [Builder.optinKeywords] with `optinKeywords.orElse(null)`. */
-        fun optinKeywords(optinKeywords: Optional<String>) = optinKeywords(optinKeywords.getOrNull())
+        fun optinKeywords(optinKeywords: Optional<String>) =
+            optinKeywords(optinKeywords.getOrNull())
 
         /**
          * Sets [Builder.optinKeywords] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.optinKeywords] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.optinKeywords] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun optinKeywords(optinKeywords: JsonField<String>) =
-            apply {
-                this.optinKeywords = optinKeywords
-            }
+        fun optinKeywords(optinKeywords: JsonField<String>) = apply {
+            this.optinKeywords = optinKeywords
+        }
 
         fun optinMessage(optinMessage: String?) = optinMessage(JsonField.ofNullable(optinMessage))
 
@@ -872,61 +972,67 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.optinMessage] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.optinMessage] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.optinMessage] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun optinMessage(optinMessage: JsonField<String>) =
-            apply {
-                this.optinMessage = optinMessage
-            }
+        fun optinMessage(optinMessage: JsonField<String>) = apply {
+            this.optinMessage = optinMessage
+        }
 
-        fun optoutKeywords(optoutKeywords: String?) = optoutKeywords(JsonField.ofNullable(optoutKeywords))
+        fun optoutKeywords(optoutKeywords: String?) =
+            optoutKeywords(JsonField.ofNullable(optoutKeywords))
 
         /** Alias for calling [Builder.optoutKeywords] with `optoutKeywords.orElse(null)`. */
-        fun optoutKeywords(optoutKeywords: Optional<String>) = optoutKeywords(optoutKeywords.getOrNull())
+        fun optoutKeywords(optoutKeywords: Optional<String>) =
+            optoutKeywords(optoutKeywords.getOrNull())
 
         /**
          * Sets [Builder.optoutKeywords] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.optoutKeywords] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.optoutKeywords] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun optoutKeywords(optoutKeywords: JsonField<String>) =
-            apply {
-                this.optoutKeywords = optoutKeywords
-            }
+        fun optoutKeywords(optoutKeywords: JsonField<String>) = apply {
+            this.optoutKeywords = optoutKeywords
+        }
 
-        fun optoutMessage(optoutMessage: String?) = optoutMessage(JsonField.ofNullable(optoutMessage))
+        fun optoutMessage(optoutMessage: String?) =
+            optoutMessage(JsonField.ofNullable(optoutMessage))
 
         /** Alias for calling [Builder.optoutMessage] with `optoutMessage.orElse(null)`. */
-        fun optoutMessage(optoutMessage: Optional<String>) = optoutMessage(optoutMessage.getOrNull())
+        fun optoutMessage(optoutMessage: Optional<String>) =
+            optoutMessage(optoutMessage.getOrNull())
 
         /**
          * Sets [Builder.optoutMessage] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.optoutMessage] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.optoutMessage] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun optoutMessage(optoutMessage: JsonField<String>) =
-            apply {
-                this.optoutMessage = optoutMessage
-            }
+        fun optoutMessage(optoutMessage: JsonField<String>) = apply {
+            this.optoutMessage = optoutMessage
+        }
 
-        fun privacyPolicyLink(privacyPolicyLink: String?) = privacyPolicyLink(JsonField.ofNullable(privacyPolicyLink))
+        fun privacyPolicyLink(privacyPolicyLink: String?) =
+            privacyPolicyLink(JsonField.ofNullable(privacyPolicyLink))
 
         /** Alias for calling [Builder.privacyPolicyLink] with `privacyPolicyLink.orElse(null)`. */
-        fun privacyPolicyLink(privacyPolicyLink: Optional<String>) = privacyPolicyLink(privacyPolicyLink.getOrNull())
+        fun privacyPolicyLink(privacyPolicyLink: Optional<String>) =
+            privacyPolicyLink(privacyPolicyLink.getOrNull())
 
         /**
          * Sets [Builder.privacyPolicyLink] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.privacyPolicyLink] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.privacyPolicyLink] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun privacyPolicyLink(privacyPolicyLink: JsonField<String>) =
-            apply {
-                this.privacyPolicyLink = privacyPolicyLink
-            }
+        fun privacyPolicyLink(privacyPolicyLink: JsonField<String>) = apply {
+            this.privacyPolicyLink = privacyPolicyLink
+        }
 
         fun status(status: TcrCampaignStatus?) = status(JsonField.ofNullable(status))
 
@@ -936,59 +1042,61 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.status] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.status] with a well-typed [TcrCampaignStatus] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.status] with a well-typed [TcrCampaignStatus] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun status(status: JsonField<TcrCampaignStatus>) =
-            apply {
-                this.status = status
-            }
+        fun status(status: JsonField<TcrCampaignStatus>) = apply { this.status = status }
 
-        fun submittedAt(submittedAt: OffsetDateTime?) = submittedAt(JsonField.ofNullable(submittedAt))
+        fun submittedAt(submittedAt: OffsetDateTime?) =
+            submittedAt(JsonField.ofNullable(submittedAt))
 
         /** Alias for calling [Builder.submittedAt] with `submittedAt.orElse(null)`. */
-        fun submittedAt(submittedAt: Optional<OffsetDateTime>) = submittedAt(submittedAt.getOrNull())
+        fun submittedAt(submittedAt: Optional<OffsetDateTime>) =
+            submittedAt(submittedAt.getOrNull())
 
         /**
          * Sets [Builder.submittedAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.submittedAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.submittedAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun submittedAt(submittedAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.submittedAt = submittedAt
-            }
+        fun submittedAt(submittedAt: JsonField<OffsetDateTime>) = apply {
+            this.submittedAt = submittedAt
+        }
 
         fun submittedToTcr(submittedToTcr: Boolean) = submittedToTcr(JsonField.of(submittedToTcr))
 
         /**
          * Sets [Builder.submittedToTcr] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.submittedToTcr] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.submittedToTcr] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun submittedToTcr(submittedToTcr: JsonField<Boolean>) =
-            apply {
-                this.submittedToTcr = submittedToTcr
-            }
+        fun submittedToTcr(submittedToTcr: JsonField<Boolean>) = apply {
+            this.submittedToTcr = submittedToTcr
+        }
 
         /** The Campaign Registry identifier, once the campaign has been accepted. */
-        fun tcrCampaignId(tcrCampaignId: String?) = tcrCampaignId(JsonField.ofNullable(tcrCampaignId))
+        fun tcrCampaignId(tcrCampaignId: String?) =
+            tcrCampaignId(JsonField.ofNullable(tcrCampaignId))
 
         /** Alias for calling [Builder.tcrCampaignId] with `tcrCampaignId.orElse(null)`. */
-        fun tcrCampaignId(tcrCampaignId: Optional<String>) = tcrCampaignId(tcrCampaignId.getOrNull())
+        fun tcrCampaignId(tcrCampaignId: Optional<String>) =
+            tcrCampaignId(tcrCampaignId.getOrNull())
 
         /**
          * Sets [Builder.tcrCampaignId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.tcrCampaignId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.tcrCampaignId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun tcrCampaignId(tcrCampaignId: JsonField<String>) =
-            apply {
-                this.tcrCampaignId = tcrCampaignId
-            }
+        fun tcrCampaignId(tcrCampaignId: JsonField<String>) = apply {
+            this.tcrCampaignId = tcrCampaignId
+        }
 
         /** Surfaced so customers can see why a submission did not reach the registry. */
         fun tcrSyncError(tcrSyncError: String?) = tcrSyncError(JsonField.ofNullable(tcrSyncError))
@@ -999,29 +1107,34 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.tcrSyncError] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.tcrSyncError] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.tcrSyncError] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun tcrSyncError(tcrSyncError: JsonField<String>) =
-            apply {
-                this.tcrSyncError = tcrSyncError
-            }
+        fun tcrSyncError(tcrSyncError: JsonField<String>) = apply {
+            this.tcrSyncError = tcrSyncError
+        }
 
-        fun termsAndConditionsLink(termsAndConditionsLink: String?) = termsAndConditionsLink(JsonField.ofNullable(termsAndConditionsLink))
+        fun termsAndConditionsLink(termsAndConditionsLink: String?) =
+            termsAndConditionsLink(JsonField.ofNullable(termsAndConditionsLink))
 
-        /** Alias for calling [Builder.termsAndConditionsLink] with `termsAndConditionsLink.orElse(null)`. */
-        fun termsAndConditionsLink(termsAndConditionsLink: Optional<String>) = termsAndConditionsLink(termsAndConditionsLink.getOrNull())
+        /**
+         * Alias for calling [Builder.termsAndConditionsLink] with
+         * `termsAndConditionsLink.orElse(null)`.
+         */
+        fun termsAndConditionsLink(termsAndConditionsLink: Optional<String>) =
+            termsAndConditionsLink(termsAndConditionsLink.getOrNull())
 
         /**
          * Sets [Builder.termsAndConditionsLink] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.termsAndConditionsLink] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.termsAndConditionsLink] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun termsAndConditionsLink(termsAndConditionsLink: JsonField<String>) =
-            apply {
-                this.termsAndConditionsLink = termsAndConditionsLink
-            }
+        fun termsAndConditionsLink(termsAndConditionsLink: JsonField<String>) = apply {
+            this.termsAndConditionsLink = termsAndConditionsLink
+        }
 
         /** Campaign type (for example KYC or App). */
         fun type(type: String) = type(JsonField.of(type))
@@ -1029,13 +1142,10 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.type] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.type] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.type] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun type(type: JsonField<String>) =
-            apply {
-                this.type = type
-            }
+        fun type(type: JsonField<String>) = apply { this.type = type }
 
         fun updatedAt(updatedAt: OffsetDateTime?) = updatedAt(JsonField.ofNullable(updatedAt))
 
@@ -1045,43 +1155,41 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.updatedAt] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.updatedAt] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.updatedAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun updatedAt(updatedAt: JsonField<OffsetDateTime>) =
-            apply {
-                this.updatedAt = updatedAt
-            }
+        fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply { this.updatedAt = updatedAt }
 
         fun useCases(useCases: List<CampaignUseCase>) = useCases(JsonField.of(useCases))
 
         /**
          * Sets [Builder.useCases] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.useCases] with a well-typed `List<CampaignUseCase>` value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.useCases] with a well-typed `List<CampaignUseCase>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun useCases(useCases: JsonField<List<CampaignUseCase>>) =
-            apply {
-                this.useCases = useCases.map { it.toMutableList() }
-            }
+        fun useCases(useCases: JsonField<List<CampaignUseCase>>) = apply {
+            this.useCases = useCases.map { it.toMutableList() }
+        }
 
         /**
          * Adds a single [CampaignUseCase] to [useCases].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addUseCase(useCase: CampaignUseCase) =
-            apply {
-                useCases = (useCases ?: JsonField.of(mutableListOf())).also {
+        fun addUseCase(useCase: CampaignUseCase) = apply {
+            useCases =
+                (useCases ?: JsonField.of(mutableListOf())).also {
                     checkKnown("useCases", it).add(useCase)
                 }
-            }
+        }
 
         /**
          * Expected messaging volume for this campaign — customer-supplied on create/update, and the
-         *             input to both the TCR usecase classification (LOW_VOLUME vs MIXED/specific) and the campaign fee
-         *             tier. Surfaced so customers can read back the value they set.
+         * input to both the TCR usecase classification (LOW_VOLUME vs MIXED/specific) and the
+         * campaign fee tier. Surfaced so customers can read back the value they set.
          */
         fun volume(volume: String?) = volume(JsonField.ofNullable(volume))
 
@@ -1091,39 +1199,29 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.volume] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.volume] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.volume] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun volume(volume: JsonField<String>) =
-            apply {
-                this.volume = volume
-            }
+        fun volume(volume: JsonField<String>) = apply { this.volume = volume }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [BrandCampaign].
@@ -1132,37 +1230,37 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
          */
         fun build(): BrandCampaign =
             BrandCampaign(
-              id,
-              billedDate,
-              brandId,
-              cost,
-              createdAt,
-              customerId,
-              dcaElectionsComplete,
-              dcaElectionsCompletedAt,
-              description,
-              hasSubmissionTransaction,
-              helpKeywords,
-              helpMessage,
-              isInherited,
-              messageFlow,
-              name,
-              optinKeywords,
-              optinMessage,
-              optoutKeywords,
-              optoutMessage,
-              privacyPolicyLink,
-              status,
-              submittedAt,
-              submittedToTcr,
-              tcrCampaignId,
-              tcrSyncError,
-              termsAndConditionsLink,
-              type,
-              updatedAt,
-              (useCases?: JsonMissing.of()).map { it.toImmutable() },
-              volume,
-              additionalProperties.toMutableMap(),
+                id,
+                billedDate,
+                brandId,
+                cost,
+                createdAt,
+                customerId,
+                dcaElectionsComplete,
+                dcaElectionsCompletedAt,
+                description,
+                hasSubmissionTransaction,
+                helpKeywords,
+                helpMessage,
+                isInherited,
+                messageFlow,
+                name,
+                optinKeywords,
+                optinMessage,
+                optoutKeywords,
+                optoutMessage,
+                privacyPolicyLink,
+                status,
+                submittedAt,
+                submittedToTcr,
+                tcrCampaignId,
+                tcrSyncError,
+                termsAndConditionsLink,
+                type,
+                updatedAt,
+                (useCases ?: JsonMissing.of()).map { it.toImmutable() },
+                volume,
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -1173,47 +1271,46 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): BrandCampaign =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            id()
-            billedDate()
-            brandId()
-            cost()
-            createdAt()
-            customerId()
-            dcaElectionsComplete()
-            dcaElectionsCompletedAt()
-            description()
-            hasSubmissionTransaction()
-            helpKeywords()
-            helpMessage()
-            isInherited()
-            messageFlow()
-            name()
-            optinKeywords()
-            optinMessage()
-            optoutKeywords()
-            optoutMessage()
-            privacyPolicyLink()
-            status().ifPresent { it.validate() }
-            submittedAt()
-            submittedToTcr()
-            tcrCampaignId()
-            tcrSyncError()
-            termsAndConditionsLink()
-            type()
-            updatedAt()
-            useCases().ifPresent { it.forEach { it.validate() } }
-            volume()
-            validated = true
+    fun validate(): BrandCampaign = apply {
+        if (validated) {
+            return@apply
         }
+
+        id()
+        billedDate()
+        brandId()
+        cost()
+        createdAt()
+        customerId()
+        dcaElectionsComplete()
+        dcaElectionsCompletedAt()
+        description()
+        hasSubmissionTransaction()
+        helpKeywords()
+        helpMessage()
+        isInherited()
+        messageFlow()
+        name()
+        optinKeywords()
+        optinMessage()
+        optoutKeywords()
+        optoutMessage()
+        privacyPolicyLink()
+        status().ifPresent { it.validate() }
+        submittedAt()
+        submittedToTcr()
+        tcrCampaignId()
+        tcrSyncError()
+        termsAndConditionsLink()
+        type()
+        updatedAt()
+        useCases().ifPresent { it.forEach { it.validate() } }
+        volume()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -1229,19 +1326,115 @@ class BrandCampaign @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (id.asKnown().isPresent) 1 else 0) + (if (billedDate.asKnown().isPresent) 1 else 0) + (if (brandId.asKnown().isPresent) 1 else 0) + (if (cost.asKnown().isPresent) 1 else 0) + (if (createdAt.asKnown().isPresent) 1 else 0) + (if (customerId.asKnown().isPresent) 1 else 0) + (if (dcaElectionsComplete.asKnown().isPresent) 1 else 0) + (if (dcaElectionsCompletedAt.asKnown().isPresent) 1 else 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (hasSubmissionTransaction.asKnown().isPresent) 1 else 0) + (if (helpKeywords.asKnown().isPresent) 1 else 0) + (if (helpMessage.asKnown().isPresent) 1 else 0) + (if (isInherited.asKnown().isPresent) 1 else 0) + (if (messageFlow.asKnown().isPresent) 1 else 0) + (if (name.asKnown().isPresent) 1 else 0) + (if (optinKeywords.asKnown().isPresent) 1 else 0) + (if (optinMessage.asKnown().isPresent) 1 else 0) + (if (optoutKeywords.asKnown().isPresent) 1 else 0) + (if (optoutMessage.asKnown().isPresent) 1 else 0) + (if (privacyPolicyLink.asKnown().isPresent) 1 else 0) + (status.asKnown().getOrNull()?.validity() ?: 0) + (if (submittedAt.asKnown().isPresent) 1 else 0) + (if (submittedToTcr.asKnown().isPresent) 1 else 0) + (if (tcrCampaignId.asKnown().isPresent) 1 else 0) + (if (tcrSyncError.asKnown().isPresent) 1 else 0) + (if (termsAndConditionsLink.asKnown().isPresent) 1 else 0) + (if (type.asKnown().isPresent) 1 else 0) + (if (updatedAt.asKnown().isPresent) 1 else 0) + (useCases.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (volume.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (if (id.asKnown().isPresent) 1 else 0) +
+            (if (billedDate.asKnown().isPresent) 1 else 0) +
+            (if (brandId.asKnown().isPresent) 1 else 0) +
+            (if (cost.asKnown().isPresent) 1 else 0) +
+            (if (createdAt.asKnown().isPresent) 1 else 0) +
+            (if (customerId.asKnown().isPresent) 1 else 0) +
+            (if (dcaElectionsComplete.asKnown().isPresent) 1 else 0) +
+            (if (dcaElectionsCompletedAt.asKnown().isPresent) 1 else 0) +
+            (if (description.asKnown().isPresent) 1 else 0) +
+            (if (hasSubmissionTransaction.asKnown().isPresent) 1 else 0) +
+            (if (helpKeywords.asKnown().isPresent) 1 else 0) +
+            (if (helpMessage.asKnown().isPresent) 1 else 0) +
+            (if (isInherited.asKnown().isPresent) 1 else 0) +
+            (if (messageFlow.asKnown().isPresent) 1 else 0) +
+            (if (name.asKnown().isPresent) 1 else 0) +
+            (if (optinKeywords.asKnown().isPresent) 1 else 0) +
+            (if (optinMessage.asKnown().isPresent) 1 else 0) +
+            (if (optoutKeywords.asKnown().isPresent) 1 else 0) +
+            (if (optoutMessage.asKnown().isPresent) 1 else 0) +
+            (if (privacyPolicyLink.asKnown().isPresent) 1 else 0) +
+            (status.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (submittedAt.asKnown().isPresent) 1 else 0) +
+            (if (submittedToTcr.asKnown().isPresent) 1 else 0) +
+            (if (tcrCampaignId.asKnown().isPresent) 1 else 0) +
+            (if (tcrSyncError.asKnown().isPresent) 1 else 0) +
+            (if (termsAndConditionsLink.asKnown().isPresent) 1 else 0) +
+            (if (type.asKnown().isPresent) 1 else 0) +
+            (if (updatedAt.asKnown().isPresent) 1 else 0) +
+            (useCases.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (if (volume.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is BrandCampaign && id == other.id && billedDate == other.billedDate && brandId == other.brandId && cost == other.cost && createdAt == other.createdAt && customerId == other.customerId && dcaElectionsComplete == other.dcaElectionsComplete && dcaElectionsCompletedAt == other.dcaElectionsCompletedAt && description == other.description && hasSubmissionTransaction == other.hasSubmissionTransaction && helpKeywords == other.helpKeywords && helpMessage == other.helpMessage && isInherited == other.isInherited && messageFlow == other.messageFlow && name == other.name && optinKeywords == other.optinKeywords && optinMessage == other.optinMessage && optoutKeywords == other.optoutKeywords && optoutMessage == other.optoutMessage && privacyPolicyLink == other.privacyPolicyLink && status == other.status && submittedAt == other.submittedAt && submittedToTcr == other.submittedToTcr && tcrCampaignId == other.tcrCampaignId && tcrSyncError == other.tcrSyncError && termsAndConditionsLink == other.termsAndConditionsLink && type == other.type && updatedAt == other.updatedAt && useCases == other.useCases && volume == other.volume && additionalProperties == other.additionalProperties
+        return other is BrandCampaign &&
+            id == other.id &&
+            billedDate == other.billedDate &&
+            brandId == other.brandId &&
+            cost == other.cost &&
+            createdAt == other.createdAt &&
+            customerId == other.customerId &&
+            dcaElectionsComplete == other.dcaElectionsComplete &&
+            dcaElectionsCompletedAt == other.dcaElectionsCompletedAt &&
+            description == other.description &&
+            hasSubmissionTransaction == other.hasSubmissionTransaction &&
+            helpKeywords == other.helpKeywords &&
+            helpMessage == other.helpMessage &&
+            isInherited == other.isInherited &&
+            messageFlow == other.messageFlow &&
+            name == other.name &&
+            optinKeywords == other.optinKeywords &&
+            optinMessage == other.optinMessage &&
+            optoutKeywords == other.optoutKeywords &&
+            optoutMessage == other.optoutMessage &&
+            privacyPolicyLink == other.privacyPolicyLink &&
+            status == other.status &&
+            submittedAt == other.submittedAt &&
+            submittedToTcr == other.submittedToTcr &&
+            tcrCampaignId == other.tcrCampaignId &&
+            tcrSyncError == other.tcrSyncError &&
+            termsAndConditionsLink == other.termsAndConditionsLink &&
+            type == other.type &&
+            updatedAt == other.updatedAt &&
+            useCases == other.useCases &&
+            volume == other.volume &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, billedDate, brandId, cost, createdAt, customerId, dcaElectionsComplete, dcaElectionsCompletedAt, description, hasSubmissionTransaction, helpKeywords, helpMessage, isInherited, messageFlow, name, optinKeywords, optinMessage, optoutKeywords, optoutMessage, privacyPolicyLink, status, submittedAt, submittedToTcr, tcrCampaignId, tcrSyncError, termsAndConditionsLink, type, updatedAt, useCases, volume, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(
+            id,
+            billedDate,
+            brandId,
+            cost,
+            createdAt,
+            customerId,
+            dcaElectionsComplete,
+            dcaElectionsCompletedAt,
+            description,
+            hasSubmissionTransaction,
+            helpKeywords,
+            helpMessage,
+            isInherited,
+            messageFlow,
+            name,
+            optinKeywords,
+            optinMessage,
+            optoutKeywords,
+            optoutMessage,
+            privacyPolicyLink,
+            status,
+            submittedAt,
+            submittedToTcr,
+            tcrCampaignId,
+            tcrSyncError,
+            termsAndConditionsLink,
+            type,
+            updatedAt,
+            useCases,
+            volume,
+            additionalProperties,
+        )
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "BrandCampaign{id=$id, billedDate=$billedDate, brandId=$brandId, cost=$cost, createdAt=$createdAt, customerId=$customerId, dcaElectionsComplete=$dcaElectionsComplete, dcaElectionsCompletedAt=$dcaElectionsCompletedAt, description=$description, hasSubmissionTransaction=$hasSubmissionTransaction, helpKeywords=$helpKeywords, helpMessage=$helpMessage, isInherited=$isInherited, messageFlow=$messageFlow, name=$name, optinKeywords=$optinKeywords, optinMessage=$optinMessage, optoutKeywords=$optoutKeywords, optoutMessage=$optoutMessage, privacyPolicyLink=$privacyPolicyLink, status=$status, submittedAt=$submittedAt, submittedToTcr=$submittedToTcr, tcrCampaignId=$tcrCampaignId, tcrSyncError=$tcrSyncError, termsAndConditionsLink=$termsAndConditionsLink, type=$type, updatedAt=$updatedAt, useCases=$useCases, volume=$volume, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "BrandCampaign{id=$id, billedDate=$billedDate, brandId=$brandId, cost=$cost, createdAt=$createdAt, customerId=$customerId, dcaElectionsComplete=$dcaElectionsComplete, dcaElectionsCompletedAt=$dcaElectionsCompletedAt, description=$description, hasSubmissionTransaction=$hasSubmissionTransaction, helpKeywords=$helpKeywords, helpMessage=$helpMessage, isInherited=$isInherited, messageFlow=$messageFlow, name=$name, optinKeywords=$optinKeywords, optinMessage=$optinMessage, optoutKeywords=$optoutKeywords, optoutMessage=$optoutMessage, privacyPolicyLink=$privacyPolicyLink, status=$status, submittedAt=$submittedAt, submittedToTcr=$submittedToTcr, tcrCampaignId=$tcrCampaignId, tcrSyncError=$tcrSyncError, termsAndConditionsLink=$termsAndConditionsLink, type=$type, updatedAt=$updatedAt, useCases=$useCases, volume=$volume, additionalProperties=$additionalProperties}"
 }

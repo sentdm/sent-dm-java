@@ -16,35 +16,34 @@ import java.util.Objects
 import java.util.Optional
 
 /** The media asset that rode a message's header, recorded as sent. */
-class MessageHeaderMedia @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class MessageHeaderMedia
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val type: JsonField<String>,
     private val url: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of()
-    ) : this(
-      type,
-      url,
-      mutableMapOf(),
-    )
+        @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of(),
+    ) : this(type, url, mutableMapOf())
 
     /**
      * image, video, document, gif (legacy WhatsApp header) or animation (content template).
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun type(): Optional<String> = type.getOptional("type")
 
     /**
-     * The https URL the caller supplied for this send. Never the template's stored
-     * props.sample, which is Meta's expiring header_handle rather than what was delivered.
+     * The https URL the caller supplied for this send. Never the template's stored props.sample,
+     * which is Meta's expiring header_handle rather than what was delivered.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun url(): Optional<String> = url.getOptional("url")
 
@@ -53,35 +52,31 @@ class MessageHeaderMedia @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
      *
      * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("type")
-    @ExcludeMissing
-    fun _type(): JsonField<String> = type
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<String> = type
 
     /**
      * Returns the raw JSON value of [url].
      *
      * Unlike [url], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("url")
-    @ExcludeMissing
-    fun _url(): JsonField<String> = url
+    @JsonProperty("url") @ExcludeMissing fun _url(): JsonField<String> = url
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [MessageHeaderMedia]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [MessageHeaderMedia]. */
@@ -92,12 +87,11 @@ class MessageHeaderMedia @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(messageHeaderMedia: MessageHeaderMedia) =
-            apply {
-                type = messageHeaderMedia.type
-                url = messageHeaderMedia.url
-                additionalProperties = messageHeaderMedia.additionalProperties.toMutableMap()
-            }
+        internal fun from(messageHeaderMedia: MessageHeaderMedia) = apply {
+            type = messageHeaderMedia.type
+            url = messageHeaderMedia.url
+            additionalProperties = messageHeaderMedia.additionalProperties.toMutableMap()
+        }
 
         /** image, video, document, gif (legacy WhatsApp header) or animation (content template). */
         fun type(type: String) = type(JsonField.of(type))
@@ -105,13 +99,10 @@ class MessageHeaderMedia @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
         /**
          * Sets [Builder.type] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.type] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.type] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun type(type: JsonField<String>) =
-            apply {
-                this.type = type
-            }
+        fun type(type: JsonField<String>) = apply { this.type = type }
 
         /**
          * The https URL the caller supplied for this send. Never the template's stored
@@ -122,39 +113,29 @@ class MessageHeaderMedia @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
         /**
          * Sets [Builder.url] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.url] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.url] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun url(url: JsonField<String>) =
-            apply {
-                this.url = url
-            }
+        fun url(url: JsonField<String>) = apply { this.url = url }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [MessageHeaderMedia].
@@ -162,11 +143,7 @@ class MessageHeaderMedia @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): MessageHeaderMedia =
-            MessageHeaderMedia(
-              type,
-              url,
-              additionalProperties.toMutableMap(),
-            )
+            MessageHeaderMedia(type, url, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -176,19 +153,18 @@ class MessageHeaderMedia @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): MessageHeaderMedia =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            type()
-            url()
-            validated = true
+    fun validate(): MessageHeaderMedia = apply {
+        if (validated) {
+            return@apply
         }
+
+        type()
+        url()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -204,19 +180,24 @@ class MessageHeaderMedia @JsonCreator(mode = JsonCreator.Mode.DISABLED) private 
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (type.asKnown().isPresent) 1 else 0) + (if (url.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (if (type.asKnown().isPresent) 1 else 0) + (if (url.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is MessageHeaderMedia && type == other.type && url == other.url && additionalProperties == other.additionalProperties
+        return other is MessageHeaderMedia &&
+            type == other.type &&
+            url == other.url &&
+            additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(type, url, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "MessageHeaderMedia{type=$type, url=$url, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "MessageHeaderMedia{type=$type, url=$url, additionalProperties=$additionalProperties}"
 }

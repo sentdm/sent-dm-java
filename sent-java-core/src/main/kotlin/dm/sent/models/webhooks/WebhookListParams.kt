@@ -10,7 +10,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** Retrieves a paginated list of webhooks for the authenticated customer. */
-class WebhookListParams private constructor(
+class WebhookListParams
+private constructor(
     private val agentId: String?,
     private val isActive: Boolean?,
     private val page: Int?,
@@ -19,7 +20,6 @@ class WebhookListParams private constructor(
     private val xProfileId: String?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
-
 ) : Params {
 
     /** Only the webhooks of this Sent agent. */
@@ -45,12 +45,10 @@ class WebhookListParams private constructor(
 
     companion object {
 
-        @JvmStatic
-        fun none(): WebhookListParams = builder().build()
+        @JvmStatic fun none(): WebhookListParams = builder().build()
 
         /** Returns a mutable builder for constructing an instance of [WebhookListParams]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [WebhookListParams]. */
@@ -66,31 +64,24 @@ class WebhookListParams private constructor(
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(webhookListParams: WebhookListParams) =
-            apply {
-                agentId = webhookListParams.agentId
-                isActive = webhookListParams.isActive
-                page = webhookListParams.page
-                pageSize = webhookListParams.pageSize
-                search = webhookListParams.search
-                xProfileId = webhookListParams.xProfileId
-                additionalHeaders = webhookListParams.additionalHeaders.toBuilder()
-                additionalQueryParams = webhookListParams.additionalQueryParams.toBuilder()
-            }
+        internal fun from(webhookListParams: WebhookListParams) = apply {
+            agentId = webhookListParams.agentId
+            isActive = webhookListParams.isActive
+            page = webhookListParams.page
+            pageSize = webhookListParams.pageSize
+            search = webhookListParams.search
+            xProfileId = webhookListParams.xProfileId
+            additionalHeaders = webhookListParams.additionalHeaders.toBuilder()
+            additionalQueryParams = webhookListParams.additionalQueryParams.toBuilder()
+        }
 
         /** Only the webhooks of this Sent agent. */
-        fun agentId(agentId: String?) =
-            apply {
-                this.agentId = agentId
-            }
+        fun agentId(agentId: String?) = apply { this.agentId = agentId }
 
         /** Alias for calling [Builder.agentId] with `agentId.orElse(null)`. */
         fun agentId(agentId: Optional<String>) = agentId(agentId.getOrNull())
 
-        fun isActive(isActive: Boolean?) =
-            apply {
-                this.isActive = isActive
-            }
+        fun isActive(isActive: Boolean?) = apply { this.isActive = isActive }
 
         /**
          * Alias for [Builder.isActive].
@@ -102,10 +93,7 @@ class WebhookListParams private constructor(
         /** Alias for calling [Builder.isActive] with `isActive.orElse(null)`. */
         fun isActive(isActive: Optional<Boolean>) = isActive(isActive.getOrNull())
 
-        fun page(page: Int?) =
-            apply {
-                this.page = page
-            }
+        fun page(page: Int?) = apply { this.page = page }
 
         /**
          * Alias for [Builder.page].
@@ -117,10 +105,7 @@ class WebhookListParams private constructor(
         /** Alias for calling [Builder.page] with `page.orElse(null)`. */
         fun page(page: Optional<Int>) = page(page.getOrNull())
 
-        fun pageSize(pageSize: Int?) =
-            apply {
-                this.pageSize = pageSize
-            }
+        fun pageSize(pageSize: Int?) = apply { this.pageSize = pageSize }
 
         /**
          * Alias for [Builder.pageSize].
@@ -132,145 +117,113 @@ class WebhookListParams private constructor(
         /** Alias for calling [Builder.pageSize] with `pageSize.orElse(null)`. */
         fun pageSize(pageSize: Optional<Int>) = pageSize(pageSize.getOrNull())
 
-        fun search(search: String?) =
-            apply {
-                this.search = search
-            }
+        fun search(search: String?) = apply { this.search = search }
 
         /** Alias for calling [Builder.search] with `search.orElse(null)`. */
         fun search(search: Optional<String>) = search(search.getOrNull())
 
-        fun xProfileId(xProfileId: String?) =
-            apply {
-                this.xProfileId = xProfileId
-            }
+        fun xProfileId(xProfileId: String?) = apply { this.xProfileId = xProfileId }
 
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
 
-        fun additionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.clear()
-                putAllAdditionalHeaders(additionalHeaders)
-            }
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
 
-        fun putAdditionalHeader(name: String, value: String) =
-            apply {
-                additionalHeaders.put(name, value)
-            }
+        fun putAdditionalHeader(name: String, value: String) = apply {
+            additionalHeaders.put(name, value)
+        }
 
-        fun putAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.put(name, values)
-            }
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.put(name, values)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.putAll(additionalHeaders)
-            }
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
 
-        fun replaceAdditionalHeaders(name: String, value: String) =
-            apply {
-                additionalHeaders.replace(name, value)
-            }
+        fun replaceAdditionalHeaders(name: String, value: String) = apply {
+            additionalHeaders.replace(name, value)
+        }
 
-        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) =
-            apply {
-                additionalHeaders.replace(name, values)
-            }
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.replace(name, values)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalHeaders.replaceAll(additionalHeaders)
-            }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
 
-        fun removeAdditionalHeaders(name: String) =
-            apply {
-                additionalHeaders.remove(name)
-            }
+        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
 
-        fun removeAllAdditionalHeaders(names: Set<String>) =
-            apply {
-                additionalHeaders.removeAll(names)
-            }
+        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
+            additionalHeaders.removeAll(names)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
-            apply {
-                this.additionalQueryParams.clear()
-                putAllAdditionalQueryParams(additionalQueryParams)
-            }
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
 
-        fun putAdditionalQueryParam(key: String, value: String) =
-            apply {
-                additionalQueryParams.put(key, value)
-            }
+        fun putAdditionalQueryParam(key: String, value: String) = apply {
+            additionalQueryParams.put(key, value)
+        }
 
-        fun putAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.put(key, values)
-            }
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.put(key, values)
+        }
 
-        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.putAll(additionalQueryParams)
-            }
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.putAll(additionalQueryParams)
+        }
 
         fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.putAll(additionalQueryParams)
             }
 
-        fun replaceAdditionalQueryParams(key: String, value: String) =
-            apply {
-                additionalQueryParams.replace(key, value)
-            }
+        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
+            additionalQueryParams.replace(key, value)
+        }
 
-        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) =
-            apply {
-                additionalQueryParams.replace(key, values)
-            }
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.replace(key, values)
+        }
 
-        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
-            apply {
-                this.additionalQueryParams.replaceAll(additionalQueryParams)
-            }
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.replaceAll(additionalQueryParams)
+        }
 
         fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.replaceAll(additionalQueryParams)
             }
 
-        fun removeAdditionalQueryParams(key: String) =
-            apply {
-                additionalQueryParams.remove(key)
-            }
+        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
 
-        fun removeAllAdditionalQueryParams(keys: Set<String>) =
-            apply {
-                additionalQueryParams.removeAll(keys)
-            }
+        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
+            additionalQueryParams.removeAll(keys)
+        }
 
         /**
          * Returns an immutable instance of [WebhookListParams].
@@ -279,14 +232,14 @@ class WebhookListParams private constructor(
          */
         fun build(): WebhookListParams =
             WebhookListParams(
-              agentId,
-              isActive,
-              page,
-              pageSize,
-              search,
-              xProfileId,
-              additionalHeaders.build(),
-              additionalQueryParams.build(),
+                agentId,
+                isActive,
+                page,
+                pageSize,
+                search,
+                xProfileId,
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
             )
     }
 
@@ -311,14 +264,33 @@ class WebhookListParams private constructor(
             .build()
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is WebhookListParams && agentId == other.agentId && isActive == other.isActive && page == other.page && pageSize == other.pageSize && search == other.search && xProfileId == other.xProfileId && additionalHeaders == other.additionalHeaders && additionalQueryParams == other.additionalQueryParams
+        return other is WebhookListParams &&
+            agentId == other.agentId &&
+            isActive == other.isActive &&
+            page == other.page &&
+            pageSize == other.pageSize &&
+            search == other.search &&
+            xProfileId == other.xProfileId &&
+            additionalHeaders == other.additionalHeaders &&
+            additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(agentId, isActive, page, pageSize, search, xProfileId, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(
+            agentId,
+            isActive,
+            page,
+            pageSize,
+            search,
+            xProfileId,
+            additionalHeaders,
+            additionalQueryParams,
+        )
 
-    override fun toString() = "WebhookListParams{agentId=$agentId, isActive=$isActive, page=$page, pageSize=$pageSize, search=$search, xProfileId=$xProfileId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+    override fun toString() =
+        "WebhookListParams{agentId=$agentId, isActive=$isActive, page=$page, pageSize=$pageSize, search=$search, xProfileId=$xProfileId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

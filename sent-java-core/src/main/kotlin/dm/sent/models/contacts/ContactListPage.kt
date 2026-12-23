@@ -5,10 +5,6 @@ package dm.sent.models.contacts
 import dm.sent.core.AutoPager
 import dm.sent.core.Page
 import dm.sent.core.checkRequired
-import dm.sent.models.contacts.ApiResponseOfContactsList
-import dm.sent.models.contacts.ContactListParams
-import dm.sent.models.contacts.ContactResponse
-import dm.sent.models.contacts.ContactsList
 import dm.sent.services.blocking.ContactService
 import java.util.Objects
 import java.util.Optional
@@ -16,11 +12,11 @@ import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrNull
 
 /** @see ContactService.list */
-class ContactListPage private constructor(
+class ContactListPage
+private constructor(
     private val service: ContactService,
     private val params: ContactListParams,
     private val response: ApiResponseOfContactsList,
-
 ) : Page<ContactResponse> {
 
     /**
@@ -35,10 +31,8 @@ class ContactListPage private constructor(
     override fun hasNextPage(): Boolean = items().isNotEmpty()
 
     fun nextPageParams(): ContactListParams {
-      val pageNumber = params.page().getOrDefault(1)
-      return params.toBuilder()
-          .page(pageNumber + 1)
-          .build()
+        val pageNumber = params.page().getOrDefault(1)
+        return params.toBuilder().page(pageNumber + 1).build()
     }
 
     override fun nextPage(): ContactListPage = service.list(nextPageParams())
@@ -59,15 +53,13 @@ class ContactListPage private constructor(
          * Returns a mutable builder for constructing an instance of [ContactListPage].
          *
          * The following fields are required:
-         *
          * ```java
          * .service()
          * .params()
          * .response()
          * ```
          */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [ContactListPage]. */
@@ -78,29 +70,19 @@ class ContactListPage private constructor(
         private var response: ApiResponseOfContactsList? = null
 
         @JvmSynthetic
-        internal fun from(contactListPage: ContactListPage) =
-            apply {
-                service = contactListPage.service
-                params = contactListPage.params
-                response = contactListPage.response
-            }
+        internal fun from(contactListPage: ContactListPage) = apply {
+            service = contactListPage.service
+            params = contactListPage.params
+            response = contactListPage.response
+        }
 
-        fun service(service: ContactService) =
-            apply {
-                this.service = service
-            }
+        fun service(service: ContactService) = apply { this.service = service }
 
         /** The parameters that were used to request this page. */
-        fun params(params: ContactListParams) =
-            apply {
-                this.params = params
-            }
+        fun params(params: ContactListParams) = apply { this.params = params }
 
         /** The response that this page was parsed from. */
-        fun response(response: ApiResponseOfContactsList) =
-            apply {
-                this.response = response
-            }
+        fun response(response: ApiResponseOfContactsList) = apply { this.response = response }
 
         /**
          * Returns an immutable instance of [ContactListPage].
@@ -108,7 +90,6 @@ class ContactListPage private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
-         *
          * ```java
          * .service()
          * .params()
@@ -119,27 +100,25 @@ class ContactListPage private constructor(
          */
         fun build(): ContactListPage =
             ContactListPage(
-              checkRequired(
-                "service", service
-              ),
-              checkRequired(
-                "params", params
-              ),
-              checkRequired(
-                "response", response
-              ),
+                checkRequired("service", service),
+                checkRequired("params", params),
+                checkRequired("response", response),
             )
     }
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is ContactListPage && service == other.service && params == other.params && response == other.response
+        return other is ContactListPage &&
+            service == other.service &&
+            params == other.params &&
+            response == other.response
     }
 
     override fun hashCode(): Int = Objects.hash(service, params, response)
 
-    override fun toString() = "ContactListPage{service=$service, params=$params, response=$response}"
+    override fun toString() =
+        "ContactListPage{service=$service, params=$params, response=$response}"
 }

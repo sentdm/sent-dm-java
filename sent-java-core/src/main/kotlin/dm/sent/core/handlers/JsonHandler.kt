@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.json.JsonMapper
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import dm.sent.core.http.HttpResponse
 import dm.sent.core.http.HttpResponse.Handler
-import dm.sent.errors.SentException
 import dm.sent.errors.SentInvalidDataException
 
 @JvmSynthetic

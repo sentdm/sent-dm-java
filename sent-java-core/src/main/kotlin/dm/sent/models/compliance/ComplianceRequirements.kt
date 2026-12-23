@@ -13,15 +13,15 @@ import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.compliance.ComplianceRequirement
-import dm.sent.models.compliance.ComplianceSetupStep
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** Everything a market expects of a sender, for one channel, country and sender type. */
-class ComplianceRequirements @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class ComplianceRequirements
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val channel: JsonField<String>,
     private val country: JsonField<String>,
     private val required: JsonField<Boolean>,
@@ -30,7 +30,6 @@ class ComplianceRequirements @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
     private val setup: JsonField<List<ComplianceSetupStep>>,
     private val type: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
@@ -38,68 +37,72 @@ class ComplianceRequirements @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
         @JsonProperty("channel") @ExcludeMissing channel: JsonField<String> = JsonMissing.of(),
         @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
         @JsonProperty("required") @ExcludeMissing required: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("requirements") @ExcludeMissing requirements: JsonField<List<ComplianceRequirement>> = JsonMissing.of(),
-        @JsonProperty("sender_id_pattern") @ExcludeMissing senderIdPattern: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("setup") @ExcludeMissing setup: JsonField<List<ComplianceSetupStep>> = JsonMissing.of(),
-        @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of()
-    ) : this(
-      channel,
-      country,
-      required,
-      requirements,
-      senderIdPattern,
-      setup,
-      type,
-      mutableMapOf(),
-    )
+        @JsonProperty("requirements")
+        @ExcludeMissing
+        requirements: JsonField<List<ComplianceRequirement>> = JsonMissing.of(),
+        @JsonProperty("sender_id_pattern")
+        @ExcludeMissing
+        senderIdPattern: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("setup")
+        @ExcludeMissing
+        setup: JsonField<List<ComplianceSetupStep>> = JsonMissing.of(),
+        @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
+    ) : this(channel, country, required, requirements, senderIdPattern, setup, type, mutableMapOf())
 
     /**
      * Channel the requirements apply to — sms, whatsapp or rcs.
      *
-     * Echoed so the document says which channel it describes. It always described one: setup's
-     * last step is a specific channel path, and every type is an SMS sender type — but a caller reading
+     * Echoed so the document says which channel it describes. It always described one: setup's last
+     * step is a specific channel path, and every type is an SMS sender type — but a caller reading
      * the payload had to infer that from the path to know it.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun channel(): Optional<String> = channel.getOptional("channel")
 
     /**
      * ISO 3166-1 alpha-2 country the requirements apply to.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun country(): Optional<String> = country.getOptional("country")
 
     /**
-     * True when the requirements list is nonempty, even if every entry is optional.
-     * Supply answers in a compliance object keyed by requirement name.
+     * True when the requirements list is nonempty, even if every entry is optional. Supply answers
+     * in a compliance object keyed by requirement name.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun required(): Optional<Boolean> = required.getOptional("required")
 
     /**
-     * Values to supply in compliance. Empty when the market demands nothing. Values Sent
-     * supplies on your behalf are never listed, and neither are ones it derives from what you send.
+     * Values to supply in compliance. Empty when the market demands nothing. Values Sent supplies
+     * on your behalf are never listed, and neither are ones it derives from what you send.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
-    fun requirements(): Optional<List<ComplianceRequirement>> = requirements.getOptional("requirements")
+    fun requirements(): Optional<List<ComplianceRequirement>> =
+        requirements.getOptional("requirements")
 
     /**
      * Pattern the sender's own value must match, where the market dictates one — alphanumeric
      * sender ids and short codes. Null when the value is carrier-assigned.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun senderIdPattern(): Optional<String> = senderIdPattern.getOptional("sender_id_pattern")
 
     /**
-     * One channel step. Fill in the required values and POST to /v3/channels/sms.
-     * Include brand identity under compliance.brand in the same request when needed.
+     * One channel step. Fill in the required values and POST to /v3/channels/sms. Include brand
+     * identity under compliance.brand in the same request when needed.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun setup(): Optional<List<ComplianceSetupStep>> = setup.getOptional("setup")
 
@@ -107,11 +110,12 @@ class ComplianceRequirements @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
      * Sender type the requirements apply to.
      *
      * Non-nullable while sms is the only channel answered here, because it is the only channel
-     * whose senders have a type — the day another one is answered, this becomes nullable along with it. Not
-     * nullable in advance: nothing can emit null today, and publishing a shape the API never sends is the
-     * same mistake as publishing a field it does not have.
+     * whose senders have a type — the day another one is answered, this becomes nullable along with
+     * it. Not nullable in advance: nothing can emit null today, and publishing a shape the API
+     * never sends is the same mistake as publishing a field it does not have.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun type(): Optional<String> = type.getOptional("type")
 
@@ -120,27 +124,21 @@ class ComplianceRequirements @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
      *
      * Unlike [channel], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("channel")
-    @ExcludeMissing
-    fun _channel(): JsonField<String> = channel
+    @JsonProperty("channel") @ExcludeMissing fun _channel(): JsonField<String> = channel
 
     /**
      * Returns the raw JSON value of [country].
      *
      * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("country")
-    @ExcludeMissing
-    fun _country(): JsonField<String> = country
+    @JsonProperty("country") @ExcludeMissing fun _country(): JsonField<String> = country
 
     /**
      * Returns the raw JSON value of [required].
      *
      * Unlike [required], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("required")
-    @ExcludeMissing
-    fun _required(): JsonField<Boolean> = required
+    @JsonProperty("required") @ExcludeMissing fun _required(): JsonField<Boolean> = required
 
     /**
      * Returns the raw JSON value of [requirements].
@@ -174,26 +172,24 @@ class ComplianceRequirements @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
      *
      * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("type")
-    @ExcludeMissing
-    fun _type(): JsonField<String> = type
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<String> = type
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [ComplianceRequirements]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [ComplianceRequirements]. */
@@ -209,37 +205,33 @@ class ComplianceRequirements @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(complianceRequirements: ComplianceRequirements) =
-            apply {
-                channel = complianceRequirements.channel
-                country = complianceRequirements.country
-                required = complianceRequirements.required
-                requirements = complianceRequirements.requirements.map { it.toMutableList() }
-                senderIdPattern = complianceRequirements.senderIdPattern
-                setup = complianceRequirements.setup.map { it.toMutableList() }
-                type = complianceRequirements.type
-                additionalProperties = complianceRequirements.additionalProperties.toMutableMap()
-            }
+        internal fun from(complianceRequirements: ComplianceRequirements) = apply {
+            channel = complianceRequirements.channel
+            country = complianceRequirements.country
+            required = complianceRequirements.required
+            requirements = complianceRequirements.requirements.map { it.toMutableList() }
+            senderIdPattern = complianceRequirements.senderIdPattern
+            setup = complianceRequirements.setup.map { it.toMutableList() }
+            type = complianceRequirements.type
+            additionalProperties = complianceRequirements.additionalProperties.toMutableMap()
+        }
 
         /**
          * Channel the requirements apply to — sms, whatsapp or rcs.
          *
          * Echoed so the document says which channel it describes. It always described one: setup's
-         * last step is a specific channel path, and every type is an SMS sender type — but a caller reading
-         * the payload had to infer that from the path to know it.
+         * last step is a specific channel path, and every type is an SMS sender type — but a caller
+         * reading the payload had to infer that from the path to know it.
          */
         fun channel(channel: String) = channel(JsonField.of(channel))
 
         /**
          * Sets [Builder.channel] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.channel] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.channel] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun channel(channel: JsonField<String>) =
-            apply {
-                this.channel = channel
-            }
+        fun channel(channel: JsonField<String>) = apply { this.channel = channel }
 
         /** ISO 3166-1 alpha-2 country the requirements apply to. */
         fun country(country: String) = country(JsonField.of(country))
@@ -247,155 +239,144 @@ class ComplianceRequirements @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
         /**
          * Sets [Builder.country] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.country] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.country] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun country(country: JsonField<String>) =
-            apply {
-                this.country = country
-            }
+        fun country(country: JsonField<String>) = apply { this.country = country }
 
         /**
-         * True when the requirements list is nonempty, even if every entry is optional.
-         * Supply answers in a compliance object keyed by requirement name.
+         * True when the requirements list is nonempty, even if every entry is optional. Supply
+         * answers in a compliance object keyed by requirement name.
          */
         fun required(required: Boolean) = required(JsonField.of(required))
 
         /**
          * Sets [Builder.required] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.required] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.required] with a well-typed [Boolean] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun required(required: JsonField<Boolean>) =
-            apply {
-                this.required = required
-            }
+        fun required(required: JsonField<Boolean>) = apply { this.required = required }
 
         /**
          * Values to supply in compliance. Empty when the market demands nothing. Values Sent
-         * supplies on your behalf are never listed, and neither are ones it derives from what you send.
+         * supplies on your behalf are never listed, and neither are ones it derives from what you
+         * send.
          */
-        fun requirements(requirements: List<ComplianceRequirement>) = requirements(JsonField.of(requirements))
+        fun requirements(requirements: List<ComplianceRequirement>) =
+            requirements(JsonField.of(requirements))
 
         /**
          * Sets [Builder.requirements] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.requirements] with a well-typed `List<ComplianceRequirement>` value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.requirements] with a well-typed
+         * `List<ComplianceRequirement>` value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
          */
-        fun requirements(requirements: JsonField<List<ComplianceRequirement>>) =
-            apply {
-                this.requirements = requirements.map { it.toMutableList() }
-            }
+        fun requirements(requirements: JsonField<List<ComplianceRequirement>>) = apply {
+            this.requirements = requirements.map { it.toMutableList() }
+        }
 
         /**
          * Adds a single [ComplianceRequirement] to [requirements].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addRequirement(requirement: ComplianceRequirement) =
-            apply {
-                requirements = (requirements ?: JsonField.of(mutableListOf())).also {
+        fun addRequirement(requirement: ComplianceRequirement) = apply {
+            requirements =
+                (requirements ?: JsonField.of(mutableListOf())).also {
                     checkKnown("requirements", it).add(requirement)
                 }
-            }
+        }
 
         /**
          * Pattern the sender's own value must match, where the market dictates one — alphanumeric
          * sender ids and short codes. Null when the value is carrier-assigned.
          */
-        fun senderIdPattern(senderIdPattern: String?) = senderIdPattern(JsonField.ofNullable(senderIdPattern))
+        fun senderIdPattern(senderIdPattern: String?) =
+            senderIdPattern(JsonField.ofNullable(senderIdPattern))
 
         /** Alias for calling [Builder.senderIdPattern] with `senderIdPattern.orElse(null)`. */
-        fun senderIdPattern(senderIdPattern: Optional<String>) = senderIdPattern(senderIdPattern.getOrNull())
+        fun senderIdPattern(senderIdPattern: Optional<String>) =
+            senderIdPattern(senderIdPattern.getOrNull())
 
         /**
          * Sets [Builder.senderIdPattern] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.senderIdPattern] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.senderIdPattern] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun senderIdPattern(senderIdPattern: JsonField<String>) =
-            apply {
-                this.senderIdPattern = senderIdPattern
-            }
+        fun senderIdPattern(senderIdPattern: JsonField<String>) = apply {
+            this.senderIdPattern = senderIdPattern
+        }
 
         /**
-         * One channel step. Fill in the required values and POST to /v3/channels/sms.
-         * Include brand identity under compliance.brand in the same request when needed.
+         * One channel step. Fill in the required values and POST to /v3/channels/sms. Include brand
+         * identity under compliance.brand in the same request when needed.
          */
         fun setup(setup: List<ComplianceSetupStep>) = setup(JsonField.of(setup))
 
         /**
          * Sets [Builder.setup] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.setup] with a well-typed `List<ComplianceSetupStep>` value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.setup] with a well-typed `List<ComplianceSetupStep>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun setup(setup: JsonField<List<ComplianceSetupStep>>) =
-            apply {
-                this.setup = setup.map { it.toMutableList() }
-            }
+        fun setup(setup: JsonField<List<ComplianceSetupStep>>) = apply {
+            this.setup = setup.map { it.toMutableList() }
+        }
 
         /**
          * Adds a single [ComplianceSetupStep] to [Builder.setup].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addSetup(setup: ComplianceSetupStep) =
-            apply {
-                this.setup = (this.setup ?: JsonField.of(mutableListOf())).also {
+        fun addSetup(setup: ComplianceSetupStep) = apply {
+            this.setup =
+                (this.setup ?: JsonField.of(mutableListOf())).also {
                     checkKnown("setup", it).add(setup)
                 }
-            }
+        }
 
         /**
          * Sender type the requirements apply to.
          *
          * Non-nullable while sms is the only channel answered here, because it is the only channel
-         * whose senders have a type — the day another one is answered, this becomes nullable along with it. Not
-         * nullable in advance: nothing can emit null today, and publishing a shape the API never sends is the
-         * same mistake as publishing a field it does not have.
+         * whose senders have a type — the day another one is answered, this becomes nullable along
+         * with it. Not nullable in advance: nothing can emit null today, and publishing a shape the
+         * API never sends is the same mistake as publishing a field it does not have.
          */
         fun type(type: String) = type(JsonField.of(type))
 
         /**
          * Sets [Builder.type] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.type] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.type] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun type(type: JsonField<String>) =
-            apply {
-                this.type = type
-            }
+        fun type(type: JsonField<String>) = apply { this.type = type }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [ComplianceRequirements].
@@ -404,14 +385,14 @@ class ComplianceRequirements @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
          */
         fun build(): ComplianceRequirements =
             ComplianceRequirements(
-              channel,
-              country,
-              required,
-              (requirements?: JsonMissing.of()).map { it.toImmutable() },
-              senderIdPattern,
-              (setup?: JsonMissing.of()).map { it.toImmutable() },
-              type,
-              additionalProperties.toMutableMap(),
+                channel,
+                country,
+                required,
+                (requirements ?: JsonMissing.of()).map { it.toImmutable() },
+                senderIdPattern,
+                (setup ?: JsonMissing.of()).map { it.toImmutable() },
+                type,
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -422,24 +403,23 @@ class ComplianceRequirements @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): ComplianceRequirements =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            channel()
-            country()
-            required()
-            requirements().ifPresent { it.forEach { it.validate() } }
-            senderIdPattern()
-            setup().ifPresent { it.forEach { it.validate() } }
-            type()
-            validated = true
+    fun validate(): ComplianceRequirements = apply {
+        if (validated) {
+            return@apply
         }
+
+        channel()
+        country()
+        required()
+        requirements().ifPresent { it.forEach { it.validate() } }
+        senderIdPattern()
+        setup().ifPresent { it.forEach { it.validate() } }
+        type()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -455,19 +435,46 @@ class ComplianceRequirements @JsonCreator(mode = JsonCreator.Mode.DISABLED) priv
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (channel.asKnown().isPresent) 1 else 0) + (if (country.asKnown().isPresent) 1 else 0) + (if (required.asKnown().isPresent) 1 else 0) + (requirements.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (senderIdPattern.asKnown().isPresent) 1 else 0) + (setup.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (type.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (if (channel.asKnown().isPresent) 1 else 0) +
+            (if (country.asKnown().isPresent) 1 else 0) +
+            (if (required.asKnown().isPresent) 1 else 0) +
+            (requirements.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (if (senderIdPattern.asKnown().isPresent) 1 else 0) +
+            (setup.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (if (type.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is ComplianceRequirements && channel == other.channel && country == other.country && required == other.required && requirements == other.requirements && senderIdPattern == other.senderIdPattern && setup == other.setup && type == other.type && additionalProperties == other.additionalProperties
+        return other is ComplianceRequirements &&
+            channel == other.channel &&
+            country == other.country &&
+            required == other.required &&
+            requirements == other.requirements &&
+            senderIdPattern == other.senderIdPattern &&
+            setup == other.setup &&
+            type == other.type &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(channel, country, required, requirements, senderIdPattern, setup, type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(
+            channel,
+            country,
+            required,
+            requirements,
+            senderIdPattern,
+            setup,
+            type,
+            additionalProperties,
+        )
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "ComplianceRequirements{channel=$channel, country=$country, required=$required, requirements=$requirements, senderIdPattern=$senderIdPattern, setup=$setup, type=$type, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "ComplianceRequirements{channel=$channel, country=$country, required=$required, requirements=$requirements, senderIdPattern=$senderIdPattern, setup=$setup, type=$type, additionalProperties=$additionalProperties}"
 }

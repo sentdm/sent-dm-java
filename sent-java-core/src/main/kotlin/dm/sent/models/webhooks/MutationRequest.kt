@@ -15,23 +15,24 @@ import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 
-class MutationRequest @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class MutationRequest
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val sandbox: JsonField<Boolean>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of()
-    ) : this(
-      sandbox, mutableMapOf()
-    )
+    ) : this(sandbox, mutableMapOf())
 
     /**
-     * Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply.
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
@@ -40,26 +41,24 @@ class MutationRequest @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      *
      * Unlike [sandbox], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("sandbox")
-    @ExcludeMissing
-    fun _sandbox(): JsonField<Boolean> = sandbox
+    @JsonProperty("sandbox") @ExcludeMissing fun _sandbox(): JsonField<Boolean> = sandbox
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [MutationRequest]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [MutationRequest]. */
@@ -69,61 +68,50 @@ class MutationRequest @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(mutationRequest: MutationRequest) =
-            apply {
-                sandbox = mutationRequest.sandbox
-                additionalProperties = mutationRequest.additionalProperties.toMutableMap()
-            }
+        internal fun from(mutationRequest: MutationRequest) = apply {
+            sandbox = mutationRequest.sandbox
+            additionalProperties = mutationRequest.additionalProperties.toMutableMap()
+        }
 
-        /** Set to true to simulate this change. Validation can read live data. Rate limits and replay handling still apply. */
+        /**
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
+         */
         fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
         /**
          * Sets [Builder.sandbox] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.sandbox] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun sandbox(sandbox: JsonField<Boolean>) =
-            apply {
-                this.sandbox = sandbox
-            }
+        fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [MutationRequest].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          */
-        fun build(): MutationRequest =
-            MutationRequest(
-              sandbox, additionalProperties.toMutableMap()
-            )
+        fun build(): MutationRequest = MutationRequest(sandbox, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -133,18 +121,17 @@ class MutationRequest @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): MutationRequest =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            sandbox()
-            validated = true
+    fun validate(): MutationRequest = apply {
+        if (validated) {
+            return@apply
         }
+
+        sandbox()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -159,20 +146,22 @@ class MutationRequest @JsonCreator(mode = JsonCreator.Mode.DISABLED) private con
      *
      * Used for best match union deserialization.
      */
-    @JvmSynthetic
-    internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0)
+    @JvmSynthetic internal fun validity(): Int = (if (sandbox.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is MutationRequest && sandbox == other.sandbox && additionalProperties == other.additionalProperties
+        return other is MutationRequest &&
+            sandbox == other.sandbox &&
+            additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(sandbox, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "MutationRequest{sandbox=$sandbox, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "MutationRequest{sandbox=$sandbox, additionalProperties=$additionalProperties}"
 }

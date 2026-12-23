@@ -18,115 +18,115 @@ internal class VoiceServiceTest {
     @Disabled("Mock server tests are disabled")
     @Test
     fun create() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val voiceService = client.channels().voice()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val voiceService = client.channels().voice()
 
-      val apiResponseOfVoiceNumberCreated = voiceService.create(VoiceCreateParams.builder()
-          .idempotencyKey("req_abc123_retry1")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .sandbox(false)
-          .agentId(null)
-          .areaCode(null)
-          .callbackUrl("https://example.com/voice")
-          .defaultForAppCalls(false)
-          .number("+12125550100")
-          .build())
+        val apiResponseOfVoiceNumberCreated =
+            voiceService.create(
+                VoiceCreateParams.builder()
+                    .idempotencyKey("req_abc123_retry1")
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .sandbox(false)
+                    .agentId(null)
+                    .areaCode(null)
+                    .callbackUrl("https://example.com/voice")
+                    .defaultForAppCalls(false)
+                    .number("+12125550100")
+                    .build()
+            )
 
-      apiResponseOfVoiceNumberCreated.validate()
+        apiResponseOfVoiceNumberCreated.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun retrieve() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val voiceService = client.channels().voice()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val voiceService = client.channels().voice()
 
-      val apiResponseOfVoiceNumber = voiceService.retrieve(VoiceRetrieveParams.builder()
-          .number("+12125550100")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build())
+        val apiResponseOfVoiceNumber =
+            voiceService.retrieve(
+                VoiceRetrieveParams.builder()
+                    .number("+12125550100")
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .build()
+            )
 
-      apiResponseOfVoiceNumber.validate()
+        apiResponseOfVoiceNumber.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun update() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val voiceService = client.channels().voice()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val voiceService = client.channels().voice()
 
-      val apiResponseOfVoiceNumber = voiceService.update(VoiceUpdateParams.builder()
-          .number("number")
-          .idempotencyKey("req_abc123_retry1")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .sandbox(false)
-          .agentId("agent_id")
-          .callbackUrl("https://example.com")
-          .defaultForAppCalls(true)
-          .status(VoiceUpdateParams.Status.ACTIVE)
-          .build())
+        val apiResponseOfVoiceNumber =
+            voiceService.update(
+                VoiceUpdateParams.builder()
+                    .number("number")
+                    .idempotencyKey("req_abc123_retry1")
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .sandbox(false)
+                    .agentId("agent_id")
+                    .callbackUrl("https://example.com")
+                    .defaultForAppCalls(true)
+                    .status(VoiceUpdateParams.Status.ACTIVE)
+                    .build()
+            )
 
-      apiResponseOfVoiceNumber.validate()
+        apiResponseOfVoiceNumber.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun list() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val voiceService = client.channels().voice()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val voiceService = client.channels().voice()
 
-      val apiResponseOfListOfVoiceNumber = voiceService.list(VoiceListParams.builder()
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build())
+        val apiResponseOfListOfVoiceNumber =
+            voiceService.list(
+                VoiceListParams.builder().xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e").build()
+            )
 
-      apiResponseOfListOfVoiceNumber.validate()
+        apiResponseOfListOfVoiceNumber.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun rotateSecret() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val voiceService = client.channels().voice()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val voiceService = client.channels().voice()
 
-      val apiResponseOfVoiceSecret = voiceService.rotateSecret(VoiceRotateSecretParams.builder()
-          .number("+12125550100")
-          .idempotencyKey("req_abc123_retry1")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .mutationRequest(MutationRequest.builder()
-              .sandbox(false)
-              .build())
-          .build())
+        val apiResponseOfVoiceSecret =
+            voiceService.rotateSecret(
+                VoiceRotateSecretParams.builder()
+                    .number("+12125550100")
+                    .idempotencyKey("req_abc123_retry1")
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                    .build()
+            )
 
-      apiResponseOfVoiceSecret.validate()
+        apiResponseOfVoiceSecret.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun test() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val voiceService = client.channels().voice()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val voiceService = client.channels().voice()
 
-      val apiResponseOfVoiceCallbackTest = voiceService.test(VoiceTestParams.builder()
-          .number("+12025550123")
-          .idempotencyKey("req_abc123_retry1")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .mutationRequest(MutationRequest.builder()
-              .sandbox(false)
-              .build())
-          .build())
+        val apiResponseOfVoiceCallbackTest =
+            voiceService.test(
+                VoiceTestParams.builder()
+                    .number("+12025550123")
+                    .idempotencyKey("req_abc123_retry1")
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                    .build()
+            )
 
-      apiResponseOfVoiceCallbackTest.validate()
+        apiResponseOfVoiceCallbackTest.validate()
     }
 }

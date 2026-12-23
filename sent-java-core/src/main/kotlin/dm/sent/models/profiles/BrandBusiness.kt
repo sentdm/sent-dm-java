@@ -16,7 +16,9 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class BrandBusiness
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val city: JsonField<String>,
     private val country: JsonField<String>,
     private val countryOfRegistration: JsonField<String>,
@@ -29,111 +31,130 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
     private val taxIdType: JsonField<String>,
     private val url: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("city") @ExcludeMissing city: JsonField<String> = JsonMissing.of(),
         @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("country_of_registration") @ExcludeMissing countryOfRegistration: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("entity_type") @ExcludeMissing entityType: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("country_of_registration")
+        @ExcludeMissing
+        countryOfRegistration: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("entity_type")
+        @ExcludeMissing
+        entityType: JsonField<String> = JsonMissing.of(),
         @JsonProperty("legal_name") @ExcludeMissing legalName: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("postal_code") @ExcludeMissing postalCode: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("postal_code")
+        @ExcludeMissing
+        postalCode: JsonField<String> = JsonMissing.of(),
         @JsonProperty("state") @ExcludeMissing state: JsonField<String> = JsonMissing.of(),
         @JsonProperty("street") @ExcludeMissing street: JsonField<String> = JsonMissing.of(),
         @JsonProperty("tax_id") @ExcludeMissing taxId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("tax_id_type") @ExcludeMissing taxIdType: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of()
+        @JsonProperty("tax_id_type")
+        @ExcludeMissing
+        taxIdType: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of(),
     ) : this(
-      city,
-      country,
-      countryOfRegistration,
-      entityType,
-      legalName,
-      postalCode,
-      state,
-      street,
-      taxId,
-      taxIdType,
-      url,
-      mutableMapOf(),
+        city,
+        country,
+        countryOfRegistration,
+        entityType,
+        legalName,
+        postalCode,
+        state,
+        street,
+        taxId,
+        taxIdType,
+        url,
+        mutableMapOf(),
     )
 
     /**
      * City
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun city(): Optional<String> = city.getOptional("city")
 
     /**
      * Country code (e.g., US, CA)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun country(): Optional<String> = country.getOptional("country")
 
     /**
      * Country where the business is registered
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
-    fun countryOfRegistration(): Optional<String> = countryOfRegistration.getOptional("country_of_registration")
+    fun countryOfRegistration(): Optional<String> =
+        countryOfRegistration.getOptional("country_of_registration")
 
     /**
      * Business entity type
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun entityType(): Optional<String> = entityType.getOptional("entity_type")
 
     /**
      * Legal business name
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun legalName(): Optional<String> = legalName.getOptional("legal_name")
 
     /**
      * Postal/ZIP code
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun postalCode(): Optional<String> = postalCode.getOptional("postal_code")
 
     /**
      * State/province code
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun state(): Optional<String> = state.getOptional("state")
 
     /**
      * Street address
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun street(): Optional<String> = street.getOptional("street")
 
     /**
      * Tax ID/EIN number
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun taxId(): Optional<String> = taxId.getOptional("tax_id")
 
     /**
      * Type of tax ID (e.g., us_ein, ca_bn)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun taxIdType(): Optional<String> = taxIdType.getOptional("tax_id_type")
 
     /**
      * Business website URL
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun url(): Optional<String> = url.getOptional("url")
 
@@ -142,23 +163,20 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [city], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("city")
-    @ExcludeMissing
-    fun _city(): JsonField<String> = city
+    @JsonProperty("city") @ExcludeMissing fun _city(): JsonField<String> = city
 
     /**
      * Returns the raw JSON value of [country].
      *
      * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("country")
-    @ExcludeMissing
-    fun _country(): JsonField<String> = country
+    @JsonProperty("country") @ExcludeMissing fun _country(): JsonField<String> = country
 
     /**
      * Returns the raw JSON value of [countryOfRegistration].
      *
-     * Unlike [countryOfRegistration], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [countryOfRegistration], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("country_of_registration")
     @ExcludeMissing
@@ -169,89 +187,73 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * Unlike [entityType], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("entity_type")
-    @ExcludeMissing
-    fun _entityType(): JsonField<String> = entityType
+    @JsonProperty("entity_type") @ExcludeMissing fun _entityType(): JsonField<String> = entityType
 
     /**
      * Returns the raw JSON value of [legalName].
      *
      * Unlike [legalName], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("legal_name")
-    @ExcludeMissing
-    fun _legalName(): JsonField<String> = legalName
+    @JsonProperty("legal_name") @ExcludeMissing fun _legalName(): JsonField<String> = legalName
 
     /**
      * Returns the raw JSON value of [postalCode].
      *
      * Unlike [postalCode], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("postal_code")
-    @ExcludeMissing
-    fun _postalCode(): JsonField<String> = postalCode
+    @JsonProperty("postal_code") @ExcludeMissing fun _postalCode(): JsonField<String> = postalCode
 
     /**
      * Returns the raw JSON value of [state].
      *
      * Unlike [state], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("state")
-    @ExcludeMissing
-    fun _state(): JsonField<String> = state
+    @JsonProperty("state") @ExcludeMissing fun _state(): JsonField<String> = state
 
     /**
      * Returns the raw JSON value of [street].
      *
      * Unlike [street], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("street")
-    @ExcludeMissing
-    fun _street(): JsonField<String> = street
+    @JsonProperty("street") @ExcludeMissing fun _street(): JsonField<String> = street
 
     /**
      * Returns the raw JSON value of [taxId].
      *
      * Unlike [taxId], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("tax_id")
-    @ExcludeMissing
-    fun _taxId(): JsonField<String> = taxId
+    @JsonProperty("tax_id") @ExcludeMissing fun _taxId(): JsonField<String> = taxId
 
     /**
      * Returns the raw JSON value of [taxIdType].
      *
      * Unlike [taxIdType], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("tax_id_type")
-    @ExcludeMissing
-    fun _taxIdType(): JsonField<String> = taxIdType
+    @JsonProperty("tax_id_type") @ExcludeMissing fun _taxIdType(): JsonField<String> = taxIdType
 
     /**
      * Returns the raw JSON value of [url].
      *
      * Unlike [url], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("url")
-    @ExcludeMissing
-    fun _url(): JsonField<String> = url
+    @JsonProperty("url") @ExcludeMissing fun _url(): JsonField<String> = url
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [BrandBusiness]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [BrandBusiness]. */
@@ -271,21 +273,20 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(brandBusiness: BrandBusiness) =
-            apply {
-                city = brandBusiness.city
-                country = brandBusiness.country
-                countryOfRegistration = brandBusiness.countryOfRegistration
-                entityType = brandBusiness.entityType
-                legalName = brandBusiness.legalName
-                postalCode = brandBusiness.postalCode
-                state = brandBusiness.state
-                street = brandBusiness.street
-                taxId = brandBusiness.taxId
-                taxIdType = brandBusiness.taxIdType
-                url = brandBusiness.url
-                additionalProperties = brandBusiness.additionalProperties.toMutableMap()
-            }
+        internal fun from(brandBusiness: BrandBusiness) = apply {
+            city = brandBusiness.city
+            country = brandBusiness.country
+            countryOfRegistration = brandBusiness.countryOfRegistration
+            entityType = brandBusiness.entityType
+            legalName = brandBusiness.legalName
+            postalCode = brandBusiness.postalCode
+            state = brandBusiness.state
+            street = brandBusiness.street
+            taxId = brandBusiness.taxId
+            taxIdType = brandBusiness.taxIdType
+            url = brandBusiness.url
+            additionalProperties = brandBusiness.additionalProperties.toMutableMap()
+        }
 
         /** City */
         fun city(city: String?) = city(JsonField.ofNullable(city))
@@ -296,13 +297,10 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.city] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.city] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.city] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun city(city: JsonField<String>) =
-            apply {
-                this.city = city
-            }
+        fun city(city: JsonField<String>) = apply { this.city = city }
 
         /** Country code (e.g., US, CA) */
         fun country(country: String?) = country(JsonField.ofNullable(country))
@@ -313,30 +311,32 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.country] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.country] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.country] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun country(country: JsonField<String>) =
-            apply {
-                this.country = country
-            }
+        fun country(country: JsonField<String>) = apply { this.country = country }
 
         /** Country where the business is registered */
-        fun countryOfRegistration(countryOfRegistration: String?) = countryOfRegistration(JsonField.ofNullable(countryOfRegistration))
+        fun countryOfRegistration(countryOfRegistration: String?) =
+            countryOfRegistration(JsonField.ofNullable(countryOfRegistration))
 
-        /** Alias for calling [Builder.countryOfRegistration] with `countryOfRegistration.orElse(null)`. */
-        fun countryOfRegistration(countryOfRegistration: Optional<String>) = countryOfRegistration(countryOfRegistration.getOrNull())
+        /**
+         * Alias for calling [Builder.countryOfRegistration] with
+         * `countryOfRegistration.orElse(null)`.
+         */
+        fun countryOfRegistration(countryOfRegistration: Optional<String>) =
+            countryOfRegistration(countryOfRegistration.getOrNull())
 
         /**
          * Sets [Builder.countryOfRegistration] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.countryOfRegistration] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.countryOfRegistration] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun countryOfRegistration(countryOfRegistration: JsonField<String>) =
-            apply {
-                this.countryOfRegistration = countryOfRegistration
-            }
+        fun countryOfRegistration(countryOfRegistration: JsonField<String>) = apply {
+            this.countryOfRegistration = countryOfRegistration
+        }
 
         /** Business entity type */
         fun entityType(entityType: String?) = entityType(JsonField.ofNullable(entityType))
@@ -347,13 +347,11 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.entityType] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.entityType] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.entityType] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun entityType(entityType: JsonField<String>) =
-            apply {
-                this.entityType = entityType
-            }
+        fun entityType(entityType: JsonField<String>) = apply { this.entityType = entityType }
 
         /** Legal business name */
         fun legalName(legalName: String?) = legalName(JsonField.ofNullable(legalName))
@@ -364,13 +362,11 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.legalName] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.legalName] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.legalName] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun legalName(legalName: JsonField<String>) =
-            apply {
-                this.legalName = legalName
-            }
+        fun legalName(legalName: JsonField<String>) = apply { this.legalName = legalName }
 
         /** Postal/ZIP code */
         fun postalCode(postalCode: String?) = postalCode(JsonField.ofNullable(postalCode))
@@ -381,13 +377,11 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.postalCode] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.postalCode] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.postalCode] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun postalCode(postalCode: JsonField<String>) =
-            apply {
-                this.postalCode = postalCode
-            }
+        fun postalCode(postalCode: JsonField<String>) = apply { this.postalCode = postalCode }
 
         /** State/province code */
         fun state(state: String?) = state(JsonField.ofNullable(state))
@@ -398,13 +392,10 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.state] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.state] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.state] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun state(state: JsonField<String>) =
-            apply {
-                this.state = state
-            }
+        fun state(state: JsonField<String>) = apply { this.state = state }
 
         /** Street address */
         fun street(street: String?) = street(JsonField.ofNullable(street))
@@ -415,13 +406,10 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.street] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.street] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.street] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun street(street: JsonField<String>) =
-            apply {
-                this.street = street
-            }
+        fun street(street: JsonField<String>) = apply { this.street = street }
 
         /** Tax ID/EIN number */
         fun taxId(taxId: String?) = taxId(JsonField.ofNullable(taxId))
@@ -432,13 +420,10 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.taxId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.taxId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.taxId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun taxId(taxId: JsonField<String>) =
-            apply {
-                this.taxId = taxId
-            }
+        fun taxId(taxId: JsonField<String>) = apply { this.taxId = taxId }
 
         /** Type of tax ID (e.g., us_ein, ca_bn) */
         fun taxIdType(taxIdType: String?) = taxIdType(JsonField.ofNullable(taxIdType))
@@ -449,13 +434,11 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.taxIdType] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.taxIdType] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.taxIdType] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun taxIdType(taxIdType: JsonField<String>) =
-            apply {
-                this.taxIdType = taxIdType
-            }
+        fun taxIdType(taxIdType: JsonField<String>) = apply { this.taxIdType = taxIdType }
 
         /** Business website URL */
         fun url(url: String?) = url(JsonField.ofNullable(url))
@@ -466,39 +449,29 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
         /**
          * Sets [Builder.url] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.url] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.url] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun url(url: JsonField<String>) =
-            apply {
-                this.url = url
-            }
+        fun url(url: JsonField<String>) = apply { this.url = url }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [BrandBusiness].
@@ -507,18 +480,18 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
          */
         fun build(): BrandBusiness =
             BrandBusiness(
-              city,
-              country,
-              countryOfRegistration,
-              entityType,
-              legalName,
-              postalCode,
-              state,
-              street,
-              taxId,
-              taxIdType,
-              url,
-              additionalProperties.toMutableMap(),
+                city,
+                country,
+                countryOfRegistration,
+                entityType,
+                legalName,
+                postalCode,
+                state,
+                street,
+                taxId,
+                taxIdType,
+                url,
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -529,28 +502,27 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): BrandBusiness =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            city()
-            country()
-            countryOfRegistration()
-            entityType()
-            legalName()
-            postalCode()
-            state()
-            street()
-            taxId()
-            taxIdType()
-            url()
-            validated = true
+    fun validate(): BrandBusiness = apply {
+        if (validated) {
+            return@apply
         }
+
+        city()
+        country()
+        countryOfRegistration()
+        entityType()
+        legalName()
+        postalCode()
+        state()
+        street()
+        taxId()
+        taxIdType()
+        url()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -566,19 +538,58 @@ class BrandBusiness @JsonCreator(mode = JsonCreator.Mode.DISABLED) private const
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (city.asKnown().isPresent) 1 else 0) + (if (country.asKnown().isPresent) 1 else 0) + (if (countryOfRegistration.asKnown().isPresent) 1 else 0) + (if (entityType.asKnown().isPresent) 1 else 0) + (if (legalName.asKnown().isPresent) 1 else 0) + (if (postalCode.asKnown().isPresent) 1 else 0) + (if (state.asKnown().isPresent) 1 else 0) + (if (street.asKnown().isPresent) 1 else 0) + (if (taxId.asKnown().isPresent) 1 else 0) + (if (taxIdType.asKnown().isPresent) 1 else 0) + (if (url.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (if (city.asKnown().isPresent) 1 else 0) +
+            (if (country.asKnown().isPresent) 1 else 0) +
+            (if (countryOfRegistration.asKnown().isPresent) 1 else 0) +
+            (if (entityType.asKnown().isPresent) 1 else 0) +
+            (if (legalName.asKnown().isPresent) 1 else 0) +
+            (if (postalCode.asKnown().isPresent) 1 else 0) +
+            (if (state.asKnown().isPresent) 1 else 0) +
+            (if (street.asKnown().isPresent) 1 else 0) +
+            (if (taxId.asKnown().isPresent) 1 else 0) +
+            (if (taxIdType.asKnown().isPresent) 1 else 0) +
+            (if (url.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is BrandBusiness && city == other.city && country == other.country && countryOfRegistration == other.countryOfRegistration && entityType == other.entityType && legalName == other.legalName && postalCode == other.postalCode && state == other.state && street == other.street && taxId == other.taxId && taxIdType == other.taxIdType && url == other.url && additionalProperties == other.additionalProperties
+        return other is BrandBusiness &&
+            city == other.city &&
+            country == other.country &&
+            countryOfRegistration == other.countryOfRegistration &&
+            entityType == other.entityType &&
+            legalName == other.legalName &&
+            postalCode == other.postalCode &&
+            state == other.state &&
+            street == other.street &&
+            taxId == other.taxId &&
+            taxIdType == other.taxIdType &&
+            url == other.url &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(city, country, countryOfRegistration, entityType, legalName, postalCode, state, street, taxId, taxIdType, url, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(
+            city,
+            country,
+            countryOfRegistration,
+            entityType,
+            legalName,
+            postalCode,
+            state,
+            street,
+            taxId,
+            taxIdType,
+            url,
+            additionalProperties,
+        )
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "BrandBusiness{city=$city, country=$country, countryOfRegistration=$countryOfRegistration, entityType=$entityType, legalName=$legalName, postalCode=$postalCode, state=$state, street=$street, taxId=$taxId, taxIdType=$taxIdType, url=$url, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "BrandBusiness{city=$city, country=$country, countryOfRegistration=$countryOfRegistration, entityType=$entityType, legalName=$legalName, postalCode=$postalCode, state=$state, street=$street, taxId=$taxId, taxIdType=$taxIdType, url=$url, additionalProperties=$additionalProperties}"
 }

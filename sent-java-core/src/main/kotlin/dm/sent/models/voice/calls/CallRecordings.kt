@@ -13,30 +13,32 @@ import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
-import dm.sent.models.voice.calls.CallRecording
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** The recordings of a call, each as a short-lived download link */
-class CallRecordings @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class CallRecordings
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val recordings: JsonField<List<CallRecording>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("recordings") @ExcludeMissing recordings: JsonField<List<CallRecording>> = JsonMissing.of()
-    ) : this(
-      recordings, mutableMapOf()
-    )
+        @JsonProperty("recordings")
+        @ExcludeMissing
+        recordings: JsonField<List<CallRecording>> = JsonMissing.of()
+    ) : this(recordings, mutableMapOf())
 
     /**
-     * Every recording of the call, oldest first. Empty until the first call.recording_ready webhook has been sent, and for a call that was never recorded
+     * Every recording of the call, oldest first. Empty until the first call.recording_ready webhook
+     * has been sent, and for a call that was never recorded
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
     fun recordings(): Optional<List<CallRecording>> = recordings.getOptional("recordings")
 
@@ -51,20 +53,20 @@ class CallRecordings @JsonCreator(mode = JsonCreator.Mode.DISABLED) private cons
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [CallRecordings]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [CallRecordings]. */
@@ -74,63 +76,58 @@ class CallRecordings @JsonCreator(mode = JsonCreator.Mode.DISABLED) private cons
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(callRecordings: CallRecordings) =
-            apply {
-                recordings = callRecordings.recordings.map { it.toMutableList() }
-                additionalProperties = callRecordings.additionalProperties.toMutableMap()
-            }
+        internal fun from(callRecordings: CallRecordings) = apply {
+            recordings = callRecordings.recordings.map { it.toMutableList() }
+            additionalProperties = callRecordings.additionalProperties.toMutableMap()
+        }
 
-        /** Every recording of the call, oldest first. Empty until the first call.recording_ready webhook has been sent, and for a call that was never recorded */
+        /**
+         * Every recording of the call, oldest first. Empty until the first call.recording_ready
+         * webhook has been sent, and for a call that was never recorded
+         */
         fun recordings(recordings: List<CallRecording>) = recordings(JsonField.of(recordings))
 
         /**
          * Sets [Builder.recordings] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.recordings] with a well-typed `List<CallRecording>` value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.recordings] with a well-typed `List<CallRecording>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun recordings(recordings: JsonField<List<CallRecording>>) =
-            apply {
-                this.recordings = recordings.map { it.toMutableList() }
-            }
+        fun recordings(recordings: JsonField<List<CallRecording>>) = apply {
+            this.recordings = recordings.map { it.toMutableList() }
+        }
 
         /**
          * Adds a single [CallRecording] to [recordings].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addRecording(recording: CallRecording) =
-            apply {
-                recordings = (recordings ?: JsonField.of(mutableListOf())).also {
+        fun addRecording(recording: CallRecording) = apply {
+            recordings =
+                (recordings ?: JsonField.of(mutableListOf())).also {
                     checkKnown("recordings", it).add(recording)
                 }
-            }
+        }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [CallRecordings].
@@ -139,7 +136,8 @@ class CallRecordings @JsonCreator(mode = JsonCreator.Mode.DISABLED) private cons
          */
         fun build(): CallRecordings =
             CallRecordings(
-              (recordings?: JsonMissing.of()).map { it.toImmutable() }, additionalProperties.toMutableMap()
+                (recordings ?: JsonMissing.of()).map { it.toImmutable() },
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -150,18 +148,17 @@ class CallRecordings @JsonCreator(mode = JsonCreator.Mode.DISABLED) private cons
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): CallRecordings =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            recordings().ifPresent { it.forEach { it.validate() } }
-            validated = true
+    fun validate(): CallRecordings = apply {
+        if (validated) {
+            return@apply
         }
+
+        recordings().ifPresent { it.forEach { it.validate() } }
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -177,19 +174,23 @@ class CallRecordings @JsonCreator(mode = JsonCreator.Mode.DISABLED) private cons
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (recordings.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+    internal fun validity(): Int =
+        (recordings.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is CallRecordings && recordings == other.recordings && additionalProperties == other.additionalProperties
+        return other is CallRecordings &&
+            recordings == other.recordings &&
+            additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(recordings, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "CallRecordings{recordings=$recordings, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "CallRecordings{recordings=$recordings, additionalProperties=$additionalProperties}"
 }

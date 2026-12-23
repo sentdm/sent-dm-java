@@ -12,15 +12,16 @@ internal class ChannelServiceTest {
     @Disabled("Mock server tests are disabled")
     @Test
     fun list() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val channelService = client.channels()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val channelService = client.channels()
 
-      val apiResponseOfChannelsState = channelService.list(ChannelListParams.builder()
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build())
+        val apiResponseOfChannelsState =
+            channelService.list(
+                ChannelListParams.builder()
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .build()
+            )
 
-      apiResponseOfChannelsState.validate()
+        apiResponseOfChannelsState.validate()
     }
 }

@@ -17,41 +17,48 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** Configuration for AUTHENTICATION category templates */
-class AuthenticationConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+class AuthenticationConfig
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
     private val addSecurityRecommendation: JsonField<Boolean>,
     private val codeExpirationMinutes: JsonField<Int>,
     private val additionalProperties: MutableMap<String, JsonValue>,
-
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("addSecurityRecommendation") @ExcludeMissing addSecurityRecommendation: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("codeExpirationMinutes") @ExcludeMissing codeExpirationMinutes: JsonField<Int> = JsonMissing.of()
-    ) : this(
-      addSecurityRecommendation,
-      codeExpirationMinutes,
-      mutableMapOf(),
-    )
+        @JsonProperty("addSecurityRecommendation")
+        @ExcludeMissing
+        addSecurityRecommendation: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("codeExpirationMinutes")
+        @ExcludeMissing
+        codeExpirationMinutes: JsonField<Int> = JsonMissing.of(),
+    ) : this(addSecurityRecommendation, codeExpirationMinutes, mutableMapOf())
 
     /**
      * Whether to add the security recommendation text: "For your security, do not share this code."
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
-    fun addSecurityRecommendation(): Optional<Boolean> = addSecurityRecommendation.getOptional("addSecurityRecommendation")
+    fun addSecurityRecommendation(): Optional<Boolean> =
+        addSecurityRecommendation.getOptional("addSecurityRecommendation")
 
     /**
-     * Code expiration time in minutes (1-90). If set, adds footer: "This code expires in X minutes."
+     * Code expiration time in minutes (1-90). If set, adds footer: "This code expires in X
+     * minutes."
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
      */
-    fun codeExpirationMinutes(): Optional<Int> = codeExpirationMinutes.getOptional("codeExpirationMinutes")
+    fun codeExpirationMinutes(): Optional<Int> =
+        codeExpirationMinutes.getOptional("codeExpirationMinutes")
 
     /**
      * Returns the raw JSON value of [addSecurityRecommendation].
      *
-     * Unlike [addSecurityRecommendation], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [addSecurityRecommendation], this method doesn't throw if the JSON field has an
+     * unexpected type.
      */
     @JsonProperty("addSecurityRecommendation")
     @ExcludeMissing
@@ -60,7 +67,8 @@ class AuthenticationConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) privat
     /**
      * Returns the raw JSON value of [codeExpirationMinutes].
      *
-     * Unlike [codeExpirationMinutes], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [codeExpirationMinutes], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
     @JsonProperty("codeExpirationMinutes")
     @ExcludeMissing
@@ -68,20 +76,20 @@ class AuthenticationConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) privat
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-      additionalProperties.put(key, value)
+        additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [AuthenticationConfig]. */
-        @JvmStatic
-        fun builder() = Builder()
+        @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [AuthenticationConfig]. */
@@ -92,76 +100,81 @@ class AuthenticationConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) privat
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(authenticationConfig: AuthenticationConfig) =
-            apply {
-                addSecurityRecommendation = authenticationConfig.addSecurityRecommendation
-                codeExpirationMinutes = authenticationConfig.codeExpirationMinutes
-                additionalProperties = authenticationConfig.additionalProperties.toMutableMap()
-            }
+        internal fun from(authenticationConfig: AuthenticationConfig) = apply {
+            addSecurityRecommendation = authenticationConfig.addSecurityRecommendation
+            codeExpirationMinutes = authenticationConfig.codeExpirationMinutes
+            additionalProperties = authenticationConfig.additionalProperties.toMutableMap()
+        }
 
-        /** Whether to add the security recommendation text: "For your security, do not share this code." */
-        fun addSecurityRecommendation(addSecurityRecommendation: Boolean) = addSecurityRecommendation(JsonField.of(addSecurityRecommendation))
+        /**
+         * Whether to add the security recommendation text: "For your security, do not share this
+         * code."
+         */
+        fun addSecurityRecommendation(addSecurityRecommendation: Boolean) =
+            addSecurityRecommendation(JsonField.of(addSecurityRecommendation))
 
         /**
          * Sets [Builder.addSecurityRecommendation] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.addSecurityRecommendation] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.addSecurityRecommendation] with a well-typed [Boolean]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun addSecurityRecommendation(addSecurityRecommendation: JsonField<Boolean>) =
-            apply {
-                this.addSecurityRecommendation = addSecurityRecommendation
-            }
+        fun addSecurityRecommendation(addSecurityRecommendation: JsonField<Boolean>) = apply {
+            this.addSecurityRecommendation = addSecurityRecommendation
+        }
 
-        /** Code expiration time in minutes (1-90). If set, adds footer: "This code expires in X minutes." */
-        fun codeExpirationMinutes(codeExpirationMinutes: Int?) = codeExpirationMinutes(JsonField.ofNullable(codeExpirationMinutes))
+        /**
+         * Code expiration time in minutes (1-90). If set, adds footer: "This code expires in X
+         * minutes."
+         */
+        fun codeExpirationMinutes(codeExpirationMinutes: Int?) =
+            codeExpirationMinutes(JsonField.ofNullable(codeExpirationMinutes))
 
         /**
          * Alias for [Builder.codeExpirationMinutes].
          *
          * This unboxed primitive overload exists for backwards compatibility.
          */
-        fun codeExpirationMinutes(codeExpirationMinutes: Int) = codeExpirationMinutes(codeExpirationMinutes as Int?)
+        fun codeExpirationMinutes(codeExpirationMinutes: Int) =
+            codeExpirationMinutes(codeExpirationMinutes as Int?)
 
-        /** Alias for calling [Builder.codeExpirationMinutes] with `codeExpirationMinutes.orElse(null)`. */
-        fun codeExpirationMinutes(codeExpirationMinutes: Optional<Int>) = codeExpirationMinutes(codeExpirationMinutes.getOrNull())
+        /**
+         * Alias for calling [Builder.codeExpirationMinutes] with
+         * `codeExpirationMinutes.orElse(null)`.
+         */
+        fun codeExpirationMinutes(codeExpirationMinutes: Optional<Int>) =
+            codeExpirationMinutes(codeExpirationMinutes.getOrNull())
 
         /**
          * Sets [Builder.codeExpirationMinutes] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.codeExpirationMinutes] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.codeExpirationMinutes] with a well-typed [Int] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun codeExpirationMinutes(codeExpirationMinutes: JsonField<Int>) =
-            apply {
-                this.codeExpirationMinutes = codeExpirationMinutes
-            }
+        fun codeExpirationMinutes(codeExpirationMinutes: JsonField<Int>) = apply {
+            this.codeExpirationMinutes = codeExpirationMinutes
+        }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) =
-            apply {
-                additionalProperties.put(key, value)
-            }
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-            apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
 
-        fun removeAdditionalProperty(key: String) =
-            apply {
-                additionalProperties.remove(key)
-            }
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) =
-            apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
 
         /**
          * Returns an immutable instance of [AuthenticationConfig].
@@ -170,9 +183,9 @@ class AuthenticationConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) privat
          */
         fun build(): AuthenticationConfig =
             AuthenticationConfig(
-              addSecurityRecommendation,
-              codeExpirationMinutes,
-              additionalProperties.toMutableMap(),
+                addSecurityRecommendation,
+                codeExpirationMinutes,
+                additionalProperties.toMutableMap(),
             )
     }
 
@@ -183,19 +196,18 @@ class AuthenticationConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) privat
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its
-     *   expected type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
+     *   type.
      */
-    fun validate(): AuthenticationConfig =
-        apply {
-            if (validated) {
-              return@apply
-            }
-
-            addSecurityRecommendation()
-            codeExpirationMinutes()
-            validated = true
+    fun validate(): AuthenticationConfig = apply {
+        if (validated) {
+            return@apply
         }
+
+        addSecurityRecommendation()
+        codeExpirationMinutes()
+        validated = true
+    }
 
     fun isValid(): Boolean =
         try {
@@ -211,19 +223,27 @@ class AuthenticationConfig @JsonCreator(mode = JsonCreator.Mode.DISABLED) privat
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (addSecurityRecommendation.asKnown().isPresent) 1 else 0) + (if (codeExpirationMinutes.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int =
+        (if (addSecurityRecommendation.asKnown().isPresent) 1 else 0) +
+            (if (codeExpirationMinutes.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-      if (this === other) {
-          return true
-      }
+        if (this === other) {
+            return true
+        }
 
-      return other is AuthenticationConfig && addSecurityRecommendation == other.addSecurityRecommendation && codeExpirationMinutes == other.codeExpirationMinutes && additionalProperties == other.additionalProperties
+        return other is AuthenticationConfig &&
+            addSecurityRecommendation == other.addSecurityRecommendation &&
+            codeExpirationMinutes == other.codeExpirationMinutes &&
+            additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(addSecurityRecommendation, codeExpirationMinutes, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(addSecurityRecommendation, codeExpirationMinutes, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "AuthenticationConfig{addSecurityRecommendation=$addSecurityRecommendation, codeExpirationMinutes=$codeExpirationMinutes, additionalProperties=$additionalProperties}"
+    override fun toString() =
+        "AuthenticationConfig{addSecurityRecommendation=$addSecurityRecommendation, codeExpirationMinutes=$codeExpirationMinutes, additionalProperties=$additionalProperties}"
 }

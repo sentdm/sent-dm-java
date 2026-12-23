@@ -17,87 +17,87 @@ internal class UserServiceTest {
     @Disabled("Mock server tests are disabled")
     @Test
     fun retrieve() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val userService = client.users()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val userService = client.users()
 
-      val apiResponseOfUser = userService.retrieve(UserRetrieveParams.builder()
-          .userId("880e8400-e29b-41d4-a716-446655440003")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build())
+        val apiResponseOfUser =
+            userService.retrieve(
+                UserRetrieveParams.builder()
+                    .userId("880e8400-e29b-41d4-a716-446655440003")
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .build()
+            )
 
-      apiResponseOfUser.validate()
+        apiResponseOfUser.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun list() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val userService = client.users()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val userService = client.users()
 
-      val apiResponseOfUsersList = userService.list(UserListParams.builder()
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build())
+        val apiResponseOfUsersList =
+            userService.list(
+                UserListParams.builder().xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e").build()
+            )
 
-      apiResponseOfUsersList.validate()
+        apiResponseOfUsersList.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun invite() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val userService = client.users()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val userService = client.users()
 
-      val apiResponseOfUser = userService.invite(UserInviteParams.builder()
-          .idempotencyKey("req_abc123_retry1")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .sandbox(false)
-          .email("newuser@example.com")
-          .name("New User")
-          .role("developer")
-          .build())
+        val apiResponseOfUser =
+            userService.invite(
+                UserInviteParams.builder()
+                    .idempotencyKey("req_abc123_retry1")
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .sandbox(false)
+                    .email("newuser@example.com")
+                    .name("New User")
+                    .role("developer")
+                    .build()
+            )
 
-      apiResponseOfUser.validate()
+        apiResponseOfUser.validate()
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun remove() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val userService = client.users()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val userService = client.users()
 
-      userService.remove(UserRemoveParams.builder()
-          .userId("aa0e8400-e29b-41d4-a716-446655440005")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .mutationRequest(MutationRequest.builder()
-              .sandbox(false)
-              .build())
-          .build())
+        userService.remove(
+            UserRemoveParams.builder()
+                .userId("aa0e8400-e29b-41d4-a716-446655440005")
+                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                .build()
+        )
     }
 
     @Disabled("Mock server tests are disabled")
     @Test
     fun updateRole() {
-      val client = SentOkHttpClient.builder()
-          .apiKey("My API Key")
-          .build()
-      val userService = client.users()
+        val client = SentOkHttpClient.builder().apiKey("My API Key").build()
+        val userService = client.users()
 
-      val apiResponseOfUser = userService.updateRole(UserUpdateRoleParams.builder()
-          .userId("aa0e8400-e29b-41d4-a716-446655440005")
-          .idempotencyKey("req_abc123_retry1")
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .sandbox(false)
-          .role("billing")
-          .build())
+        val apiResponseOfUser =
+            userService.updateRole(
+                UserUpdateRoleParams.builder()
+                    .userId("aa0e8400-e29b-41d4-a716-446655440005")
+                    .idempotencyKey("req_abc123_retry1")
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .sandbox(false)
+                    .role("billing")
+                    .build()
+            )
 
-      apiResponseOfUser.validate()
+        apiResponseOfUser.validate()
     }
 }

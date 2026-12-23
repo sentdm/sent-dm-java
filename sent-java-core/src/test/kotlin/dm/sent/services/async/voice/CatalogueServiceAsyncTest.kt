@@ -12,16 +12,17 @@ internal class CatalogueServiceAsyncTest {
     @Disabled("Mock server tests are disabled")
     @Test
     fun list() {
-      val client = SentOkHttpClientAsync.builder()
-          .apiKey("My API Key")
-          .build()
-      val catalogueServiceAsync = client.voice().catalogue()
+        val client = SentOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val catalogueServiceAsync = client.voice().catalogue()
 
-      val apiResponseOfVoiceCatalogueFuture = catalogueServiceAsync.list(CatalogueListParams.builder()
-          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-          .build())
+        val apiResponseOfVoiceCatalogueFuture =
+            catalogueServiceAsync.list(
+                CatalogueListParams.builder()
+                    .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .build()
+            )
 
-      val apiResponseOfVoiceCatalogue = apiResponseOfVoiceCatalogueFuture.get()
-      apiResponseOfVoiceCatalogue.validate()
+        val apiResponseOfVoiceCatalogue = apiResponseOfVoiceCatalogueFuture.get()
+        apiResponseOfVoiceCatalogue.validate()
     }
 }
