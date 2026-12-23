@@ -67,7 +67,8 @@ private constructor(
     fun parameters(): Optional<Parameters> = parameters.getOptional("parameters")
 
     /**
-     * Up to 100 characters after normalization. A UUID must be supplied as id.
+     * Trimmed and lowercased. If nonblank, use up to 100 letters, digits and underscores, starting
+     * with a letter or digit. A UUID must be supplied as id.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -186,7 +187,10 @@ private constructor(
          */
         fun parameters(parameters: JsonField<Parameters>) = apply { this.parameters = parameters }
 
-        /** Up to 100 characters after normalization. A UUID must be supplied as id. */
+        /**
+         * Trimmed and lowercased. If nonblank, use up to 100 letters, digits and underscores,
+         * starting with a letter or digit. A UUID must be supplied as id.
+         */
         fun slug(slug: String?) = slug(JsonField.ofNullable(slug))
 
         /** Alias for calling [Builder.slug] with `slug.orElse(null)`. */

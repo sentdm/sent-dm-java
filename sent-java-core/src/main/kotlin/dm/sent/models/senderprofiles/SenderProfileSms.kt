@@ -98,8 +98,8 @@ private constructor(
     fun areaCodes(): Optional<List<String>> = areaCodes.getOptional("area_codes")
 
     /**
-     * Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to country
-     * availability. MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile creation.
+     * Sender type, case-insensitive: TEN_DLC, 10DLC, LOCAL or ALPHANUMERIC. Availability depends on
+     * the market.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -282,8 +282,8 @@ private constructor(
         }
 
         /**
-         * Provisionable types: LOCAL, TEN_DLC (alias 10DLC) and ALPHANUMERIC, subject to country
-         * availability. MOBILE, TOLL_FREE and SHORT_CODE return 422 on profile creation.
+         * Sender type, case-insensitive: TEN_DLC, 10DLC, LOCAL or ALPHANUMERIC. Availability
+         * depends on the market.
          */
         fun numberType(numberType: String?) = numberType(JsonField.ofNullable(numberType))
 

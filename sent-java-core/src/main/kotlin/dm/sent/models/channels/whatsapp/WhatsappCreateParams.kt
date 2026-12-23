@@ -369,18 +369,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /**
-     * Connects a WhatsApp Business Account shared through a Multi-Partner Solution.
-     *
-     * The same two fields channels.whatsapp takes on POST /v3/sender-profiles, so a block lifts
-     * verbatim between them and both resolve the rest the same way — the solution the account
-     * arrived through, the client business portfolio that owns it, the access token and its expiry
-     * all come from the organization rather than from the request.
-     *
-     * Only these two cannot be inferred: the organization holds one account per client, so nothing
-     * but the caller says which is meant, and the account's number is assigned to the profile only
-     * when the caller names it.
-     */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(

@@ -40,7 +40,7 @@ private constructor(
     fun mediaType(): Optional<String> = mediaType.getOptional("mediaType")
 
     /**
-     * Public HTTPS URL with a DNS hostname. IP literals are refused.
+     * When supplied, use a public HTTPS URL with a DNS hostname. IP literals are refused.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -108,7 +108,7 @@ private constructor(
          */
         fun mediaType(mediaType: JsonField<String>) = apply { this.mediaType = mediaType }
 
-        /** Public HTTPS URL with a DNS hostname. IP literals are refused. */
+        /** When supplied, use a public HTTPS URL with a DNS hostname. IP literals are refused. */
         fun url(url: String) = url(JsonField.of(url))
 
         /**

@@ -510,17 +510,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /**
-     * Turns phone calls on for a number: one you already hold, or a new one.
-     *
-     * Voice is per number the way SMS is per market: each number you hold can carry calls on its
-     * own, and each has its own callback URL, where Sent asks what to do with every call on it, or
-     * a voice agent that answers calls to it. The first number you turn voice on for becomes the
-     * line app-originated calls are placed from when a voice token names no number.
-     *
-     * Send number to add calls to a number you already hold, or leave it out to be given a new US
-     * number — optionally in a particular area_code. The two are alternatives, not a pair.
-     */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(

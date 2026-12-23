@@ -78,7 +78,8 @@ private constructor(
 
     /**
      * Text sessions only: what the caller hears as soon as the call is answered, before the agent's
-     * first turn. 1 to 4,096 characters. Omit it and the agent speaks first.
+     * first turn. 1 to 4,096 characters. Omit it and the agent speaks first. Up to 4096 characters
+     * after trimming.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -92,7 +93,7 @@ private constructor(
     fun limits(): Optional<VoiceAgentLimitsSpec> = body.limits()
 
     /**
-     * A name for your own reference, 1 to 100 characters.
+     * A name for your own reference, 1 to 100 characters. Up to 100 characters after trimming.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -101,7 +102,8 @@ private constructor(
 
     /**
      * text: Sent turns the caller's speech into text and the agent's text into speech, so the agent
-     * exchanges text frames. audio: the agent receives and sends the sound itself.
+     * exchanges text frames. audio: the agent receives and sends the sound itself. Use text or
+     * audio. Trimmed and matched ignoring case.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -145,7 +147,8 @@ private constructor(
      * Where the gateway connects to the agent for each call: an absolute wss:// URL on a public
      * host, at most 2,048 characters. The host is looked up when the agent is saved and must
      * resolve to a public address. The handshake is signed with the agent's signing_secret. Leave
-     * it out and the agent dials in instead, connecting to the gateway with your API key.
+     * it out and the agent dials in instead, connecting to the gateway with your API key. Up to
+     * 2048 characters after trimming.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -346,7 +349,8 @@ private constructor(
 
         /**
          * Text sessions only: what the caller hears as soon as the call is answered, before the
-         * agent's first turn. 1 to 4,096 characters. Omit it and the agent speaks first.
+         * agent's first turn. 1 to 4,096 characters. Omit it and the agent speaks first. Up to 4096
+         * characters after trimming.
          */
         fun greeting(greeting: String?) = apply { body.greeting(greeting) }
 
@@ -375,7 +379,9 @@ private constructor(
          */
         fun limits(limits: JsonField<VoiceAgentLimitsSpec>) = apply { body.limits(limits) }
 
-        /** A name for your own reference, 1 to 100 characters. */
+        /**
+         * A name for your own reference, 1 to 100 characters. Up to 100 characters after trimming.
+         */
         fun name(name: String?) = apply { body.name(name) }
 
         /** Alias for calling [Builder.name] with `name.orElse(null)`. */
@@ -391,7 +397,8 @@ private constructor(
 
         /**
          * text: Sent turns the caller's speech into text and the agent's text into speech, so the
-         * agent exchanges text frames. audio: the agent receives and sends the sound itself.
+         * agent exchanges text frames. audio: the agent receives and sends the sound itself. Use
+         * text or audio. Trimmed and matched ignoring case.
          */
         fun sessionType(sessionType: String?) = apply { body.sessionType(sessionType) }
 
@@ -504,6 +511,7 @@ private constructor(
          * host, at most 2,048 characters. The host is looked up when the agent is saved and must
          * resolve to a public address. The handshake is signed with the agent's signing_secret.
          * Leave it out and the agent dials in instead, connecting to the gateway with your API key.
+         * Up to 2048 characters after trimming.
          */
         fun websocketUrl(websocketUrl: String?) = apply { body.websocketUrl(websocketUrl) }
 
@@ -666,12 +674,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /**
-     * Creates a voice agent: what it takes for your agent to answer phone calls through the Sent
-     * Voice Gateway. Only name and session_type are required; every other field has a default. An
-     * object in the body (speech, audio, limits, transcripts, a party) takes the members listed for
-     * it and no other: one it does not define is refused with 400, by name.
-     */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -771,7 +774,8 @@ private constructor(
 
         /**
          * Text sessions only: what the caller hears as soon as the call is answered, before the
-         * agent's first turn. 1 to 4,096 characters. Omit it and the agent speaks first.
+         * agent's first turn. 1 to 4,096 characters. Omit it and the agent speaks first. Up to 4096
+         * characters after trimming.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -785,7 +789,7 @@ private constructor(
         fun limits(): Optional<VoiceAgentLimitsSpec> = limits.getOptional("limits")
 
         /**
-         * A name for your own reference, 1 to 100 characters.
+         * A name for your own reference, 1 to 100 characters. Up to 100 characters after trimming.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -794,7 +798,8 @@ private constructor(
 
         /**
          * text: Sent turns the caller's speech into text and the agent's text into speech, so the
-         * agent exchanges text frames. audio: the agent receives and sends the sound itself.
+         * agent exchanges text frames. audio: the agent receives and sends the sound itself. Use
+         * text or audio. Trimmed and matched ignoring case.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -841,6 +846,7 @@ private constructor(
          * host, at most 2,048 characters. The host is looked up when the agent is saved and must
          * resolve to a public address. The handshake is signed with the agent's signing_secret.
          * Leave it out and the agent dials in instead, connecting to the gateway with your API key.
+         * Up to 2048 characters after trimming.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1051,7 +1057,8 @@ private constructor(
 
             /**
              * Text sessions only: what the caller hears as soon as the call is answered, before the
-             * agent's first turn. 1 to 4,096 characters. Omit it and the agent speaks first.
+             * agent's first turn. 1 to 4,096 characters. Omit it and the agent speaks first. Up to
+             * 4096 characters after trimming.
              */
             fun greeting(greeting: String?) = greeting(JsonField.ofNullable(greeting))
 
@@ -1081,7 +1088,10 @@ private constructor(
              */
             fun limits(limits: JsonField<VoiceAgentLimitsSpec>) = apply { this.limits = limits }
 
-            /** A name for your own reference, 1 to 100 characters. */
+            /**
+             * A name for your own reference, 1 to 100 characters. Up to 100 characters after
+             * trimming.
+             */
             fun name(name: String?) = name(JsonField.ofNullable(name))
 
             /** Alias for calling [Builder.name] with `name.orElse(null)`. */
@@ -1099,7 +1109,7 @@ private constructor(
             /**
              * text: Sent turns the caller's speech into text and the agent's text into speech, so
              * the agent exchanges text frames. audio: the agent receives and sends the sound
-             * itself.
+             * itself. Use text or audio. Trimmed and matched ignoring case.
              */
             fun sessionType(sessionType: String?) = sessionType(JsonField.ofNullable(sessionType))
 
@@ -1222,7 +1232,7 @@ private constructor(
              * public host, at most 2,048 characters. The host is looked up when the agent is saved
              * and must resolve to a public address. The handshake is signed with the agent's
              * signing_secret. Leave it out and the agent dials in instead, connecting to the
-             * gateway with your API key.
+             * gateway with your API key. Up to 2048 characters after trimming.
              */
             fun websocketUrl(websocketUrl: String?) =
                 websocketUrl(JsonField.ofNullable(websocketUrl))

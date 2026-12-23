@@ -41,7 +41,7 @@ internal class TemplateDefinitionTest {
                                 .addMedia(
                                     TemplateMediaItem.builder()
                                         .mediaType("mediaType")
-                                        .url("https://example.com")
+                                        .url("url")
                                         .build()
                                 )
                                 .subject("subject")
@@ -161,7 +161,7 @@ internal class TemplateDefinitionTest {
                                 .phoneNumber("x")
                                 .quickReplyType("x")
                                 .text("text")
-                                .url("https://")
+                                .url("url")
                                 .urlType("x")
                                 .addVariable(
                                     TemplateVariable.builder()
@@ -219,7 +219,7 @@ internal class TemplateDefinitionTest {
                 .header(
                     TemplateHeader.builder()
                         .template("template")
-                        .exampleUrl("https://example.com")
+                        .exampleUrl("example_url")
                         .location(
                             TemplateHeaderLocation.builder()
                                 .address("x")
@@ -280,7 +280,7 @@ internal class TemplateDefinitionTest {
                             .addMedia(
                                 TemplateMediaItem.builder()
                                     .mediaType("mediaType")
-                                    .url("https://example.com")
+                                    .url("url")
                                     .build()
                             )
                             .subject("subject")
@@ -402,7 +402,7 @@ internal class TemplateDefinitionTest {
                             .phoneNumber("x")
                             .quickReplyType("x")
                             .text("text")
-                            .url("https://")
+                            .url("url")
                             .urlType("x")
                             .addVariable(
                                 TemplateVariable.builder()
@@ -462,7 +462,7 @@ internal class TemplateDefinitionTest {
             .contains(
                 TemplateHeader.builder()
                     .template("template")
-                    .exampleUrl("https://example.com")
+                    .exampleUrl("example_url")
                     .location(
                         TemplateHeaderLocation.builder()
                             .address("x")
@@ -527,7 +527,7 @@ internal class TemplateDefinitionTest {
                                 .addMedia(
                                     TemplateMediaItem.builder()
                                         .mediaType("mediaType")
-                                        .url("https://example.com")
+                                        .url("url")
                                         .build()
                                 )
                                 .subject("subject")
@@ -647,7 +647,7 @@ internal class TemplateDefinitionTest {
                                 .phoneNumber("x")
                                 .quickReplyType("x")
                                 .text("text")
-                                .url("https://")
+                                .url("url")
                                 .urlType("x")
                                 .addVariable(
                                     TemplateVariable.builder()
@@ -705,7 +705,7 @@ internal class TemplateDefinitionTest {
                 .header(
                     TemplateHeader.builder()
                         .template("template")
-                        .exampleUrl("https://example.com")
+                        .exampleUrl("example_url")
                         .location(
                             TemplateHeaderLocation.builder()
                                 .address("x")

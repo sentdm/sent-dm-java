@@ -165,8 +165,15 @@ interface ProfileServiceAsync {
      * change. An SMS number can be changed on its own. Number transfers involve separate
      * operations. If release or association fails, other profile edits may already be saved and the
      * old number may have been released. Check assignments before retrying. Replace an existing US
-     * SMS sender with a US number. Blank SMS input is ignored. Set `short_name` to `""` to clear
-     * it. Omission, null and whitespace-only input leave it unchanged.
+     * SMS sender with a US number. Without a US sender, a first non-US assignment adds a sender in
+     * that market and `sending_phone_number` stays null. Check `GET /v3/channels/sms` for market
+     * senders. A number being released cannot be the final sender on the other channel. A
+     * WhatsApp-only change cannot release a number used by SMS in any market, MMS or voice.
+     * Configure WhatsApp on the profile before assigning a WhatsApp number. Changing the number
+     * clears its old Meta phone number ID. The new number needs registration before it can send. An
+     * empty `sending_phone_number` releases the current US sender when paired with another
+     * supported edit. Empty input alone returns 400. Whitespace alone is ignored. Set `short_name`
+     * to `""` to clear it. Omission, null and whitespace-only input leave it unchanged.
      *
      * ## Brand Management
      *
@@ -179,7 +186,8 @@ interface ProfileServiceAsync {
      *
      * Only `billing_model` changes billing. Switching to `profile` or `profile_and_organization`
      * requires `billing_contact`. It is validated for compatibility but does not change the invoice
-     * recipient. A request with only `billing_contact` returns `400`. Do not send
+     * recipient. Sandbox checks billing transitions only for an existing profile you administer in
+     * this organization. A request with only `billing_contact` returns `400`. Do not send
      * `payment_details`: this route does not register a card. Manage payment methods in the
      * dashboard.
      *

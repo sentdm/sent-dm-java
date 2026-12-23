@@ -15,14 +15,14 @@ internal class SenderProfileSmsTest {
     fun create() {
         val senderProfileSms =
             SenderProfileSms.builder()
-                .country("xx")
+                .country("x")
                 .addAreaCode("string")
                 .numberType("number_type")
                 .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(1).build())
                 .senderValue("sender_value")
                 .build()
 
-        assertThat(senderProfileSms.country()).isEqualTo("xx")
+        assertThat(senderProfileSms.country()).isEqualTo("x")
         assertThat(senderProfileSms.areaCodes().getOrNull()).containsExactly("string")
         assertThat(senderProfileSms.numberType()).contains("number_type")
         assertThat(senderProfileSms.numbers().getOrNull())
@@ -35,7 +35,7 @@ internal class SenderProfileSmsTest {
         val jsonMapper = jsonMapper()
         val senderProfileSms =
             SenderProfileSms.builder()
-                .country("xx")
+                .country("x")
                 .addAreaCode("string")
                 .numberType("number_type")
                 .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(1).build())

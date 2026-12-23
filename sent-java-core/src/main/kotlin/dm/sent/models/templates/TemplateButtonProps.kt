@@ -19,6 +19,11 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
+/**
+ * Except for OTP, include text. QUICK_REPLY needs quickReplyType, PHONE_NUMBER needs countryCode
+ * and phoneNumber, COPY_CODE needs offerCode, VOICE_CALL needs activeFor, and URL needs urlType and
+ * url. A dynamic URL needs one trailing variable.
+ */
 class TemplateButtonProps
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -109,6 +114,8 @@ private constructor(
     fun phoneNumber(): String = phoneNumber.getRequired("phoneNumber")
 
     /**
+     * For QUICK_REPLY, use custom or pre-configured.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
      */
@@ -132,7 +139,8 @@ private constructor(
     fun text(): String = text.getRequired("text")
 
     /**
-     * Static URLs have no variables. A dynamic URL ends in its single variable placeholder.
+     * An HTTP or HTTPS address. Static URLs have no variables. A dynamic URL ends in its single
+     * variable placeholder.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -140,6 +148,8 @@ private constructor(
     fun url(): String = url.getRequired("url")
 
     /**
+     * For URL, use static or dynamic.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
      */
@@ -390,6 +400,7 @@ private constructor(
          */
         fun phoneNumber(phoneNumber: JsonField<String>) = apply { this.phoneNumber = phoneNumber }
 
+        /** For QUICK_REPLY, use custom or pre-configured. */
         fun quickReplyType(quickReplyType: String) = quickReplyType(JsonField.of(quickReplyType))
 
         /**
@@ -426,7 +437,10 @@ private constructor(
          */
         fun text(text: JsonField<String>) = apply { this.text = text }
 
-        /** Static URLs have no variables. A dynamic URL ends in its single variable placeholder. */
+        /**
+         * An HTTP or HTTPS address. Static URLs have no variables. A dynamic URL ends in its single
+         * variable placeholder.
+         */
         fun url(url: String) = url(JsonField.of(url))
 
         /**
@@ -437,6 +451,7 @@ private constructor(
          */
         fun url(url: JsonField<String>) = apply { this.url = url }
 
+        /** For URL, use static or dynamic. */
         fun urlType(urlType: String) = urlType(JsonField.of(urlType))
 
         /**

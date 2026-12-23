@@ -82,6 +82,9 @@ private constructor(
     fun notifications(): Optional<String> = body.notifications()
 
     /**
+     * SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least one
+     * letter.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
@@ -245,6 +248,10 @@ private constructor(
             body.notifications(notifications)
         }
 
+        /**
+         * SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least one
+         * letter.
+         */
         fun shortName(shortName: String?) = apply { body.shortName(shortName) }
 
         /** Alias for calling [Builder.shortName] with `shortName.orElse(null)`. */
@@ -410,14 +417,8 @@ private constructor(
     override fun _queryParams(): QueryParams = additionalQueryParams
 
     /**
-     * Changes a sender profile's own attributes.
-     *
-     * Only the profile's own attributes. Its identity, its markets and its compliance each get a
-     * sub-resource of their own; accepting them here as well would give every one of those fields
-     * two writers with different validation, and no way to say which won.
-     *
-     * Supply at least one change. Omitted fields keep their values. Only description can be cleared
-     * with null. Name, short_name and notifications must have a value when supplied.
+     * Supply at least one of name, short_name, notifications or description. Only description can
+     * be cleared with null.
      */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -480,6 +481,9 @@ private constructor(
         fun notifications(): Optional<String> = notifications.getOptional("notifications")
 
         /**
+         * SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least one
+         * letter.
+         *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
@@ -628,6 +632,10 @@ private constructor(
                 this.notifications = notifications
             }
 
+            /**
+             * SMS sender ID. After trimming, use 3–11 ASCII letters, digits or spaces with at least
+             * one letter.
+             */
             fun shortName(shortName: String?) = shortName(JsonField.ofNullable(shortName))
 
             /** Alias for calling [Builder.shortName] with `shortName.orElse(null)`. */

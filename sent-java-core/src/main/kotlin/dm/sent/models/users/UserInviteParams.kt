@@ -50,7 +50,8 @@ private constructor(
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
-     * User email address (required)
+     * One email address, up to 254 characters after trimming. No display name, internal whitespace,
+     * controls, commas or semicolons.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -66,7 +67,7 @@ private constructor(
     fun name(): Optional<String> = body.name()
 
     /**
-     * User role: admin, billing, or developer (required)
+     * Required: admin, billing or developer. Matched ignoring case.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -174,7 +175,10 @@ private constructor(
          */
         fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
 
-        /** User email address (required) */
+        /**
+         * One email address, up to 254 characters after trimming. No display name, internal
+         * whitespace, controls, commas or semicolons.
+         */
         fun email(email: String) = apply { body.email(email) }
 
         /**
@@ -196,7 +200,7 @@ private constructor(
          */
         fun name(name: JsonField<String>) = apply { body.name(name) }
 
-        /** User role: admin, billing, or developer (required) */
+        /** Required: admin, billing or developer. Matched ignoring case. */
         fun role(role: String) = apply { body.role(role) }
 
         /**
@@ -352,7 +356,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Request to invite a user to an organization */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -384,7 +388,8 @@ private constructor(
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
         /**
-         * User email address (required)
+         * One email address, up to 254 characters after trimming. No display name, internal
+         * whitespace, controls, commas or semicolons.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -400,7 +405,7 @@ private constructor(
         fun name(): Optional<String> = name.getOptional("name")
 
         /**
-         * User role: admin, billing, or developer (required)
+         * Required: admin, billing or developer. Matched ignoring case.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -486,7 +491,10 @@ private constructor(
              */
             fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
 
-            /** User email address (required) */
+            /**
+             * One email address, up to 254 characters after trimming. No display name, internal
+             * whitespace, controls, commas or semicolons.
+             */
             fun email(email: String) = email(JsonField.of(email))
 
             /**
@@ -510,7 +518,7 @@ private constructor(
              */
             fun name(name: JsonField<String>) = apply { this.name = name }
 
-            /** User role: admin, billing, or developer (required) */
+            /** Required: admin, billing or developer. Matched ignoring case. */
             fun role(role: String) = role(JsonField.of(role))
 
             /**

@@ -71,7 +71,7 @@ internal class VoiceServiceAsyncTest {
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .sandbox(false)
                     .agentId("agent_id")
-                    .callbackUrl("https://example.com")
+                    .callbackUrl("callback_url")
                     .defaultForAppCalls(true)
                     .status(VoiceUpdateParams.Status.ACTIVE)
                     .build()

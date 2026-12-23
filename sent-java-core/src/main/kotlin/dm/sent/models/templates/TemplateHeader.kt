@@ -118,7 +118,7 @@ private constructor(
     fun type(): Optional<String> = type.getOptional("type")
 
     /**
-     * List of variables used in the header template
+     * A text header accepts one variable. A location header can contain four.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -328,7 +328,7 @@ private constructor(
          */
         fun type(type: JsonField<String>) = apply { this.type = type }
 
-        /** List of variables used in the header template */
+        /** A text header accepts one variable. A location header can contain four. */
         fun variables(variables: List<TemplateVariable>?) =
             variables(JsonField.ofNullable(variables))
 

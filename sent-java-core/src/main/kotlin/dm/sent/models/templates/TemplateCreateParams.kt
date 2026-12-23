@@ -60,7 +60,7 @@ private constructor(
 
     /**
      * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not
-     * provided)
+     * provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -94,7 +94,8 @@ private constructor(
 
     /**
      * Template display name (optional). When omitted or blank, a name is generated from the
-     * template's content. It can be changed afterwards with PUT /v3/templates/{id}.
+     * template's content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255
+     * characters after trimming.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -262,7 +263,7 @@ private constructor(
 
         /**
          * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not
-         * provided)
+         * provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
          */
         fun category(category: String?) = apply { body.category(category) }
 
@@ -328,7 +329,8 @@ private constructor(
 
         /**
          * Template display name (optional). When omitted or blank, a name is generated from the
-         * template's content. It can be changed afterwards with PUT /v3/templates/{id}.
+         * template's content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255
+         * characters after trimming.
          */
         fun name(name: String?) = apply { body.name(name) }
 
@@ -504,7 +506,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Request to create a new template */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -577,7 +579,7 @@ private constructor(
 
         /**
          * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not
-         * provided)
+         * provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -611,7 +613,8 @@ private constructor(
 
         /**
          * Template display name (optional). When omitted or blank, a name is generated from the
-         * template's content. It can be changed afterwards with PUT /v3/templates/{id}.
+         * template's content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255
+         * characters after trimming.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -773,7 +776,7 @@ private constructor(
 
             /**
              * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not
-             * provided)
+             * provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
              */
             fun category(category: String?) = category(JsonField.ofNullable(category))
 
@@ -844,7 +847,8 @@ private constructor(
 
             /**
              * Template display name (optional). When omitted or blank, a name is generated from the
-             * template's content. It can be changed afterwards with PUT /v3/templates/{id}.
+             * template's content. It can be changed afterwards with PUT /v3/templates/{id}. Up to
+             * 255 characters after trimming.
              */
             fun name(name: String?) = name(JsonField.ofNullable(name))
 

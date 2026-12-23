@@ -58,6 +58,8 @@ private constructor(
     fun displayName(): Optional<String> = body.displayName()
 
     /**
+     * Supply an absolute HTTP or HTTPS URL.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
@@ -264,6 +266,7 @@ private constructor(
          */
         fun displayName(displayName: JsonField<String>) = apply { body.displayName(displayName) }
 
+        /** Supply an absolute HTTP or HTTPS URL. */
         fun endpointUrl(endpointUrl: String) = apply { body.endpointUrl(endpointUrl) }
 
         /**
@@ -538,6 +541,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -612,6 +616,8 @@ private constructor(
         fun displayName(): Optional<String> = displayName.getOptional("display_name")
 
         /**
+         * Supply an absolute HTTP or HTTPS URL.
+         *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
@@ -818,6 +824,7 @@ private constructor(
                 this.displayName = displayName
             }
 
+            /** Supply an absolute HTTP or HTTPS URL. */
             fun endpointUrl(endpointUrl: String) = endpointUrl(JsonField.of(endpointUrl))
 
             /**

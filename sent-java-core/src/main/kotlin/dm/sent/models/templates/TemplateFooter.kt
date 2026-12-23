@@ -55,7 +55,7 @@ private constructor(
     fun type(): Optional<String> = type.getOptional("type")
 
     /**
-     * Omit or pass an empty list. Footers do not support variables.
+     * Footer text cannot contain variables. Omit this list or leave it empty.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -151,7 +151,7 @@ private constructor(
          */
         fun type(type: JsonField<String>) = apply { this.type = type }
 
-        /** Omit or pass an empty list. Footers do not support variables. */
+        /** Footer text cannot contain variables. Omit this list or leave it empty. */
         fun variables(variables: List<TemplateVariable>?) =
             variables(JsonField.ofNullable(variables))
 

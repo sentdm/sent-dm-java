@@ -30,7 +30,14 @@ import kotlin.jvm.optionals.getOrNull
  * An SMS number can be changed on its own. Number transfers involve separate operations. If release
  * or association fails, other profile edits may already be saved and the old number may have been
  * released. Check assignments before retrying. Replace an existing US SMS sender with a US number.
- * Blank SMS input is ignored. Set `short_name` to `""` to clear it. Omission, null and
+ * Without a US sender, a first non-US assignment adds a sender in that market and
+ * `sending_phone_number` stays null. Check `GET /v3/channels/sms` for market senders. A number
+ * being released cannot be the final sender on the other channel. A WhatsApp-only change cannot
+ * release a number used by SMS in any market, MMS or voice. Configure WhatsApp on the profile
+ * before assigning a WhatsApp number. Changing the number clears its old Meta phone number ID. The
+ * new number needs registration before it can send. An empty `sending_phone_number` releases the
+ * current US sender when paired with another supported edit. Empty input alone returns 400.
+ * Whitespace alone is ignored. Set `short_name` to `""` to clear it. Omission, null and
  * whitespace-only input leave it unchanged.
  *
  * ## Brand Management
@@ -44,7 +51,8 @@ import kotlin.jvm.optionals.getOrNull
  *
  * Only `billing_model` changes billing. Switching to `profile` or `profile_and_organization`
  * requires `billing_contact`. It is validated for compatibility but does not change the invoice
- * recipient. A request with only `billing_contact` returns `400`. Do not send `payment_details`:
+ * recipient. Sandbox checks billing transitions only for an existing profile you administer in this
+ * organization. A request with only `billing_contact` returns `400`. Do not send `payment_details`:
  * this route does not register a card. Manage payment methods in the dashboard.
  *
  * ## Deprecated fields
@@ -158,7 +166,7 @@ private constructor(
     fun description(): Optional<String> = body.description()
 
     /**
-     * Profile icon URL (optional)
+     * HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -211,7 +219,10 @@ private constructor(
 
     /**
      * Direct phone number for SMS sending (optional). Replace a US sender with another US number.
-     * Blank input leaves the current number in place and does not count as a change.
+     * With no US sender, a first non-US assignment appears in GET /v3/channels/sms and leaves the
+     * profile's US sending_phone_number null. An empty string alongside another supported edit
+     * releases the current US sender. Empty input alone returns 400. Omission, null and whitespace
+     * leave the number unchanged.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -250,7 +261,9 @@ private constructor(
     fun shortName(): Optional<String> = body.shortName()
 
     /**
-     * Direct phone number for WhatsApp sending (optional)
+     * Direct phone number for WhatsApp sending (optional). An empty string clears it. The profile
+     * changes after the inventory transfer succeeds. A replacement needs its own Meta registration
+     * before it can send.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -683,7 +696,7 @@ private constructor(
          */
         fun description(description: JsonField<String>) = apply { body.description(description) }
 
-        /** Profile icon URL (optional) */
+        /** HTTP or HTTPS icon URL. On PATCH, an empty string clears it. */
         fun icon(icon: String?) = apply { body.icon(icon) }
 
         /** Alias for calling [Builder.icon] with `icon.orElse(null)`. */
@@ -856,7 +869,10 @@ private constructor(
 
         /**
          * Direct phone number for SMS sending (optional). Replace a US sender with another US
-         * number. Blank input leaves the current number in place and does not count as a change.
+         * number. With no US sender, a first non-US assignment appears in GET /v3/channels/sms and
+         * leaves the profile's US sending_phone_number null. An empty string alongside another
+         * supported edit releases the current US sender. Empty input alone returns 400. Omission,
+         * null and whitespace leave the number unchanged.
          */
         fun sendingPhoneNumber(sendingPhoneNumber: String?) = apply {
             body.sendingPhoneNumber(sendingPhoneNumber)
@@ -957,7 +973,11 @@ private constructor(
          */
         fun shortName(shortName: JsonField<String>) = apply { body.shortName(shortName) }
 
-        /** Direct phone number for WhatsApp sending (optional) */
+        /**
+         * Direct phone number for WhatsApp sending (optional). An empty string clears it. The
+         * profile changes after the inventory transfer succeeds. A replacement needs its own Meta
+         * registration before it can send.
+         */
         fun whatsappPhoneNumber(whatsappPhoneNumber: String?) = apply {
             body.whatsappPhoneNumber(whatsappPhoneNumber)
         }
@@ -1131,7 +1151,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Request to update a profile */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -1326,7 +1346,7 @@ private constructor(
         fun description(): Optional<String> = description.getOptional("description")
 
         /**
-         * Profile icon URL (optional)
+         * HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1385,7 +1405,10 @@ private constructor(
 
         /**
          * Direct phone number for SMS sending (optional). Replace a US sender with another US
-         * number. Blank input leaves the current number in place and does not count as a change.
+         * number. With no US sender, a first non-US assignment appears in GET /v3/channels/sms and
+         * leaves the profile's US sending_phone_number null. An empty string alongside another
+         * supported edit releases the current US sender. Empty input alone returns 400. Omission,
+         * null and whitespace leave the number unchanged.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1427,7 +1450,9 @@ private constructor(
         fun shortName(): Optional<String> = shortName.getOptional("short_name")
 
         /**
-         * Direct phone number for WhatsApp sending (optional)
+         * Direct phone number for WhatsApp sending (optional). An empty string clears it. The
+         * profile changes after the inventory transfer succeeds. A replacement needs its own Meta
+         * registration before it can send.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1902,7 +1927,7 @@ private constructor(
                 this.description = description
             }
 
-            /** Profile icon URL (optional) */
+            /** HTTP or HTTPS icon URL. On PATCH, an empty string clears it. */
             fun icon(icon: String?) = icon(JsonField.ofNullable(icon))
 
             /** Alias for calling [Builder.icon] with `icon.orElse(null)`. */
@@ -2078,8 +2103,10 @@ private constructor(
 
             /**
              * Direct phone number for SMS sending (optional). Replace a US sender with another US
-             * number. Blank input leaves the current number in place and does not count as a
-             * change.
+             * number. With no US sender, a first non-US assignment appears in GET /v3/channels/sms
+             * and leaves the profile's US sending_phone_number null. An empty string alongside
+             * another supported edit releases the current US sender. Empty input alone returns 400.
+             * Omission, null and whitespace leave the number unchanged.
              */
             fun sendingPhoneNumber(sendingPhoneNumber: String?) =
                 sendingPhoneNumber(JsonField.ofNullable(sendingPhoneNumber))
@@ -2179,7 +2206,11 @@ private constructor(
              */
             fun shortName(shortName: JsonField<String>) = apply { this.shortName = shortName }
 
-            /** Direct phone number for WhatsApp sending (optional) */
+            /**
+             * Direct phone number for WhatsApp sending (optional). An empty string clears it. The
+             * profile changes after the inventory transfer succeeds. A replacement needs its own
+             * Meta registration before it can send.
+             */
             fun whatsappPhoneNumber(whatsappPhoneNumber: String?) =
                 whatsappPhoneNumber(JsonField.ofNullable(whatsappPhoneNumber))
 

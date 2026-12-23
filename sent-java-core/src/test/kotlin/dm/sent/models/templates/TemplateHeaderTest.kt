@@ -15,7 +15,7 @@ internal class TemplateHeaderTest {
         val templateHeader =
             TemplateHeader.builder()
                 .template("template")
-                .exampleUrl("https://example.com")
+                .exampleUrl("example_url")
                 .location(
                     TemplateHeaderLocation.builder()
                         .address("x")
@@ -47,7 +47,7 @@ internal class TemplateHeaderTest {
                 .build()
 
         assertThat(templateHeader.template()).isEqualTo("template")
-        assertThat(templateHeader.exampleUrl()).contains("https://example.com")
+        assertThat(templateHeader.exampleUrl()).contains("example_url")
         assertThat(templateHeader.location())
             .contains(
                 TemplateHeaderLocation.builder()
@@ -86,7 +86,7 @@ internal class TemplateHeaderTest {
         val templateHeader =
             TemplateHeader.builder()
                 .template("template")
-                .exampleUrl("https://example.com")
+                .exampleUrl("example_url")
                 .location(
                     TemplateHeaderLocation.builder()
                         .address("x")

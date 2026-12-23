@@ -200,7 +200,7 @@ private constructor(
 
     /**
      * Recipient numbers that can be normalized to E.164. Responses can echo the input without a
-     * leading plus.
+     * leading plus. The deployment's recipient limit applies (default 1,000 per request).
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -556,7 +556,7 @@ private constructor(
 
         /**
          * Recipient numbers that can be normalized to E.164. Responses can echo the input without a
-         * leading plus.
+         * leading plus. The deployment's recipient limit applies (default 1,000 per request).
          */
         fun to(to: List<String>) = apply { body.to(to) }
 
@@ -720,7 +720,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Request to send a message (v3 SDK-style with multi-recipient and multi-channel broadcast) */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -905,7 +905,7 @@ private constructor(
 
         /**
          * Recipient numbers that can be normalized to E.164. Responses can echo the input without a
-         * leading plus.
+         * leading plus. The deployment's recipient limit applies (default 1,000 per request).
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1273,7 +1273,8 @@ private constructor(
 
             /**
              * Recipient numbers that can be normalized to E.164. Responses can echo the input
-             * without a leading plus.
+             * without a leading plus. The deployment's recipient limit applies (default 1,000 per
+             * request).
              */
             fun to(to: List<String>) = to(JsonField.of(to))
 

@@ -69,7 +69,8 @@ private constructor(
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
-     * Template category: MARKETING, UTILITY, AUTHENTICATION
+     * Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use MARKETING, UTILITY
+     * or AUTHENTICATION.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -233,7 +234,10 @@ private constructor(
          */
         fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
 
-        /** Template category: MARKETING, UTILITY, AUTHENTICATION */
+        /**
+         * Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use MARKETING,
+         * UTILITY or AUTHENTICATION.
+         */
         fun category(category: String?) = apply { body.category(category) }
 
         /** Alias for calling [Builder.category] with `category.orElse(null)`. */
@@ -464,7 +468,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Request to update an existing template */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -508,7 +512,8 @@ private constructor(
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
         /**
-         * Template category: MARKETING, UTILITY, AUTHENTICATION
+         * Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use MARKETING,
+         * UTILITY or AUTHENTICATION.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -650,7 +655,10 @@ private constructor(
              */
             fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
 
-            /** Template category: MARKETING, UTILITY, AUTHENTICATION */
+            /**
+             * Template category: MARKETING, UTILITY, AUTHENTICATION When nonblank, use MARKETING,
+             * UTILITY or AUTHENTICATION.
+             */
             fun category(category: String?) = category(JsonField.ofNullable(category))
 
             /** Alias for calling [Builder.category] with `category.orElse(null)`. */

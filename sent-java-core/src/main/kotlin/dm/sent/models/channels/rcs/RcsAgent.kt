@@ -285,7 +285,8 @@ private constructor(
     fun helpMessage(): Optional<String> = helpMessage.getOptional("help_message")
 
     /**
-     * The registered address of the company behind the agent.
+     * For a new application supply street, city, state, postal_code and country. Older records may
+     * omit address fields.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -966,7 +967,10 @@ private constructor(
          */
         fun helpMessage(helpMessage: JsonField<String>) = apply { this.helpMessage = helpMessage }
 
-        /** The registered address of the company behind the agent. */
+        /**
+         * For a new application supply street, city, state, postal_code and country. Older records
+         * may omit address fields.
+         */
         fun officialAddress(officialAddress: RcsAddress?) =
             officialAddress(JsonField.ofNullable(officialAddress))
 

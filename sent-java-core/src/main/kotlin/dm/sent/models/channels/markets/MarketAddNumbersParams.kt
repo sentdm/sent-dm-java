@@ -428,11 +428,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /**
-     * What adding to (AddMarketNumbersRequest) and replacing (ReplaceMarketNumbersRequest) a
-     * market's numbers share: the market in the path and, on SMS US TEN_DLC, the campaign they
-     * belong to.
-     */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(

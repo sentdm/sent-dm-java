@@ -416,6 +416,12 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
+    /**
+     * Base for v3 request DTOs. The API key is not bound here: CustomerV3AuthenticationHandler
+     * reads it from the headers and endpoints read the customer from the CustomerId claim. An
+     * endpoint that takes no input uses FastEndpoints' EmptyRequest, because a request DTO with
+     * nothing to bind fails on its first request.
+     */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(

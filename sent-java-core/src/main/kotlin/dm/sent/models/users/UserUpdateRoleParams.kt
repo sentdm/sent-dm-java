@@ -50,7 +50,7 @@ private constructor(
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
-     * User role: admin, billing, or developer (required)
+     * Required: admin, billing or developer. Matched ignoring case.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -149,7 +149,7 @@ private constructor(
          */
         fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
 
-        /** User role: admin, billing, or developer (required) */
+        /** Required: admin, billing or developer. Matched ignoring case. */
         fun role(role: String) = apply { body.role(role) }
 
         /**
@@ -312,7 +312,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Request to update a user's role */
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -340,7 +340,7 @@ private constructor(
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
         /**
-         * User role: admin, billing, or developer (required)
+         * Required: admin, billing or developer. Matched ignoring case.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -408,7 +408,7 @@ private constructor(
              */
             fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
 
-            /** User role: admin, billing, or developer (required) */
+            /** Required: admin, billing or developer. Matched ignoring case. */
             fun role(role: String) = role(JsonField.of(role))
 
             /**

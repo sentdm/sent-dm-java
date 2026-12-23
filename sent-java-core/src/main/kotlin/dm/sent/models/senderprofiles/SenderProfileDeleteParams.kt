@@ -46,6 +46,7 @@ private constructor(
 
     fun id(): Optional<String> = Optional.ofNullable(id)
 
+    /** Base request for mutations that support sandbox mode, including DELETE. */
     fun mutationRequest(): Optional<MutationRequest> = Optional.ofNullable(mutationRequest)
 
     fun _additionalBodyProperties(): Map<String, JsonValue> =
@@ -90,6 +91,7 @@ private constructor(
         /** Alias for calling [Builder.id] with `id.orElse(null)`. */
         fun id(id: Optional<String>) = id(id.getOrNull())
 
+        /** Base request for mutations that support sandbox mode, including DELETE. */
         fun mutationRequest(mutationRequest: MutationRequest?) = apply {
             this.mutationRequest = mutationRequest
         }

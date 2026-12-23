@@ -17,6 +17,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
+/**
+ * For variable, supply variableType and a sample (optional for authentication templates). For link,
+ * supply url. For media, supply mediaType.
+ */
 class TemplateVariableProps
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -69,6 +73,8 @@ private constructor(
     fun url(): String = url.getRequired("url")
 
     /**
+     * Variable type: text, link, image or file.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
      */
@@ -233,6 +239,7 @@ private constructor(
          */
         fun url(url: JsonField<String>) = apply { this.url = url }
 
+        /** Variable type: text, link, image or file. */
         fun variableType(variableType: String) = variableType(JsonField.of(variableType))
 
         /**

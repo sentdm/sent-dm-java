@@ -46,7 +46,7 @@ internal class TemplateCreateParamsTest {
                                     .addMedia(
                                         TemplateMediaItem.builder()
                                             .mediaType("mediaType")
-                                            .url("https://example.com")
+                                            .url("url")
                                             .build()
                                     )
                                     .subject("subject")
@@ -186,7 +186,7 @@ internal class TemplateCreateParamsTest {
                                     .phoneNumber("x")
                                     .quickReplyType("x")
                                     .text("text")
-                                    .url("https://")
+                                    .url("url")
                                     .urlType("x")
                                     .addVariable(
                                         TemplateVariable.builder()
@@ -244,7 +244,7 @@ internal class TemplateCreateParamsTest {
                     .header(
                         TemplateHeader.builder()
                             .template("template")
-                            .exampleUrl("https://example.com")
+                            .exampleUrl("example_url")
                             .location(
                                 TemplateHeaderLocation.builder()
                                     .address("x")
@@ -322,7 +322,7 @@ internal class TemplateCreateParamsTest {
                                         .addMedia(
                                             TemplateMediaItem.builder()
                                                 .mediaType("mediaType")
-                                                .url("https://example.com")
+                                                .url("url")
                                                 .build()
                                         )
                                         .subject("subject")
@@ -462,7 +462,7 @@ internal class TemplateCreateParamsTest {
                                         .phoneNumber("x")
                                         .quickReplyType("x")
                                         .text("text")
-                                        .url("https://")
+                                        .url("url")
                                         .urlType("x")
                                         .addVariable(
                                             TemplateVariable.builder()
@@ -520,7 +520,7 @@ internal class TemplateCreateParamsTest {
                         .header(
                             TemplateHeader.builder()
                                 .template("template")
-                                .exampleUrl("https://example.com")
+                                .exampleUrl("example_url")
                                 .location(
                                     TemplateHeaderLocation.builder()
                                         .address("x")
@@ -617,7 +617,7 @@ internal class TemplateCreateParamsTest {
                                         .addMedia(
                                             TemplateMediaItem.builder()
                                                 .mediaType("mediaType")
-                                                .url("https://example.com")
+                                                .url("url")
                                                 .build()
                                         )
                                         .subject("subject")
@@ -757,7 +757,7 @@ internal class TemplateCreateParamsTest {
                                         .phoneNumber("x")
                                         .quickReplyType("x")
                                         .text("text")
-                                        .url("https://")
+                                        .url("url")
                                         .urlType("x")
                                         .addVariable(
                                             TemplateVariable.builder()
@@ -815,7 +815,7 @@ internal class TemplateCreateParamsTest {
                         .header(
                             TemplateHeader.builder()
                                 .template("template")
-                                .exampleUrl("https://example.com")
+                                .exampleUrl("example_url")
                                 .location(
                                     TemplateHeaderLocation.builder()
                                         .address("x")
@@ -889,7 +889,7 @@ internal class TemplateCreateParamsTest {
                                     .addMedia(
                                         TemplateMediaItem.builder()
                                             .mediaType("mediaType")
-                                            .url("https://example.com")
+                                            .url("url")
                                             .build()
                                     )
                                     .subject("subject")
@@ -1029,7 +1029,7 @@ internal class TemplateCreateParamsTest {
                                     .phoneNumber("x")
                                     .quickReplyType("x")
                                     .text("text")
-                                    .url("https://")
+                                    .url("url")
                                     .urlType("x")
                                     .addVariable(
                                         TemplateVariable.builder()
@@ -1087,7 +1087,7 @@ internal class TemplateCreateParamsTest {
                     .header(
                         TemplateHeader.builder()
                             .template("template")
-                            .exampleUrl("https://example.com")
+                            .exampleUrl("example_url")
                             .location(
                                 TemplateHeaderLocation.builder()
                                     .address("x")

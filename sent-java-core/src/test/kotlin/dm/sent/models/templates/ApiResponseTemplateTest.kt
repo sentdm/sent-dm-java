@@ -58,7 +58,7 @@ internal class ApiResponseTemplateTest {
                                                 .addMedia(
                                                     TemplateMediaItem.builder()
                                                         .mediaType("mediaType")
-                                                        .url("https://example.com")
+                                                        .url("url")
                                                         .build()
                                                 )
                                                 .subject("subject")
@@ -178,7 +178,7 @@ internal class ApiResponseTemplateTest {
                                                 .phoneNumber("x")
                                                 .quickReplyType("x")
                                                 .text("text")
-                                                .url("https://")
+                                                .url("url")
                                                 .urlType("x")
                                                 .addVariable(
                                                     TemplateVariable.builder()
@@ -236,7 +236,7 @@ internal class ApiResponseTemplateTest {
                                 .header(
                                     TemplateHeader.builder()
                                         .template("template")
-                                        .exampleUrl("https://example.com")
+                                        .exampleUrl("example_url")
                                         .location(
                                             TemplateHeaderLocation.builder()
                                                 .address("x")
@@ -349,7 +349,7 @@ internal class ApiResponseTemplateTest {
                                             .addMedia(
                                                 TemplateMediaItem.builder()
                                                     .mediaType("mediaType")
-                                                    .url("https://example.com")
+                                                    .url("url")
                                                     .build()
                                             )
                                             .subject("subject")
@@ -469,7 +469,7 @@ internal class ApiResponseTemplateTest {
                                             .phoneNumber("x")
                                             .quickReplyType("x")
                                             .text("text")
-                                            .url("https://")
+                                            .url("url")
                                             .urlType("x")
                                             .addVariable(
                                                 TemplateVariable.builder()
@@ -527,7 +527,7 @@ internal class ApiResponseTemplateTest {
                             .header(
                                 TemplateHeader.builder()
                                     .template("template")
-                                    .exampleUrl("https://example.com")
+                                    .exampleUrl("example_url")
                                     .location(
                                         TemplateHeaderLocation.builder()
                                             .address("x")
@@ -646,7 +646,7 @@ internal class ApiResponseTemplateTest {
                                                 .addMedia(
                                                     TemplateMediaItem.builder()
                                                         .mediaType("mediaType")
-                                                        .url("https://example.com")
+                                                        .url("url")
                                                         .build()
                                                 )
                                                 .subject("subject")
@@ -766,7 +766,7 @@ internal class ApiResponseTemplateTest {
                                                 .phoneNumber("x")
                                                 .quickReplyType("x")
                                                 .text("text")
-                                                .url("https://")
+                                                .url("url")
                                                 .urlType("x")
                                                 .addVariable(
                                                     TemplateVariable.builder()
@@ -824,7 +824,7 @@ internal class ApiResponseTemplateTest {
                                 .header(
                                     TemplateHeader.builder()
                                         .template("template")
-                                        .exampleUrl("https://example.com")
+                                        .exampleUrl("example_url")
                                         .location(
                                             TemplateHeaderLocation.builder()
                                                 .address("x")

@@ -15,6 +15,7 @@ import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 
+/** Base request for mutations that support sandbox mode, including DELETE. */
 class MutationRequest
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(

@@ -70,7 +70,7 @@ internal class TemplatesListTest {
                                                 .addMedia(
                                                     TemplateMediaItem.builder()
                                                         .mediaType("mediaType")
-                                                        .url("https://example.com")
+                                                        .url("url")
                                                         .build()
                                                 )
                                                 .subject("subject")
@@ -190,7 +190,7 @@ internal class TemplatesListTest {
                                                 .phoneNumber("x")
                                                 .quickReplyType("x")
                                                 .text("text")
-                                                .url("https://")
+                                                .url("url")
                                                 .urlType("x")
                                                 .addVariable(
                                                     TemplateVariable.builder()
@@ -248,7 +248,7 @@ internal class TemplatesListTest {
                                 .header(
                                     TemplateHeader.builder()
                                         .template("template")
-                                        .exampleUrl("https://example.com")
+                                        .exampleUrl("example_url")
                                         .location(
                                             TemplateHeaderLocation.builder()
                                                 .address("x")
@@ -352,7 +352,7 @@ internal class TemplatesListTest {
                                             .addMedia(
                                                 TemplateMediaItem.builder()
                                                     .mediaType("mediaType")
-                                                    .url("https://example.com")
+                                                    .url("url")
                                                     .build()
                                             )
                                             .subject("subject")
@@ -472,7 +472,7 @@ internal class TemplatesListTest {
                                             .phoneNumber("x")
                                             .quickReplyType("x")
                                             .text("text")
-                                            .url("https://")
+                                            .url("url")
                                             .urlType("x")
                                             .addVariable(
                                                 TemplateVariable.builder()
@@ -530,7 +530,7 @@ internal class TemplatesListTest {
                             .header(
                                 TemplateHeader.builder()
                                     .template("template")
-                                    .exampleUrl("https://example.com")
+                                    .exampleUrl("example_url")
                                     .location(
                                         TemplateHeaderLocation.builder()
                                             .address("x")
@@ -639,7 +639,7 @@ internal class TemplatesListTest {
                                                 .addMedia(
                                                     TemplateMediaItem.builder()
                                                         .mediaType("mediaType")
-                                                        .url("https://example.com")
+                                                        .url("url")
                                                         .build()
                                                 )
                                                 .subject("subject")
@@ -759,7 +759,7 @@ internal class TemplatesListTest {
                                                 .phoneNumber("x")
                                                 .quickReplyType("x")
                                                 .text("text")
-                                                .url("https://")
+                                                .url("url")
                                                 .urlType("x")
                                                 .addVariable(
                                                     TemplateVariable.builder()
@@ -817,7 +817,7 @@ internal class TemplatesListTest {
                                 .header(
                                     TemplateHeader.builder()
                                         .template("template")
-                                        .exampleUrl("https://example.com")
+                                        .exampleUrl("example_url")
                                         .location(
                                             TemplateHeaderLocation.builder()
                                                 .address("x")
