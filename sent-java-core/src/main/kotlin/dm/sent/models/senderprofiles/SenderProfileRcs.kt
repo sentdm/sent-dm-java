@@ -167,10 +167,10 @@ private constructor(
     )
 
     /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun description(): Optional<String> = description.getOptional("description")
+    fun description(): String = description.getRequired("description")
 
     /**
      * Use case after trimming, case-insensitive: VERIFICATION, NOTIFICATIONS, MARKETING, MULTI_USE.
@@ -670,10 +670,7 @@ private constructor(
             additionalProperties = senderProfileRcs.additionalProperties.toMutableMap()
         }
 
-        fun description(description: String?) = description(JsonField.ofNullable(description))
-
-        /** Alias for calling [Builder.description] with `description.orElse(null)`. */
-        fun description(description: Optional<String>) = description(description.getOrNull())
+        fun description(description: String) = description(JsonField.of(description))
 
         /**
          * Sets [Builder.description] to an arbitrary JSON value.

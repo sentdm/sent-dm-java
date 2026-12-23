@@ -1059,7 +1059,25 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Base request for mutations that support sandbox mode, including DELETE. */
+    /**
+     * The RCS Agent Order Form, as a customer sends it.
+     *
+     * The same form the admin side takes — POST /customers/{customerId}/rcs-senders and
+     * CreateRcsSenderRequest — rather than a reduced one. It was three fields for a while, which
+     * recorded a hosting region and a logo into a config blob and left everything a carrier
+     * actually asks about to be collected by hand later. A customer can answer all of this; nobody
+     * else can answer any of it.
+     *
+     * Named in this API's own casing. Every v3 body is snake_case, so the fields are mapped rather
+     * than shared: logo_url, banner_url, brand_color.
+     *
+     * No customer_id. The internal form carries one because an admin names the customer it is
+     * acting for; here the key does, and accepting one from the body would let a caller file an
+     * agent against somebody else.
+     *
+     * All fields except opt_in_screenshot_url are required. The full order form must be submitted
+     * in one go so the carrier review has everything it needs.
+     */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(

@@ -758,7 +758,15 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Base request for mutations that support sandbox mode, including DELETE. */
+    /**
+     * Create a sender profile under the authenticated organization.
+     *
+     * How ownership is expressed. Every capability is one of two things, and the request says which
+     * without a flag per state: { "inherit": true } uses the organization's; supplying the
+     * capability's own fields creates one for the profile; omitting the block entirely means the
+     * profile has none. Ownership is one boolean — data is what owning looks like, and a second way
+     * to say it would let a request contradict itself.
+     */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(

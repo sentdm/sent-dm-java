@@ -192,7 +192,9 @@ private constructor(
     fun compliance(): Optional<MarketCompliance> = body.compliance()
 
     /**
-     * ISO 3166-1 alpha-2 country.
+     * ISO 3166-1 alpha-2 country the sender operates in. Required on `POST /v3/channels/sms`. On
+     * `POST /v3/channels/{channel}/{country}/{type}` the market is the path, and the path's country
+     * is used over this one.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -437,7 +439,11 @@ private constructor(
             body.compliance(compliance)
         }
 
-        /** ISO 3166-1 alpha-2 country. */
+        /**
+         * ISO 3166-1 alpha-2 country the sender operates in. Required on `POST /v3/channels/sms`.
+         * On `POST /v3/channels/{channel}/{country}/{type}` the market is the path, and the path's
+         * country is used over this one.
+         */
         fun country(country: String) = apply { body.country(country) }
 
         /**
@@ -652,7 +658,6 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Base request for mutations that support sandbox mode, including DELETE. */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -761,7 +766,9 @@ private constructor(
         fun compliance(): Optional<MarketCompliance> = compliance.getOptional("compliance")
 
         /**
-         * ISO 3166-1 alpha-2 country.
+         * ISO 3166-1 alpha-2 country the sender operates in. Required on `POST /v3/channels/sms`.
+         * On `POST /v3/channels/{channel}/{country}/{type}` the market is the path, and the path's
+         * country is used over this one.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1013,7 +1020,11 @@ private constructor(
                 this.compliance = compliance
             }
 
-            /** ISO 3166-1 alpha-2 country. */
+            /**
+             * ISO 3166-1 alpha-2 country the sender operates in. Required on `POST
+             * /v3/channels/sms`. On `POST /v3/channels/{channel}/{country}/{type}` the market is
+             * the path, and the path's country is used over this one.
+             */
             fun country(country: String) = country(JsonField.of(country))
 
             /**

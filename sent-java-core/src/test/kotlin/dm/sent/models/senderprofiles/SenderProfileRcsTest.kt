@@ -52,7 +52,7 @@ internal class SenderProfileRcsTest {
                 .websiteUrl("website_url")
                 .build()
 
-        assertThat(senderProfileRcs.description()).contains("P")
+        assertThat(senderProfileRcs.description()).isEqualTo("P")
         assertThat(senderProfileRcs.agentUseCase()).contains("agent_use_case")
         assertThat(senderProfileRcs.bannerUrl()).contains("banner_url")
         assertThat(senderProfileRcs.billingCategory()).contains("billing_category")

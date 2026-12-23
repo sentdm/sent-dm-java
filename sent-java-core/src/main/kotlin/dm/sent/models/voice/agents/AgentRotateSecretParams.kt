@@ -34,7 +34,6 @@ private constructor(
 
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
-    /** Base request for mutations that support sandbox mode, including DELETE. */
     fun mutationRequest(): MutationRequest = mutationRequest
 
     fun _additionalBodyProperties(): Map<String, JsonValue> =
@@ -97,7 +96,6 @@ private constructor(
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
 
-        /** Base request for mutations that support sandbox mode, including DELETE. */
         fun mutationRequest(mutationRequest: MutationRequest) = apply {
             this.mutationRequest = mutationRequest
         }

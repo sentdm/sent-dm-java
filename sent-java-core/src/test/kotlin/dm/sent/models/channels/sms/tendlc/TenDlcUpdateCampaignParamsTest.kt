@@ -18,7 +18,7 @@ internal class TenDlcUpdateCampaignParamsTest {
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .description("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
             .helpKeywords("help_keywords")
-            .helpMessage("xxxxxxxxxxxxxxxxxxxx")
+            .helpMessage("Example Clinic: for help call +1 212 555 0100. Reply STOP to opt out.")
             .messageFlow("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
             .optInKeywords("opt_in_keywords")
             .optInMessage("xxxxxxxxxxxxxxxxxxxx")
@@ -58,7 +58,9 @@ internal class TenDlcUpdateCampaignParamsTest {
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .description("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                 .helpKeywords("help_keywords")
-                .helpMessage("xxxxxxxxxxxxxxxxxxxx")
+                .helpMessage(
+                    "Example Clinic: for help call +1 212 555 0100. Reply STOP to opt out."
+                )
                 .messageFlow("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                 .optInKeywords("opt_in_keywords")
                 .optInMessage("xxxxxxxxxxxxxxxxxxxx")
@@ -108,7 +110,9 @@ internal class TenDlcUpdateCampaignParamsTest {
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .description("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                 .helpKeywords("help_keywords")
-                .helpMessage("xxxxxxxxxxxxxxxxxxxx")
+                .helpMessage(
+                    "Example Clinic: for help call +1 212 555 0100. Reply STOP to opt out."
+                )
                 .messageFlow("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
                 .optInKeywords("opt_in_keywords")
                 .optInMessage("xxxxxxxxxxxxxxxxxxxx")
@@ -130,7 +134,8 @@ internal class TenDlcUpdateCampaignParamsTest {
 
         assertThat(body.description()).contains("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
         assertThat(body.helpKeywords()).contains("help_keywords")
-        assertThat(body.helpMessage()).contains("xxxxxxxxxxxxxxxxxxxx")
+        assertThat(body.helpMessage())
+            .contains("Example Clinic: for help call +1 212 555 0100. Reply STOP to opt out.")
         assertThat(body.messageFlow()).contains("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
         assertThat(body.optInKeywords()).contains("opt_in_keywords")
         assertThat(body.optInMessage()).contains("xxxxxxxxxxxxxxxxxxxx")

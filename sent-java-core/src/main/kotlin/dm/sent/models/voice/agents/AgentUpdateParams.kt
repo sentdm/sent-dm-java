@@ -661,7 +661,12 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Base request for mutations that support sandbox mode, including DELETE. */
+    /**
+     * Changes some of a voice agent's fields. Partial: a key left out is left alone, a key sent as
+     * null clears an optional one, and a key sent with a value replaces that field whole (an object
+     * such as limits is replaced, not merged). A body that changes nothing is refused, and so is an
+     * object carrying a member it does not define.
+     */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(

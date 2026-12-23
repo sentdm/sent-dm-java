@@ -490,7 +490,14 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Base request for mutations that support sandbox mode, including DELETE. */
+    /**
+     * Changes one of your voice numbers: turns it on or off, makes it the default line for app
+     * calls, replaces its callback URL, or binds it to one of your voice agents.
+     *
+     * Partial. An omitted field is left alone, so one field can be corrected without restating the
+     * others. A body that names none of them is refused rather than answered 200 for a write that
+     * did not happen.
+     */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(

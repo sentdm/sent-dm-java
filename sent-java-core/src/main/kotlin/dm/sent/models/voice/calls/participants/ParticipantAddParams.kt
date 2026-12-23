@@ -353,7 +353,7 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Base request for mutations that support sandbox mode, including DELETE. */
+    /** Request to add a participant to one of your live calls */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
