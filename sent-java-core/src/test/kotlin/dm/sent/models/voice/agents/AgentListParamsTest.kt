@@ -12,8 +12,8 @@ internal class AgentListParamsTest {
     @Test
     fun create() {
         AgentListParams.builder()
-            .page(0)
-            .pageSize(0)
+            .page(1)
+            .pageSize(1)
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .build()
     }
@@ -22,8 +22,8 @@ internal class AgentListParamsTest {
     fun headers() {
         val params =
             AgentListParams.builder()
-                .page(0)
-                .pageSize(0)
+                .page(1)
+                .pageSize(1)
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .build()
 
@@ -50,15 +50,15 @@ internal class AgentListParamsTest {
     fun queryParams() {
         val params =
             AgentListParams.builder()
-                .page(0)
-                .pageSize(0)
+                .page(1)
+                .pageSize(1)
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .build()
 
         val queryParams = params._queryParams()
 
         assertThat(queryParams)
-            .isEqualTo(QueryParams.builder().put("page", "0").put("page_size", "0").build())
+            .isEqualTo(QueryParams.builder().put("page", "1").put("page_size", "1").build())
     }
 
     @Test

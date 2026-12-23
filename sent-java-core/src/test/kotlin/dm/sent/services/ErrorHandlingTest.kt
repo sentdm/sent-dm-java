@@ -76,6 +76,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -100,7 +101,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -139,6 +140,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -163,7 +165,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -202,6 +204,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -226,7 +229,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -265,6 +268,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -289,7 +293,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -328,6 +332,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -352,7 +357,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -391,6 +396,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -415,7 +421,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -454,6 +460,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -478,7 +485,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -517,6 +524,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -541,7 +549,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -580,6 +588,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -604,7 +613,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -643,6 +652,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -667,7 +677,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -706,6 +716,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -730,7 +741,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -769,6 +780,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -793,7 +805,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -832,6 +844,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -856,7 +869,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -895,6 +908,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -919,7 +933,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -958,6 +972,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -982,7 +997,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -1021,6 +1036,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -1045,7 +1061,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -1082,6 +1098,7 @@ internal class ErrorHandlingTest {
                         .idempotencyKey("req_abc123_retry1")
                         .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .sandbox(false)
+                        .agentId(null)
                         .addChannel("sms")
                         .addChannel("whatsapp")
                         .channels(
@@ -1106,7 +1123,7 @@ internal class ErrorHandlingTest {
                         .template(
                             TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                                .name("order_confirmation")
+                                .name("name")
                                 .parameters(
                                     TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))

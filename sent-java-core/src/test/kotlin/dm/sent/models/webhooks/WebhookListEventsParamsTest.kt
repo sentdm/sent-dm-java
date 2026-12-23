@@ -13,8 +13,8 @@ internal class WebhookListEventsParamsTest {
     fun create() {
         WebhookListEventsParams.builder()
             .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
-            .page(0)
-            .pageSize(0)
+            .page(1)
+            .pageSize(1)
             .search("search")
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .build()
@@ -35,8 +35,8 @@ internal class WebhookListEventsParamsTest {
         val params =
             WebhookListEventsParams.builder()
                 .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
-                .page(0)
-                .pageSize(0)
+                .page(1)
+                .pageSize(1)
                 .search("search")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .build()
@@ -66,8 +66,8 @@ internal class WebhookListEventsParamsTest {
         val params =
             WebhookListEventsParams.builder()
                 .id("d4f5a6b7-c8d9-4e0f-a1b2-c3d4e5f6a7b8")
-                .page(0)
-                .pageSize(0)
+                .page(1)
+                .pageSize(1)
                 .search("search")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .build()
@@ -77,8 +77,8 @@ internal class WebhookListEventsParamsTest {
         assertThat(queryParams)
             .isEqualTo(
                 QueryParams.builder()
-                    .put("page", "0")
-                    .put("page_size", "0")
+                    .put("page", "1")
+                    .put("page_size", "1")
                     .put("search", "search")
                     .build()
             )

@@ -23,6 +23,7 @@ internal class TemplateTest {
                 .autoReplySender("auto_reply_sender")
                 .category("category")
                 .addChannel("string")
+                .contentFormat("content_format")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .definition(
                     TemplateDefinition.builder()
@@ -206,7 +207,7 @@ internal class TemplateTest {
                         .definitionVersion("definitionVersion")
                         .footer(
                             TemplateFooter.builder()
-                                .template("template")
+                                .template("P")
                                 .type("type")
                                 .addVariable(
                                     TemplateVariable.builder()
@@ -267,6 +268,9 @@ internal class TemplateTest {
                 .isPublished(true)
                 .language("language")
                 .name("name")
+                .pending(
+                    Template.Pending.builder().reason("reason").status("status").version(0).build()
+                )
                 .slug("slug")
                 .status("status")
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -281,6 +285,7 @@ internal class TemplateTest {
         assertThat(template.autoReplySender()).contains("auto_reply_sender")
         assertThat(template.category()).contains("category")
         assertThat(template.channels().getOrNull()).containsExactly("string")
+        assertThat(template.contentFormat()).contains("content_format")
         assertThat(template.createdAt()).contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(template.definition())
             .contains(
@@ -465,7 +470,7 @@ internal class TemplateTest {
                     .definitionVersion("definitionVersion")
                     .footer(
                         TemplateFooter.builder()
-                            .template("template")
+                            .template("P")
                             .type("type")
                             .addVariable(
                                 TemplateVariable.builder()
@@ -526,6 +531,10 @@ internal class TemplateTest {
         assertThat(template.isPublished()).contains(true)
         assertThat(template.language()).contains("language")
         assertThat(template.name()).contains("name")
+        assertThat(template.pending())
+            .contains(
+                Template.Pending.builder().reason("reason").status("status").version(0).build()
+            )
         assertThat(template.slug()).contains("slug")
         assertThat(template.status()).contains("status")
         assertThat(template.updatedAt()).contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -545,6 +554,7 @@ internal class TemplateTest {
                 .autoReplySender("auto_reply_sender")
                 .category("category")
                 .addChannel("string")
+                .contentFormat("content_format")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .definition(
                     TemplateDefinition.builder()
@@ -728,7 +738,7 @@ internal class TemplateTest {
                         .definitionVersion("definitionVersion")
                         .footer(
                             TemplateFooter.builder()
-                                .template("template")
+                                .template("P")
                                 .type("type")
                                 .addVariable(
                                     TemplateVariable.builder()
@@ -789,6 +799,9 @@ internal class TemplateTest {
                 .isPublished(true)
                 .language("language")
                 .name("name")
+                .pending(
+                    Template.Pending.builder().reason("reason").status("status").version(0).build()
+                )
                 .slug("slug")
                 .status("status")
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))

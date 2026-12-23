@@ -62,7 +62,7 @@ internal class CampaignServiceTest {
                             )
                             .privacyPolicyLink("https://acmecorp.com/privacy")
                             .termsAndConditionsLink("https://acmecorp.com/terms")
-                            .volume("volume")
+                            .volume("\n\t\r\r \t")
                             .build()
                     )
                     .build()
@@ -112,7 +112,7 @@ internal class CampaignServiceTest {
                             .optoutMessage("optoutMessage")
                             .privacyPolicyLink("https://example.com")
                             .termsAndConditionsLink("https://example.com")
-                            .volume("volume")
+                            .volume("\n\t\r\r \t")
                             .build()
                     )
                     .build()
