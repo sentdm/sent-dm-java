@@ -5,6 +5,8 @@ package dm.sent.models.conversations
 import dm.sent.core.AutoPager
 import dm.sent.core.Page
 import dm.sent.core.checkRequired
+import dm.sent.models.conversations.ApiResponseOfConversationMessagesList
+import dm.sent.models.conversations.ConversationListParams
 import dm.sent.models.messages.Message
 import dm.sent.services.blocking.ConversationService
 import java.util.Objects
@@ -13,11 +15,11 @@ import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrNull
 
 /** @see ConversationService.list */
-class ConversationListPage
-private constructor(
+class ConversationListPage private constructor(
     private val service: ConversationService,
     private val params: ConversationListParams,
     private val response: ApiResponseOfConversationMessagesList,
+
 ) : Page<Message> {
 
     /**
@@ -25,15 +27,17 @@ private constructor(
      *
      * @see ApiResponseOfConversationMessagesList.data
      */
-    fun data(): Optional<ConversationMessagesList> = response._data().getOptional("data")
+    fun data(): Optional<ApiResponseOfConversationMessagesList.Data> = response._data().getOptional("data")
 
     override fun items(): List<Message> = response.messages().getOrNull() ?: emptyList()
 
     override fun hasNextPage(): Boolean = items().isNotEmpty()
 
     fun nextPageParams(): ConversationListParams {
-        val pageNumber = params.page().getOrDefault(1)
-        return params.toBuilder().page(pageNumber + 1).build()
+      val pageNumber = params.page().getOrDefault(1)
+      return params.toBuilder()
+          .page(pageNumber + 1)
+          .build()
     }
 
     override fun nextPage(): ConversationListPage = service.list(nextPageParams())
@@ -54,13 +58,15 @@ private constructor(
          * Returns a mutable builder for constructing an instance of [ConversationListPage].
          *
          * The following fields are required:
+         *
          * ```java
          * .service()
          * .params()
          * .response()
          * ```
          */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [ConversationListPage]. */
@@ -71,21 +77,29 @@ private constructor(
         private var response: ApiResponseOfConversationMessagesList? = null
 
         @JvmSynthetic
-        internal fun from(conversationListPage: ConversationListPage) = apply {
-            service = conversationListPage.service
-            params = conversationListPage.params
-            response = conversationListPage.response
-        }
+        internal fun from(conversationListPage: ConversationListPage) =
+            apply {
+                service = conversationListPage.service
+                params = conversationListPage.params
+                response = conversationListPage.response
+            }
 
-        fun service(service: ConversationService) = apply { this.service = service }
+        fun service(service: ConversationService) =
+            apply {
+                this.service = service
+            }
 
         /** The parameters that were used to request this page. */
-        fun params(params: ConversationListParams) = apply { this.params = params }
+        fun params(params: ConversationListParams) =
+            apply {
+                this.params = params
+            }
 
         /** The response that this page was parsed from. */
-        fun response(response: ApiResponseOfConversationMessagesList) = apply {
-            this.response = response
-        }
+        fun response(response: ApiResponseOfConversationMessagesList) =
+            apply {
+                this.response = response
+            }
 
         /**
          * Returns an immutable instance of [ConversationListPage].
@@ -93,6 +107,7 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
+         *
          * ```java
          * .service()
          * .params()
@@ -103,25 +118,27 @@ private constructor(
          */
         fun build(): ConversationListPage =
             ConversationListPage(
-                checkRequired("service", service),
-                checkRequired("params", params),
-                checkRequired("response", response),
+              checkRequired(
+                "service", service
+              ),
+              checkRequired(
+                "params", params
+              ),
+              checkRequired(
+                "response", response
+              ),
             )
     }
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is ConversationListPage &&
-            service == other.service &&
-            params == other.params &&
-            response == other.response
+      return other is ConversationListPage && service == other.service && params == other.params && response == other.response
     }
 
     override fun hashCode(): Int = Objects.hash(service, params, response)
 
-    override fun toString() =
-        "ConversationListPage{service=$service, params=$params, response=$response}"
+    override fun toString() = "ConversationListPage{service=$service, params=$params, response=$response}"
 }

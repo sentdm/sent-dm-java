@@ -17,25 +17,25 @@ import java.util.Optional
 
 /**
  * Response acknowledging that profile completion has been accepted and started in the background.
- * The provided webhook URL will be called when processing finishes.
+ * Live setup attempts to report its outcome to the supplied webhook URL. Sandbox sends no callback.
  */
-class ProfileCompletionAccepted
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class ProfileCompletionAccepted @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val message: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("message") @ExcludeMissing message: JsonField<String> = JsonMissing.of()
-    ) : this(message, mutableMapOf())
+    ) : this(
+      message, mutableMapOf()
+    )
 
     /**
      * Human-readable message describing the accepted state.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun message(): Optional<String> = message.getOptional("message")
 
@@ -44,26 +44,26 @@ private constructor(
      *
      * Unlike [message], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("message") @ExcludeMissing fun _message(): JsonField<String> = message
+    @JsonProperty("message")
+    @ExcludeMissing
+    fun _message(): JsonField<String> = message
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [ProfileCompletionAccepted].
-         */
-        @JvmStatic fun builder() = Builder()
+        /** Returns a mutable builder for constructing an instance of [ProfileCompletionAccepted]. */
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [ProfileCompletionAccepted]. */
@@ -73,10 +73,11 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(profileCompletionAccepted: ProfileCompletionAccepted) = apply {
-            message = profileCompletionAccepted.message
-            additionalProperties = profileCompletionAccepted.additionalProperties.toMutableMap()
-        }
+        internal fun from(profileCompletionAccepted: ProfileCompletionAccepted) =
+            apply {
+                message = profileCompletionAccepted.message
+                additionalProperties = profileCompletionAccepted.additionalProperties.toMutableMap()
+            }
 
         /** Human-readable message describing the accepted state. */
         fun message(message: String) = message(JsonField.of(message))
@@ -84,29 +85,39 @@ private constructor(
         /**
          * Sets [Builder.message] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.message] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.message] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun message(message: JsonField<String>) = apply { this.message = message }
+        fun message(message: JsonField<String>) =
+            apply {
+                this.message = message
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [ProfileCompletionAccepted].
@@ -114,7 +125,9 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): ProfileCompletionAccepted =
-            ProfileCompletionAccepted(message, additionalProperties.toMutableMap())
+            ProfileCompletionAccepted(
+              message, additionalProperties.toMutableMap()
+            )
     }
 
     private var validated: Boolean = false
@@ -124,17 +137,18 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): ProfileCompletionAccepted = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): ProfileCompletionAccepted =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        message()
-        validated = true
-    }
+            message()
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -149,22 +163,20 @@ private constructor(
      *
      * Used for best match union deserialization.
      */
-    @JvmSynthetic internal fun validity(): Int = (if (message.asKnown().isPresent) 1 else 0)
+    @JvmSynthetic
+    internal fun validity(): Int = (if (message.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is ProfileCompletionAccepted &&
-            message == other.message &&
-            additionalProperties == other.additionalProperties
+      return other is ProfileCompletionAccepted && message == other.message && additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(message, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "ProfileCompletionAccepted{message=$message, additionalProperties=$additionalProperties}"
+    override fun toString() = "ProfileCompletionAccepted{message=$message, additionalProperties=$additionalProperties}"
 }

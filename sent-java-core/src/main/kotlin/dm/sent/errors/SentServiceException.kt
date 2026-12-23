@@ -4,9 +4,15 @@ package dm.sent.errors
 
 import dm.sent.core.JsonValue
 import dm.sent.core.http.Headers
+import dm.sent.errors.SentException
 
-abstract class SentServiceException
-protected constructor(message: String, cause: Throwable? = null) : SentException(message, cause) {
+abstract class SentServiceException protected constructor(
+    message: String,
+    cause: Throwable? = null,
+
+) : SentException(
+  message, cause
+) {
 
     abstract fun statusCode(): Int
 
