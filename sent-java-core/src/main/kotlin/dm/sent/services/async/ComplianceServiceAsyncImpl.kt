@@ -16,86 +16,71 @@ import dm.sent.core.http.parseable
 import dm.sent.core.prepareAsync
 import dm.sent.models.compliance.ApiResponseOfComplianceRequirements
 import dm.sent.models.compliance.ComplianceRetrieveRequirementsParams
+import dm.sent.services.async.ComplianceServiceAsync
+import dm.sent.services.async.ComplianceServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
 /**
  * What a market demands, before you have it.
  *
- * Requirements vary enormously and change without notice. US `TEN_DLC` registers a brand and a
- * campaign with The Campaign Registry and asks a substantial set of questions; an alphanumeric
- * sender pre-registers with documents in one country and needs nothing in another.
+ * Requirements vary enormously and change without notice. US `TEN_DLC` registers a brand and a campaign with The Campaign Registry and asks a substantial set of questions; an alphanumeric sender pre-registers with documents in one country and needs nothing in another.
  *
- * This is the authoritative answer for whichever market you ask about, and it is generated from the
- * same declaration that validates the calls themselves — so it cannot drift from what is actually
- * enforced. The response includes the request body to send, with every key that market wants
- * already present and blank.
+ * This is the authoritative answer for whichever market you ask about, and it is generated from the same declaration that validates the calls themselves — so it cannot drift from what is actually enforced. The response includes the request body to send, with every key that market wants already present and blank.
  *
- * What you supplied, as opposed to what is asked of you, is reported on the market under
- * **Channels**.
+ * What you supplied, as opposed to what is asked of you, is reported on the market under **Channels**.
  */
-class ComplianceServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
-    ComplianceServiceAsync {
+class ComplianceServiceAsyncImpl internal constructor(
+    private val clientOptions: ClientOptions,
 
-    private val withRawResponse: ComplianceServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+) : ComplianceServiceAsync {
+
+    private val withRawResponse: ComplianceServiceAsync.WithRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): ComplianceServiceAsync.WithRawResponse = withRawResponse
 
-    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ComplianceServiceAsync =
-        ComplianceServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ComplianceServiceAsync = ComplianceServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
     @Deprecated("deprecated")
-    override fun retrieveRequirements(
-        params: ComplianceRetrieveRequirementsParams,
-        requestOptions: RequestOptions,
-    ): CompletableFuture<ApiResponseOfComplianceRequirements> =
+    override fun retrieveRequirements(params: ComplianceRetrieveRequirementsParams, requestOptions: RequestOptions): CompletableFuture<ApiResponseOfComplianceRequirements> =
         // get /v3/compliance/requirements
         withRawResponse().retrieveRequirements(params, requestOptions).thenApply { it.parse() }
 
-    class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
-        ComplianceServiceAsync.WithRawResponse {
+    class WithRawResponseImpl internal constructor(
+        private val clientOptions: ClientOptions,
 
-        private val errorHandler: Handler<HttpResponse> =
-            errorHandler(errorBodyHandler(clientOptions.jsonMapper))
+    ) : ComplianceServiceAsync.WithRawResponse {
 
-        override fun withOptions(
-            modifier: Consumer<ClientOptions.Builder>
-        ): ComplianceServiceAsync.WithRawResponse =
-            ComplianceServiceAsyncImpl.WithRawResponseImpl(
-                clientOptions.toBuilder().apply(modifier::accept).build()
-            )
+        private val errorHandler: Handler<HttpResponse> = errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
-        private val retrieveRequirementsHandler: Handler<ApiResponseOfComplianceRequirements> =
-            jsonHandler<ApiResponseOfComplianceRequirements>(clientOptions.jsonMapper)
+        override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ComplianceServiceAsync.WithRawResponse = ComplianceServiceAsyncImpl.WithRawResponseImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+        private val retrieveRequirementsHandler: Handler<ApiResponseOfComplianceRequirements> = jsonHandler<ApiResponseOfComplianceRequirements>(clientOptions.jsonMapper)
 
         @Deprecated("deprecated")
-        override fun retrieveRequirements(
-            params: ComplianceRetrieveRequirementsParams,
-            requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<ApiResponseOfComplianceRequirements>> {
-            val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.GET)
-                    .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v3", "compliance", "requirements")
-                    .build()
-                    .prepareAsync(clientOptions, params)
-            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return request
-                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
-                .thenApply { response ->
-                    errorHandler.handle(response).parseable {
-                        response
-                            .use { retrieveRequirementsHandler.handle(it) }
-                            .also {
-                                if (requestOptions.responseValidation!!) {
-                                    it.validate()
-                                }
-                            }
-                    }
-                }
+        override fun retrieveRequirements(params: ComplianceRetrieveRequirementsParams, requestOptions: RequestOptions): CompletableFuture<HttpResponseFor<ApiResponseOfComplianceRequirements>> {
+          val request = HttpRequest.builder()
+            .method(HttpMethod.GET)
+            .baseUrl(clientOptions.baseUrl())
+            .addPathSegments("v3", "compliance", "requirements")
+            .build()
+            .prepareAsync(
+              clientOptions, params
+            )
+          val requestOptions = requestOptions
+              .applyDefaults(RequestOptions.from(clientOptions))
+          return request.thenComposeAsync { clientOptions.httpClient.executeAsync(
+            it, requestOptions
+          ) }.thenApply { response -> errorHandler.handle(response).parseable {
+              response.use {
+                  retrieveRequirementsHandler.handle(it)
+              }
+              .also {
+                  if (requestOptions.responseValidation!!) {
+                    it.validate()
+                  }
+              }
+          } }
         }
     }
 }

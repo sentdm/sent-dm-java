@@ -5,6 +5,8 @@ package dm.sent.models.voice.agents
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import dm.sent.core.JsonValue
 import dm.sent.core.jsonMapper
+import dm.sent.models.voice.agents.ApiResponseOfVoiceAgentSecret
+import dm.sent.models.voice.agents.VoiceAgentSecret
 import dm.sent.models.webhooks.ApiMeta
 import dm.sent.models.webhooks.ErrorDetail
 import java.time.OffsetDateTime
@@ -15,92 +17,70 @@ internal class ApiResponseOfVoiceAgentSecretTest {
 
     @Test
     fun create() {
-        val apiResponseOfVoiceAgentSecret =
-            ApiResponseOfVoiceAgentSecret.builder()
-                .data(VoiceAgentSecret.builder().signingSecret("signing_secret").build())
-                .error(
-                    ErrorDetail.builder()
-                        .code("code")
-                        .details(
-                            ErrorDetail.Details.builder()
-                                .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
-                                .build()
-                        )
-                        .docUrl("doc_url")
-                        .message("message")
-                        .build()
-                )
-                .meta(
-                    ApiMeta.builder()
-                        .requestId("request_id")
-                        .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                        .version("version")
-                        .build()
-                )
-                .success(true)
-                .build()
+      val apiResponseOfVoiceAgentSecret = ApiResponseOfVoiceAgentSecret.builder()
+          .data(VoiceAgentSecret.builder()
+              .signingSecret("signing_secret")
+              .build())
+          .error(ErrorDetail.builder()
+              .code("code")
+              .details(ErrorDetail.Details.builder()
+                  .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
+                  .build())
+              .docUrl("doc_url")
+              .message("message")
+              .build())
+          .meta(ApiMeta.builder()
+              .requestId("request_id")
+              .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+              .version("version")
+              .build())
+          .success(true)
+          .build()
 
-        assertThat(apiResponseOfVoiceAgentSecret.data())
-            .contains(VoiceAgentSecret.builder().signingSecret("signing_secret").build())
-        assertThat(apiResponseOfVoiceAgentSecret.error())
-            .contains(
-                ErrorDetail.builder()
-                    .code("code")
-                    .details(
-                        ErrorDetail.Details.builder()
-                            .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
-                            .build()
-                    )
-                    .docUrl("doc_url")
-                    .message("message")
-                    .build()
-            )
-        assertThat(apiResponseOfVoiceAgentSecret.meta())
-            .contains(
-                ApiMeta.builder()
-                    .requestId("request_id")
-                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                    .version("version")
-                    .build()
-            )
-        assertThat(apiResponseOfVoiceAgentSecret.success()).contains(true)
+      assertThat(apiResponseOfVoiceAgentSecret.data()).contains(VoiceAgentSecret.builder()
+          .signingSecret("signing_secret")
+          .build())
+      assertThat(apiResponseOfVoiceAgentSecret.error()).contains(ErrorDetail.builder()
+          .code("code")
+          .details(ErrorDetail.Details.builder()
+              .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
+              .build())
+          .docUrl("doc_url")
+          .message("message")
+          .build())
+      assertThat(apiResponseOfVoiceAgentSecret.meta()).contains(ApiMeta.builder()
+          .requestId("request_id")
+          .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+          .version("version")
+          .build())
+      assertThat(apiResponseOfVoiceAgentSecret.success()).contains(true)
     }
 
     @Test
     fun roundtrip() {
-        val jsonMapper = jsonMapper()
-        val apiResponseOfVoiceAgentSecret =
-            ApiResponseOfVoiceAgentSecret.builder()
-                .data(VoiceAgentSecret.builder().signingSecret("signing_secret").build())
-                .error(
-                    ErrorDetail.builder()
-                        .code("code")
-                        .details(
-                            ErrorDetail.Details.builder()
-                                .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
-                                .build()
-                        )
-                        .docUrl("doc_url")
-                        .message("message")
-                        .build()
-                )
-                .meta(
-                    ApiMeta.builder()
-                        .requestId("request_id")
-                        .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                        .version("version")
-                        .build()
-                )
-                .success(true)
-                .build()
+      val jsonMapper = jsonMapper()
+      val apiResponseOfVoiceAgentSecret = ApiResponseOfVoiceAgentSecret.builder()
+          .data(VoiceAgentSecret.builder()
+              .signingSecret("signing_secret")
+              .build())
+          .error(ErrorDetail.builder()
+              .code("code")
+              .details(ErrorDetail.Details.builder()
+                  .putAdditionalProperty("foo", JsonValue.from(listOf("string")))
+                  .build())
+              .docUrl("doc_url")
+              .message("message")
+              .build())
+          .meta(ApiMeta.builder()
+              .requestId("request_id")
+              .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+              .version("version")
+              .build())
+          .success(true)
+          .build()
 
-        val roundtrippedApiResponseOfVoiceAgentSecret =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(apiResponseOfVoiceAgentSecret),
-                jacksonTypeRef<ApiResponseOfVoiceAgentSecret>(),
-            )
+      val roundtrippedApiResponseOfVoiceAgentSecret = jsonMapper.readValue(jsonMapper.writeValueAsString(apiResponseOfVoiceAgentSecret), jacksonTypeRef<ApiResponseOfVoiceAgentSecret>())
 
-        assertThat(roundtrippedApiResponseOfVoiceAgentSecret)
-            .isEqualTo(apiResponseOfVoiceAgentSecret)
+      assertThat(roundtrippedApiResponseOfVoiceAgentSecret).isEqualTo(apiResponseOfVoiceAgentSecret)
     }
 }
