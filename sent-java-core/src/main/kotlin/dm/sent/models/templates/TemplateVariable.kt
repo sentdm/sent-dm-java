@@ -47,13 +47,16 @@ private constructor(
     fun name(): String = name.getRequired("name")
 
     /**
+     * For variable, supply variableType and a sample (optional for authentication templates). For
+     * link, supply url. For media, supply mediaType.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
      */
     fun props(): TemplateVariableProps = props.getRequired("props")
 
     /**
-     * One of variable, link or media. Decides which Props fields are required.
+     * Use variable, link or media. Each type requires different props.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -160,6 +163,10 @@ private constructor(
          */
         fun name(name: JsonField<String>) = apply { this.name = name }
 
+        /**
+         * For variable, supply variableType and a sample (optional for authentication templates).
+         * For link, supply url. For media, supply mediaType.
+         */
         fun props(props: TemplateVariableProps) = props(JsonField.of(props))
 
         /**
@@ -171,7 +178,7 @@ private constructor(
          */
         fun props(props: JsonField<TemplateVariableProps>) = apply { this.props = props }
 
-        /** One of variable, link or media. Decides which Props fields are required. */
+        /** Use variable, link or media. Each type requires different props. */
         fun type(type: String) = type(JsonField.of(type))
 
         /**

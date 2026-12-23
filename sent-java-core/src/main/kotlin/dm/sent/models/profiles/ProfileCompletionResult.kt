@@ -39,7 +39,8 @@ private constructor(
     fun message(): Optional<String> = message.getOptional("message")
 
     /**
-     * Current process status of the profile (e.g., "completed", "submitted", "in_progress").
+     * An already onboarded profile returns 200 with status approved. New background work returns a
+     * separate 202 response.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -104,7 +105,8 @@ private constructor(
         fun message(message: JsonField<String>) = apply { this.message = message }
 
         /**
-         * Current process status of the profile (e.g., "completed", "submitted", "in_progress").
+         * An already onboarded profile returns 200 with status approved. New background work
+         * returns a separate 202 response.
          */
         fun status(status: String) = status(JsonField.of(status))
 

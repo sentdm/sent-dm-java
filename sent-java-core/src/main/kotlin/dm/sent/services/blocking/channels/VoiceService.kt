@@ -62,8 +62,8 @@ interface VoiceService {
     /**
      * Adds voice to one of the numbers you hold, or gives you a new one. Send `number` for a number
      * that is already yours (see `GET /v3/channels`); leave it out to be given a new US number,
-     * optionally in a particular `area_code`. Sending both is refused. Nothing registers, so the
-     * number can carry calls as soon as this returns.
+     * optionally in a particular `area_code`. Sending both is refused. Provider changes can take
+     * time to take effect.
      *
      * A number given to you this way carries calls only: it is not on an SMS campaign and cannot
      * send messages. To call and text from the same US number, get it on one of your campaigns with
@@ -78,12 +78,12 @@ interface VoiceService {
      * /v3/channels/voice/{number}/test` sends a test question and reports the verdict.
      *
      * Send `agent_id` instead of `callback_url`, or with it, to have one of your voice agents (`GET
-     * /v3/voice/agents`) answer calls to the number. The agent wins over the callback URL for calls
-     * to the number; calls your app places from it still follow your app. `routes_to` in the
+     * /v3/voice/agents`) answer calls to the number. You can also supply a plain Sent agent UUID. A
+     * live request can provision its backing voice agent. The agent wins over the callback URL for
+     * calls to the number; calls your app places from it still follow your app. `routes_to` in the
      * response says which answers, and reads `agent_pending` while the number is still being moved
-     * to the agent. Calls follow the move within about an hour, as the provider applies it on its
-     * own clock. While numbers cannot be bound to agents, a request with `agent_id` is refused with
-     * `502` before any number is obtained or anything is written; send `callback_url` instead.
+     * to the agent. Provider changes can take time. If binding is unavailable, use `callback_url`
+     * instead.
      *
      * Your first voice number becomes the line app-originated calls are placed from when a voice
      * token names no number; send `default_for_app_calls: true` to give that role to another
@@ -159,22 +159,22 @@ interface VoiceService {
      * on this path returns, so what comes back can be sent back.
      *
      * ## What it changes
-     * |Body                                         |Effect                                                                                                                                                                                                                                                                                                                                                                                                    |
-     * |---------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-     * |`"status": "ACTIVE"`                         |turns calls on again for a number you turned off; the callback URL and the secret it had are kept                                                                                                                                                                                                                                                                                                         |
-     * |`"status": "INACTIVE"`                       |turns calls off; the callback URL and the secret stay on the number                                                                                                                                                                                                                                                                                                                                       |
-     * |`"default_for_app_calls": true`              |makes this the line app-originated calls are placed from when a voice token names no number                                                                                                                                                                                                                                                                                                               |
-     * |`"callback_url": "https://example.com/voice"`|replaces where Sent asks what to do with each call on the number; the signing secret and the status are kept                                                                                                                                                                                                                                                                                              |
-     * |`"agent_id": "agent_…"`                      |one of your voice agents answers calls to the number, within about an hour of the change (the provider applies the move on its own clock, and `routes_to` reads `agent` as soon as it has recorded it); it wins over `callback_url` for calls to the number, and calls your app places from it still follow your app. `routes_to` reads `agent_pending` while the number is still being moved to the agent|
-     * |`"agent_id": null`                           |unbinds the agent, so `callback_url` answers calls to the number again                                                                                                                                                                                                                                                                                                                                    |
-     * |key omitted                                  |left exactly as it is                                                                                                                                                                                                                                                                                                                                                                                     |
+     * |Body                                         |Effect                                                                                                                                                                                                                |
+     * |---------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+     * |`"status": "ACTIVE"`                         |turns calls on again for a number you turned off; the callback URL and the secret it had are kept                                                                                                                     |
+     * |`"status": "INACTIVE"`                       |turns calls off; the callback URL and the secret stay on the number                                                                                                                                                   |
+     * |`"default_for_app_calls": true`              |makes this the line app-originated calls are placed from when a voice token names no number                                                                                                                           |
+     * |`"callback_url": "https://example.com/voice"`|replaces where Sent asks what to do with each call on the number; the signing secret and the status are kept                                                                                                          |
+     * |`"agent_id": "agent_…"`                      |routes incoming calls to your voice agent in preference to `callback_url`. Calls your app places from the number still follow your app. `routes_to` reads `agent_pending` while the number is being moved to the agent|
+     * |`"agent_id": null`                           |unbinds the agent, so `callback_url` answers calls to the number again                                                                                                                                                |
+     * |key omitted                                  |left exactly as it is                                                                                                                                                                                                 |
      *
-     * `status` is matched ignoring case. Any combination is accepted: `status: "ACTIVE"` with
+     * A plain Sent agent UUID also works as `agent_id`. A live request can provision its backing
+     * voice agent. When disabling a number, `default_for_app_calls: true` does not make the
+     * disabled number the default. `status` is matched ignoring case. `status: "ACTIVE"` with
      * `default_for_app_calls: true` turns a number on as the new default, and a `callback_url` sent
-     * with either status is written too. `agent_id` is applied first, so a refusal to move the
-     * number to or from the agent leaves everything as it was, and the `409` and `400` refusals
-     * below are decided before anything is written, so they leave everything as it was too. A body
-     * that names none of them is refused.
+     * with either status is written too. Agent binding runs before the other requested changes. A
+     * body with no changes is refused.
      *
      * A number can be on without a callback URL: calls placed from your app then connect straight
      * to the number or user they dial, and calls to the number are declined.
@@ -194,7 +194,7 @@ interface VoiceService {
      * of your agents. Add the number with `POST /v3/channels/voice`.
      *
      * **`502` means the number could not be moved to or from the agent**, or an `agent_id` was sent
-     * while numbers cannot be bound to agents; nothing was written.
+     * while numbers cannot be bound to agents. A backing voice agent may already exist.
      *
      * The number is the E.164 value in the path with the plus sign URL-encoded (`%2B`).
      *

@@ -280,10 +280,9 @@ interface SenderProfileServiceAsync {
      * held for the brand, and `score` is `null` for a vet that has none yet. A profile on your
      * organization's brand reads your organization's vetting.
      *
-     * **There is no `campaigns` array.** Brand, campaign, and compliance documents are reported at
-     * the profile root in `compliance`. A profile running on your organization's campaign is asked
-     * for none of the campaign fields, so `compliance.campaign` carries `{ "inherit": true }` with
-     * no campaign data.
+     * Read the brand, documents and `campaigns` array under the profile's `compliance` object.
+     * Inherited campaigns can include a description, message flow and use cases from the
+     * organization.
      *
      * `api_key` is **never** returned here. It is shown once, by create.
      *
@@ -335,12 +334,10 @@ interface SenderProfileServiceAsync {
      * change may need re-registering, a market change provisions a sender. Folding them in here
      * would give those fields two writers and no way to say which one wins.
      *
-     * Omitting a field leaves it alone; sending `null` clears it. Those are different requests, so
-     * `{}` changes nothing and is refused rather than silently accepted — a caller who misspelt
-     * every field would otherwise get a `200` and an unchanged profile.
-     *
-     * `name` and `short_name` cannot be cleared: `short_name` is the SMS sender id, so a supplied
-     * value must be 3–11 characters of letters, numbers and spaces with at least one letter.
+     * Supply at least one change. Omitted fields keep their values. Only `description` can be
+     * cleared with `null`. A supplied `name` must be nonblank and at most 200 characters.
+     * `notifications` cannot be cleared. `short_name` is the SMS sender ID, so a supplied value
+     * must be 3–11 characters of letters, numbers and spaces with at least one letter.
      *
      * Returns the profile as `GET /v3/sender-profiles/{id}` would, so the result of the change
      * needs no second call to see.
@@ -420,11 +417,13 @@ interface SenderProfileServiceAsync {
      *
      * ## What it releases
      *
-     * Anything the profile still held goes with it. A **phone number** returns to our inventory and
-     * can be given to whoever asks next — it does not stay reserved for you, and getting the same
-     * number back afterwards is not something we can promise. A **WhatsApp account of its own** is
-     * deregistered from Meta. Its routing rules stop being used, so nothing sends through the
-     * profile after this call.
+     * Resource cleanup is best effort. Released numbers can be reassigned. A number can stay
+     * assigned if cleanup fails. WhatsApp deregistration at Meta is attempted only for the last
+     * live account using the number and can fail independently.
+     *
+     * To simulate deletion, send `sandbox: true` in a JSON body or use `?sandbox=true`. True in
+     * either place checks profile ownership and skips deletion and cleanup. A successful simulation
+     * returns `204` with `X-Sandbox: true`. Omit both for a live deletion.
      *
      * A profile that only inherits from its organization holds nothing of its own and releases
      * nothing.

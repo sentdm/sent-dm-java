@@ -32,11 +32,13 @@ private constructor(
     private val autoReplySender: JsonField<String>,
     private val category: JsonField<String>,
     private val channels: JsonField<List<String>>,
+    private val contentFormat: JsonField<String>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val definition: JsonField<TemplateDefinition>,
     private val isPublished: JsonField<Boolean>,
     private val language: JsonField<String>,
     private val name: JsonField<String>,
+    private val pending: JsonField<Pending>,
     private val slug: JsonField<String>,
     private val status: JsonField<String>,
     private val updatedAt: JsonField<OffsetDateTime>,
@@ -66,6 +68,9 @@ private constructor(
         @JsonProperty("channels")
         @ExcludeMissing
         channels: JsonField<List<String>> = JsonMissing.of(),
+        @JsonProperty("content_format")
+        @ExcludeMissing
+        contentFormat: JsonField<String> = JsonMissing.of(),
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -77,6 +82,7 @@ private constructor(
         isPublished: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("language") @ExcludeMissing language: JsonField<String> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("pending") @ExcludeMissing pending: JsonField<Pending> = JsonMissing.of(),
         @JsonProperty("slug") @ExcludeMissing slug: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
         @JsonProperty("updated_at")
@@ -94,11 +100,13 @@ private constructor(
         autoReplySender,
         category,
         channels,
+        contentFormat,
         createdAt,
         definition,
         isPublished,
         language,
         name,
+        pending,
         slug,
         status,
         updatedAt,
@@ -191,6 +199,14 @@ private constructor(
     fun channels(): Optional<List<String>> = channels.getOptional("channels")
 
     /**
+     * legacy for a template with a definition, or content for one written as content (STL)
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun contentFormat(): Optional<String> = contentFormat.getOptional("content_format")
+
+    /**
      * When the template was created
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
@@ -231,6 +247,14 @@ private constructor(
     fun name(): Optional<String> = name.getOptional("name")
 
     /**
+     * An edit of a template that is not what the template sends yet.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun pending(): Optional<Pending> = pending.getOptional("pending")
+
+    /**
      * The template's slug: a stable, URL-safe name a send can use in place of the id (template.slug
      * on POST /v3/messages). Given at creation from the name and never changed.
      *
@@ -240,8 +264,12 @@ private constructor(
     fun slug(): Optional<String> = slug.getOptional("slug")
 
     /**
-     * Template status: DRAFT, PENDING, APPROVED, REJECTED. A template created with
-     * submit_for_review: false starts as DRAFT and stays there until it is submitted.
+     * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template
+     * created with submit_for_review: false starts as DRAFT and stays there until it is submitted.
+     *
+     * Describes what the template sends, as do channels and variables: while an edit of an approved
+     * template is in review, or after it was rejected, the template stays APPROVED and keeps
+     * sending its approved content, and the edit is described by pending.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -331,6 +359,15 @@ private constructor(
     @JsonProperty("channels") @ExcludeMissing fun _channels(): JsonField<List<String>> = channels
 
     /**
+     * Returns the raw JSON value of [contentFormat].
+     *
+     * Unlike [contentFormat], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("content_format")
+    @ExcludeMissing
+    fun _contentFormat(): JsonField<String> = contentFormat
+
+    /**
      * Returns the raw JSON value of [createdAt].
      *
      * Unlike [createdAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -370,6 +407,13 @@ private constructor(
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+    /**
+     * Returns the raw JSON value of [pending].
+     *
+     * Unlike [pending], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("pending") @ExcludeMissing fun _pending(): JsonField<Pending> = pending
 
     /**
      * Returns the raw JSON value of [slug].
@@ -437,11 +481,13 @@ private constructor(
         private var autoReplySender: JsonField<String> = JsonMissing.of()
         private var category: JsonField<String> = JsonMissing.of()
         private var channels: JsonField<MutableList<String>>? = null
+        private var contentFormat: JsonField<String> = JsonMissing.of()
         private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var definition: JsonField<TemplateDefinition> = JsonMissing.of()
         private var isPublished: JsonField<Boolean> = JsonMissing.of()
         private var language: JsonField<String> = JsonMissing.of()
         private var name: JsonField<String> = JsonMissing.of()
+        private var pending: JsonField<Pending> = JsonMissing.of()
         private var slug: JsonField<String> = JsonMissing.of()
         private var status: JsonField<String> = JsonMissing.of()
         private var updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
@@ -458,11 +504,13 @@ private constructor(
             autoReplySender = template.autoReplySender
             category = template.category
             channels = template.channels.map { it.toMutableList() }
+            contentFormat = template.contentFormat
             createdAt = template.createdAt
             definition = template.definition
             isPublished = template.isPublished
             language = template.language
             name = template.name
+            pending = template.pending
             slug = template.slug
             status = template.status
             updatedAt = template.updatedAt
@@ -641,6 +689,20 @@ private constructor(
                 }
         }
 
+        /** legacy for a template with a definition, or content for one written as content (STL) */
+        fun contentFormat(contentFormat: String) = contentFormat(JsonField.of(contentFormat))
+
+        /**
+         * Sets [Builder.contentFormat] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.contentFormat] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun contentFormat(contentFormat: JsonField<String>) = apply {
+            this.contentFormat = contentFormat
+        }
+
         /** When the template was created */
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
 
@@ -706,6 +768,20 @@ private constructor(
          */
         fun name(name: JsonField<String>) = apply { this.name = name }
 
+        /** An edit of a template that is not what the template sends yet. */
+        fun pending(pending: Pending?) = pending(JsonField.ofNullable(pending))
+
+        /** Alias for calling [Builder.pending] with `pending.orElse(null)`. */
+        fun pending(pending: Optional<Pending>) = pending(pending.getOrNull())
+
+        /**
+         * Sets [Builder.pending] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.pending] with a well-typed [Pending] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun pending(pending: JsonField<Pending>) = apply { this.pending = pending }
+
         /**
          * The template's slug: a stable, URL-safe name a send can use in place of the id
          * (template.slug on POST /v3/messages). Given at creation from the name and never changed.
@@ -724,8 +800,13 @@ private constructor(
         fun slug(slug: JsonField<String>) = apply { this.slug = slug }
 
         /**
-         * Template status: DRAFT, PENDING, APPROVED, REJECTED. A template created with
-         * submit_for_review: false starts as DRAFT and stays there until it is submitted.
+         * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A
+         * template created with submit_for_review: false starts as DRAFT and stays there until it
+         * is submitted.
+         *
+         * Describes what the template sends, as do channels and variables: while an edit of an
+         * approved template is in review, or after it was rejected, the template stays APPROVED and
+         * keeps sending its approved content, and the edit is described by pending.
          */
         fun status(status: String) = status(JsonField.of(status))
 
@@ -822,11 +903,13 @@ private constructor(
                 autoReplySender,
                 category,
                 (channels ?: JsonMissing.of()).map { it.toImmutable() },
+                contentFormat,
                 createdAt,
                 definition,
                 isPublished,
                 language,
                 name,
+                pending,
                 slug,
                 status,
                 updatedAt,
@@ -858,11 +941,13 @@ private constructor(
         autoReplySender()
         category()
         channels()
+        contentFormat()
         createdAt()
         definition().ifPresent { it.validate() }
         isPublished()
         language()
         name()
+        pending().ifPresent { it.validate() }
         slug()
         status()
         updatedAt()
@@ -893,15 +978,244 @@ private constructor(
             (if (autoReplySender.asKnown().isPresent) 1 else 0) +
             (if (category.asKnown().isPresent) 1 else 0) +
             (channels.asKnown().getOrNull()?.size ?: 0) +
+            (if (contentFormat.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (definition.asKnown().getOrNull()?.validity() ?: 0) +
             (if (isPublished.asKnown().isPresent) 1 else 0) +
             (if (language.asKnown().isPresent) 1 else 0) +
             (if (name.asKnown().isPresent) 1 else 0) +
+            (pending.asKnown().getOrNull()?.validity() ?: 0) +
             (if (slug.asKnown().isPresent) 1 else 0) +
             (if (status.asKnown().isPresent) 1 else 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0) +
             (variables.asKnown().getOrNull()?.size ?: 0)
+
+    /** An edit of a template that is not what the template sends yet. */
+    class Pending
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val reason: JsonField<String>,
+        private val status: JsonField<String>,
+        private val version: JsonField<Int>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("reason") @ExcludeMissing reason: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("version") @ExcludeMissing version: JsonField<Int> = JsonMissing.of(),
+        ) : this(reason, status, version, mutableMapOf())
+
+        /**
+         * Why it was rejected
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun reason(): Optional<String> = reason.getOptional("reason")
+
+        /**
+         * PENDING while it is in review, REJECTED once it was rejected
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun status(): Optional<String> = status.getOptional("status")
+
+        /**
+         * The edit's version number
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun version(): Optional<Int> = version.getOptional("version")
+
+        /**
+         * Returns the raw JSON value of [reason].
+         *
+         * Unlike [reason], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("reason") @ExcludeMissing fun _reason(): JsonField<String> = reason
+
+        /**
+         * Returns the raw JSON value of [status].
+         *
+         * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<String> = status
+
+        /**
+         * Returns the raw JSON value of [version].
+         *
+         * Unlike [version], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("version") @ExcludeMissing fun _version(): JsonField<Int> = version
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [Pending]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Pending]. */
+        class Builder internal constructor() {
+
+            private var reason: JsonField<String> = JsonMissing.of()
+            private var status: JsonField<String> = JsonMissing.of()
+            private var version: JsonField<Int> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(pending: Pending) = apply {
+                reason = pending.reason
+                status = pending.status
+                version = pending.version
+                additionalProperties = pending.additionalProperties.toMutableMap()
+            }
+
+            /** Why it was rejected */
+            fun reason(reason: String?) = reason(JsonField.ofNullable(reason))
+
+            /** Alias for calling [Builder.reason] with `reason.orElse(null)`. */
+            fun reason(reason: Optional<String>) = reason(reason.getOrNull())
+
+            /**
+             * Sets [Builder.reason] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.reason] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun reason(reason: JsonField<String>) = apply { this.reason = reason }
+
+            /** PENDING while it is in review, REJECTED once it was rejected */
+            fun status(status: String) = status(JsonField.of(status))
+
+            /**
+             * Sets [Builder.status] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.status] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun status(status: JsonField<String>) = apply { this.status = status }
+
+            /** The edit's version number */
+            fun version(version: Int) = version(JsonField.of(version))
+
+            /**
+             * Sets [Builder.version] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.version] with a well-typed [Int] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun version(version: JsonField<Int>) = apply { this.version = version }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [Pending].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): Pending =
+                Pending(reason, status, version, additionalProperties.toMutableMap())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws SentInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Pending = apply {
+            if (validated) {
+                return@apply
+            }
+
+            reason()
+            status()
+            version()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: SentInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (reason.asKnown().isPresent) 1 else 0) +
+                (if (status.asKnown().isPresent) 1 else 0) +
+                (if (version.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Pending &&
+                reason == other.reason &&
+                status == other.status &&
+                version == other.version &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(reason, status, version, additionalProperties)
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "Pending{reason=$reason, status=$status, version=$version, additionalProperties=$additionalProperties}"
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -917,11 +1231,13 @@ private constructor(
             autoReplySender == other.autoReplySender &&
             category == other.category &&
             channels == other.channels &&
+            contentFormat == other.contentFormat &&
             createdAt == other.createdAt &&
             definition == other.definition &&
             isPublished == other.isPublished &&
             language == other.language &&
             name == other.name &&
+            pending == other.pending &&
             slug == other.slug &&
             status == other.status &&
             updatedAt == other.updatedAt &&
@@ -939,11 +1255,13 @@ private constructor(
             autoReplySender,
             category,
             channels,
+            contentFormat,
             createdAt,
             definition,
             isPublished,
             language,
             name,
+            pending,
             slug,
             status,
             updatedAt,
@@ -955,5 +1273,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Template{customerId=$customerId, id=$id, autoReplyAction=$autoReplyAction, autoReplyChannel=$autoReplyChannel, autoReplyNumberType=$autoReplyNumberType, autoReplySender=$autoReplySender, category=$category, channels=$channels, createdAt=$createdAt, definition=$definition, isPublished=$isPublished, language=$language, name=$name, slug=$slug, status=$status, updatedAt=$updatedAt, variables=$variables, additionalProperties=$additionalProperties}"
+        "Template{customerId=$customerId, id=$id, autoReplyAction=$autoReplyAction, autoReplyChannel=$autoReplyChannel, autoReplyNumberType=$autoReplyNumberType, autoReplySender=$autoReplySender, category=$category, channels=$channels, contentFormat=$contentFormat, createdAt=$createdAt, definition=$definition, isPublished=$isPublished, language=$language, name=$name, pending=$pending, slug=$slug, status=$status, updatedAt=$updatedAt, variables=$variables, additionalProperties=$additionalProperties}"
 }

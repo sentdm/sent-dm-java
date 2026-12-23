@@ -39,6 +39,7 @@ internal class TemplatesListTest {
                         .autoReplySender("auto_reply_sender")
                         .category("category")
                         .addChannel("string")
+                        .contentFormat("content_format")
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .definition(
                             TemplateDefinition.builder()
@@ -222,7 +223,7 @@ internal class TemplatesListTest {
                                 .definitionVersion("definitionVersion")
                                 .footer(
                                     TemplateFooter.builder()
-                                        .template("template")
+                                        .template("P")
                                         .type("type")
                                         .addVariable(
                                             TemplateVariable.builder()
@@ -283,6 +284,13 @@ internal class TemplatesListTest {
                         .isPublished(true)
                         .language("language")
                         .name("name")
+                        .pending(
+                            Template.Pending.builder()
+                                .reason("reason")
+                                .status("status")
+                                .version(0)
+                                .build()
+                        )
                         .slug("slug")
                         .status("status")
                         .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -313,6 +321,7 @@ internal class TemplatesListTest {
                     .autoReplySender("auto_reply_sender")
                     .category("category")
                     .addChannel("string")
+                    .contentFormat("content_format")
                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .definition(
                         TemplateDefinition.builder()
@@ -496,7 +505,7 @@ internal class TemplatesListTest {
                             .definitionVersion("definitionVersion")
                             .footer(
                                 TemplateFooter.builder()
-                                    .template("template")
+                                    .template("P")
                                     .type("type")
                                     .addVariable(
                                         TemplateVariable.builder()
@@ -557,6 +566,13 @@ internal class TemplatesListTest {
                     .isPublished(true)
                     .language("language")
                     .name("name")
+                    .pending(
+                        Template.Pending.builder()
+                            .reason("reason")
+                            .status("status")
+                            .version(0)
+                            .build()
+                    )
                     .slug("slug")
                     .status("status")
                     .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -592,6 +608,7 @@ internal class TemplatesListTest {
                         .autoReplySender("auto_reply_sender")
                         .category("category")
                         .addChannel("string")
+                        .contentFormat("content_format")
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .definition(
                             TemplateDefinition.builder()
@@ -775,7 +792,7 @@ internal class TemplatesListTest {
                                 .definitionVersion("definitionVersion")
                                 .footer(
                                     TemplateFooter.builder()
-                                        .template("template")
+                                        .template("P")
                                         .type("type")
                                         .addVariable(
                                             TemplateVariable.builder()
@@ -836,6 +853,13 @@ internal class TemplatesListTest {
                         .isPublished(true)
                         .language("language")
                         .name("name")
+                        .pending(
+                            Template.Pending.builder()
+                                .reason("reason")
+                                .status("status")
+                                .version(0)
+                                .build()
+                        )
                         .slug("slug")
                         .status("status")
                         .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
