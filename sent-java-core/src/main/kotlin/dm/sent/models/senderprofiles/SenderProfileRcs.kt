@@ -11,6 +11,7 @@ import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
+import dm.sent.core.checkRequired
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.channels.rcs.RcsAddress
@@ -29,6 +30,7 @@ import kotlin.jvm.optionals.getOrNull
  * created alongside the profile in one call. Omitting opt_in_screenshot_url is allowed.
  */
 class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
+    private val description: JsonField<String>,
     private val agentUseCase: JsonField<String>,
     private val bannerUrl: JsonField<String>,
     private val billingCategory: JsonField<String>,
@@ -41,7 +43,6 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
     private val contactNameAndTitle: JsonField<String>,
     private val customerSupportEmail: JsonField<String>,
     private val customerSupportPhoneNumber: JsonField<String>,
-    private val description: JsonField<String>,
     private val displayName: JsonField<String>,
     private val entityType: JsonField<String>,
     private val helpMessage: JsonField<String>,
@@ -62,6 +63,7 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
 
     @JsonCreator
     private constructor(
+        @JsonProperty("description") @ExcludeMissing description: JsonField<String> = JsonMissing.of(),
         @JsonProperty("agent_use_case") @ExcludeMissing agentUseCase: JsonField<String> = JsonMissing.of(),
         @JsonProperty("banner_url") @ExcludeMissing bannerUrl: JsonField<String> = JsonMissing.of(),
         @JsonProperty("billing_category") @ExcludeMissing billingCategory: JsonField<String> = JsonMissing.of(),
@@ -74,7 +76,6 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
         @JsonProperty("contact_name_and_title") @ExcludeMissing contactNameAndTitle: JsonField<String> = JsonMissing.of(),
         @JsonProperty("customer_support_email") @ExcludeMissing customerSupportEmail: JsonField<String> = JsonMissing.of(),
         @JsonProperty("customer_support_phone_number") @ExcludeMissing customerSupportPhoneNumber: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("description") @ExcludeMissing description: JsonField<String> = JsonMissing.of(),
         @JsonProperty("display_name") @ExcludeMissing displayName: JsonField<String> = JsonMissing.of(),
         @JsonProperty("entity_type") @ExcludeMissing entityType: JsonField<String> = JsonMissing.of(),
         @JsonProperty("help_message") @ExcludeMissing helpMessage: JsonField<String> = JsonMissing.of(),
@@ -90,6 +91,7 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
         @JsonProperty("terms_and_conditions_url") @ExcludeMissing termsAndConditionsUrl: JsonField<String> = JsonMissing.of(),
         @JsonProperty("website_url") @ExcludeMissing websiteUrl: JsonField<String> = JsonMissing.of()
     ) : this(
+      description,
       agentUseCase,
       bannerUrl,
       billingCategory,
@@ -102,7 +104,6 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
       contactNameAndTitle,
       customerSupportEmail,
       customerSupportPhoneNumber,
-      description,
       displayName,
       entityType,
       helpMessage,
@@ -119,6 +120,9 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
       websiteUrl,
       mutableMapOf(),
     )
+
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value). */
+    fun description(): String = description.getRequired("description")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun agentUseCase(): Optional<String> = agentUseCase.getOptional("agent_use_case")
@@ -155,9 +159,6 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun customerSupportPhoneNumber(): Optional<String> = customerSupportPhoneNumber.getOptional("customer_support_phone_number")
-
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun description(): Optional<String> = description.getOptional("description")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun displayName(): Optional<String> = displayName.getOptional("display_name")
@@ -208,6 +209,15 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun websiteUrl(): Optional<String> = websiteUrl.getOptional("website_url")
+
+    /**
+     * Returns the raw JSON value of [description].
+     *
+     * Unlike [description], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("description")
+    @ExcludeMissing
+    fun _description(): JsonField<String> = description
 
     /**
      * Returns the raw JSON value of [agentUseCase].
@@ -316,15 +326,6 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
     @JsonProperty("customer_support_phone_number")
     @ExcludeMissing
     fun _customerSupportPhoneNumber(): JsonField<String> = customerSupportPhoneNumber
-
-    /**
-     * Returns the raw JSON value of [description].
-     *
-     * Unlike [description], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("description")
-    @ExcludeMissing
-    fun _description(): JsonField<String> = description
 
     /**
      * Returns the raw JSON value of [displayName].
@@ -465,7 +466,15 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
 
     companion object {
 
-        /** Returns a mutable builder for constructing an instance of [SenderProfileRcs]. */
+        /**
+         * Returns a mutable builder for constructing an instance of [SenderProfileRcs].
+         *
+         * The following fields are required:
+         *
+         * ```java
+         * .description()
+         * ```
+         */
         @JvmStatic
         fun builder() = Builder()
     }
@@ -473,6 +482,7 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
     /** A builder for [SenderProfileRcs]. */
     class Builder internal constructor() {
 
+        private var description: JsonField<String>? = null
         private var agentUseCase: JsonField<String> = JsonMissing.of()
         private var bannerUrl: JsonField<String> = JsonMissing.of()
         private var billingCategory: JsonField<String> = JsonMissing.of()
@@ -485,7 +495,6 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
         private var contactNameAndTitle: JsonField<String> = JsonMissing.of()
         private var customerSupportEmail: JsonField<String> = JsonMissing.of()
         private var customerSupportPhoneNumber: JsonField<String> = JsonMissing.of()
-        private var description: JsonField<String> = JsonMissing.of()
         private var displayName: JsonField<String> = JsonMissing.of()
         private var entityType: JsonField<String> = JsonMissing.of()
         private var helpMessage: JsonField<String> = JsonMissing.of()
@@ -505,6 +514,7 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
         @JvmSynthetic
         internal fun from(senderProfileRcs: SenderProfileRcs) =
             apply {
+                description = senderProfileRcs.description
                 agentUseCase = senderProfileRcs.agentUseCase
                 bannerUrl = senderProfileRcs.bannerUrl
                 billingCategory = senderProfileRcs.billingCategory
@@ -517,7 +527,6 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
                 contactNameAndTitle = senderProfileRcs.contactNameAndTitle
                 customerSupportEmail = senderProfileRcs.customerSupportEmail
                 customerSupportPhoneNumber = senderProfileRcs.customerSupportPhoneNumber
-                description = senderProfileRcs.description
                 displayName = senderProfileRcs.displayName
                 entityType = senderProfileRcs.entityType
                 helpMessage = senderProfileRcs.helpMessage
@@ -533,6 +542,19 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
                 termsAndConditionsUrl = senderProfileRcs.termsAndConditionsUrl
                 websiteUrl = senderProfileRcs.websiteUrl
                 additionalProperties = senderProfileRcs.additionalProperties.toMutableMap()
+            }
+
+        fun description(description: String) = description(JsonField.of(description))
+
+        /**
+         * Sets [Builder.description] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.description] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun description(description: JsonField<String>) =
+            apply {
+                this.description = description
             }
 
         fun agentUseCase(agentUseCase: String?) = agentUseCase(JsonField.ofNullable(agentUseCase))
@@ -725,19 +747,6 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
         fun customerSupportPhoneNumber(customerSupportPhoneNumber: JsonField<String>) =
             apply {
                 this.customerSupportPhoneNumber = customerSupportPhoneNumber
-            }
-
-        fun description(description: String) = description(JsonField.of(description))
-
-        /**
-         * Sets [Builder.description] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.description] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun description(description: JsonField<String>) =
-            apply {
-                this.description = description
             }
 
         fun displayName(displayName: String?) = displayName(JsonField.ofNullable(displayName))
@@ -1008,9 +1017,20 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
          * Returns an immutable instance of [SenderProfileRcs].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
+         *
+         * The following fields are required:
+         *
+         * ```java
+         * .description()
+         * ```
+         *
+         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): SenderProfileRcs =
             SenderProfileRcs(
+              checkRequired(
+                "description", description
+              ),
               agentUseCase,
               bannerUrl,
               billingCategory,
@@ -1023,7 +1043,6 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
               contactNameAndTitle,
               customerSupportEmail,
               customerSupportPhoneNumber,
-              description,
               displayName,
               entityType,
               helpMessage,
@@ -1058,6 +1077,7 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
               return@apply
             }
 
+            description()
             agentUseCase()
             bannerUrl()
             billingCategory()
@@ -1070,7 +1090,6 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
             contactNameAndTitle()
             customerSupportEmail()
             customerSupportPhoneNumber()
-            description()
             displayName()
             entityType()
             helpMessage()
@@ -1102,19 +1121,19 @@ class SenderProfileRcs @JsonCreator(mode = JsonCreator.Mode.DISABLED) private co
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (agentUseCase.asKnown().isPresent) 1 else 0) + (if (bannerUrl.asKnown().isPresent) 1 else 0) + (if (billingCategory.asKnown().isPresent) 1 else 0) + (if (brandColor.asKnown().isPresent) 1 else 0) + (if (brandEmail.asKnown().isPresent) 1 else 0) + (if (brandName.asKnown().isPresent) 1 else 0) + (if (brandPhoneNumber.asKnown().isPresent) 1 else 0) + (if (briefCompanyDescription.asKnown().isPresent) 1 else 0) + (if (companyEin.asKnown().isPresent) 1 else 0) + (if (contactNameAndTitle.asKnown().isPresent) 1 else 0) + (if (customerSupportEmail.asKnown().isPresent) 1 else 0) + (if (customerSupportPhoneNumber.asKnown().isPresent) 1 else 0) + (if (description.asKnown().isPresent) 1 else 0) + (if (displayName.asKnown().isPresent) 1 else 0) + (if (entityType.asKnown().isPresent) 1 else 0) + (if (helpMessage.asKnown().isPresent) 1 else 0) + (if (hostingRegion.asKnown().isPresent) 1 else 0) + (if (logoUrl.asKnown().isPresent) 1 else 0) + (officialAddress.asKnown().getOrNull()?.validity() ?: 0) + (if (optInProcessDescription.asKnown().isPresent) 1 else 0) + (if (optInScreenshotUrl.asKnown().isPresent) 1 else 0) + (if (privacyPolicyUrl.asKnown().isPresent) 1 else 0) + (sampleMessages.asKnown().getOrNull()?.size ?: 0) + (if (startMessage.asKnown().isPresent) 1 else 0) + (if (stopMessage.asKnown().isPresent) 1 else 0) + (if (termsAndConditionsUrl.asKnown().isPresent) 1 else 0) + (if (websiteUrl.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (if (description.asKnown().isPresent) 1 else 0) + (if (agentUseCase.asKnown().isPresent) 1 else 0) + (if (bannerUrl.asKnown().isPresent) 1 else 0) + (if (billingCategory.asKnown().isPresent) 1 else 0) + (if (brandColor.asKnown().isPresent) 1 else 0) + (if (brandEmail.asKnown().isPresent) 1 else 0) + (if (brandName.asKnown().isPresent) 1 else 0) + (if (brandPhoneNumber.asKnown().isPresent) 1 else 0) + (if (briefCompanyDescription.asKnown().isPresent) 1 else 0) + (if (companyEin.asKnown().isPresent) 1 else 0) + (if (contactNameAndTitle.asKnown().isPresent) 1 else 0) + (if (customerSupportEmail.asKnown().isPresent) 1 else 0) + (if (customerSupportPhoneNumber.asKnown().isPresent) 1 else 0) + (if (displayName.asKnown().isPresent) 1 else 0) + (if (entityType.asKnown().isPresent) 1 else 0) + (if (helpMessage.asKnown().isPresent) 1 else 0) + (if (hostingRegion.asKnown().isPresent) 1 else 0) + (if (logoUrl.asKnown().isPresent) 1 else 0) + (officialAddress.asKnown().getOrNull()?.validity() ?: 0) + (if (optInProcessDescription.asKnown().isPresent) 1 else 0) + (if (optInScreenshotUrl.asKnown().isPresent) 1 else 0) + (if (privacyPolicyUrl.asKnown().isPresent) 1 else 0) + (sampleMessages.asKnown().getOrNull()?.size ?: 0) + (if (startMessage.asKnown().isPresent) 1 else 0) + (if (stopMessage.asKnown().isPresent) 1 else 0) + (if (termsAndConditionsUrl.asKnown().isPresent) 1 else 0) + (if (websiteUrl.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {
           return true
       }
 
-      return other is SenderProfileRcs && agentUseCase == other.agentUseCase && bannerUrl == other.bannerUrl && billingCategory == other.billingCategory && brandColor == other.brandColor && brandEmail == other.brandEmail && brandName == other.brandName && brandPhoneNumber == other.brandPhoneNumber && briefCompanyDescription == other.briefCompanyDescription && companyEin == other.companyEin && contactNameAndTitle == other.contactNameAndTitle && customerSupportEmail == other.customerSupportEmail && customerSupportPhoneNumber == other.customerSupportPhoneNumber && description == other.description && displayName == other.displayName && entityType == other.entityType && helpMessage == other.helpMessage && hostingRegion == other.hostingRegion && logoUrl == other.logoUrl && officialAddress == other.officialAddress && optInProcessDescription == other.optInProcessDescription && optInScreenshotUrl == other.optInScreenshotUrl && privacyPolicyUrl == other.privacyPolicyUrl && sampleMessages == other.sampleMessages && startMessage == other.startMessage && stopMessage == other.stopMessage && termsAndConditionsUrl == other.termsAndConditionsUrl && websiteUrl == other.websiteUrl && additionalProperties == other.additionalProperties
+      return other is SenderProfileRcs && description == other.description && agentUseCase == other.agentUseCase && bannerUrl == other.bannerUrl && billingCategory == other.billingCategory && brandColor == other.brandColor && brandEmail == other.brandEmail && brandName == other.brandName && brandPhoneNumber == other.brandPhoneNumber && briefCompanyDescription == other.briefCompanyDescription && companyEin == other.companyEin && contactNameAndTitle == other.contactNameAndTitle && customerSupportEmail == other.customerSupportEmail && customerSupportPhoneNumber == other.customerSupportPhoneNumber && displayName == other.displayName && entityType == other.entityType && helpMessage == other.helpMessage && hostingRegion == other.hostingRegion && logoUrl == other.logoUrl && officialAddress == other.officialAddress && optInProcessDescription == other.optInProcessDescription && optInScreenshotUrl == other.optInScreenshotUrl && privacyPolicyUrl == other.privacyPolicyUrl && sampleMessages == other.sampleMessages && startMessage == other.startMessage && stopMessage == other.stopMessage && termsAndConditionsUrl == other.termsAndConditionsUrl && websiteUrl == other.websiteUrl && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(agentUseCase, bannerUrl, billingCategory, brandColor, brandEmail, brandName, brandPhoneNumber, briefCompanyDescription, companyEin, contactNameAndTitle, customerSupportEmail, customerSupportPhoneNumber, description, displayName, entityType, helpMessage, hostingRegion, logoUrl, officialAddress, optInProcessDescription, optInScreenshotUrl, privacyPolicyUrl, sampleMessages, startMessage, stopMessage, termsAndConditionsUrl, websiteUrl, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(description, agentUseCase, bannerUrl, billingCategory, brandColor, brandEmail, brandName, brandPhoneNumber, briefCompanyDescription, companyEin, contactNameAndTitle, customerSupportEmail, customerSupportPhoneNumber, displayName, entityType, helpMessage, hostingRegion, logoUrl, officialAddress, optInProcessDescription, optInScreenshotUrl, privacyPolicyUrl, sampleMessages, startMessage, stopMessage, termsAndConditionsUrl, websiteUrl, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "SenderProfileRcs{agentUseCase=$agentUseCase, bannerUrl=$bannerUrl, billingCategory=$billingCategory, brandColor=$brandColor, brandEmail=$brandEmail, brandName=$brandName, brandPhoneNumber=$brandPhoneNumber, briefCompanyDescription=$briefCompanyDescription, companyEin=$companyEin, contactNameAndTitle=$contactNameAndTitle, customerSupportEmail=$customerSupportEmail, customerSupportPhoneNumber=$customerSupportPhoneNumber, description=$description, displayName=$displayName, entityType=$entityType, helpMessage=$helpMessage, hostingRegion=$hostingRegion, logoUrl=$logoUrl, officialAddress=$officialAddress, optInProcessDescription=$optInProcessDescription, optInScreenshotUrl=$optInScreenshotUrl, privacyPolicyUrl=$privacyPolicyUrl, sampleMessages=$sampleMessages, startMessage=$startMessage, stopMessage=$stopMessage, termsAndConditionsUrl=$termsAndConditionsUrl, websiteUrl=$websiteUrl, additionalProperties=$additionalProperties}"
+    override fun toString() = "SenderProfileRcs{description=$description, agentUseCase=$agentUseCase, bannerUrl=$bannerUrl, billingCategory=$billingCategory, brandColor=$brandColor, brandEmail=$brandEmail, brandName=$brandName, brandPhoneNumber=$brandPhoneNumber, briefCompanyDescription=$briefCompanyDescription, companyEin=$companyEin, contactNameAndTitle=$contactNameAndTitle, customerSupportEmail=$customerSupportEmail, customerSupportPhoneNumber=$customerSupportPhoneNumber, displayName=$displayName, entityType=$entityType, helpMessage=$helpMessage, hostingRegion=$hostingRegion, logoUrl=$logoUrl, officialAddress=$officialAddress, optInProcessDescription=$optInProcessDescription, optInScreenshotUrl=$optInScreenshotUrl, privacyPolicyUrl=$privacyPolicyUrl, sampleMessages=$sampleMessages, startMessage=$startMessage, stopMessage=$stopMessage, termsAndConditionsUrl=$termsAndConditionsUrl, websiteUrl=$websiteUrl, additionalProperties=$additionalProperties}"
 }

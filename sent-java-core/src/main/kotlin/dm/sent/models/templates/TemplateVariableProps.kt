@@ -10,6 +10,7 @@ import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
+import dm.sent.core.checkRequired
 import dm.sent.errors.SentInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -17,49 +18,43 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
-    private val alt: JsonField<String>,
     private val mediaType: JsonField<String>,
-    private val regex: JsonField<String>,
     private val sample: JsonField<String>,
-    private val shortUrl: JsonField<String>,
     private val url: JsonField<String>,
     private val variableType: JsonField<String>,
+    private val alt: JsonField<String>,
+    private val regex: JsonField<String>,
+    private val shortUrl: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("alt") @ExcludeMissing alt: JsonField<String> = JsonMissing.of(),
         @JsonProperty("mediaType") @ExcludeMissing mediaType: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("regex") @ExcludeMissing regex: JsonField<String> = JsonMissing.of(),
         @JsonProperty("sample") @ExcludeMissing sample: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("shortUrl") @ExcludeMissing shortUrl: JsonField<String> = JsonMissing.of(),
         @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("variableType") @ExcludeMissing variableType: JsonField<String> = JsonMissing.of()
+        @JsonProperty("variableType") @ExcludeMissing variableType: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("alt") @ExcludeMissing alt: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("regex") @ExcludeMissing regex: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("shortUrl") @ExcludeMissing shortUrl: JsonField<String> = JsonMissing.of()
     ) : this(
-      alt,
       mediaType,
-      regex,
       sample,
-      shortUrl,
       url,
       variableType,
+      alt,
+      regex,
+      shortUrl,
       mutableMapOf(),
     )
-
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun alt(): Optional<String> = alt.getOptional("alt")
 
     /**
      * Media format. A header media slot can supply a sample without a static URL.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun mediaType(): Optional<String> = mediaType.getOptional("mediaType")
-
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun regex(): Optional<String> = regex.getOptional("regex")
+    fun mediaType(): String = mediaType.getRequired("mediaType")
 
     /**
      * Example value substituted into the template when previewing it and when submitting it to
@@ -67,27 +62,24 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
      * and normalizes it — see JsonScalarToStringConverter for why — and guarantees it
      * is always serialized back out as a JSON string.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun sample(): Optional<String> = sample.getOptional("sample")
+    fun sample(): String = sample.getRequired("sample")
+
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value). */
+    fun url(): String = url.getRequired("url")
+
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value). */
+    fun variableType(): String = variableType.getRequired("variableType")
+
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    fun alt(): Optional<String> = alt.getOptional("alt")
+
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
+    fun regex(): Optional<String> = regex.getOptional("regex")
 
     /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
     fun shortUrl(): Optional<String> = shortUrl.getOptional("shortUrl")
-
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun url(): Optional<String> = url.getOptional("url")
-
-    /** @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value). */
-    fun variableType(): Optional<String> = variableType.getOptional("variableType")
-
-    /**
-     * Returns the raw JSON value of [alt].
-     *
-     * Unlike [alt], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("alt")
-    @ExcludeMissing
-    fun _alt(): JsonField<String> = alt
 
     /**
      * Returns the raw JSON value of [mediaType].
@@ -99,15 +91,6 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
     fun _mediaType(): JsonField<String> = mediaType
 
     /**
-     * Returns the raw JSON value of [regex].
-     *
-     * Unlike [regex], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("regex")
-    @ExcludeMissing
-    fun _regex(): JsonField<String> = regex
-
-    /**
      * Returns the raw JSON value of [sample].
      *
      * Unlike [sample], this method doesn't throw if the JSON field has an unexpected type.
@@ -115,15 +98,6 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
     @JsonProperty("sample")
     @ExcludeMissing
     fun _sample(): JsonField<String> = sample
-
-    /**
-     * Returns the raw JSON value of [shortUrl].
-     *
-     * Unlike [shortUrl], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("shortUrl")
-    @ExcludeMissing
-    fun _shortUrl(): JsonField<String> = shortUrl
 
     /**
      * Returns the raw JSON value of [url].
@@ -143,6 +117,33 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
     @ExcludeMissing
     fun _variableType(): JsonField<String> = variableType
 
+    /**
+     * Returns the raw JSON value of [alt].
+     *
+     * Unlike [alt], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("alt")
+    @ExcludeMissing
+    fun _alt(): JsonField<String> = alt
+
+    /**
+     * Returns the raw JSON value of [regex].
+     *
+     * Unlike [regex], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("regex")
+    @ExcludeMissing
+    fun _regex(): JsonField<String> = regex
+
+    /**
+     * Returns the raw JSON value of [shortUrl].
+     *
+     * Unlike [shortUrl], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("shortUrl")
+    @ExcludeMissing
+    fun _shortUrl(): JsonField<String> = shortUrl
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
       additionalProperties.put(key, value)
@@ -156,7 +157,18 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
 
     companion object {
 
-        /** Returns a mutable builder for constructing an instance of [TemplateVariableProps]. */
+        /**
+         * Returns a mutable builder for constructing an instance of [TemplateVariableProps].
+         *
+         * The following fields are required:
+         *
+         * ```java
+         * .mediaType()
+         * .sample()
+         * .url()
+         * .variableType()
+         * ```
+         */
         @JvmStatic
         fun builder() = Builder()
     }
@@ -164,42 +176,26 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
     /** A builder for [TemplateVariableProps]. */
     class Builder internal constructor() {
 
+        private var mediaType: JsonField<String>? = null
+        private var sample: JsonField<String>? = null
+        private var url: JsonField<String>? = null
+        private var variableType: JsonField<String>? = null
         private var alt: JsonField<String> = JsonMissing.of()
-        private var mediaType: JsonField<String> = JsonMissing.of()
         private var regex: JsonField<String> = JsonMissing.of()
-        private var sample: JsonField<String> = JsonMissing.of()
         private var shortUrl: JsonField<String> = JsonMissing.of()
-        private var url: JsonField<String> = JsonMissing.of()
-        private var variableType: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(templateVariableProps: TemplateVariableProps) =
             apply {
-                alt = templateVariableProps.alt
                 mediaType = templateVariableProps.mediaType
-                regex = templateVariableProps.regex
                 sample = templateVariableProps.sample
-                shortUrl = templateVariableProps.shortUrl
                 url = templateVariableProps.url
                 variableType = templateVariableProps.variableType
+                alt = templateVariableProps.alt
+                regex = templateVariableProps.regex
+                shortUrl = templateVariableProps.shortUrl
                 additionalProperties = templateVariableProps.additionalProperties.toMutableMap()
-            }
-
-        fun alt(alt: String?) = alt(JsonField.ofNullable(alt))
-
-        /** Alias for calling [Builder.alt] with `alt.orElse(null)`. */
-        fun alt(alt: Optional<String>) = alt(alt.getOrNull())
-
-        /**
-         * Sets [Builder.alt] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.alt] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun alt(alt: JsonField<String>) =
-            apply {
-                this.alt = alt
             }
 
         /** Media format. A header media slot can supply a sample without a static URL. */
@@ -214,22 +210,6 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
         fun mediaType(mediaType: JsonField<String>) =
             apply {
                 this.mediaType = mediaType
-            }
-
-        fun regex(regex: String?) = regex(JsonField.ofNullable(regex))
-
-        /** Alias for calling [Builder.regex] with `regex.orElse(null)`. */
-        fun regex(regex: Optional<String>) = regex(regex.getOrNull())
-
-        /**
-         * Sets [Builder.regex] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.regex] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun regex(regex: JsonField<String>) =
-            apply {
-                this.regex = regex
             }
 
         /**
@@ -249,22 +229,6 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
         fun sample(sample: JsonField<String>) =
             apply {
                 this.sample = sample
-            }
-
-        fun shortUrl(shortUrl: String?) = shortUrl(JsonField.ofNullable(shortUrl))
-
-        /** Alias for calling [Builder.shortUrl] with `shortUrl.orElse(null)`. */
-        fun shortUrl(shortUrl: Optional<String>) = shortUrl(shortUrl.getOrNull())
-
-        /**
-         * Sets [Builder.shortUrl] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.shortUrl] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun shortUrl(shortUrl: JsonField<String>) =
-            apply {
-                this.shortUrl = shortUrl
             }
 
         fun url(url: String) = url(JsonField.of(url))
@@ -291,6 +255,54 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
         fun variableType(variableType: JsonField<String>) =
             apply {
                 this.variableType = variableType
+            }
+
+        fun alt(alt: String?) = alt(JsonField.ofNullable(alt))
+
+        /** Alias for calling [Builder.alt] with `alt.orElse(null)`. */
+        fun alt(alt: Optional<String>) = alt(alt.getOrNull())
+
+        /**
+         * Sets [Builder.alt] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.alt] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun alt(alt: JsonField<String>) =
+            apply {
+                this.alt = alt
+            }
+
+        fun regex(regex: String?) = regex(JsonField.ofNullable(regex))
+
+        /** Alias for calling [Builder.regex] with `regex.orElse(null)`. */
+        fun regex(regex: Optional<String>) = regex(regex.getOrNull())
+
+        /**
+         * Sets [Builder.regex] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.regex] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun regex(regex: JsonField<String>) =
+            apply {
+                this.regex = regex
+            }
+
+        fun shortUrl(shortUrl: String?) = shortUrl(JsonField.ofNullable(shortUrl))
+
+        /** Alias for calling [Builder.shortUrl] with `shortUrl.orElse(null)`. */
+        fun shortUrl(shortUrl: Optional<String>) = shortUrl(shortUrl.getOrNull())
+
+        /**
+         * Sets [Builder.shortUrl] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.shortUrl] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun shortUrl(shortUrl: JsonField<String>) =
+            apply {
+                this.shortUrl = shortUrl
             }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
@@ -323,16 +335,35 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
          * Returns an immutable instance of [TemplateVariableProps].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
+         *
+         * The following fields are required:
+         *
+         * ```java
+         * .mediaType()
+         * .sample()
+         * .url()
+         * .variableType()
+         * ```
+         *
+         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): TemplateVariableProps =
             TemplateVariableProps(
+              checkRequired(
+                "mediaType", mediaType
+              ),
+              checkRequired(
+                "sample", sample
+              ),
+              checkRequired(
+                "url", url
+              ),
+              checkRequired(
+                "variableType", variableType
+              ),
               alt,
-              mediaType,
               regex,
-              sample,
               shortUrl,
-              url,
-              variableType,
               additionalProperties.toMutableMap(),
             )
     }
@@ -353,13 +384,13 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
               return@apply
             }
 
-            alt()
             mediaType()
-            regex()
             sample()
-            shortUrl()
             url()
             variableType()
+            alt()
+            regex()
+            shortUrl()
             validated = true
         }
 
@@ -377,19 +408,19 @@ class TemplateVariableProps @JsonCreator(mode = JsonCreator.Mode.DISABLED) priva
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int = (if (alt.asKnown().isPresent) 1 else 0) + (if (mediaType.asKnown().isPresent) 1 else 0) + (if (regex.asKnown().isPresent) 1 else 0) + (if (sample.asKnown().isPresent) 1 else 0) + (if (shortUrl.asKnown().isPresent) 1 else 0) + (if (url.asKnown().isPresent) 1 else 0) + (if (variableType.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (if (mediaType.asKnown().isPresent) 1 else 0) + (if (sample.asKnown().isPresent) 1 else 0) + (if (url.asKnown().isPresent) 1 else 0) + (if (variableType.asKnown().isPresent) 1 else 0) + (if (alt.asKnown().isPresent) 1 else 0) + (if (regex.asKnown().isPresent) 1 else 0) + (if (shortUrl.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
       if (this === other) {
           return true
       }
 
-      return other is TemplateVariableProps && alt == other.alt && mediaType == other.mediaType && regex == other.regex && sample == other.sample && shortUrl == other.shortUrl && url == other.url && variableType == other.variableType && additionalProperties == other.additionalProperties
+      return other is TemplateVariableProps && mediaType == other.mediaType && sample == other.sample && url == other.url && variableType == other.variableType && alt == other.alt && regex == other.regex && shortUrl == other.shortUrl && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(alt, mediaType, regex, sample, shortUrl, url, variableType, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(mediaType, sample, url, variableType, alt, regex, shortUrl, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() = "TemplateVariableProps{alt=$alt, mediaType=$mediaType, regex=$regex, sample=$sample, shortUrl=$shortUrl, url=$url, variableType=$variableType, additionalProperties=$additionalProperties}"
+    override fun toString() = "TemplateVariableProps{mediaType=$mediaType, sample=$sample, url=$url, variableType=$variableType, alt=$alt, regex=$regex, shortUrl=$shortUrl, additionalProperties=$additionalProperties}"
 }
