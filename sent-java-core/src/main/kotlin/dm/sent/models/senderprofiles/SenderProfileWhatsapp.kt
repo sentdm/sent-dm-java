@@ -17,63 +17,62 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * The profile's own WhatsApp Business Account, named by the two identifiers the organization cannot
- * answer for you.
+ * The profile's own WhatsApp Business Account, named by the two identifiers the organization cannot answer
+ * for you.
  *
  * No mode: a profile's WABA is its own or it has none. Sharing the organization's would mean
  * sharing its inbox and its throughput, which makes the two indistinguishable to a recipient — so
  * inheriting is not offered rather than refused.
  *
- * Everything derivable is derived. Whenever this block is present, the solution the account arrived
- * through, the client business portfolio that owns it, the access token and that token's expiry are
- * all resolved from the organization by IPartnerSolutionService.ResolveAccountCredentialsAsync —
- * the first two off the org's shared-account listing, the token minted against the org's own
- * solution. They were previously asked for and are no longer accepted: solution_id and
- * owner_business_id are Meta's answer about provenance, so taking them from the caller let a
- * request assert a partnership Meta disagreed with, and the listing has to be consulted regardless
- * because it is what proves the account is one this organization may reach.
+ * Everything derivable is derived. Whenever this block is present, the solution the account
+ * arrived through, the client business portfolio that owns it, the access token and that token's expiry are
+ * all resolved from the organization by
+ * IPartnerSolutionService.ResolveAccountCredentialsAsync — the first two off the org's shared-account
+ * listing, the token minted against the org's own solution. They were previously asked for and are no
+ * longer accepted: solution_id and owner_business_id are Meta's answer about provenance, so
+ * taking them from the caller let a request assert a partnership Meta disagreed with, and the listing has to
+ * be consulted regardless because it is what proves the account is one this organization may reach.
  *
  * No access token, and there never was one here: it is minted per client business portfolio and
  * rotates roughly every sixty days, so a pasted value would be stale before it was useful. Asking a
- * customer to mint a System User token in Meta Business Manager is skilled work in a console they
- * were never meant to see, and it would say nothing about which solution the account came from or
- * when it is revoked.
+ * customer to mint a System User token in Meta Business Manager is skilled work in a console they were
+ * never meant to see, and it would say nothing about which solution the account came from or when it is
+ * revoked.
  */
-class SenderProfileWhatsapp
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class SenderProfileWhatsapp @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val phoneNumberId: JsonField<String>,
     private val wabaId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("phone_number_id")
-        @ExcludeMissing
-        phoneNumberId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("waba_id") @ExcludeMissing wabaId: JsonField<String> = JsonMissing.of(),
-    ) : this(phoneNumberId, wabaId, mutableMapOf())
+        @JsonProperty("phone_number_id") @ExcludeMissing phoneNumberId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("waba_id") @ExcludeMissing wabaId: JsonField<String> = JsonMissing.of()
+    ) : this(
+      phoneNumberId,
+      wabaId,
+      mutableMapOf(),
+    )
 
     /**
-     * The Meta phone-number id this profile sends from. Must already be registered under WabaId.
+     * The Meta phone-number id this profile sends from. Must already be registered under
+     * WabaId.
      *
      * Optional. Omit it to attach the account now and settle the number later: the channel reads as
-     * ACTION_NEEDED with CHANNEL_007, and the profile's WhatsApp messages fail until a number is
-     * named. They do not fall back to the organization's account. Nothing picks one on your behalf.
+     * ACTION_NEEDED with CHANNEL_007, and the profile's WhatsApp messages fail until a number
+     * is named. They do not fall back to the organization's account. Nothing picks one on your behalf.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun phoneNumberId(): Optional<String> = phoneNumberId.getOptional("phone_number_id")
 
     /**
-     * WhatsApp Business Account id — one of the accounts shared into your organization. Required:
-     * the organization holds one per client, and nothing but the caller says which belongs to this
-     * profile.
+     * WhatsApp Business Account id — one of the accounts shared into your organization. Required: the
+     * organization holds one per client, and nothing but the caller says which belongs to this profile.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun wabaId(): Optional<String> = wabaId.getOptional("waba_id")
 
@@ -91,24 +90,26 @@ private constructor(
      *
      * Unlike [wabaId], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("waba_id") @ExcludeMissing fun _wabaId(): JsonField<String> = wabaId
+    @JsonProperty("waba_id")
+    @ExcludeMissing
+    fun _wabaId(): JsonField<String> = wabaId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [SenderProfileWhatsapp]. */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [SenderProfileWhatsapp]. */
@@ -119,43 +120,40 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(senderProfileWhatsapp: SenderProfileWhatsapp) = apply {
-            phoneNumberId = senderProfileWhatsapp.phoneNumberId
-            wabaId = senderProfileWhatsapp.wabaId
-            additionalProperties = senderProfileWhatsapp.additionalProperties.toMutableMap()
-        }
+        internal fun from(senderProfileWhatsapp: SenderProfileWhatsapp) =
+            apply {
+                phoneNumberId = senderProfileWhatsapp.phoneNumberId
+                wabaId = senderProfileWhatsapp.wabaId
+                additionalProperties = senderProfileWhatsapp.additionalProperties.toMutableMap()
+            }
 
         /**
          * The Meta phone-number id this profile sends from. Must already be registered under
          * WabaId.
          *
-         * Optional. Omit it to attach the account now and settle the number later: the channel
-         * reads as ACTION_NEEDED with CHANNEL_007, and the profile's WhatsApp messages fail until a
-         * number is named. They do not fall back to the organization's account. Nothing picks one
-         * on your behalf.
+         * Optional. Omit it to attach the account now and settle the number later: the channel reads as
+         * ACTION_NEEDED with CHANNEL_007, and the profile's WhatsApp messages fail until a number
+         * is named. They do not fall back to the organization's account. Nothing picks one on your behalf.
          */
-        fun phoneNumberId(phoneNumberId: String?) =
-            phoneNumberId(JsonField.ofNullable(phoneNumberId))
+        fun phoneNumberId(phoneNumberId: String?) = phoneNumberId(JsonField.ofNullable(phoneNumberId))
 
         /** Alias for calling [Builder.phoneNumberId] with `phoneNumberId.orElse(null)`. */
-        fun phoneNumberId(phoneNumberId: Optional<String>) =
-            phoneNumberId(phoneNumberId.getOrNull())
+        fun phoneNumberId(phoneNumberId: Optional<String>) = phoneNumberId(phoneNumberId.getOrNull())
 
         /**
          * Sets [Builder.phoneNumberId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.phoneNumberId] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.phoneNumberId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun phoneNumberId(phoneNumberId: JsonField<String>) = apply {
-            this.phoneNumberId = phoneNumberId
-        }
+        fun phoneNumberId(phoneNumberId: JsonField<String>) =
+            apply {
+                this.phoneNumberId = phoneNumberId
+            }
 
         /**
-         * WhatsApp Business Account id — one of the accounts shared into your organization.
-         * Required: the organization holds one per client, and nothing but the caller says which
-         * belongs to this profile.
+         * WhatsApp Business Account id — one of the accounts shared into your organization. Required: the
+         * organization holds one per client, and nothing but the caller says which belongs to this profile.
          */
         fun wabaId(wabaId: String?) = wabaId(JsonField.ofNullable(wabaId))
 
@@ -165,29 +163,39 @@ private constructor(
         /**
          * Sets [Builder.wabaId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.wabaId] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.wabaId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun wabaId(wabaId: JsonField<String>) = apply { this.wabaId = wabaId }
+        fun wabaId(wabaId: JsonField<String>) =
+            apply {
+                this.wabaId = wabaId
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [SenderProfileWhatsapp].
@@ -195,7 +203,11 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): SenderProfileWhatsapp =
-            SenderProfileWhatsapp(phoneNumberId, wabaId, additionalProperties.toMutableMap())
+            SenderProfileWhatsapp(
+              phoneNumberId,
+              wabaId,
+              additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
@@ -205,18 +217,19 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): SenderProfileWhatsapp = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): SenderProfileWhatsapp =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        phoneNumberId()
-        wabaId()
-        validated = true
-    }
+            phoneNumberId()
+            wabaId()
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -232,25 +245,19 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int =
-        (if (phoneNumberId.asKnown().isPresent) 1 else 0) +
-            (if (wabaId.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (if (phoneNumberId.asKnown().isPresent) 1 else 0) + (if (wabaId.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is SenderProfileWhatsapp &&
-            phoneNumberId == other.phoneNumberId &&
-            wabaId == other.wabaId &&
-            additionalProperties == other.additionalProperties
+      return other is SenderProfileWhatsapp && phoneNumberId == other.phoneNumberId && wabaId == other.wabaId && additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(phoneNumberId, wabaId, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "SenderProfileWhatsapp{phoneNumberId=$phoneNumberId, wabaId=$wabaId, additionalProperties=$additionalProperties}"
+    override fun toString() = "SenderProfileWhatsapp{phoneNumberId=$phoneNumberId, wabaId=$wabaId, additionalProperties=$additionalProperties}"
 }

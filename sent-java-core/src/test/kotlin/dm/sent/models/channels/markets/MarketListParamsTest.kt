@@ -3,6 +3,7 @@
 package dm.sent.models.channels.markets
 
 import dm.sent.core.http.Headers
+import dm.sent.models.channels.markets.MarketListParams
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -10,45 +11,45 @@ internal class MarketListParamsTest {
 
     @Test
     fun create() {
-        MarketListParams.builder()
-            .channel("channel")
-            .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-            .build()
+      MarketListParams.builder()
+          .channel("channel")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build()
     }
 
     @Test
     fun pathParams() {
-        val params = MarketListParams.builder().channel("channel").build()
+      val params = MarketListParams.builder()
+          .channel("channel")
+          .build()
 
-        assertThat(params._pathParam(0)).isEqualTo("channel")
-        // out-of-bound path param
-        assertThat(params._pathParam(1)).isEqualTo("")
+      assertThat(params._pathParam(0)).isEqualTo("channel")
+      // out-of-bound path param
+      assertThat(params._pathParam(1)).isEqualTo("")
     }
 
     @Test
     fun headers() {
-        val params =
-            MarketListParams.builder()
-                .channel("channel")
-                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .build()
+      val params = MarketListParams.builder()
+          .channel("channel")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build()
 
-        val headers = params._headers()
+      val headers = params._headers()
 
-        assertThat(headers)
-            .isEqualTo(
-                Headers.builder()
-                    .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .build()
-            )
+      assertThat(headers).isEqualTo(Headers.builder()
+          .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build())
     }
 
     @Test
     fun headersWithoutOptionalFields() {
-        val params = MarketListParams.builder().channel("channel").build()
+      val params = MarketListParams.builder()
+          .channel("channel")
+          .build()
 
-        val headers = params._headers()
+      val headers = params._headers()
 
-        assertThat(headers).isEqualTo(Headers.builder().build())
+      assertThat(headers).isEqualTo(Headers.builder().build())
     }
 }

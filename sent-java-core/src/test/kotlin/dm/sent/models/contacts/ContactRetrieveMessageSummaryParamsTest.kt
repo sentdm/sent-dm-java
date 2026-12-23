@@ -3,6 +3,7 @@
 package dm.sent.models.contacts
 
 import dm.sent.core.http.Headers
+import dm.sent.models.contacts.ContactRetrieveMessageSummaryParams
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -10,51 +11,45 @@ internal class ContactRetrieveMessageSummaryParamsTest {
 
     @Test
     fun create() {
-        ContactRetrieveMessageSummaryParams.builder()
-            .contactId("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
-            .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-            .build()
+      ContactRetrieveMessageSummaryParams.builder()
+          .contactId("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build()
     }
 
     @Test
     fun pathParams() {
-        val params =
-            ContactRetrieveMessageSummaryParams.builder()
-                .contactId("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
-                .build()
+      val params = ContactRetrieveMessageSummaryParams.builder()
+          .contactId("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+          .build()
 
-        assertThat(params._pathParam(0)).isEqualTo("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
-        // out-of-bound path param
-        assertThat(params._pathParam(1)).isEqualTo("")
+      assertThat(params._pathParam(0)).isEqualTo("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+      // out-of-bound path param
+      assertThat(params._pathParam(1)).isEqualTo("")
     }
 
     @Test
     fun headers() {
-        val params =
-            ContactRetrieveMessageSummaryParams.builder()
-                .contactId("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
-                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .build()
+      val params = ContactRetrieveMessageSummaryParams.builder()
+          .contactId("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build()
 
-        val headers = params._headers()
+      val headers = params._headers()
 
-        assertThat(headers)
-            .isEqualTo(
-                Headers.builder()
-                    .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .build()
-            )
+      assertThat(headers).isEqualTo(Headers.builder()
+          .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build())
     }
 
     @Test
     fun headersWithoutOptionalFields() {
-        val params =
-            ContactRetrieveMessageSummaryParams.builder()
-                .contactId("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
-                .build()
+      val params = ContactRetrieveMessageSummaryParams.builder()
+          .contactId("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+          .build()
 
-        val headers = params._headers()
+      val headers = params._headers()
 
-        assertThat(headers).isEqualTo(Headers.builder().build())
+      assertThat(headers).isEqualTo(Headers.builder().build())
     }
 }

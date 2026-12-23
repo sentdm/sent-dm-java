@@ -7,29 +7,26 @@ import dm.sent.core.Params
 import dm.sent.core.checkRequired
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
+import dm.sent.core.immutableEmptyMap
 import dm.sent.models.webhooks.MutationRequest
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a
- * future release. It still behaves exactly as before, so nothing needs to change today — but new
- * integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance,
- * brand, campaigns and billing explicitly.
+ * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a future release. It still behaves exactly as before, so nothing needs to change today — but new integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance, brand, campaigns and billing explicitly.
  *
- * Deletes a campaign by ID from the brand of the specified profile. The profile must belong to the
- * authenticated organization.
+ * Deletes a campaign from the profile's own brand. A profile with only an inherited brand can list campaigns but gets 404 here. Numbers are detached before deregistration. If some remain bound, the campaign stays and the request can return 400 with other numbers already detached. Check assignments before retrying.
  */
 @Deprecated("deprecated")
-class CampaignDeleteParams
-private constructor(
+class CampaignDeleteParams private constructor(
     private val profileId: String,
     private val campaignId: String?,
     private val xProfileId: String?,
-    private val mutationRequest: MutationRequest,
+    private val mutationRequest: MutationRequest?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
+
 ) : Params {
 
     fun profileId(): String = profileId
@@ -38,10 +35,9 @@ private constructor(
 
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
-    fun mutationRequest(): MutationRequest = mutationRequest
+    fun mutationRequest(): Optional<MutationRequest> = Optional.ofNullable(mutationRequest)
 
-    fun _additionalBodyProperties(): Map<String, JsonValue> =
-        mutationRequest._additionalProperties()
+    fun _additionalBodyProperties(): Map<String, JsonValue> = mutationRequest?._additionalProperties() ?: immutableEmptyMap()
 
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): Headers = additionalHeaders
@@ -57,12 +53,13 @@ private constructor(
          * Returns a mutable builder for constructing an instance of [CampaignDeleteParams].
          *
          * The following fields are required:
+         *
          * ```java
          * .profileId()
-         * .mutationRequest()
          * ```
          */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [CampaignDeleteParams]. */
@@ -76,128 +73,168 @@ private constructor(
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(campaignDeleteParams: CampaignDeleteParams) = apply {
-            profileId = campaignDeleteParams.profileId
-            campaignId = campaignDeleteParams.campaignId
-            xProfileId = campaignDeleteParams.xProfileId
-            mutationRequest = campaignDeleteParams.mutationRequest
-            additionalHeaders = campaignDeleteParams.additionalHeaders.toBuilder()
-            additionalQueryParams = campaignDeleteParams.additionalQueryParams.toBuilder()
-        }
+        internal fun from(campaignDeleteParams: CampaignDeleteParams) =
+            apply {
+                profileId = campaignDeleteParams.profileId
+                campaignId = campaignDeleteParams.campaignId
+                xProfileId = campaignDeleteParams.xProfileId
+                mutationRequest = campaignDeleteParams.mutationRequest
+                additionalHeaders = campaignDeleteParams.additionalHeaders.toBuilder()
+                additionalQueryParams = campaignDeleteParams.additionalQueryParams.toBuilder()
+            }
 
-        fun profileId(profileId: String) = apply { this.profileId = profileId }
+        fun profileId(profileId: String) =
+            apply {
+                this.profileId = profileId
+            }
 
-        fun campaignId(campaignId: String?) = apply { this.campaignId = campaignId }
+        fun campaignId(campaignId: String?) =
+            apply {
+                this.campaignId = campaignId
+            }
 
         /** Alias for calling [Builder.campaignId] with `campaignId.orElse(null)`. */
         fun campaignId(campaignId: Optional<String>) = campaignId(campaignId.getOrNull())
 
-        fun xProfileId(xProfileId: String?) = apply { this.xProfileId = xProfileId }
+        fun xProfileId(xProfileId: String?) =
+            apply {
+                this.xProfileId = xProfileId
+            }
 
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
 
-        fun mutationRequest(mutationRequest: MutationRequest) = apply {
-            this.mutationRequest = mutationRequest
-        }
+        fun mutationRequest(mutationRequest: MutationRequest?) =
+            apply {
+                this.mutationRequest = mutationRequest
+            }
 
-        fun additionalHeaders(additionalHeaders: Headers) = apply {
-            this.additionalHeaders.clear()
-            putAllAdditionalHeaders(additionalHeaders)
-        }
+        /** Alias for calling [Builder.mutationRequest] with `mutationRequest.orElse(null)`. */
+        fun mutationRequest(mutationRequest: Optional<MutationRequest>) = mutationRequest(mutationRequest.getOrNull())
 
-        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
-            this.additionalHeaders.clear()
-            putAllAdditionalHeaders(additionalHeaders)
-        }
+        fun additionalHeaders(additionalHeaders: Headers) =
+            apply {
+                this.additionalHeaders.clear()
+                putAllAdditionalHeaders(additionalHeaders)
+            }
 
-        fun putAdditionalHeader(name: String, value: String) = apply {
-            additionalHeaders.put(name, value)
-        }
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalHeaders.clear()
+                putAllAdditionalHeaders(additionalHeaders)
+            }
 
-        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
-            additionalHeaders.put(name, values)
-        }
+        fun putAdditionalHeader(name: String, value: String) =
+            apply {
+                additionalHeaders.put(name, value)
+            }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
-            this.additionalHeaders.putAll(additionalHeaders)
-        }
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) =
+            apply {
+                additionalHeaders.put(name, values)
+            }
 
-        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
-            this.additionalHeaders.putAll(additionalHeaders)
-        }
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) =
+            apply {
+                this.additionalHeaders.putAll(additionalHeaders)
+            }
 
-        fun replaceAdditionalHeaders(name: String, value: String) = apply {
-            additionalHeaders.replace(name, value)
-        }
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalHeaders.putAll(additionalHeaders)
+            }
 
-        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
-            additionalHeaders.replace(name, values)
-        }
+        fun replaceAdditionalHeaders(name: String, value: String) =
+            apply {
+                additionalHeaders.replace(name, value)
+            }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
-            this.additionalHeaders.replaceAll(additionalHeaders)
-        }
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) =
+            apply {
+                additionalHeaders.replace(name, values)
+            }
 
-        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
-            this.additionalHeaders.replaceAll(additionalHeaders)
-        }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) =
+            apply {
+                this.additionalHeaders.replaceAll(additionalHeaders)
+            }
 
-        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalHeaders.replaceAll(additionalHeaders)
+            }
 
-        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
-            additionalHeaders.removeAll(names)
-        }
+        fun removeAdditionalHeaders(name: String) =
+            apply {
+                additionalHeaders.remove(name)
+            }
 
-        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
-            this.additionalQueryParams.clear()
-            putAllAdditionalQueryParams(additionalQueryParams)
-        }
+        fun removeAllAdditionalHeaders(names: Set<String>) =
+            apply {
+                additionalHeaders.removeAll(names)
+            }
 
-        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
-            this.additionalQueryParams.clear()
-            putAllAdditionalQueryParams(additionalQueryParams)
-        }
+        fun additionalQueryParams(additionalQueryParams: QueryParams) =
+            apply {
+                this.additionalQueryParams.clear()
+                putAllAdditionalQueryParams(additionalQueryParams)
+            }
 
-        fun putAdditionalQueryParam(key: String, value: String) = apply {
-            additionalQueryParams.put(key, value)
-        }
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalQueryParams.clear()
+                putAllAdditionalQueryParams(additionalQueryParams)
+            }
 
-        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
-            additionalQueryParams.put(key, values)
-        }
+        fun putAdditionalQueryParam(key: String, value: String) =
+            apply {
+                additionalQueryParams.put(key, value)
+            }
 
-        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
-            this.additionalQueryParams.putAll(additionalQueryParams)
-        }
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) =
+            apply {
+                additionalQueryParams.put(key, values)
+            }
+
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
+            apply {
+                this.additionalQueryParams.putAll(additionalQueryParams)
+            }
 
         fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.putAll(additionalQueryParams)
             }
 
-        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
-            additionalQueryParams.replace(key, value)
-        }
+        fun replaceAdditionalQueryParams(key: String, value: String) =
+            apply {
+                additionalQueryParams.replace(key, value)
+            }
 
-        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
-            additionalQueryParams.replace(key, values)
-        }
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) =
+            apply {
+                additionalQueryParams.replace(key, values)
+            }
 
-        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
-            this.additionalQueryParams.replaceAll(additionalQueryParams)
-        }
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) =
+            apply {
+                this.additionalQueryParams.replaceAll(additionalQueryParams)
+            }
 
         fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
             apply {
                 this.additionalQueryParams.replaceAll(additionalQueryParams)
             }
 
-        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
+        fun removeAdditionalQueryParams(key: String) =
+            apply {
+                additionalQueryParams.remove(key)
+            }
 
-        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
-            additionalQueryParams.removeAll(keys)
-        }
+        fun removeAllAdditionalQueryParams(keys: Set<String>) =
+            apply {
+                additionalQueryParams.removeAll(keys)
+            }
 
         /**
          * Returns an immutable instance of [CampaignDeleteParams].
@@ -205,25 +242,27 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
+         *
          * ```java
          * .profileId()
-         * .mutationRequest()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
          */
         fun build(): CampaignDeleteParams =
             CampaignDeleteParams(
-                checkRequired("profileId", profileId),
-                campaignId,
-                xProfileId,
-                checkRequired("mutationRequest", mutationRequest),
-                additionalHeaders.build(),
-                additionalQueryParams.build(),
+              checkRequired(
+                "profileId", profileId
+              ),
+              campaignId,
+              xProfileId,
+              mutationRequest,
+              additionalHeaders.build(),
+              additionalQueryParams.build(),
             )
     }
 
-    fun _body(): MutationRequest = mutationRequest
+    fun _body(): Optional<MutationRequest> = Optional.ofNullable(mutationRequest)
 
     fun _pathParam(index: Int): String =
         when (index) {
@@ -243,29 +282,14 @@ private constructor(
     override fun _queryParams(): QueryParams = additionalQueryParams
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is CampaignDeleteParams &&
-            profileId == other.profileId &&
-            campaignId == other.campaignId &&
-            xProfileId == other.xProfileId &&
-            mutationRequest == other.mutationRequest &&
-            additionalHeaders == other.additionalHeaders &&
-            additionalQueryParams == other.additionalQueryParams
+      return other is CampaignDeleteParams && profileId == other.profileId && campaignId == other.campaignId && xProfileId == other.xProfileId && mutationRequest == other.mutationRequest && additionalHeaders == other.additionalHeaders && additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int =
-        Objects.hash(
-            profileId,
-            campaignId,
-            xProfileId,
-            mutationRequest,
-            additionalHeaders,
-            additionalQueryParams,
-        )
+    override fun hashCode(): Int = Objects.hash(profileId, campaignId, xProfileId, mutationRequest, additionalHeaders, additionalQueryParams)
 
-    override fun toString() =
-        "CampaignDeleteParams{profileId=$profileId, campaignId=$campaignId, xProfileId=$xProfileId, mutationRequest=$mutationRequest, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+    override fun toString() = "CampaignDeleteParams{profileId=$profileId, campaignId=$campaignId, xProfileId=$xProfileId, mutationRequest=$mutationRequest, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }
