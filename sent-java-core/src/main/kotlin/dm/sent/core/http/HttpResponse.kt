@@ -2,6 +2,7 @@
 
 package dm.sent.core.http
 
+import dm.sent.core.http.Headers
 import java.io.InputStream
 
 interface HttpResponse : AutoCloseable {

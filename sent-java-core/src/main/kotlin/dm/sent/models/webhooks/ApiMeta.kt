@@ -17,45 +17,44 @@ import java.util.Objects
 import java.util.Optional
 
 /** Request and response metadata */
-class ApiMeta
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class ApiMeta @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val requestId: JsonField<String>,
     private val timestamp: JsonField<OffsetDateTime>,
     private val version: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("request_id") @ExcludeMissing requestId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("timestamp")
-        @ExcludeMissing
-        timestamp: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("version") @ExcludeMissing version: JsonField<String> = JsonMissing.of(),
-    ) : this(requestId, timestamp, version, mutableMapOf())
+        @JsonProperty("timestamp") @ExcludeMissing timestamp: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("version") @ExcludeMissing version: JsonField<String> = JsonMissing.of()
+    ) : this(
+      requestId,
+      timestamp,
+      version,
+      mutableMapOf(),
+    )
 
     /**
      * Unique identifier for this request (for tracing and support)
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun requestId(): Optional<String> = requestId.getOptional("request_id")
 
     /**
      * Server timestamp when the response was generated
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun timestamp(): Optional<OffsetDateTime> = timestamp.getOptional("timestamp")
 
     /**
      * API version used for this request
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun version(): Optional<String> = version.getOptional("version")
 
@@ -64,7 +63,9 @@ private constructor(
      *
      * Unlike [requestId], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("request_id") @ExcludeMissing fun _requestId(): JsonField<String> = requestId
+    @JsonProperty("request_id")
+    @ExcludeMissing
+    fun _requestId(): JsonField<String> = requestId
 
     /**
      * Returns the raw JSON value of [timestamp].
@@ -80,24 +81,26 @@ private constructor(
      *
      * Unlike [version], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("version") @ExcludeMissing fun _version(): JsonField<String> = version
+    @JsonProperty("version")
+    @ExcludeMissing
+    fun _version(): JsonField<String> = version
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
         /** Returns a mutable builder for constructing an instance of [ApiMeta]. */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [ApiMeta]. */
@@ -109,12 +112,13 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(apiMeta: ApiMeta) = apply {
-            requestId = apiMeta.requestId
-            timestamp = apiMeta.timestamp
-            version = apiMeta.version
-            additionalProperties = apiMeta.additionalProperties.toMutableMap()
-        }
+        internal fun from(apiMeta: ApiMeta) =
+            apply {
+                requestId = apiMeta.requestId
+                timestamp = apiMeta.timestamp
+                version = apiMeta.version
+                additionalProperties = apiMeta.additionalProperties.toMutableMap()
+            }
 
         /** Unique identifier for this request (for tracing and support) */
         fun requestId(requestId: String) = requestId(JsonField.of(requestId))
@@ -122,11 +126,13 @@ private constructor(
         /**
          * Sets [Builder.requestId] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.requestId] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.requestId] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun requestId(requestId: JsonField<String>) = apply { this.requestId = requestId }
+        fun requestId(requestId: JsonField<String>) =
+            apply {
+                this.requestId = requestId
+            }
 
         /** Server timestamp when the response was generated */
         fun timestamp(timestamp: OffsetDateTime) = timestamp(JsonField.of(timestamp))
@@ -134,11 +140,13 @@ private constructor(
         /**
          * Sets [Builder.timestamp] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.timestamp] with a well-typed [OffsetDateTime] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.timestamp] with a well-typed [OffsetDateTime] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun timestamp(timestamp: JsonField<OffsetDateTime>) = apply { this.timestamp = timestamp }
+        fun timestamp(timestamp: JsonField<OffsetDateTime>) =
+            apply {
+                this.timestamp = timestamp
+            }
 
         /** API version used for this request */
         fun version(version: String) = version(JsonField.of(version))
@@ -146,29 +154,39 @@ private constructor(
         /**
          * Sets [Builder.version] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.version] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.version] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun version(version: JsonField<String>) = apply { this.version = version }
+        fun version(version: JsonField<String>) =
+            apply {
+                this.version = version
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [ApiMeta].
@@ -176,7 +194,12 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): ApiMeta =
-            ApiMeta(requestId, timestamp, version, additionalProperties.toMutableMap())
+            ApiMeta(
+              requestId,
+              timestamp,
+              version,
+              additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
@@ -186,19 +209,20 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): ApiMeta = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): ApiMeta =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        requestId()
-        timestamp()
-        version()
-        validated = true
-    }
+            requestId()
+            timestamp()
+            version()
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -214,29 +238,19 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int =
-        (if (requestId.asKnown().isPresent) 1 else 0) +
-            (if (timestamp.asKnown().isPresent) 1 else 0) +
-            (if (version.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (if (requestId.asKnown().isPresent) 1 else 0) + (if (timestamp.asKnown().isPresent) 1 else 0) + (if (version.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is ApiMeta &&
-            requestId == other.requestId &&
-            timestamp == other.timestamp &&
-            version == other.version &&
-            additionalProperties == other.additionalProperties
+      return other is ApiMeta && requestId == other.requestId && timestamp == other.timestamp && version == other.version && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy {
-        Objects.hash(requestId, timestamp, version, additionalProperties)
-    }
+    private val hashCode: Int by lazy { Objects.hash(requestId, timestamp, version, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "ApiMeta{requestId=$requestId, timestamp=$timestamp, version=$version, additionalProperties=$additionalProperties}"
+    override fun toString() = "ApiMeta{requestId=$requestId, timestamp=$timestamp, version=$version, additionalProperties=$additionalProperties}"
 }

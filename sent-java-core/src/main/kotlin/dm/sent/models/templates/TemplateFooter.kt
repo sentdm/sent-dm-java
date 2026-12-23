@@ -14,51 +14,51 @@ import dm.sent.core.checkKnown
 import dm.sent.core.checkRequired
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
+import dm.sent.models.templates.TemplateVariable
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** Footer section of a message template */
-class TemplateFooter
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class TemplateFooter @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val template: JsonField<String>,
     private val type: JsonField<String>,
     private val variables: JsonField<List<TemplateVariable>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("template") @ExcludeMissing template: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("variables")
-        @ExcludeMissing
-        variables: JsonField<List<TemplateVariable>> = JsonMissing.of(),
-    ) : this(template, type, variables, mutableMapOf())
+        @JsonProperty("variables") @ExcludeMissing variables: JsonField<List<TemplateVariable>> = JsonMissing.of()
+    ) : this(
+      template,
+      type,
+      variables,
+      mutableMapOf(),
+    )
 
     /**
-     * The footer template text with optional variable placeholders
+     * Nonblank literal footer text. Placeholders are rejected.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
-     *   missing or null (e.g. if the server responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun template(): String = template.getRequired("template")
 
     /**
      * The type of footer (typically "text")
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun type(): Optional<String> = type.getOptional("type")
 
     /**
-     * List of variables used in the footer template
+     * Omit or pass an empty list. Footers do not support variables.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun variables(): Optional<List<TemplateVariable>> = variables.getOptional("variables")
 
@@ -67,14 +67,18 @@ private constructor(
      *
      * Unlike [template], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("template") @ExcludeMissing fun _template(): JsonField<String> = template
+    @JsonProperty("template")
+    @ExcludeMissing
+    fun _template(): JsonField<String> = template
 
     /**
      * Returns the raw JSON value of [type].
      *
      * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<String> = type
+    @JsonProperty("type")
+    @ExcludeMissing
+    fun _type(): JsonField<String> = type
 
     /**
      * Returns the raw JSON value of [variables].
@@ -87,13 +91,12 @@ private constructor(
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
@@ -103,11 +106,13 @@ private constructor(
          * Returns a mutable builder for constructing an instance of [TemplateFooter].
          *
          * The following fields are required:
+         *
          * ```java
          * .template()
          * ```
          */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [TemplateFooter]. */
@@ -119,23 +124,27 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(templateFooter: TemplateFooter) = apply {
-            template = templateFooter.template
-            type = templateFooter.type
-            variables = templateFooter.variables.map { it.toMutableList() }
-            additionalProperties = templateFooter.additionalProperties.toMutableMap()
-        }
+        internal fun from(templateFooter: TemplateFooter) =
+            apply {
+                template = templateFooter.template
+                type = templateFooter.type
+                variables = templateFooter.variables.map { it.toMutableList() }
+                additionalProperties = templateFooter.additionalProperties.toMutableMap()
+            }
 
-        /** The footer template text with optional variable placeholders */
+        /** Nonblank literal footer text. Placeholders are rejected. */
         fun template(template: String) = template(JsonField.of(template))
 
         /**
          * Sets [Builder.template] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.template] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.template] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun template(template: JsonField<String>) = apply { this.template = template }
+        fun template(template: JsonField<String>) =
+            apply {
+                this.template = template
+            }
 
         /** The type of footer (typically "text") */
         fun type(type: String?) = type(JsonField.ofNullable(type))
@@ -146,60 +155,68 @@ private constructor(
         /**
          * Sets [Builder.type] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.type] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.type] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun type(type: JsonField<String>) = apply { this.type = type }
+        fun type(type: JsonField<String>) =
+            apply {
+                this.type = type
+            }
 
-        /** List of variables used in the footer template */
-        fun variables(variables: List<TemplateVariable>?) =
-            variables(JsonField.ofNullable(variables))
+        /** Omit or pass an empty list. Footers do not support variables. */
+        fun variables(variables: List<TemplateVariable>?) = variables(JsonField.ofNullable(variables))
 
         /** Alias for calling [Builder.variables] with `variables.orElse(null)`. */
-        fun variables(variables: Optional<List<TemplateVariable>>) =
-            variables(variables.getOrNull())
+        fun variables(variables: Optional<List<TemplateVariable>>) = variables(variables.getOrNull())
 
         /**
          * Sets [Builder.variables] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.variables] with a well-typed `List<TemplateVariable>`
-         * value instead. This method is primarily for setting the field to an undocumented or not
-         * yet supported value.
+         * You should usually call [Builder.variables] with a well-typed `List<TemplateVariable>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun variables(variables: JsonField<List<TemplateVariable>>) = apply {
-            this.variables = variables.map { it.toMutableList() }
-        }
+        fun variables(variables: JsonField<List<TemplateVariable>>) =
+            apply {
+                this.variables = variables.map { it.toMutableList() }
+            }
 
         /**
          * Adds a single [TemplateVariable] to [variables].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addVariable(variable: TemplateVariable) = apply {
-            variables =
-                (variables ?: JsonField.of(mutableListOf())).also {
+        fun addVariable(variable: TemplateVariable) =
+            apply {
+                variables = (variables ?: JsonField.of(mutableListOf())).also {
                     checkKnown("variables", it).add(variable)
                 }
-        }
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [TemplateFooter].
@@ -207,6 +224,7 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
+         *
          * ```java
          * .template()
          * ```
@@ -215,10 +233,12 @@ private constructor(
          */
         fun build(): TemplateFooter =
             TemplateFooter(
-                checkRequired("template", template),
-                type,
-                (variables ?: JsonMissing.of()).map { it.toImmutable() },
-                additionalProperties.toMutableMap(),
+              checkRequired(
+                "template", template
+              ),
+              type,
+              (variables?: JsonMissing.of()).map { it.toImmutable() },
+              additionalProperties.toMutableMap(),
             )
     }
 
@@ -229,19 +249,20 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): TemplateFooter = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): TemplateFooter =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        template()
-        type()
-        variables().ifPresent { it.forEach { it.validate() } }
-        validated = true
-    }
+            template()
+            type()
+            variables().ifPresent { it.forEach { it.validate() } }
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -257,29 +278,19 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int =
-        (if (template.asKnown().isPresent) 1 else 0) +
-            (if (type.asKnown().isPresent) 1 else 0) +
-            (variables.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+    internal fun validity(): Int = (if (template.asKnown().isPresent) 1 else 0) + (if (type.asKnown().isPresent) 1 else 0) + (variables.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is TemplateFooter &&
-            template == other.template &&
-            type == other.type &&
-            variables == other.variables &&
-            additionalProperties == other.additionalProperties
+      return other is TemplateFooter && template == other.template && type == other.type && variables == other.variables && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy {
-        Objects.hash(template, type, variables, additionalProperties)
-    }
+    private val hashCode: Int by lazy { Objects.hash(template, type, variables, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "TemplateFooter{template=$template, type=$type, variables=$variables, additionalProperties=$additionalProperties}"
+    override fun toString() = "TemplateFooter{template=$template, type=$type, variables=$variables, additionalProperties=$additionalProperties}"
 }

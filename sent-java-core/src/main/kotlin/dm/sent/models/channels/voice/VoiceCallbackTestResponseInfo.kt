@@ -17,33 +17,34 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** What your endpoint answered */
-class VoiceCallbackTestResponseInfo
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class VoiceCallbackTestResponseInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val body: JsonField<String>,
     private val statusCode: JsonField<Int>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("body") @ExcludeMissing body: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("status_code") @ExcludeMissing statusCode: JsonField<Int> = JsonMissing.of(),
-    ) : this(body, statusCode, mutableMapOf())
+        @JsonProperty("status_code") @ExcludeMissing statusCode: JsonField<Int> = JsonMissing.of()
+    ) : this(
+      body,
+      statusCode,
+      mutableMapOf(),
+    )
 
     /**
      * The start of the raw response body, capped at 2048 characters
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun body(): Optional<String> = body.getOptional("body")
 
     /**
      * The HTTP status your endpoint returned
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun statusCode(): Optional<Int> = statusCode.getOptional("status_code")
 
@@ -52,34 +53,35 @@ private constructor(
      *
      * Unlike [body], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("body") @ExcludeMissing fun _body(): JsonField<String> = body
+    @JsonProperty("body")
+    @ExcludeMissing
+    fun _body(): JsonField<String> = body
 
     /**
      * Returns the raw JSON value of [statusCode].
      *
      * Unlike [statusCode], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("status_code") @ExcludeMissing fun _statusCode(): JsonField<Int> = statusCode
+    @JsonProperty("status_code")
+    @ExcludeMissing
+    fun _statusCode(): JsonField<Int> = statusCode
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of
-         * [VoiceCallbackTestResponseInfo].
-         */
-        @JvmStatic fun builder() = Builder()
+        /** Returns a mutable builder for constructing an instance of [VoiceCallbackTestResponseInfo]. */
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [VoiceCallbackTestResponseInfo]. */
@@ -90,11 +92,12 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(voiceCallbackTestResponseInfo: VoiceCallbackTestResponseInfo) = apply {
-            body = voiceCallbackTestResponseInfo.body
-            statusCode = voiceCallbackTestResponseInfo.statusCode
-            additionalProperties = voiceCallbackTestResponseInfo.additionalProperties.toMutableMap()
-        }
+        internal fun from(voiceCallbackTestResponseInfo: VoiceCallbackTestResponseInfo) =
+            apply {
+                body = voiceCallbackTestResponseInfo.body
+                statusCode = voiceCallbackTestResponseInfo.statusCode
+                additionalProperties = voiceCallbackTestResponseInfo.additionalProperties.toMutableMap()
+            }
 
         /** The start of the raw response body, capped at 2048 characters */
         fun body(body: String?) = body(JsonField.ofNullable(body))
@@ -105,10 +108,13 @@ private constructor(
         /**
          * Sets [Builder.body] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.body] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.body] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun body(body: JsonField<String>) = apply { this.body = body }
+        fun body(body: JsonField<String>) =
+            apply {
+                this.body = body
+            }
 
         /** The HTTP status your endpoint returned */
         fun statusCode(statusCode: Int) = statusCode(JsonField.of(statusCode))
@@ -116,29 +122,39 @@ private constructor(
         /**
          * Sets [Builder.statusCode] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.statusCode] with a well-typed [Int] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.statusCode] with a well-typed [Int] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun statusCode(statusCode: JsonField<Int>) = apply { this.statusCode = statusCode }
+        fun statusCode(statusCode: JsonField<Int>) =
+            apply {
+                this.statusCode = statusCode
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [VoiceCallbackTestResponseInfo].
@@ -146,7 +162,11 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): VoiceCallbackTestResponseInfo =
-            VoiceCallbackTestResponseInfo(body, statusCode, additionalProperties.toMutableMap())
+            VoiceCallbackTestResponseInfo(
+              body,
+              statusCode,
+              additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
@@ -156,18 +176,19 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): VoiceCallbackTestResponseInfo = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): VoiceCallbackTestResponseInfo =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        body()
-        statusCode()
-        validated = true
-    }
+            body()
+            statusCode()
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -183,24 +204,19 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int =
-        (if (body.asKnown().isPresent) 1 else 0) + (if (statusCode.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (if (body.asKnown().isPresent) 1 else 0) + (if (statusCode.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is VoiceCallbackTestResponseInfo &&
-            body == other.body &&
-            statusCode == other.statusCode &&
-            additionalProperties == other.additionalProperties
+      return other is VoiceCallbackTestResponseInfo && body == other.body && statusCode == other.statusCode && additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy { Objects.hash(body, statusCode, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "VoiceCallbackTestResponseInfo{body=$body, statusCode=$statusCode, additionalProperties=$additionalProperties}"
+    override fun toString() = "VoiceCallbackTestResponseInfo{body=$body, statusCode=$statusCode, additionalProperties=$additionalProperties}"
 }

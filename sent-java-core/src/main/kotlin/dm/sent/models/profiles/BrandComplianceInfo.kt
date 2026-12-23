@@ -14,15 +14,16 @@ import dm.sent.core.checkKnown
 import dm.sent.core.checkRequired
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
+import dm.sent.models.profiles.DestinationCountry
+import dm.sent.models.profiles.TcrBrandRelationship
+import dm.sent.models.profiles.TcrVertical
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /** Compliance and TCR information for brand registration */
-class BrandComplianceInfo
-@JsonCreator(mode = JsonCreator.Mode.DISABLED)
-private constructor(
+class BrandComplianceInfo @JsonCreator(mode = JsonCreator.Mode.DISABLED) private constructor(
     private val brandRelationship: JsonField<TcrBrandRelationship>,
     private val vertical: JsonField<TcrVertical>,
     private val destinationCountries: JsonField<List<DestinationCountry>>,
@@ -30,87 +31,65 @@ private constructor(
     private val notes: JsonField<String>,
     private val phoneNumberPrefix: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
+
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("brandRelationship")
-        @ExcludeMissing
-        brandRelationship: JsonField<TcrBrandRelationship> = JsonMissing.of(),
-        @JsonProperty("vertical")
-        @ExcludeMissing
-        vertical: JsonField<TcrVertical> = JsonMissing.of(),
-        @JsonProperty("destinationCountries")
-        @ExcludeMissing
-        destinationCountries: JsonField<List<DestinationCountry>> = JsonMissing.of(),
-        @JsonProperty("isTcrApplication")
-        @ExcludeMissing
-        isTcrApplication: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("brandRelationship") @ExcludeMissing brandRelationship: JsonField<TcrBrandRelationship> = JsonMissing.of(),
+        @JsonProperty("vertical") @ExcludeMissing vertical: JsonField<TcrVertical> = JsonMissing.of(),
+        @JsonProperty("destinationCountries") @ExcludeMissing destinationCountries: JsonField<List<DestinationCountry>> = JsonMissing.of(),
+        @JsonProperty("isTcrApplication") @ExcludeMissing isTcrApplication: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("notes") @ExcludeMissing notes: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("phoneNumberPrefix")
-        @ExcludeMissing
-        phoneNumberPrefix: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("phoneNumberPrefix") @ExcludeMissing phoneNumberPrefix: JsonField<String> = JsonMissing.of()
     ) : this(
-        brandRelationship,
-        vertical,
-        destinationCountries,
-        isTcrApplication,
-        notes,
-        phoneNumberPrefix,
-        mutableMapOf(),
+      brandRelationship,
+      vertical,
+      destinationCountries,
+      isTcrApplication,
+      notes,
+      phoneNumberPrefix,
+      mutableMapOf(),
     )
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
-     *   missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun brandRelationship(): TcrBrandRelationship =
-        brandRelationship.getRequired("brandRelationship")
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value). */
+    fun brandRelationship(): TcrBrandRelationship = brandRelationship.getRequired("brandRelationship")
 
-    /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
-     *   missing or null (e.g. if the server responded with an unexpected value).
-     */
+    /** @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly missing or null (e.g. if the server responded with an unexpected value). */
     fun vertical(): TcrVertical = vertical.getRequired("vertical")
 
     /**
      * List of destination countries for messaging
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
-    fun destinationCountries(): Optional<List<DestinationCountry>> =
-        destinationCountries.getOptional("destinationCountries")
+    fun destinationCountries(): Optional<List<DestinationCountry>> = destinationCountries.getOptional("destinationCountries")
 
     /**
      * Whether this is a TCR (Campaign Registry) application
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun isTcrApplication(): Optional<Boolean> = isTcrApplication.getOptional("isTcrApplication")
 
     /**
      * Additional notes about the business or use case
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun notes(): Optional<String> = notes.getOptional("notes")
 
     /**
      * Phone number prefix for messaging (e.g., "+1")
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server responded with an unexpected value).
      */
     fun phoneNumberPrefix(): Optional<String> = phoneNumberPrefix.getOptional("phoneNumberPrefix")
 
     /**
      * Returns the raw JSON value of [brandRelationship].
      *
-     * Unlike [brandRelationship], this method doesn't throw if the JSON field has an unexpected
-     * type.
+     * Unlike [brandRelationship], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("brandRelationship")
     @ExcludeMissing
@@ -121,13 +100,14 @@ private constructor(
      *
      * Unlike [vertical], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("vertical") @ExcludeMissing fun _vertical(): JsonField<TcrVertical> = vertical
+    @JsonProperty("vertical")
+    @ExcludeMissing
+    fun _vertical(): JsonField<TcrVertical> = vertical
 
     /**
      * Returns the raw JSON value of [destinationCountries].
      *
-     * Unlike [destinationCountries], this method doesn't throw if the JSON field has an unexpected
-     * type.
+     * Unlike [destinationCountries], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("destinationCountries")
     @ExcludeMissing
@@ -136,8 +116,7 @@ private constructor(
     /**
      * Returns the raw JSON value of [isTcrApplication].
      *
-     * Unlike [isTcrApplication], this method doesn't throw if the JSON field has an unexpected
-     * type.
+     * Unlike [isTcrApplication], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("isTcrApplication")
     @ExcludeMissing
@@ -148,13 +127,14 @@ private constructor(
      *
      * Unlike [notes], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("notes") @ExcludeMissing fun _notes(): JsonField<String> = notes
+    @JsonProperty("notes")
+    @ExcludeMissing
+    fun _notes(): JsonField<String> = notes
 
     /**
      * Returns the raw JSON value of [phoneNumberPrefix].
      *
-     * Unlike [phoneNumberPrefix], this method doesn't throw if the JSON field has an unexpected
-     * type.
+     * Unlike [phoneNumberPrefix], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("phoneNumberPrefix")
     @ExcludeMissing
@@ -162,13 +142,12 @@ private constructor(
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
-        additionalProperties.put(key, value)
+      additionalProperties.put(key, value)
     }
 
     @JsonAnyGetter
     @ExcludeMissing
-    fun _additionalProperties(): Map<String, JsonValue> =
-        Collections.unmodifiableMap(additionalProperties)
+    fun _additionalProperties(): Map<String, JsonValue> = Collections.unmodifiableMap(additionalProperties)
 
     fun toBuilder() = Builder().from(this)
 
@@ -178,12 +157,14 @@ private constructor(
          * Returns a mutable builder for constructing an instance of [BrandComplianceInfo].
          *
          * The following fields are required:
+         *
          * ```java
          * .brandRelationship()
          * .vertical()
          * ```
          */
-        @JvmStatic fun builder() = Builder()
+        @JvmStatic
+        fun builder() = Builder()
     }
 
     /** A builder for [BrandComplianceInfo]. */
@@ -198,59 +179,54 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(brandComplianceInfo: BrandComplianceInfo) = apply {
-            brandRelationship = brandComplianceInfo.brandRelationship
-            vertical = brandComplianceInfo.vertical
-            destinationCountries =
-                brandComplianceInfo.destinationCountries.map { it.toMutableList() }
-            isTcrApplication = brandComplianceInfo.isTcrApplication
-            notes = brandComplianceInfo.notes
-            phoneNumberPrefix = brandComplianceInfo.phoneNumberPrefix
-            additionalProperties = brandComplianceInfo.additionalProperties.toMutableMap()
-        }
+        internal fun from(brandComplianceInfo: BrandComplianceInfo) =
+            apply {
+                brandRelationship = brandComplianceInfo.brandRelationship
+                vertical = brandComplianceInfo.vertical
+                destinationCountries = brandComplianceInfo.destinationCountries.map { it.toMutableList() }
+                isTcrApplication = brandComplianceInfo.isTcrApplication
+                notes = brandComplianceInfo.notes
+                phoneNumberPrefix = brandComplianceInfo.phoneNumberPrefix
+                additionalProperties = brandComplianceInfo.additionalProperties.toMutableMap()
+            }
 
-        fun brandRelationship(brandRelationship: TcrBrandRelationship) =
-            brandRelationship(JsonField.of(brandRelationship))
+        fun brandRelationship(brandRelationship: TcrBrandRelationship) = brandRelationship(JsonField.of(brandRelationship))
 
         /**
          * Sets [Builder.brandRelationship] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.brandRelationship] with a well-typed
-         * [TcrBrandRelationship] value instead. This method is primarily for setting the field to
-         * an undocumented or not yet supported value.
+         * You should usually call [Builder.brandRelationship] with a well-typed [TcrBrandRelationship] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun brandRelationship(brandRelationship: JsonField<TcrBrandRelationship>) = apply {
-            this.brandRelationship = brandRelationship
-        }
+        fun brandRelationship(brandRelationship: JsonField<TcrBrandRelationship>) =
+            apply {
+                this.brandRelationship = brandRelationship
+            }
 
         fun vertical(vertical: TcrVertical) = vertical(JsonField.of(vertical))
 
         /**
          * Sets [Builder.vertical] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.vertical] with a well-typed [TcrVertical] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.vertical] with a well-typed [TcrVertical] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun vertical(vertical: JsonField<TcrVertical>) = apply { this.vertical = vertical }
+        fun vertical(vertical: JsonField<TcrVertical>) =
+            apply {
+                this.vertical = vertical
+            }
 
         /** List of destination countries for messaging */
-        fun destinationCountries(destinationCountries: List<DestinationCountry>?) =
-            destinationCountries(JsonField.ofNullable(destinationCountries))
+        fun destinationCountries(destinationCountries: List<DestinationCountry>?) = destinationCountries(JsonField.ofNullable(destinationCountries))
 
-        /**
-         * Alias for calling [Builder.destinationCountries] with
-         * `destinationCountries.orElse(null)`.
-         */
-        fun destinationCountries(destinationCountries: Optional<List<DestinationCountry>>) =
-            destinationCountries(destinationCountries.getOrNull())
+        /** Alias for calling [Builder.destinationCountries] with `destinationCountries.orElse(null)`. */
+        fun destinationCountries(destinationCountries: Optional<List<DestinationCountry>>) = destinationCountries(destinationCountries.getOrNull())
 
         /**
          * Sets [Builder.destinationCountries] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.destinationCountries] with a well-typed
-         * `List<DestinationCountry>` value instead. This method is primarily for setting the field
-         * to an undocumented or not yet supported value.
+         * You should usually call [Builder.destinationCountries] with a well-typed `List<DestinationCountry>` value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
         fun destinationCountries(destinationCountries: JsonField<List<DestinationCountry>>) =
             apply {
@@ -262,39 +238,36 @@ private constructor(
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addDestinationCountry(destinationCountry: DestinationCountry) = apply {
-            destinationCountries =
-                (destinationCountries ?: JsonField.of(mutableListOf())).also {
+        fun addDestinationCountry(destinationCountry: DestinationCountry) =
+            apply {
+                destinationCountries = (destinationCountries ?: JsonField.of(mutableListOf())).also {
                     checkKnown("destinationCountries", it).add(destinationCountry)
                 }
-        }
+            }
 
         /** Whether this is a TCR (Campaign Registry) application */
-        fun isTcrApplication(isTcrApplication: Boolean?) =
-            isTcrApplication(JsonField.ofNullable(isTcrApplication))
+        fun isTcrApplication(isTcrApplication: Boolean?) = isTcrApplication(JsonField.ofNullable(isTcrApplication))
 
         /**
          * Alias for [Builder.isTcrApplication].
          *
          * This unboxed primitive overload exists for backwards compatibility.
          */
-        fun isTcrApplication(isTcrApplication: Boolean) =
-            isTcrApplication(isTcrApplication as Boolean?)
+        fun isTcrApplication(isTcrApplication: Boolean) = isTcrApplication(isTcrApplication as Boolean?)
 
         /** Alias for calling [Builder.isTcrApplication] with `isTcrApplication.orElse(null)`. */
-        fun isTcrApplication(isTcrApplication: Optional<Boolean>) =
-            isTcrApplication(isTcrApplication.getOrNull())
+        fun isTcrApplication(isTcrApplication: Optional<Boolean>) = isTcrApplication(isTcrApplication.getOrNull())
 
         /**
          * Sets [Builder.isTcrApplication] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.isTcrApplication] with a well-typed [Boolean] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.isTcrApplication] with a well-typed [Boolean] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun isTcrApplication(isTcrApplication: JsonField<Boolean>) = apply {
-            this.isTcrApplication = isTcrApplication
-        }
+        fun isTcrApplication(isTcrApplication: JsonField<Boolean>) =
+            apply {
+                this.isTcrApplication = isTcrApplication
+            }
 
         /** Additional notes about the business or use case */
         fun notes(notes: String?) = notes(JsonField.ofNullable(notes))
@@ -305,48 +278,56 @@ private constructor(
         /**
          * Sets [Builder.notes] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.notes] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.notes] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun notes(notes: JsonField<String>) = apply { this.notes = notes }
+        fun notes(notes: JsonField<String>) =
+            apply {
+                this.notes = notes
+            }
 
         /** Phone number prefix for messaging (e.g., "+1") */
-        fun phoneNumberPrefix(phoneNumberPrefix: String?) =
-            phoneNumberPrefix(JsonField.ofNullable(phoneNumberPrefix))
+        fun phoneNumberPrefix(phoneNumberPrefix: String?) = phoneNumberPrefix(JsonField.ofNullable(phoneNumberPrefix))
 
         /** Alias for calling [Builder.phoneNumberPrefix] with `phoneNumberPrefix.orElse(null)`. */
-        fun phoneNumberPrefix(phoneNumberPrefix: Optional<String>) =
-            phoneNumberPrefix(phoneNumberPrefix.getOrNull())
+        fun phoneNumberPrefix(phoneNumberPrefix: Optional<String>) = phoneNumberPrefix(phoneNumberPrefix.getOrNull())
 
         /**
          * Sets [Builder.phoneNumberPrefix] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.phoneNumberPrefix] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * You should usually call [Builder.phoneNumberPrefix] with a well-typed [String] value instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
-        fun phoneNumberPrefix(phoneNumberPrefix: JsonField<String>) = apply {
-            this.phoneNumberPrefix = phoneNumberPrefix
-        }
+        fun phoneNumberPrefix(phoneNumberPrefix: JsonField<String>) =
+            apply {
+                this.phoneNumberPrefix = phoneNumberPrefix
+            }
 
-        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.clear()
-            putAllAdditionalProperties(additionalProperties)
-        }
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
 
-        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-            additionalProperties.put(key, value)
-        }
+        fun putAdditionalProperty(key: String, value: JsonValue) =
+            apply {
+                additionalProperties.put(key, value)
+            }
 
-        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-            this.additionalProperties.putAll(additionalProperties)
-        }
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
 
-        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+        fun removeAdditionalProperty(key: String) =
+            apply {
+                additionalProperties.remove(key)
+            }
 
-        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-            keys.forEach(::removeAdditionalProperty)
-        }
+        fun removeAllAdditionalProperties(keys: Set<String>) =
+            apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
 
         /**
          * Returns an immutable instance of [BrandComplianceInfo].
@@ -354,6 +335,7 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          *
          * The following fields are required:
+         *
          * ```java
          * .brandRelationship()
          * .vertical()
@@ -363,13 +345,17 @@ private constructor(
          */
         fun build(): BrandComplianceInfo =
             BrandComplianceInfo(
-                checkRequired("brandRelationship", brandRelationship),
-                checkRequired("vertical", vertical),
-                (destinationCountries ?: JsonMissing.of()).map { it.toImmutable() },
-                isTcrApplication,
-                notes,
-                phoneNumberPrefix,
-                additionalProperties.toMutableMap(),
+              checkRequired(
+                "brandRelationship", brandRelationship
+              ),
+              checkRequired(
+                "vertical", vertical
+              ),
+              (destinationCountries?: JsonMissing.of()).map { it.toImmutable() },
+              isTcrApplication,
+              notes,
+              phoneNumberPrefix,
+              additionalProperties.toMutableMap(),
             )
     }
 
@@ -380,22 +366,23 @@ private constructor(
      *
      * This method is _not_ forwards compatible with new types from the API for existing fields.
      *
-     * @throws SentInvalidDataException if any value type in this object doesn't match its expected
-     *   type.
+     * @throws SentInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
      */
-    fun validate(): BrandComplianceInfo = apply {
-        if (validated) {
-            return@apply
-        }
+    fun validate(): BrandComplianceInfo =
+        apply {
+            if (validated) {
+              return@apply
+            }
 
-        brandRelationship().validate()
-        vertical().validate()
-        destinationCountries().ifPresent { it.forEach { it.validate() } }
-        isTcrApplication()
-        notes()
-        phoneNumberPrefix()
-        validated = true
-    }
+            brandRelationship().validate()
+            vertical().validate()
+            destinationCountries().ifPresent { it.forEach { it.validate() } }
+            isTcrApplication()
+            notes()
+            phoneNumberPrefix()
+            validated = true
+        }
 
     fun isValid(): Boolean =
         try {
@@ -411,43 +398,19 @@ private constructor(
      * Used for best match union deserialization.
      */
     @JvmSynthetic
-    internal fun validity(): Int =
-        (brandRelationship.asKnown().getOrNull()?.validity() ?: 0) +
-            (vertical.asKnown().getOrNull()?.validity() ?: 0) +
-            (destinationCountries.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
-            (if (isTcrApplication.asKnown().isPresent) 1 else 0) +
-            (if (notes.asKnown().isPresent) 1 else 0) +
-            (if (phoneNumberPrefix.asKnown().isPresent) 1 else 0)
+    internal fun validity(): Int = (brandRelationship.asKnown().getOrNull()?.validity() ?: 0) + (vertical.asKnown().getOrNull()?.validity() ?: 0) + (destinationCountries.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) + (if (isTcrApplication.asKnown().isPresent) 1 else 0) + (if (notes.asKnown().isPresent) 1 else 0) + (if (phoneNumberPrefix.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
+      if (this === other) {
+          return true
+      }
 
-        return other is BrandComplianceInfo &&
-            brandRelationship == other.brandRelationship &&
-            vertical == other.vertical &&
-            destinationCountries == other.destinationCountries &&
-            isTcrApplication == other.isTcrApplication &&
-            notes == other.notes &&
-            phoneNumberPrefix == other.phoneNumberPrefix &&
-            additionalProperties == other.additionalProperties
+      return other is BrandComplianceInfo && brandRelationship == other.brandRelationship && vertical == other.vertical && destinationCountries == other.destinationCountries && isTcrApplication == other.isTcrApplication && notes == other.notes && phoneNumberPrefix == other.phoneNumberPrefix && additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy {
-        Objects.hash(
-            brandRelationship,
-            vertical,
-            destinationCountries,
-            isTcrApplication,
-            notes,
-            phoneNumberPrefix,
-            additionalProperties,
-        )
-    }
+    private val hashCode: Int by lazy { Objects.hash(brandRelationship, vertical, destinationCountries, isTcrApplication, notes, phoneNumberPrefix, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
-    override fun toString() =
-        "BrandComplianceInfo{brandRelationship=$brandRelationship, vertical=$vertical, destinationCountries=$destinationCountries, isTcrApplication=$isTcrApplication, notes=$notes, phoneNumberPrefix=$phoneNumberPrefix, additionalProperties=$additionalProperties}"
+    override fun toString() = "BrandComplianceInfo{brandRelationship=$brandRelationship, vertical=$vertical, destinationCountries=$destinationCountries, isTcrApplication=$isTcrApplication, notes=$notes, phoneNumberPrefix=$phoneNumberPrefix, additionalProperties=$additionalProperties}"
 }

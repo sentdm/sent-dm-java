@@ -4,6 +4,7 @@ package dm.sent.models.voice.agents
 
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
+import dm.sent.models.voice.agents.AgentListParams
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -11,62 +12,59 @@ internal class AgentListParamsTest {
 
     @Test
     fun create() {
-        AgentListParams.builder()
-            .page(0)
-            .pageSize(0)
-            .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-            .build()
+      AgentListParams.builder()
+          .page(1)
+          .pageSize(1)
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build()
     }
 
     @Test
     fun headers() {
-        val params =
-            AgentListParams.builder()
-                .page(0)
-                .pageSize(0)
-                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .build()
+      val params = AgentListParams.builder()
+          .page(1)
+          .pageSize(1)
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build()
 
-        val headers = params._headers()
+      val headers = params._headers()
 
-        assertThat(headers)
-            .isEqualTo(
-                Headers.builder()
-                    .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .build()
-            )
+      assertThat(headers).isEqualTo(Headers.builder()
+          .put("x-profile-id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build())
     }
 
     @Test
     fun headersWithoutOptionalFields() {
-        val params = AgentListParams.builder().build()
+      val params = AgentListParams.builder().build()
 
-        val headers = params._headers()
+      val headers = params._headers()
 
-        assertThat(headers).isEqualTo(Headers.builder().build())
+      assertThat(headers).isEqualTo(Headers.builder().build())
     }
 
     @Test
     fun queryParams() {
-        val params =
-            AgentListParams.builder()
-                .page(0)
-                .pageSize(0)
-                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .build()
+      val params = AgentListParams.builder()
+          .page(1)
+          .pageSize(1)
+          .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+          .build()
 
-        val queryParams = params._queryParams()
+      val queryParams = params._queryParams()
 
-        assertThat(queryParams)
-            .isEqualTo(QueryParams.builder().put("page", "0").put("page_size", "0").build())
+      assertThat(queryParams).isEqualTo(QueryParams.builder()
+          .put("page", "1")
+          .put("page_size", "1")
+          .build())
     }
 
     @Test
     fun queryParamsWithoutOptionalFields() {
-        val params = AgentListParams.builder().build()
+      val params = AgentListParams.builder().build()
 
-        val queryParams = params._queryParams()
+      val queryParams = params._queryParams()
 
-        assertThat(queryParams).isEqualTo(QueryParams.builder().build())
+      assertThat(queryParams).isEqualTo(QueryParams.builder().build())
     }
 }
