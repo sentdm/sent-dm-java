@@ -67,7 +67,7 @@ private constructor(
     fun name(): Optional<String> = name.getOptional("name")
 
     /**
-     * Contact phone number in E.164 format
+     * Contact phone as submitted. No specific format is enforced.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -219,7 +219,7 @@ private constructor(
          */
         fun name(name: JsonField<String>) = apply { this.name = name }
 
-        /** Contact phone number in E.164 format */
+        /** Contact phone as submitted. No specific format is enforced. */
         fun phone(phone: String?) = phone(JsonField.ofNullable(phone))
 
         /** Alias for calling [Builder.phone] with `phone.orElse(null)`. */

@@ -12,9 +12,9 @@ internal class VoiceAgentTranscriptsSpecTest {
     @Test
     fun create() {
         val voiceAgentTranscriptsSpec =
-            VoiceAgentTranscriptsSpec.builder().retentionDays(0).store(true).build()
+            VoiceAgentTranscriptsSpec.builder().retentionDays(1).store(true).build()
 
-        assertThat(voiceAgentTranscriptsSpec.retentionDays()).contains(0)
+        assertThat(voiceAgentTranscriptsSpec.retentionDays()).contains(1)
         assertThat(voiceAgentTranscriptsSpec.store()).contains(true)
     }
 
@@ -22,7 +22,7 @@ internal class VoiceAgentTranscriptsSpecTest {
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val voiceAgentTranscriptsSpec =
-            VoiceAgentTranscriptsSpec.builder().retentionDays(0).store(true).build()
+            VoiceAgentTranscriptsSpec.builder().retentionDays(1).store(true).build()
 
         val roundtrippedVoiceAgentTranscriptsSpec =
             jsonMapper.readValue(

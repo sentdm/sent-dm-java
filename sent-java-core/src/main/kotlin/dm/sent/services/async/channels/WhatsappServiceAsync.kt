@@ -52,7 +52,8 @@ interface WhatsappServiceAsync {
 
     /**
      * Connects a WhatsApp Business Account shared with us through a Multi-Partner Solution to the
-     * calling sender profile. Send `x-profile-id` for the profile the account belongs to.
+     * calling sender profile. Send `x-profile-id` for the profile the account belongs to. Sandbox
+     * checks the profile and simulates the connection without contacting Meta.
      *
      * **Two fields, because everything else is derived.** `waba_id` says which of your
      * organization's shared accounts this is — you hold one per client, and nothing else can say
