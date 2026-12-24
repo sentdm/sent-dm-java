@@ -11,17 +11,33 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Retrieves a specific template by its ID. Returns template details including name, category,
- * language, status, and definition.
+ * language, status, and definition. For a template written as content (STL, `content_format:
+ * content`), `definition` is the STL document the template sends (null until a version is
+ * approved), `channel_definitions` holds the documents of channels with content of their own, and
+ * an edit not sent yet is under `pending`, with its own `definition` and `channel_definitions`. The
+ * `version` query parameter returns that version's `definition` and `channel_definitions` (404 when
+ * the template has no such version, 400 for a legacy template or a number below 1); `status`,
+ * `channels` and `pending` still describe what the template sends, and `version` in the response is
+ * the number `definition` shows. Example: `"definition": { "stlVersion": "1.0", "body": "Your order
+ * shipped" }`.
  */
 class TemplateRetrieveParams
 private constructor(
     private val id: String?,
+    private val version: Int?,
     private val xProfileId: String?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
     fun id(): Optional<String> = Optional.ofNullable(id)
+
+    /**
+     * For a template written as content (STL): the version whose definition and channel_definitions
+     * to return, a number from 1. Without it, what the template sends now. A legacy template
+     * refuses it.
+     */
+    fun version(): Optional<Int> = Optional.ofNullable(version)
 
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
@@ -45,6 +61,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: String? = null
+        private var version: Int? = null
         private var xProfileId: String? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
@@ -52,6 +69,7 @@ private constructor(
         @JvmSynthetic
         internal fun from(templateRetrieveParams: TemplateRetrieveParams) = apply {
             id = templateRetrieveParams.id
+            version = templateRetrieveParams.version
             xProfileId = templateRetrieveParams.xProfileId
             additionalHeaders = templateRetrieveParams.additionalHeaders.toBuilder()
             additionalQueryParams = templateRetrieveParams.additionalQueryParams.toBuilder()
@@ -61,6 +79,23 @@ private constructor(
 
         /** Alias for calling [Builder.id] with `id.orElse(null)`. */
         fun id(id: Optional<String>) = id(id.getOrNull())
+
+        /**
+         * For a template written as content (STL): the version whose definition and
+         * channel_definitions to return, a number from 1. Without it, what the template sends now.
+         * A legacy template refuses it.
+         */
+        fun version(version: Int?) = apply { this.version = version }
+
+        /**
+         * Alias for [Builder.version].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun version(version: Int) = version(version as Int?)
+
+        /** Alias for calling [Builder.version] with `version.orElse(null)`. */
+        fun version(version: Optional<Int>) = version(version.getOrNull())
 
         fun xProfileId(xProfileId: String?) = apply { this.xProfileId = xProfileId }
 
@@ -173,6 +208,7 @@ private constructor(
         fun build(): TemplateRetrieveParams =
             TemplateRetrieveParams(
                 id,
+                version,
                 xProfileId,
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
@@ -193,7 +229,13 @@ private constructor(
             }
             .build()
 
-    override fun _queryParams(): QueryParams = additionalQueryParams
+    override fun _queryParams(): QueryParams =
+        QueryParams.builder()
+            .apply {
+                version?.let { put("version", it.toString()) }
+                putAll(additionalQueryParams)
+            }
+            .build()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -202,14 +244,15 @@ private constructor(
 
         return other is TemplateRetrieveParams &&
             id == other.id &&
+            version == other.version &&
             xProfileId == other.xProfileId &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
     override fun hashCode(): Int =
-        Objects.hash(id, xProfileId, additionalHeaders, additionalQueryParams)
+        Objects.hash(id, version, xProfileId, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "TemplateRetrieveParams{id=$id, xProfileId=$xProfileId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "TemplateRetrieveParams{id=$id, version=$version, xProfileId=$xProfileId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

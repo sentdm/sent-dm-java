@@ -16,7 +16,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** The registered address of the company behind the agent. */
+/**
+ * For a new application supply street, city, state, postal_code and country. Older records may omit
+ * address fields.
+ */
 class RcsAddress
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(

@@ -120,13 +120,13 @@ interface ParticipantService {
 
     /**
      * Dials one of your app users or a phone number into a call that is in a conference room, and
-     * answers with the participant's own call record. The participant is a call of their own: it
-     * has its own id, can be looked up and hung up, and is billed and reported through
-     * call.completed and call.failed like any other call. Every participant needs a payment method
-     * on file and a positive balance. A phone participant is called from caller_id, which must be
-     * one of your numbers, or from the call's owning number when omitted, and needs a destination
-     * you may call. Only a call your answer connected to a conference can take participants: a call
-     * connected to a user or a number answers 409.
+     * answers with the participant's own call record. Use `DELETE
+     * /v3/voice/calls/{id}/participants/{participantId}` to remove an app user. Hangup returns 409
+     * for a participant without a phone leg. Every participant needs a payment method on file and a
+     * positive balance. A phone participant is called from caller_id, which must be one of your
+     * numbers, or from the call's owning number when omitted, and needs a destination you may call.
+     * Only a call your answer connected to a conference can take participants: a call connected to
+     * a user or a number answers 409.
      */
     fun add(id: String): ApiResponseOfCall = add(id, ParticipantAddParams.none())
 
@@ -188,24 +188,33 @@ interface ParticipantService {
      * that is already empty answers 204 as well. A call that has ended answers 409, as does a call
      * that is not in a conference.
      */
-    fun removeAll(id: String, params: ParticipantRemoveAllParams) =
-        removeAll(id, params, RequestOptions.none())
+    fun removeAll(id: String) = removeAll(id, ParticipantRemoveAllParams.none())
 
     /** @see removeAll */
     fun removeAll(
         id: String,
-        params: ParticipantRemoveAllParams,
+        params: ParticipantRemoveAllParams = ParticipantRemoveAllParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ) = removeAll(params.toBuilder().id(id).build(), requestOptions)
 
     /** @see removeAll */
-    fun removeAll(params: ParticipantRemoveAllParams) = removeAll(params, RequestOptions.none())
+    fun removeAll(
+        id: String,
+        params: ParticipantRemoveAllParams = ParticipantRemoveAllParams.none(),
+    ) = removeAll(id, params, RequestOptions.none())
 
     /** @see removeAll */
     fun removeAll(
         params: ParticipantRemoveAllParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     )
+
+    /** @see removeAll */
+    fun removeAll(params: ParticipantRemoveAllParams) = removeAll(params, RequestOptions.none())
+
+    /** @see removeAll */
+    fun removeAll(id: String, requestOptions: RequestOptions) =
+        removeAll(id, ParticipantRemoveAllParams.none(), requestOptions)
 
     /**
      * A view of [ParticipantService] that provides access to raw HTTP responses for each method.
@@ -373,16 +382,29 @@ interface ParticipantService {
          * otherwise the same as [ParticipantService.removeAll].
          */
         @MustBeClosed
-        fun removeAll(id: String, params: ParticipantRemoveAllParams): HttpResponse =
-            removeAll(id, params, RequestOptions.none())
+        fun removeAll(id: String): HttpResponse = removeAll(id, ParticipantRemoveAllParams.none())
 
         /** @see removeAll */
         @MustBeClosed
         fun removeAll(
             id: String,
-            params: ParticipantRemoveAllParams,
+            params: ParticipantRemoveAllParams = ParticipantRemoveAllParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponse = removeAll(params.toBuilder().id(id).build(), requestOptions)
+
+        /** @see removeAll */
+        @MustBeClosed
+        fun removeAll(
+            id: String,
+            params: ParticipantRemoveAllParams = ParticipantRemoveAllParams.none(),
+        ): HttpResponse = removeAll(id, params, RequestOptions.none())
+
+        /** @see removeAll */
+        @MustBeClosed
+        fun removeAll(
+            params: ParticipantRemoveAllParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponse
 
         /** @see removeAll */
         @MustBeClosed
@@ -391,9 +413,7 @@ interface ParticipantService {
 
         /** @see removeAll */
         @MustBeClosed
-        fun removeAll(
-            params: ParticipantRemoveAllParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponse
+        fun removeAll(id: String, requestOptions: RequestOptions): HttpResponse =
+            removeAll(id, ParticipantRemoveAllParams.none(), requestOptions)
     }
 }
