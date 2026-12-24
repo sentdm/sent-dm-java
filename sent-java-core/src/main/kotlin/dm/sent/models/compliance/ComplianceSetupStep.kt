@@ -18,13 +18,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * One call to make, with a body that can be sent as it stands.
- *
- * The steps are ordered and the order is load-bearing: a channel that registers with a regime is
- * filed against a brand, so the brand call comes first and the channel call refuses until it has
- * been made. Doing them in order is the whole of setting a market up.
- */
+/** A channel setup request with blanks for the caller's answers. */
 class ComplianceSetupStep
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -87,7 +81,7 @@ private constructor(
     fun path(): Optional<String> = path.getOptional("path")
 
     /**
-     * What this call sets up: brand or channel.
+     * Always channel. Supply any required brand in compliance.brand on the same request.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -258,7 +252,7 @@ private constructor(
          */
         fun path(path: JsonField<String>) = apply { this.path = path }
 
-        /** What this call sets up: brand or channel. */
+        /** Always channel. Supply any required brand in compliance.brand on the same request. */
         fun resource(resource: String) = resource(JsonField.of(resource))
 
         /**

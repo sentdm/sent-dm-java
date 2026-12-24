@@ -202,7 +202,8 @@ private constructor(
     fun optOut(): Optional<Boolean> = optOut.getOptional("opt_out")
 
     /**
-     * Phone number in original format
+     * Stored numbers contain digits without the leading plus. Use format_e164 for the plus-prefixed
+     * number. Sandbox creation echoes the supplied number and sandbox updates use a sample number.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -573,7 +574,11 @@ private constructor(
          */
         fun optOut(optOut: JsonField<Boolean>) = apply { this.optOut = optOut }
 
-        /** Phone number in original format */
+        /**
+         * Stored numbers contain digits without the leading plus. Use format_e164 for the
+         * plus-prefixed number. Sandbox creation echoes the supplied number and sandbox updates use
+         * a sample number.
+         */
         fun phoneNumber(phoneNumber: String) = phoneNumber(JsonField.of(phoneNumber))
 
         /**

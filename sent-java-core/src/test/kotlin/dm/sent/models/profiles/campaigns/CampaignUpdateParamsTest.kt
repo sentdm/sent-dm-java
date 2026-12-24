@@ -43,7 +43,7 @@ internal class CampaignUpdateParamsTest {
                     .optoutMessage("optoutMessage")
                     .privacyPolicyLink("https://example.com")
                     .termsAndConditionsLink("https://example.com")
-                    .volume("volume")
+                    .volume("\n\t\r\r \t")
                     .build()
             )
             .build()
@@ -117,7 +117,7 @@ internal class CampaignUpdateParamsTest {
                         .optoutMessage("optoutMessage")
                         .privacyPolicyLink("https://example.com")
                         .termsAndConditionsLink("https://example.com")
-                        .volume("volume")
+                        .volume("\n\t\r\r \t")
                         .build()
                 )
                 .build()
@@ -200,7 +200,7 @@ internal class CampaignUpdateParamsTest {
                         .optoutMessage("optoutMessage")
                         .privacyPolicyLink("https://example.com")
                         .termsAndConditionsLink("https://example.com")
-                        .volume("volume")
+                        .volume("\n\t\r\r \t")
                         .build()
                 )
                 .build()
@@ -236,7 +236,7 @@ internal class CampaignUpdateParamsTest {
                     .optoutMessage("optoutMessage")
                     .privacyPolicyLink("https://example.com")
                     .termsAndConditionsLink("https://example.com")
-                    .volume("volume")
+                    .volume("\n\t\r\r \t")
                     .build()
             )
     }

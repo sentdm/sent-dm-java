@@ -3,6 +3,7 @@
 package dm.sent.services.blocking
 
 import dm.sent.client.okhttp.SentOkHttpClient
+import dm.sent.core.JsonValue
 import dm.sent.models.templates.AuthenticationConfig
 import dm.sent.models.templates.TemplateBody
 import dm.sent.models.templates.TemplateBodyContent
@@ -39,6 +40,11 @@ internal class TemplateServiceTest {
                     .sandbox(false)
                     .autoCreateForSp(false)
                     .category("MARKETING")
+                    .channelDefinitions(
+                        TemplateCreateParams.ChannelDefinitions.builder()
+                            .putAdditionalProperty("foo", JsonValue.from(mapOf<String, Any>()))
+                            .build()
+                    )
                     .creationSource(null)
                     .definition(
                         TemplateDefinition.builder()
@@ -242,7 +248,7 @@ internal class TemplateServiceTest {
                             .definitionVersion("1.0")
                             .footer(
                                 TemplateFooter.builder()
-                                    .template("template")
+                                    .template("P")
                                     .type("type")
                                     .addVariable(
                                         TemplateVariable.builder()
@@ -319,6 +325,7 @@ internal class TemplateServiceTest {
             templateService.retrieve(
                 TemplateRetrieveParams.builder()
                     .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
+                    .version(0)
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .build()
             )
@@ -340,6 +347,11 @@ internal class TemplateServiceTest {
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .sandbox(false)
                     .category("MARKETING")
+                    .channelDefinitions(
+                        TemplateUpdateParams.ChannelDefinitions.builder()
+                            .putAdditionalProperty("foo", JsonValue.from(mapOf<String, Any>()))
+                            .build()
+                    )
                     .definition(
                         TemplateDefinition.builder()
                             .body(
@@ -522,7 +534,7 @@ internal class TemplateServiceTest {
                             .definitionVersion("definitionVersion")
                             .footer(
                                 TemplateFooter.builder()
-                                    .template("template")
+                                    .template("P")
                                     .type("type")
                                     .addVariable(
                                         TemplateVariable.builder()

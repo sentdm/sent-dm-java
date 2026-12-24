@@ -194,7 +194,7 @@ internal class TemplateDefinitionTest {
                 .definitionVersion("definitionVersion")
                 .footer(
                     TemplateFooter.builder()
-                        .template("template")
+                        .template("P")
                         .type("type")
                         .addVariable(
                             TemplateVariable.builder()
@@ -436,7 +436,7 @@ internal class TemplateDefinitionTest {
         assertThat(templateDefinition.footer())
             .contains(
                 TemplateFooter.builder()
-                    .template("template")
+                    .template("P")
                     .type("type")
                     .addVariable(
                         TemplateVariable.builder()
@@ -680,7 +680,7 @@ internal class TemplateDefinitionTest {
                 .definitionVersion("definitionVersion")
                 .footer(
                     TemplateFooter.builder()
-                        .template("template")
+                        .template("P")
                         .type("type")
                         .addVariable(
                             TemplateVariable.builder()

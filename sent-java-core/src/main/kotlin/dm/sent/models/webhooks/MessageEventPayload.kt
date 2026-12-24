@@ -18,8 +18,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Body of an outbound message lifecycle event. Delivered once per status change, so a single
- * message produces several of these as it moves toward a terminal status.
+ * Outbound lifecycle event or message charge. A positive inbound charge also generates
+ * message.charged with status RECEIVED.
  */
 class MessageEventPayload
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -262,8 +262,8 @@ private constructor(
     fun scheduledAt(): Optional<String> = scheduledAt.getOptional("scheduled_at")
 
     /**
-     * The SMS segments Price was charged for; 1 on every other channel. Sent with price and omitted
-     * with it or when not known.
+     * The units Price was charged for: SMS segments, the units of every content type of an outbound
+     * RCS message, 1 on every other channel. Sent with price and omitted with it or when not known.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -824,8 +824,9 @@ private constructor(
         fun scheduledAt(scheduledAt: JsonField<String>) = apply { this.scheduledAt = scheduledAt }
 
         /**
-         * The SMS segments Price was charged for; 1 on every other channel. Sent with price and
-         * omitted with it or when not known.
+         * The units Price was charged for: SMS segments, the units of every content type of an
+         * outbound RCS message, 1 on every other channel. Sent with price and omitted with it or
+         * when not known.
          */
         fun segments(segments: Int?) = segments(JsonField.ofNullable(segments))
 
