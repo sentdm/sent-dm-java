@@ -6,16 +6,17 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
+import dm.sent.core.Enum
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
+import dm.sent.core.checkRequired
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
 import java.util.Collections
 import java.util.Objects
-import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
@@ -35,7 +36,7 @@ class MessageSendResult
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val recipients: JsonField<List<MessageRecipient>>,
-    private val status: JsonField<String>,
+    private val status: JsonField<Status>,
     private val templateId: JsonField<String>,
     private val templateName: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -46,7 +47,7 @@ private constructor(
         @JsonProperty("recipients")
         @ExcludeMissing
         recipients: JsonField<List<MessageRecipient>> = JsonMissing.of(),
-        @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
         @JsonProperty("template_id")
         @ExcludeMissing
         templateId: JsonField<String> = JsonMissing.of(),
@@ -56,32 +57,32 @@ private constructor(
     ) : this(recipients, status, templateId, templateName, mutableMapOf())
 
     /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun recipients(): Optional<List<MessageRecipient>> = recipients.getOptional("recipients")
+    fun recipients(): List<MessageRecipient> = recipients.getRequired("recipients")
 
     /**
      * QUEUED: the batch is accepted. A request that carried scheduled_at is QUEUED here too; each
      * message moves to SCHEDULED once it is held, as GET /v3/messages/{id} and the
      * message.scheduled webhook report.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun status(): Optional<String> = status.getOptional("status")
+    fun status(): Status = status.getRequired("status")
 
     /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun templateId(): Optional<String> = templateId.getOptional("template_id")
+    fun templateId(): String = templateId.getRequired("template_id")
 
     /**
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun templateName(): Optional<String> = templateName.getOptional("template_name")
+    fun templateName(): String = templateName.getRequired("template_name")
 
     /**
      * Returns the raw JSON value of [recipients].
@@ -97,7 +98,7 @@ private constructor(
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<String> = status
+    @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<Status> = status
 
     /**
      * Returns the raw JSON value of [templateId].
@@ -129,7 +130,17 @@ private constructor(
 
     companion object {
 
-        /** Returns a mutable builder for constructing an instance of [MessageSendResult]. */
+        /**
+         * Returns a mutable builder for constructing an instance of [MessageSendResult].
+         *
+         * The following fields are required:
+         * ```java
+         * .recipients()
+         * .status()
+         * .templateId()
+         * .templateName()
+         * ```
+         */
         @JvmStatic fun builder() = Builder()
     }
 
@@ -137,9 +148,9 @@ private constructor(
     class Builder internal constructor() {
 
         private var recipients: JsonField<MutableList<MessageRecipient>>? = null
-        private var status: JsonField<String> = JsonMissing.of()
-        private var templateId: JsonField<String> = JsonMissing.of()
-        private var templateName: JsonField<String> = JsonMissing.of()
+        private var status: JsonField<Status>? = null
+        private var templateId: JsonField<String>? = null
+        private var templateName: JsonField<String>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -181,15 +192,15 @@ private constructor(
          * each message moves to SCHEDULED once it is held, as GET /v3/messages/{id} and the
          * message.scheduled webhook report.
          */
-        fun status(status: String) = status(JsonField.of(status))
+        fun status(status: Status) = status(JsonField.of(status))
 
         /**
          * Sets [Builder.status] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.status] with a well-typed [String] value instead. This
+         * You should usually call [Builder.status] with a well-typed [Status] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun status(status: JsonField<String>) = apply { this.status = status }
+        fun status(status: JsonField<Status>) = apply { this.status = status }
 
         fun templateId(templateId: String) = templateId(JsonField.of(templateId))
 
@@ -238,13 +249,23 @@ private constructor(
          * Returns an immutable instance of [MessageSendResult].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
+         *
+         * The following fields are required:
+         * ```java
+         * .recipients()
+         * .status()
+         * .templateId()
+         * .templateName()
+         * ```
+         *
+         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): MessageSendResult =
             MessageSendResult(
-                (recipients ?: JsonMissing.of()).map { it.toImmutable() },
-                status,
-                templateId,
-                templateName,
+                checkRequired("recipients", recipients).map { it.toImmutable() },
+                checkRequired("status", status),
+                checkRequired("templateId", templateId),
+                checkRequired("templateName", templateName),
                 additionalProperties.toMutableMap(),
             )
     }
@@ -264,8 +285,8 @@ private constructor(
             return@apply
         }
 
-        recipients().ifPresent { it.forEach { it.validate() } }
-        status()
+        recipients().forEach { it.validate() }
+        status().validate()
         templateId()
         templateName()
         validated = true
@@ -287,9 +308,141 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (recipients.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
-            (if (status.asKnown().isPresent) 1 else 0) +
+            (status.asKnown().getOrNull()?.validity() ?: 0) +
             (if (templateId.asKnown().isPresent) 1 else 0) +
             (if (templateName.asKnown().isPresent) 1 else 0)
+
+    /**
+     * QUEUED: the batch is accepted. A request that carried scheduled_at is QUEUED here too; each
+     * message moves to SCHEDULED once it is held, as GET /v3/messages/{id} and the
+     * message.scheduled webhook report.
+     */
+    class Status @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val QUEUED = of("QUEUED")
+
+            @JvmStatic fun of(value: String) = Status(JsonField.of(value))
+        }
+
+        /** An enum containing [Status]'s known values. */
+        enum class Known {
+            QUEUED
+        }
+
+        /**
+         * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Status] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            QUEUED,
+            /** An enum member indicating that [Status] was instantiated with an unknown value. */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                QUEUED -> Value.QUEUED
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws SentInvalidDataException if this class instance's value is a not a known member.
+         */
+        fun known(): Known =
+            when (this) {
+                QUEUED -> Known.QUEUED
+                else -> throw SentInvalidDataException("Unknown Status: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws SentInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { SentInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws SentInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Status = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: SentInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Status && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {

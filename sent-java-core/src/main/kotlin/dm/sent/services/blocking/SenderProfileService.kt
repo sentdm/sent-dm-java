@@ -154,11 +154,14 @@ interface SenderProfileService {
      *
      * A pre-registration market has no `brand` and no `campaign` — those are asked for only where a
      * regime registers one — so its `compliance` carries nothing at all, and the documents are the
-     * request:
+     * request. Use synthetic files. The example simulates creation. Only set sandbox to false after
+     * approving a live registration.
+     *
      * ```bash
      * curl -X POST https://api.sent.dm/v3/sender-profiles \
      *   -H 'x-api-key: YOUR_SECRET_TOKEN' \
      *   -F 'profile={
+     *         "sandbox": true,
      *         "name": "Example Retail",
      *         "short_name": "EXAMPLE",
      *         "channels": {
