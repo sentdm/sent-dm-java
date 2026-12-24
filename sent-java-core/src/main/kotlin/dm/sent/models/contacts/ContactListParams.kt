@@ -10,8 +10,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Retrieves a paginated list of contacts for the authenticated customer. Supports filtering by
- * search term, channel, or phone number.
+ * Lists contacts by search term and channel. A nonblank `phone` selects a single contact instead,
+ * bypassing those filters and paging. An unmatched phone returns 404.
  */
 class ContactListParams
 private constructor(

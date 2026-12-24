@@ -98,10 +98,10 @@ internal class ProfileServiceAsyncTest {
                     .name("Sales Team")
                     .paymentDetails(
                         PaymentDetails.builder()
-                            .cardNumber("4111111111111111")
-                            .cvc("123")
-                            .expiry("09/27")
-                            .zipCode("10001")
+                            .cardNumber("3216699102256101")
+                            .cvc("3216")
+                            .expiry("11/66")
+                            .zipCode("x")
                             .build()
                     )
                     .shortName("SALES")
@@ -258,7 +258,7 @@ internal class ProfileServiceAsyncTest {
                 ProfileDeleteParams.builder()
                     .profileId("770e8400-e29b-41d4-a716-446655440002")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                    .mutationRequest(MutationRequest.builder().sandbox(true).build())
                     .build()
             )
 

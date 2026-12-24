@@ -95,10 +95,8 @@ interface RcService {
      * Returns **the agent** — the form as stored, plus `id` and `status`. Not your other channels,
      * which this call cannot have changed.
      *
-     * `status` is `PROVISIONING` until the agent is handed to the carriers and approved. **`GET
-     * /v3/channels` reports `rcs: null` until then** — a channel row is what routing reads to
-     * decide you are sendable, and writing one for an unapproved agent would claim a channel that
-     * cannot carry traffic.
+     * The agent starts in `PROVISIONING`. It can appear in `GET /v3/channels` at carrier handoff,
+     * with `PENDING_REVIEW` during verification or launch. Wait for `ACTIVE` before sending.
      *
      * Send `x-profile-id` with an organization key to ask for one of your profiles' agents.
      */

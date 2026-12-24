@@ -28,7 +28,7 @@ internal class MarketServiceAsyncTest {
                 MarketRetrieveParams.builder()
                     .channel("sms")
                     .country("US")
-                    .type("ten_dlc")
+                    .type("TEN_DLC")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .build()
             )
@@ -48,7 +48,7 @@ internal class MarketServiceAsyncTest {
                 MarketUpdateParams.builder()
                     .channel("sms")
                     .country("US")
-                    .type("ten_dlc")
+                    .type("TEN_DLC")
                     .idempotencyKey("req_abc123_retry1")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .compliance(
@@ -100,7 +100,7 @@ internal class MarketServiceAsyncTest {
                             )
                             .build()
                     )
-                    .sandbox(false)
+                    .sandbox(true)
                     .build()
             )
 

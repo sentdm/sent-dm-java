@@ -45,8 +45,8 @@ import kotlin.jvm.optionals.getOrNull
  * /v3/channels/sms/{country}/{type}/numbers` to give it some. **The campaign you already have, and
  * its numbers, are not touched** — including a campaign you run on from your organization.
  *
- * **Each call files a new campaign**, which is charged when it is submitted. Send an
- * `Idempotency-Key` so a retried request does not file a second one.
+ * **Each accepted creation adds a new campaign**, charged on submission. Reuse an `Idempotency-Key`
+ * to replay a stored success. If the outcome is unclear, check the market before retrying.
  *
  * To change a campaign, use `PATCH /v3/channels/sms/US/TEN_DLC/campaigns/{campaignId}`; `PATCH
  * /v3/channels/sms/US/TEN_DLC` changes the brand and documents only, and refuses a campaign or
@@ -70,8 +70,7 @@ private constructor(
     /**
      * What this programme sends. TCR description: what recipients will get and why, in a sentence.
      * The only one of these TCR takes verbatim as a description of the programme, which is why it
-     * is asked for rather than derived from the customer's name. Required when
-     * `compliance.campaign.inherit != true`.
+     * is asked for rather than derived from the customer's name.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -79,8 +78,7 @@ private constructor(
     fun description(): String = body.description()
 
     /**
-     * Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. Required when
-     * `compliance.campaign.inherit != true`.
+     * Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -88,8 +86,7 @@ private constructor(
     fun helpKeywords(): String = body.helpKeywords()
 
     /**
-     * Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. Required when
-     * `compliance.campaign.inherit != true`.
+     * Help reply. TCR helpMessage. Its presence is what sets subscriberHelp.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -99,8 +96,7 @@ private constructor(
     /**
      * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters is
      * refused, and carriers reject vague descriptions — say where opt-in happens, that the box is
-     * unchecked by default, and that consent is not a condition of purchase. Required when
-     * `compliance.campaign.inherit != true`.
+     * unchecked by default, and that consent is not a condition of purchase.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -108,8 +104,7 @@ private constructor(
     fun messageFlow(): String = body.messageFlow()
 
     /**
-     * Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. Required when
-     * `compliance.campaign.inherit != true`.
+     * Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -118,8 +113,7 @@ private constructor(
 
     /**
      * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may
-     * apply. Its presence is what sets subscriberOptin. Required when `compliance.campaign.inherit
-     * != true`.
+     * apply. Its presence is what sets subscriberOptin.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -128,8 +122,7 @@ private constructor(
 
     /**
      * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and
-     * QUIT are honoured regardless of what is declared. Required when `compliance.campaign.inherit
-     * != true`.
+     * QUIT are honoured regardless of what is declared.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -137,8 +130,7 @@ private constructor(
     fun optOutKeywords(): String = body.optOutKeywords()
 
     /**
-     * Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout. Required
-     * when `compliance.campaign.inherit != true`.
+     * Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -146,8 +138,7 @@ private constructor(
     fun optOutMessage(): String = body.optOutMessage()
 
     /**
-     * Privacy policy URL. TCR privacyPolicyLink. Required when `compliance.campaign.inherit !=
-     * true`.
+     * Privacy policy URL. TCR privacyPolicyLink.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -155,8 +146,7 @@ private constructor(
     fun privacyPolicyLink(): String = body.privacyPolicyLink()
 
     /**
-     * Terms and conditions URL. TCR termsAndConditionsLink. Required when
-     * `compliance.campaign.inherit != true`.
+     * Terms and conditions URL. TCR termsAndConditionsLink.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -165,8 +155,7 @@ private constructor(
 
     /**
      * Use cases. What the campaign sends, and an example of each. One to five entries; how they
-     * register is decided by volume, never declared. Required when `compliance.campaign.inherit !=
-     * true`.
+     * register is decided by volume, never declared.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -174,12 +163,10 @@ private constructor(
     fun useCases(): List<TenDlcCampaignUseCase> = body.useCases()
 
     /**
-     * Expected monthly volume. Required whenever the campaign's fields are written. A whole number
-     * of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee tier
-     * applies: below the low-volume threshold it registers as LOW_VOLUME with sub-use-cases, above
-     * it as a single use case or MIXED. Omitting it registers the campaign at the higher-fee
-     * standard tier. Required when `compliance.campaign.inherit != true`, whenever its block is
-     * written.
+     * Expected monthly volume. Required when submitting a campaign. Omit on a partial update to
+     * keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the
+     * campaign registers and which fee tier applies: below the low-volume threshold it registers as
+     * LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -187,8 +174,8 @@ private constructor(
     fun volume(): String = body.volume()
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -365,8 +352,7 @@ private constructor(
         /**
          * What this programme sends. TCR description: what recipients will get and why, in a
          * sentence. The only one of these TCR takes verbatim as a description of the programme,
-         * which is why it is asked for rather than derived from the customer's name. Required when
-         * `compliance.campaign.inherit != true`.
+         * which is why it is asked for rather than derived from the customer's name.
          */
         fun description(description: String) = apply { body.description(description) }
 
@@ -379,10 +365,7 @@ private constructor(
          */
         fun description(description: JsonField<String>) = apply { body.description(description) }
 
-        /**
-         * Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. Required when
-         * `compliance.campaign.inherit != true`.
-         */
+        /** Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. */
         fun helpKeywords(helpKeywords: String) = apply { body.helpKeywords(helpKeywords) }
 
         /**
@@ -396,10 +379,7 @@ private constructor(
             body.helpKeywords(helpKeywords)
         }
 
-        /**
-         * Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. Required when
-         * `compliance.campaign.inherit != true`.
-         */
+        /** Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. */
         fun helpMessage(helpMessage: String) = apply { body.helpMessage(helpMessage) }
 
         /**
@@ -414,8 +394,7 @@ private constructor(
         /**
          * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters
          * is refused, and carriers reject vague descriptions — say where opt-in happens, that the
-         * box is unchecked by default, and that consent is not a condition of purchase. Required
-         * when `compliance.campaign.inherit != true`.
+         * box is unchecked by default, and that consent is not a condition of purchase.
          */
         fun messageFlow(messageFlow: String) = apply { body.messageFlow(messageFlow) }
 
@@ -428,10 +407,7 @@ private constructor(
          */
         fun messageFlow(messageFlow: JsonField<String>) = apply { body.messageFlow(messageFlow) }
 
-        /**
-         * Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. Required when
-         * `compliance.campaign.inherit != true`.
-         */
+        /** Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. */
         fun optInKeywords(optInKeywords: String) = apply { body.optInKeywords(optInKeywords) }
 
         /**
@@ -447,8 +423,7 @@ private constructor(
 
         /**
          * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may
-         * apply. Its presence is what sets subscriberOptin. Required when
-         * `compliance.campaign.inherit != true`.
+         * apply. Its presence is what sets subscriberOptin.
          */
         fun optInMessage(optInMessage: String) = apply { body.optInMessage(optInMessage) }
 
@@ -465,8 +440,7 @@ private constructor(
 
         /**
          * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and
-         * QUIT are honoured regardless of what is declared. Required when
-         * `compliance.campaign.inherit != true`.
+         * QUIT are honoured regardless of what is declared.
          */
         fun optOutKeywords(optOutKeywords: String) = apply { body.optOutKeywords(optOutKeywords) }
 
@@ -481,10 +455,7 @@ private constructor(
             body.optOutKeywords(optOutKeywords)
         }
 
-        /**
-         * Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout.
-         * Required when `compliance.campaign.inherit != true`.
-         */
+        /** Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout. */
         fun optOutMessage(optOutMessage: String) = apply { body.optOutMessage(optOutMessage) }
 
         /**
@@ -498,10 +469,7 @@ private constructor(
             body.optOutMessage(optOutMessage)
         }
 
-        /**
-         * Privacy policy URL. TCR privacyPolicyLink. Required when `compliance.campaign.inherit !=
-         * true`.
-         */
+        /** Privacy policy URL. TCR privacyPolicyLink. */
         fun privacyPolicyLink(privacyPolicyLink: String) = apply {
             body.privacyPolicyLink(privacyPolicyLink)
         }
@@ -517,10 +485,7 @@ private constructor(
             body.privacyPolicyLink(privacyPolicyLink)
         }
 
-        /**
-         * Terms and conditions URL. TCR termsAndConditionsLink. Required when
-         * `compliance.campaign.inherit != true`.
-         */
+        /** Terms and conditions URL. TCR termsAndConditionsLink. */
         fun termsAndConditionsLink(termsAndConditionsLink: String) = apply {
             body.termsAndConditionsLink(termsAndConditionsLink)
         }
@@ -538,8 +503,7 @@ private constructor(
 
         /**
          * Use cases. What the campaign sends, and an example of each. One to five entries; how they
-         * register is decided by volume, never declared. Required when `compliance.campaign.inherit
-         * != true`.
+         * register is decided by volume, never declared.
          */
         fun useCases(useCases: List<TenDlcCampaignUseCase>) = apply { body.useCases(useCases) }
 
@@ -562,12 +526,10 @@ private constructor(
         fun addUseCase(useCase: TenDlcCampaignUseCase) = apply { body.addUseCase(useCase) }
 
         /**
-         * Expected monthly volume. Required whenever the campaign's fields are written. A whole
-         * number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee
-         * tier applies: below the low-volume threshold it registers as LOW_VOLUME with
-         * sub-use-cases, above it as a single use case or MIXED. Omitting it registers the campaign
-         * at the higher-fee standard tier. Required when `compliance.campaign.inherit != true`,
-         * whenever its block is written.
+         * Expected monthly volume. Required when submitting a campaign. Omit on a partial update to
+         * keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the
+         * campaign registers and which fee tier applies: below the low-volume threshold it
+         * registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED.
          */
         fun volume(volume: String) = apply { body.volume(volume) }
 
@@ -580,8 +542,8 @@ private constructor(
         fun volume(volume: JsonField<String>) = apply { body.volume(volume) }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -758,8 +720,8 @@ private constructor(
     override fun _queryParams(): QueryParams = additionalQueryParams
 
     /**
-     * The campaign's fields, at the top level. Send an `Idempotency-Key` so a retry does not file a
-     * second.
+     * The campaign's fields, at the top level. Reuse an `Idempotency-Key` on identical retries to
+     * replay a stored success.
      */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -837,8 +799,7 @@ private constructor(
         /**
          * What this programme sends. TCR description: what recipients will get and why, in a
          * sentence. The only one of these TCR takes verbatim as a description of the programme,
-         * which is why it is asked for rather than derived from the customer's name. Required when
-         * `compliance.campaign.inherit != true`.
+         * which is why it is asked for rather than derived from the customer's name.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -846,8 +807,7 @@ private constructor(
         fun description(): String = description.getRequired("description")
 
         /**
-         * Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. Required when
-         * `compliance.campaign.inherit != true`.
+         * Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -855,8 +815,7 @@ private constructor(
         fun helpKeywords(): String = helpKeywords.getRequired("help_keywords")
 
         /**
-         * Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. Required when
-         * `compliance.campaign.inherit != true`.
+         * Help reply. TCR helpMessage. Its presence is what sets subscriberHelp.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -866,8 +825,7 @@ private constructor(
         /**
          * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40 characters
          * is refused, and carriers reject vague descriptions — say where opt-in happens, that the
-         * box is unchecked by default, and that consent is not a condition of purchase. Required
-         * when `compliance.campaign.inherit != true`.
+         * box is unchecked by default, and that consent is not a condition of purchase.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -875,8 +833,7 @@ private constructor(
         fun messageFlow(): String = messageFlow.getRequired("message_flow")
 
         /**
-         * Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. Required when
-         * `compliance.campaign.inherit != true`.
+         * Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -885,8 +842,7 @@ private constructor(
 
         /**
          * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates may
-         * apply. Its presence is what sets subscriberOptin. Required when
-         * `compliance.campaign.inherit != true`.
+         * apply. Its presence is what sets subscriberOptin.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -895,8 +851,7 @@ private constructor(
 
         /**
          * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE and
-         * QUIT are honoured regardless of what is declared. Required when
-         * `compliance.campaign.inherit != true`.
+         * QUIT are honoured regardless of what is declared.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -905,7 +860,6 @@ private constructor(
 
         /**
          * Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout.
-         * Required when `compliance.campaign.inherit != true`.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -913,8 +867,7 @@ private constructor(
         fun optOutMessage(): String = optOutMessage.getRequired("opt_out_message")
 
         /**
-         * Privacy policy URL. TCR privacyPolicyLink. Required when `compliance.campaign.inherit !=
-         * true`.
+         * Privacy policy URL. TCR privacyPolicyLink.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -922,8 +875,7 @@ private constructor(
         fun privacyPolicyLink(): String = privacyPolicyLink.getRequired("privacy_policy_link")
 
         /**
-         * Terms and conditions URL. TCR termsAndConditionsLink. Required when
-         * `compliance.campaign.inherit != true`.
+         * Terms and conditions URL. TCR termsAndConditionsLink.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -933,8 +885,7 @@ private constructor(
 
         /**
          * Use cases. What the campaign sends, and an example of each. One to five entries; how they
-         * register is decided by volume, never declared. Required when `compliance.campaign.inherit
-         * != true`.
+         * register is decided by volume, never declared.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -942,12 +893,10 @@ private constructor(
         fun useCases(): List<TenDlcCampaignUseCase> = useCases.getRequired("use_cases")
 
         /**
-         * Expected monthly volume. Required whenever the campaign's fields are written. A whole
-         * number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which fee
-         * tier applies: below the low-volume threshold it registers as LOW_VOLUME with
-         * sub-use-cases, above it as a single use case or MIXED. Omitting it registers the campaign
-         * at the higher-fee standard tier. Required when `compliance.campaign.inherit != true`,
-         * whenever its block is written.
+         * Expected monthly volume. Required when submitting a campaign. Omit on a partial update to
+         * keep the stored value. A whole number of messages, e.g. 1000 or 10000. Decides how the
+         * campaign registers and which fee tier applies: below the low-volume threshold it
+         * registers as LOW_VOLUME with sub-use-cases, above it as a single use case or MIXED.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -955,8 +904,8 @@ private constructor(
         fun volume(): String = volume.getRequired("volume")
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1158,8 +1107,7 @@ private constructor(
             /**
              * What this programme sends. TCR description: what recipients will get and why, in a
              * sentence. The only one of these TCR takes verbatim as a description of the programme,
-             * which is why it is asked for rather than derived from the customer's name. Required
-             * when `compliance.campaign.inherit != true`.
+             * which is why it is asked for rather than derived from the customer's name.
              */
             fun description(description: String) = description(JsonField.of(description))
 
@@ -1174,10 +1122,7 @@ private constructor(
                 this.description = description
             }
 
-            /**
-             * Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. Required when
-             * `compliance.campaign.inherit != true`.
-             */
+            /** Help keywords. TCR helpKeywords, comma separated, e.g. HELP,INFO. */
             fun helpKeywords(helpKeywords: String) = helpKeywords(JsonField.of(helpKeywords))
 
             /**
@@ -1191,10 +1136,7 @@ private constructor(
                 this.helpKeywords = helpKeywords
             }
 
-            /**
-             * Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. Required when
-             * `compliance.campaign.inherit != true`.
-             */
+            /** Help reply. TCR helpMessage. Its presence is what sets subscriberHelp. */
             fun helpMessage(helpMessage: String) = helpMessage(JsonField.of(helpMessage))
 
             /**
@@ -1212,7 +1154,7 @@ private constructor(
              * Consent narrative. TCR messageFlow: how recipients opt in, in prose. Under 40
              * characters is refused, and carriers reject vague descriptions — say where opt-in
              * happens, that the box is unchecked by default, and that consent is not a condition of
-             * purchase. Required when `compliance.campaign.inherit != true`.
+             * purchase.
              */
             fun messageFlow(messageFlow: String) = messageFlow(JsonField.of(messageFlow))
 
@@ -1227,10 +1169,7 @@ private constructor(
                 this.messageFlow = messageFlow
             }
 
-            /**
-             * Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. Required when
-             * `compliance.campaign.inherit != true`.
-             */
+            /** Opt-in keywords. TCR optinKeywords, comma separated, e.g. START,YES. */
             fun optInKeywords(optInKeywords: String) = optInKeywords(JsonField.of(optInKeywords))
 
             /**
@@ -1246,8 +1185,7 @@ private constructor(
 
             /**
              * Opt-in confirmation. TCR optinMessage. Should state message frequency and that rates
-             * may apply. Its presence is what sets subscriberOptin. Required when
-             * `compliance.campaign.inherit != true`.
+             * may apply. Its presence is what sets subscriberOptin.
              */
             fun optInMessage(optInMessage: String) = optInMessage(JsonField.of(optInMessage))
 
@@ -1264,8 +1202,7 @@ private constructor(
 
             /**
              * Opt-out keywords. TCR optoutKeywords, comma separated. STOP, END, CANCEL, UNSUBSCRIBE
-             * and QUIT are honoured regardless of what is declared. Required when
-             * `compliance.campaign.inherit != true`.
+             * and QUIT are honoured regardless of what is declared.
              */
             fun optOutKeywords(optOutKeywords: String) =
                 optOutKeywords(JsonField.of(optOutKeywords))
@@ -1283,7 +1220,6 @@ private constructor(
 
             /**
              * Opt-out confirmation. TCR optoutMessage. Its presence is what sets subscriberOptout.
-             * Required when `compliance.campaign.inherit != true`.
              */
             fun optOutMessage(optOutMessage: String) = optOutMessage(JsonField.of(optOutMessage))
 
@@ -1298,10 +1234,7 @@ private constructor(
                 this.optOutMessage = optOutMessage
             }
 
-            /**
-             * Privacy policy URL. TCR privacyPolicyLink. Required when `compliance.campaign.inherit
-             * != true`.
-             */
+            /** Privacy policy URL. TCR privacyPolicyLink. */
             fun privacyPolicyLink(privacyPolicyLink: String) =
                 privacyPolicyLink(JsonField.of(privacyPolicyLink))
 
@@ -1316,10 +1249,7 @@ private constructor(
                 this.privacyPolicyLink = privacyPolicyLink
             }
 
-            /**
-             * Terms and conditions URL. TCR termsAndConditionsLink. Required when
-             * `compliance.campaign.inherit != true`.
-             */
+            /** Terms and conditions URL. TCR termsAndConditionsLink. */
             fun termsAndConditionsLink(termsAndConditionsLink: String) =
                 termsAndConditionsLink(JsonField.of(termsAndConditionsLink))
 
@@ -1336,8 +1266,7 @@ private constructor(
 
             /**
              * Use cases. What the campaign sends, and an example of each. One to five entries; how
-             * they register is decided by volume, never declared. Required when
-             * `compliance.campaign.inherit != true`.
+             * they register is decided by volume, never declared.
              */
             fun useCases(useCases: List<TenDlcCampaignUseCase>) = useCases(JsonField.of(useCases))
 
@@ -1365,12 +1294,11 @@ private constructor(
             }
 
             /**
-             * Expected monthly volume. Required whenever the campaign's fields are written. A whole
-             * number of messages, e.g. 1000 or 10000. Decides how the campaign registers and which
-             * fee tier applies: below the low-volume threshold it registers as LOW_VOLUME with
-             * sub-use-cases, above it as a single use case or MIXED. Omitting it registers the
-             * campaign at the higher-fee standard tier. Required when `compliance.campaign.inherit
-             * != true`, whenever its block is written.
+             * Expected monthly volume. Required when submitting a campaign. Omit on a partial
+             * update to keep the stored value. A whole number of messages, e.g. 1000 or 10000.
+             * Decides how the campaign registers and which fee tier applies: below the low-volume
+             * threshold it registers as LOW_VOLUME with sub-use-cases, above it as a single use
+             * case or MIXED.
              */
             fun volume(volume: String) = volume(JsonField.of(volume))
 
@@ -1384,8 +1312,8 @@ private constructor(
             fun volume(volume: JsonField<String>) = apply { this.volume = volume }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 

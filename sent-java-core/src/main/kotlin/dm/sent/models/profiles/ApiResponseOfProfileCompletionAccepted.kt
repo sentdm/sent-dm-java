@@ -41,7 +41,8 @@ private constructor(
 
     /**
      * Response acknowledging that profile completion has been accepted and started in the
-     * background. The provided webhook URL will be called when processing finishes.
+     * background. Live setup attempts to report its outcome to the supplied webhook URL. Sandbox
+     * sends no callback.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -144,7 +145,8 @@ private constructor(
 
         /**
          * Response acknowledging that profile completion has been accepted and started in the
-         * background. The provided webhook URL will be called when processing finishes.
+         * background. Live setup attempts to report its outcome to the supplied webhook URL.
+         * Sandbox sends no callback.
          */
         fun data(data: ProfileCompletionAccepted?) = data(JsonField.ofNullable(data))
 
