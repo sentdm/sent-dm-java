@@ -15,7 +15,7 @@ internal class MarketUpdateParamsTest {
         MarketUpdateParams.builder()
             .channel("sms")
             .country("US")
-            .type("ten_dlc")
+            .type("TEN_DLC")
             .idempotencyKey("req_abc123_retry1")
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .compliance(
@@ -73,11 +73,11 @@ internal class MarketUpdateParamsTest {
     @Test
     fun pathParams() {
         val params =
-            MarketUpdateParams.builder().channel("sms").country("US").type("ten_dlc").build()
+            MarketUpdateParams.builder().channel("sms").country("US").type("TEN_DLC").build()
 
         assertThat(params._pathParam(0)).isEqualTo("sms")
         assertThat(params._pathParam(1)).isEqualTo("US")
-        assertThat(params._pathParam(2)).isEqualTo("ten_dlc")
+        assertThat(params._pathParam(2)).isEqualTo("TEN_DLC")
         // out-of-bound path param
         assertThat(params._pathParam(3)).isEqualTo("")
     }
@@ -88,7 +88,7 @@ internal class MarketUpdateParamsTest {
             MarketUpdateParams.builder()
                 .channel("sms")
                 .country("US")
-                .type("ten_dlc")
+                .type("TEN_DLC")
                 .idempotencyKey("req_abc123_retry1")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .compliance(
@@ -156,7 +156,7 @@ internal class MarketUpdateParamsTest {
     @Test
     fun headersWithoutOptionalFields() {
         val params =
-            MarketUpdateParams.builder().channel("sms").country("US").type("ten_dlc").build()
+            MarketUpdateParams.builder().channel("sms").country("US").type("TEN_DLC").build()
 
         val headers = params._headers()
 
@@ -169,7 +169,7 @@ internal class MarketUpdateParamsTest {
             MarketUpdateParams.builder()
                 .channel("sms")
                 .country("US")
-                .type("ten_dlc")
+                .type("TEN_DLC")
                 .idempotencyKey("req_abc123_retry1")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .compliance(
@@ -280,7 +280,7 @@ internal class MarketUpdateParamsTest {
     @Test
     fun bodyWithoutOptionalFields() {
         val params =
-            MarketUpdateParams.builder().channel("sms").country("US").type("ten_dlc").build()
+            MarketUpdateParams.builder().channel("sms").country("US").type("TEN_DLC").build()
 
         val body = params._body()
     }

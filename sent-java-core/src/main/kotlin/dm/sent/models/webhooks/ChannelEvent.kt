@@ -70,7 +70,7 @@ private constructor(
      * market does. Country, NumberType and SenderValue name which one, so a customer terminating
      * only to Kosovo never receives an event about US 10DLC.
      *
-     * Status is the stable half of the contract. It is the same four-value set GET /v3/channels
+     * Status is the stable half of the contract. It is the same five-value set GET /v3/channels
      * publishes, computed through the same code, so an event and a read of the same market cannot
      * disagree. A subscriber that reads nothing but the status and the subject fields is a correct
      * subscriber. The sub-type on the envelope names the specific milestone and is additive — that
@@ -86,7 +86,9 @@ private constructor(
     fun payload(): Optional<ChannelEventPayload> = payload.getOptional("payload")
 
     /**
-     * The event-specific body.
+     * Groups every delivery that came from one action, so a subscriber can batch without the feed
+     * having to send an aggregate event that averages several states. Omitted on families that do
+     * not set it.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -218,7 +220,7 @@ private constructor(
          * market does. Country, NumberType and SenderValue name which one, so a customer
          * terminating only to Kosovo never receives an event about US 10DLC.
          *
-         * Status is the stable half of the contract. It is the same four-value set GET /v3/channels
+         * Status is the stable half of the contract. It is the same five-value set GET /v3/channels
          * publishes, computed through the same code, so an event and a read of the same market
          * cannot disagree. A subscriber that reads nothing but the status and the subject fields is
          * a correct subscriber. The sub-type on the envelope names the specific milestone and is
@@ -244,7 +246,11 @@ private constructor(
          */
         fun payload(payload: JsonField<ChannelEventPayload>) = apply { this.payload = payload }
 
-        /** The event-specific body. */
+        /**
+         * Groups every delivery that came from one action, so a subscriber can batch without the
+         * feed having to send an aggregate event that averages several states. Omitted on families
+         * that do not set it.
+         */
         fun requestId(requestId: String?) = requestId(JsonField.ofNullable(requestId))
 
         /** Alias for calling [Builder.requestId] with `requestId.orElse(null)`. */

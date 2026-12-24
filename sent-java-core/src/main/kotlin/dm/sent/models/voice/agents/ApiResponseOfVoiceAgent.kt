@@ -38,10 +38,8 @@ private constructor(
     ) : this(data, error, meta, success, mutableMapOf())
 
     /**
-     * A voice agent as stored: what was written with every default filled in, plus the signing
-     * secret the one time it is shown (on create, and on rotate). The one shape every read of an
-     * agent answers with, on /v3/voice/agents and on the admin API the dashboard uses, so the two
-     * cannot drift.
+     * A voice agent with defaults filled in and its signing secret on create only. Shared by
+     * /v3/voice/agents and on the admin API the dashboard uses, so the two cannot drift.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -137,10 +135,8 @@ private constructor(
         }
 
         /**
-         * A voice agent as stored: what was written with every default filled in, plus the signing
-         * secret the one time it is shown (on create, and on rotate). The one shape every read of
-         * an agent answers with, on /v3/voice/agents and on the admin API the dashboard uses, so
-         * the two cannot drift.
+         * A voice agent with defaults filled in and its signing secret on create only. Shared by
+         * /v3/voice/agents and on the admin API the dashboard uses, so the two cannot drift.
          */
         fun data(data: VoiceAgent?) = data(JsonField.ofNullable(data))
 
