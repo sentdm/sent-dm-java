@@ -11,16 +11,16 @@ internal class SmsNumberRequestTest {
 
     @Test
     fun create() {
-        val smsNumberRequest = SmsNumberRequest.builder().areaCode("area_code").quantity(0).build()
+        val smsNumberRequest = SmsNumberRequest.builder().areaCode("area_code").quantity(1).build()
 
         assertThat(smsNumberRequest.areaCode()).contains("area_code")
-        assertThat(smsNumberRequest.quantity()).contains(0)
+        assertThat(smsNumberRequest.quantity()).contains(1)
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val smsNumberRequest = SmsNumberRequest.builder().areaCode("area_code").quantity(0).build()
+        val smsNumberRequest = SmsNumberRequest.builder().areaCode("area_code").quantity(1).build()
 
         val roundtrippedSmsNumberRequest =
             jsonMapper.readValue(

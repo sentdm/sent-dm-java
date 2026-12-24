@@ -41,6 +41,8 @@ private constructor(
     ) : this(eventFilters, eventTypes, mutableMapOf())
 
     /**
+     * Keys must be recognized customer event parents. Values are subtype lists.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
@@ -104,6 +106,7 @@ private constructor(
             additionalProperties = webhookSenderProfileConfig.additionalProperties.toMutableMap()
         }
 
+        /** Keys must be recognized customer event parents. Values are subtype lists. */
         fun eventFilters(eventFilters: EventFilters?) =
             eventFilters(JsonField.ofNullable(eventFilters))
 
@@ -217,6 +220,7 @@ private constructor(
         (eventFilters.asKnown().getOrNull()?.validity() ?: 0) +
             (eventTypes.asKnown().getOrNull()?.size ?: 0)
 
+    /** Keys must be recognized customer event parents. Values are subtype lists. */
     class EventFilters
     @JsonCreator
     private constructor(

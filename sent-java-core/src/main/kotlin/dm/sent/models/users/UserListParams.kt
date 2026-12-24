@@ -10,9 +10,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Retrieves all users who have access to the organization or profile identified by the API key,
- * including their roles and status. Shows invited users (pending acceptance) and active users.
- * Requires developer role or higher.
+ * Lists users of the selected account, including pending invitations. Any account role can read the
+ * list. The first entry represents the owner and uses the account ID. It cannot be managed through
+ * the individual user routes.
  */
 class UserListParams
 private constructor(

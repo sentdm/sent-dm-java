@@ -104,7 +104,7 @@ internal class VoiceServiceTest {
                     .number("+12125550100")
                     .idempotencyKey("req_abc123_retry1")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                    .mutationRequest(MutationRequest.builder().sandbox(true).build())
                     .build()
             )
 
@@ -123,7 +123,7 @@ internal class VoiceServiceTest {
                     .number("+12025550123")
                     .idempotencyKey("req_abc123_retry1")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                    .mutationRequest(MutationRequest.builder().sandbox(true).build())
                     .build()
             )
 
