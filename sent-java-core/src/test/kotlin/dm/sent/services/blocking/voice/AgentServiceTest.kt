@@ -37,8 +37,8 @@ internal class AgentServiceTest {
                     .limits(
                         VoiceAgentLimitsSpec.builder()
                             .addAllowedCountry("string")
-                            .maxCallSeconds(0)
-                            .maxConcurrentCalls(0)
+                            .maxCallSeconds(60)
+                            .maxConcurrentCalls(1)
                             .build()
                     )
                     .name("Receptionist")
@@ -53,7 +53,7 @@ internal class AgentServiceTest {
                     .addTool("hangup")
                     .addTool("transfer")
                     .transcripts(
-                        VoiceAgentTranscriptsSpec.builder().retentionDays(0).store(true).build()
+                        VoiceAgentTranscriptsSpec.builder().retentionDays(1).store(true).build()
                     )
                     .addTransferTarget(
                         VoiceAgentPartySpec.builder().kind("number").value("+12125550100").build()
@@ -101,11 +101,11 @@ internal class AgentServiceTest {
                     .limits(
                         VoiceAgentLimitsSpec.builder()
                             .addAllowedCountry("string")
-                            .maxCallSeconds(0)
-                            .maxConcurrentCalls(0)
+                            .maxCallSeconds(60)
+                            .maxConcurrentCalls(1)
                             .build()
                     )
-                    .name("name")
+                    .name("P")
                     .sessionType("session_type")
                     .speech(
                         VoiceAgentSpeechSpec.builder()
@@ -116,7 +116,7 @@ internal class AgentServiceTest {
                     )
                     .addTool("string")
                     .transcripts(
-                        VoiceAgentTranscriptsSpec.builder().retentionDays(0).store(true).build()
+                        VoiceAgentTranscriptsSpec.builder().retentionDays(1).store(true).build()
                     )
                     .addTransferTarget(
                         VoiceAgentPartySpec.builder().kind("kind").value("value").build()

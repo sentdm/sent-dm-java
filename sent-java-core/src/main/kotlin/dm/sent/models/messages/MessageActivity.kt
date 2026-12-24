@@ -20,8 +20,7 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * A single message activity event for v3 API.
  *
- * The activity list mixes statuses, so unlike a message it is one shape rather than two: a
- * SCHEDULED entry carries scheduled_at, and every other entry has no such key.
+ * SCHEDULED and CANCELLED can carry scheduled_at.
  */
 class MessageActivity
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -73,7 +72,8 @@ private constructor(
     )
 
     /**
-     * Active contact markup applied on top of the channel cost, formatted to 4 decimal places.
+     * Total active contact markup for the message, repeated on each activity to four decimal
+     * places.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -99,8 +99,7 @@ private constructor(
     fun from(): Optional<String> = from.getOptional("from")
 
     /**
-     * Channel cost for this activity (e.g., SMS/WhatsApp provider cost), formatted to 4 decimal
-     * places.
+     * Total channel cost for the message, repeated on each activity to four decimal places.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -128,11 +127,8 @@ private constructor(
     fun reasonCode(): Optional<String> = reasonCode.getOptional("reason_code")
 
     /**
-     * SCHEDULED and CANCELLED activities only, in UTC: on a SCHEDULED entry, when the held message
-     * will be released for delivery; on a CANCELLED entry, the instant that was called off. Same
-     * wire name as on the send response, the message and the webhook. Omitted on every other
-     * activity. A message that quiet hours moved at release has two SCHEDULED entries, each
-     * carrying the instant as it stood at that moment.
+     * Due time in UTC on SCHEDULED or the time called off on CANCELLED. If quiet hours move the
+     * hold, the timeline returns only the later SCHEDULED entry.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -141,7 +137,7 @@ private constructor(
 
     /**
      * Activity status. Outbound: QUEUED, PROCESSED, ROUTED, SCHEDULED, SENT, DELIVERED, READ,
-     * FAILED. Inbound (from contact): RECEIVED (terminal).
+     * FAILED, CANCELLED, FILTERED, BLOCKED. Inbound (from contact): RECEIVED (terminal).
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -273,7 +269,8 @@ private constructor(
         }
 
         /**
-         * Active contact markup applied on top of the channel cost, formatted to 4 decimal places.
+         * Total active contact markup for the message, repeated on each activity to four decimal
+         * places.
          */
         fun activeContactPrice(activeContactPrice: String?) =
             activeContactPrice(JsonField.ofNullable(activeContactPrice))
@@ -324,10 +321,7 @@ private constructor(
          */
         fun from(from: JsonField<String>) = apply { this.from = from }
 
-        /**
-         * Channel cost for this activity (e.g., SMS/WhatsApp provider cost), formatted to 4 decimal
-         * places.
-         */
+        /** Total channel cost for the message, repeated on each activity to four decimal places. */
         fun price(price: String?) = price(JsonField.ofNullable(price))
 
         /** Alias for calling [Builder.price] with `price.orElse(null)`. */
@@ -379,11 +373,8 @@ private constructor(
         fun reasonCode(reasonCode: JsonField<String>) = apply { this.reasonCode = reasonCode }
 
         /**
-         * SCHEDULED and CANCELLED activities only, in UTC: on a SCHEDULED entry, when the held
-         * message will be released for delivery; on a CANCELLED entry, the instant that was called
-         * off. Same wire name as on the send response, the message and the webhook. Omitted on
-         * every other activity. A message that quiet hours moved at release has two SCHEDULED
-         * entries, each carrying the instant as it stood at that moment.
+         * Due time in UTC on SCHEDULED or the time called off on CANCELLED. If quiet hours move the
+         * hold, the timeline returns only the later SCHEDULED entry.
          */
         fun scheduledAt(scheduledAt: OffsetDateTime?) =
             scheduledAt(JsonField.ofNullable(scheduledAt))
@@ -405,7 +396,7 @@ private constructor(
 
         /**
          * Activity status. Outbound: QUEUED, PROCESSED, ROUTED, SCHEDULED, SENT, DELIVERED, READ,
-         * FAILED. Inbound (from contact): RECEIVED (terminal).
+         * FAILED, CANCELLED, FILTERED, BLOCKED. Inbound (from contact): RECEIVED (terminal).
          */
         fun status(status: String) = status(JsonField.of(status))
 
