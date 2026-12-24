@@ -74,8 +74,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -88,7 +88,8 @@ private constructor(
      * without area_code means any area code. Required.
      *
      * POST adds them to what the market or campaign already asks for; PATCH replaces that list with
-     * them, and has to cover every number already held, since none is ever released.
+     * them, and has to cover every number already held, since none is ever released. The sum of all
+     * quantities must not exceed 49.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -203,8 +204,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -222,7 +223,8 @@ private constructor(
          * entry without area_code means any area code. Required.
          *
          * POST adds them to what the market or campaign already asks for; PATCH replaces that list
-         * with them, and has to cover every number already held, since none is ever released.
+         * with them, and has to cover every number already held, since none is ever released. The
+         * sum of all quantities must not exceed 49.
          */
         fun numbers(numbers: List<SmsNumberRequest>) = apply { body.numbers(numbers) }
 
@@ -455,8 +457,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -469,7 +471,8 @@ private constructor(
          * entry without area_code means any area code. Required.
          *
          * POST adds them to what the market or campaign already asks for; PATCH replaces that list
-         * with them, and has to cover every number already held, since none is ever released.
+         * with them, and has to cover every number already held, since none is ever released. The
+         * sum of all quantities must not exceed 49.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -552,8 +555,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -573,7 +576,7 @@ private constructor(
              *
              * POST adds them to what the market or campaign already asks for; PATCH replaces that
              * list with them, and has to cover every number already held, since none is ever
-             * released.
+             * released. The sum of all quantities must not exceed 49.
              */
             fun numbers(numbers: List<SmsNumberRequest>) = numbers(JsonField.of(numbers))
 
@@ -676,7 +679,7 @@ private constructor(
             }
 
             sandbox()
-            numbers().forEach { it?.validate() }
+            numbers().forEach { it.validate() }
             campaignId()
             validated = true
         }
@@ -698,7 +701,7 @@ private constructor(
         @JvmSynthetic
         internal fun validity(): Int =
             (if (sandbox.asKnown().isPresent) 1 else 0) +
-                (numbers.asKnown().getOrNull()?.sumOf { (it?.validity() ?: 0).toInt() } ?: 0) +
+                (numbers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (if (campaignId.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {

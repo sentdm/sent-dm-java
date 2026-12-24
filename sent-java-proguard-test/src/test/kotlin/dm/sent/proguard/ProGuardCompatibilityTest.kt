@@ -14,6 +14,7 @@ import dm.sent.models.messages.MessageHeaderMedia
 import dm.sent.models.messages.MessageMedia
 import dm.sent.models.messages.MessageStatusEvent
 import dm.sent.models.profiles.EntityType
+import dm.sent.models.templates.TemplateRef
 import dm.sent.models.webhooks.ApiMeta
 import dm.sent.models.webhooks.ErrorDetail
 import java.time.OffsetDateTime
@@ -100,13 +101,48 @@ internal class ProGuardCompatibilityTest {
                             MessageBody.builder()
                                 .addButton(
                                     MessageButton.builder()
+                                        .event(
+                                            MessageButton.Event.builder()
+                                                .description("description")
+                                                .end("end")
+                                                .start("start")
+                                                .title("title")
+                                                .build()
+                                        )
+                                        .location(
+                                            MessageButton.Location.builder()
+                                                .label("label")
+                                                .latitude("latitude")
+                                                .longitude("longitude")
+                                                .build()
+                                        )
                                         .postbackData("postbackData")
                                         .text("text")
                                         .type("type")
                                         .value("value")
+                                        .webview("webview")
+                                        .build()
+                                )
+                                .cardCount(0)
+                                .addCardMedia(
+                                    MessageMedia.builder()
+                                        .mediaType("mediaType")
+                                        .mimeType("mimeType")
+                                        .sizeBytes(0L)
+                                        .sourceHashSha256("sourceHashSha256")
+                                        .thumbnailUrl("thumbnailUrl")
+                                        .url("url")
                                         .build()
                                 )
                                 .content("content")
+                                .flowResponse(
+                                    MessageBody.FlowResponse.builder()
+                                        .answers(JsonValue.from(mapOf<String, Any>()))
+                                        .flowId("flowId")
+                                        .inReplyTo("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                                        .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                                        .build()
+                                )
                                 .footer("footer")
                                 .header("header")
                                 .headerMedia(
@@ -118,6 +154,7 @@ internal class ProGuardCompatibilityTest {
                                         .mimeType("mimeType")
                                         .sizeBytes(0L)
                                         .sourceHashSha256("sourceHashSha256")
+                                        .thumbnailUrl("thumbnailUrl")
                                         .url("url")
                                         .build()
                                 )
@@ -131,11 +168,11 @@ internal class ProGuardCompatibilityTest {
                         .reason("reason")
                         .reasonCode("reason_code")
                         .regionCode("region_code")
+                        .scheduledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .status("status")
                         .templateCategory("template_category")
                         .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .templateName("template_name")
-                        .scheduledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .build()
                 )
                 .error(
@@ -168,6 +205,32 @@ internal class ProGuardCompatibilityTest {
 
         assertThat(roundtrippedApiResponseOfCancelledMessage)
             .isEqualTo(apiResponseOfCancelledMessage)
+    }
+
+    @Test
+    fun templateRefRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val templateRef =
+            TemplateRef.ofUnionMember0(
+                TemplateRef.UnionMember0.builder()
+                    .id("P")
+                    .name("name")
+                    .parameters(
+                        TemplateRef.UnionMember0.Parameters.builder()
+                            .putAdditionalProperty("foo", JsonValue.from("string"))
+                            .build()
+                    )
+                    .slug("slug")
+                    .build()
+            )
+
+        val roundtrippedTemplateRef =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(templateRef),
+                jacksonTypeRef<TemplateRef>(),
+            )
+
+        assertThat(roundtrippedTemplateRef).isEqualTo(templateRef)
     }
 
     @Test

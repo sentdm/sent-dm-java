@@ -11,18 +11,16 @@ internal class CallParticipantTargetTest {
 
     @Test
     fun create() {
-        val callParticipantTarget =
-            CallParticipantTarget.builder().kind("kind").value("value").build()
+        val callParticipantTarget = CallParticipantTarget.builder().kind("kind").value("x").build()
 
         assertThat(callParticipantTarget.kind()).contains("kind")
-        assertThat(callParticipantTarget.value()).contains("value")
+        assertThat(callParticipantTarget.value()).contains("x")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val callParticipantTarget =
-            CallParticipantTarget.builder().kind("kind").value("value").build()
+        val callParticipantTarget = CallParticipantTarget.builder().kind("kind").value("x").build()
 
         val roundtrippedCallParticipantTarget =
             jsonMapper.readValue(

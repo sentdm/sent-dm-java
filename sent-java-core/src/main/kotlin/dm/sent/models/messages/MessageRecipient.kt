@@ -10,6 +10,7 @@ import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
+import dm.sent.core.checkRequired
 import dm.sent.errors.SentInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -36,8 +37,8 @@ private constructor(
     ) : this(body, channel, messageId, to, mutableMapOf())
 
     /**
-     * Resolved template body for this recipient's channel, or null when the channel is
-     * auto-detected.
+     * Body preview when available. Automatic routing can show an SMS preview before the final
+     * channel is selected. Simulated recipients can omit it.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -45,7 +46,8 @@ private constructor(
     fun body(): Optional<String> = body.getOptional("body")
 
     /**
-     * Channel this message will be sent on — sms, whatsapp — or null to auto-detect.
+     * Requested channel: sms, whatsapp, rcs or mms. Automatic routing returns sent on live requests
+     * and can be null in sandbox.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -55,18 +57,18 @@ private constructor(
     /**
      * Identifier for tracking this recipient's message.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun messageId(): Optional<String> = messageId.getOptional("message_id")
+    fun messageId(): String = messageId.getRequired("message_id")
 
     /**
-     * Phone number in E.164 format.
+     * Recipient as supplied, which can omit the leading plus.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun to(): Optional<String> = to.getOptional("to")
+    fun to(): String = to.getRequired("to")
 
     /**
      * Returns the raw JSON value of [body].
@@ -110,17 +112,27 @@ private constructor(
 
     companion object {
 
-        /** Returns a mutable builder for constructing an instance of [MessageRecipient]. */
+        /**
+         * Returns a mutable builder for constructing an instance of [MessageRecipient].
+         *
+         * The following fields are required:
+         * ```java
+         * .body()
+         * .channel()
+         * .messageId()
+         * .to()
+         * ```
+         */
         @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [MessageRecipient]. */
     class Builder internal constructor() {
 
-        private var body: JsonField<String> = JsonMissing.of()
-        private var channel: JsonField<String> = JsonMissing.of()
-        private var messageId: JsonField<String> = JsonMissing.of()
-        private var to: JsonField<String> = JsonMissing.of()
+        private var body: JsonField<String>? = null
+        private var channel: JsonField<String>? = null
+        private var messageId: JsonField<String>? = null
+        private var to: JsonField<String>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -133,8 +145,8 @@ private constructor(
         }
 
         /**
-         * Resolved template body for this recipient's channel, or null when the channel is
-         * auto-detected.
+         * Body preview when available. Automatic routing can show an SMS preview before the final
+         * channel is selected. Simulated recipients can omit it.
          */
         fun body(body: String?) = body(JsonField.ofNullable(body))
 
@@ -149,7 +161,10 @@ private constructor(
          */
         fun body(body: JsonField<String>) = apply { this.body = body }
 
-        /** Channel this message will be sent on — sms, whatsapp — or null to auto-detect. */
+        /**
+         * Requested channel: sms, whatsapp, rcs or mms. Automatic routing returns sent on live
+         * requests and can be null in sandbox.
+         */
         fun channel(channel: String?) = channel(JsonField.ofNullable(channel))
 
         /** Alias for calling [Builder.channel] with `channel.orElse(null)`. */
@@ -175,7 +190,7 @@ private constructor(
          */
         fun messageId(messageId: JsonField<String>) = apply { this.messageId = messageId }
 
-        /** Phone number in E.164 format. */
+        /** Recipient as supplied, which can omit the leading plus. */
         fun to(to: String) = to(JsonField.of(to))
 
         /**
@@ -209,9 +224,25 @@ private constructor(
          * Returns an immutable instance of [MessageRecipient].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
+         *
+         * The following fields are required:
+         * ```java
+         * .body()
+         * .channel()
+         * .messageId()
+         * .to()
+         * ```
+         *
+         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): MessageRecipient =
-            MessageRecipient(body, channel, messageId, to, additionalProperties.toMutableMap())
+            MessageRecipient(
+                checkRequired("body", body),
+                checkRequired("channel", channel),
+                checkRequired("messageId", messageId),
+                checkRequired("to", to),
+                additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
