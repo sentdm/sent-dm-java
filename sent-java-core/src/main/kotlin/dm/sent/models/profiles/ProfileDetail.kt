@@ -160,7 +160,7 @@ private constructor(
         allowContactSharing.getOptional("allow_contact_sharing")
 
     /**
-     * Whether number changes are allowed during onboarding
+     * Whether number changes are allowed during onboarding. Populated on writes only.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -291,7 +291,7 @@ private constructor(
     fun organizationId(): Optional<String> = organizationId.getOptional("organization_id")
 
     /**
-     * Direct SMS phone number
+     * SMS number when available on create or update. Unset on list and detail reads.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -338,7 +338,7 @@ private constructor(
     fun shortName(): Optional<String> = shortName.getOptional("short_name")
 
     /**
-     * Profile setup status: incomplete, pending_review, approved, rejected
+     * Profile setup status: incomplete, processing, pending_review or approved.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -354,8 +354,8 @@ private constructor(
     fun updatedAt(): Optional<OffsetDateTime> = updatedAt.getOptional("updated_at")
 
     /**
-     * WhatsApp Business Account ID associated with this profile. Present whether the WABA is
-     * inherited from the organization or configured directly.
+     * WhatsApp Business Account ID on live creation with supplied credentials. Unset on reads and
+     * updates.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -363,7 +363,7 @@ private constructor(
     fun wabaId(): Optional<String> = wabaId.getOptional("waba_id")
 
     /**
-     * Direct WhatsApp phone number
+     * WhatsApp number when available on create or update. Unset on list and detail reads.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -719,7 +719,7 @@ private constructor(
             this.allowContactSharing = allowContactSharing
         }
 
-        /** Whether number changes are allowed during onboarding */
+        /** Whether number changes are allowed during onboarding. Populated on writes only. */
         fun allowNumberChangeDuringOnboarding(allowNumberChangeDuringOnboarding: Boolean?) =
             allowNumberChangeDuringOnboarding(
                 JsonField.ofNullable(allowNumberChangeDuringOnboarding)
@@ -1025,7 +1025,7 @@ private constructor(
             this.organizationId = organizationId
         }
 
-        /** Direct SMS phone number */
+        /** SMS number when available on create or update. Unset on list and detail reads. */
         fun sendingPhoneNumber(sendingPhoneNumber: String?) =
             sendingPhoneNumber(JsonField.ofNullable(sendingPhoneNumber))
 
@@ -1128,7 +1128,7 @@ private constructor(
          */
         fun shortName(shortName: JsonField<String>) = apply { this.shortName = shortName }
 
-        /** Profile setup status: incomplete, pending_review, approved, rejected */
+        /** Profile setup status: incomplete, processing, pending_review or approved. */
         fun status(status: String) = status(JsonField.of(status))
 
         /**
@@ -1155,8 +1155,8 @@ private constructor(
         fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply { this.updatedAt = updatedAt }
 
         /**
-         * WhatsApp Business Account ID associated with this profile. Present whether the WABA is
-         * inherited from the organization or configured directly.
+         * WhatsApp Business Account ID on live creation with supplied credentials. Unset on reads
+         * and updates.
          */
         fun wabaId(wabaId: String?) = wabaId(JsonField.ofNullable(wabaId))
 
@@ -1171,7 +1171,7 @@ private constructor(
          */
         fun wabaId(wabaId: JsonField<String>) = apply { this.wabaId = wabaId }
 
-        /** Direct WhatsApp phone number */
+        /** WhatsApp number when available on create or update. Unset on list and detail reads. */
         fun whatsappPhoneNumber(whatsappPhoneNumber: String?) =
             whatsappPhoneNumber(JsonField.ofNullable(whatsappPhoneNumber))
 

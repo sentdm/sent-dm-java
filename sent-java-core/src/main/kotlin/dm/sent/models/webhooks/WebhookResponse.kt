@@ -149,8 +149,8 @@ private constructor(
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("created_at")
 
     /**
-     * Which customer owns this — the key's own, or the profile named in x-profile-id. Says whose
-     * resource this is, which the resource's own id does not.
+     * Customer that owns the webhook. An inherited webhook belongs to the organization, even when a
+     * sender profile reads it.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -542,8 +542,8 @@ private constructor(
         fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
 
         /**
-         * Which customer owns this — the key's own, or the profile named in x-profile-id. Says
-         * whose resource this is, which the resource's own id does not.
+         * Customer that owns the webhook. An inherited webhook belongs to the organization, even
+         * when a sender profile reads it.
          */
         fun customerId(customerId: String) = customerId(JsonField.of(customerId))
 

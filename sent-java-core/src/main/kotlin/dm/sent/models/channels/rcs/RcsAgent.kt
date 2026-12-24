@@ -285,7 +285,8 @@ private constructor(
     fun helpMessage(): Optional<String> = helpMessage.getOptional("help_message")
 
     /**
-     * The registered address of the company behind the agent.
+     * For a new application supply street, city, state, postal_code and country. Older records may
+     * omit address fields.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -966,7 +967,10 @@ private constructor(
          */
         fun helpMessage(helpMessage: JsonField<String>) = apply { this.helpMessage = helpMessage }
 
-        /** The registered address of the company behind the agent. */
+        /**
+         * For a new application supply street, city, state, postal_code and country. Older records
+         * may omit address fields.
+         */
         fun officialAddress(officialAddress: RcsAddress?) =
             officialAddress(JsonField.ofNullable(officialAddress))
 
@@ -1391,12 +1395,7 @@ private constructor(
              */
             @JvmField val ACTIVE = of("ACTIVE")
 
-            /**
-             * **It had a working sender and no longer does** — the number was released, or the
-             * campaign it carried lapsed. Distinct from `PROVISIONING`, which means it has never
-             * sent yet: the same absence of a sender, opposite news. Sends will fail until it
-             * returns to `ACTIVE`.
-             */
+            /** Legacy value retained for compatibility. */
             @JvmField val INACTIVE = of("INACTIVE")
 
             @JvmStatic fun of(value: String) = Status(JsonField.of(value))
@@ -1428,12 +1427,7 @@ private constructor(
              * `ACTIVE` too — it sends, which is what the field is about.
              */
             ACTIVE,
-            /**
-             * **It had a working sender and no longer does** — the number was released, or the
-             * campaign it carried lapsed. Distinct from `PROVISIONING`, which means it has never
-             * sent yet: the same absence of a sender, opposite news. Sends will fail until it
-             * returns to `ACTIVE`.
-             */
+            /** Legacy value retained for compatibility. */
             INACTIVE,
         }
 
@@ -1471,12 +1465,7 @@ private constructor(
              * `ACTIVE` too — it sends, which is what the field is about.
              */
             ACTIVE,
-            /**
-             * **It had a working sender and no longer does** — the number was released, or the
-             * campaign it carried lapsed. Distinct from `PROVISIONING`, which means it has never
-             * sent yet: the same absence of a sender, opposite news. Sends will fail until it
-             * returns to `ACTIVE`.
-             */
+            /** Legacy value retained for compatibility. */
             INACTIVE,
             /** An enum member indicating that [Status] was instantiated with an unknown value. */
             _UNKNOWN,

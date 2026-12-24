@@ -21,8 +21,8 @@ internal class AgentCreateParamsTest {
             .limits(
                 VoiceAgentLimitsSpec.builder()
                     .addAllowedCountry("string")
-                    .maxCallSeconds(0)
-                    .maxConcurrentCalls(0)
+                    .maxCallSeconds(60)
+                    .maxConcurrentCalls(1)
                     .build()
             )
             .name("Receptionist")
@@ -36,7 +36,7 @@ internal class AgentCreateParamsTest {
             )
             .addTool("hangup")
             .addTool("transfer")
-            .transcripts(VoiceAgentTranscriptsSpec.builder().retentionDays(0).store(true).build())
+            .transcripts(VoiceAgentTranscriptsSpec.builder().retentionDays(1).store(true).build())
             .addTransferTarget(
                 VoiceAgentPartySpec.builder().kind("number").value("+12125550100").build()
             )
@@ -57,8 +57,8 @@ internal class AgentCreateParamsTest {
                 .limits(
                     VoiceAgentLimitsSpec.builder()
                         .addAllowedCountry("string")
-                        .maxCallSeconds(0)
-                        .maxConcurrentCalls(0)
+                        .maxCallSeconds(60)
+                        .maxConcurrentCalls(1)
                         .build()
                 )
                 .name("Receptionist")
@@ -73,7 +73,7 @@ internal class AgentCreateParamsTest {
                 .addTool("hangup")
                 .addTool("transfer")
                 .transcripts(
-                    VoiceAgentTranscriptsSpec.builder().retentionDays(0).store(true).build()
+                    VoiceAgentTranscriptsSpec.builder().retentionDays(1).store(true).build()
                 )
                 .addTransferTarget(
                     VoiceAgentPartySpec.builder().kind("number").value("+12125550100").build()
@@ -114,8 +114,8 @@ internal class AgentCreateParamsTest {
                 .limits(
                     VoiceAgentLimitsSpec.builder()
                         .addAllowedCountry("string")
-                        .maxCallSeconds(0)
-                        .maxConcurrentCalls(0)
+                        .maxCallSeconds(60)
+                        .maxConcurrentCalls(1)
                         .build()
                 )
                 .name("Receptionist")
@@ -130,7 +130,7 @@ internal class AgentCreateParamsTest {
                 .addTool("hangup")
                 .addTool("transfer")
                 .transcripts(
-                    VoiceAgentTranscriptsSpec.builder().retentionDays(0).store(true).build()
+                    VoiceAgentTranscriptsSpec.builder().retentionDays(1).store(true).build()
                 )
                 .addTransferTarget(
                     VoiceAgentPartySpec.builder().kind("number").value("+12125550100").build()
@@ -149,8 +149,8 @@ internal class AgentCreateParamsTest {
             .contains(
                 VoiceAgentLimitsSpec.builder()
                     .addAllowedCountry("string")
-                    .maxCallSeconds(0)
-                    .maxConcurrentCalls(0)
+                    .maxCallSeconds(60)
+                    .maxConcurrentCalls(1)
                     .build()
             )
         assertThat(body.name()).contains("Receptionist")
@@ -165,7 +165,7 @@ internal class AgentCreateParamsTest {
             )
         assertThat(body.tools().getOrNull()).containsExactly("hangup", "transfer")
         assertThat(body.transcripts())
-            .contains(VoiceAgentTranscriptsSpec.builder().retentionDays(0).store(true).build())
+            .contains(VoiceAgentTranscriptsSpec.builder().retentionDays(1).store(true).build())
         assertThat(body.transferTargets().getOrNull())
             .containsExactly(
                 VoiceAgentPartySpec.builder().kind("number").value("+12125550100").build()

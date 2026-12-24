@@ -39,7 +39,7 @@ private constructor(
     fun kind(): Optional<String> = kind.getOptional("kind")
 
     /**
-     * The app user's identity, or the phone number in E.164 format
+     * For user, an identity matching ^[A-Za-z0-9_-]{1,200}$. For number, an E.164 phone number.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -103,7 +103,9 @@ private constructor(
          */
         fun kind(kind: JsonField<String>) = apply { this.kind = kind }
 
-        /** The app user's identity, or the phone number in E.164 format */
+        /**
+         * For user, an identity matching ^[A-Za-z0-9_-]{1,200}$. For number, an E.164 phone number.
+         */
         fun value(value: String) = value(JsonField.of(value))
 
         /**

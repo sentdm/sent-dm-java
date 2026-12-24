@@ -62,7 +62,7 @@ private constructor(
     ) : this(country, areaCodes, numberType, numbers, senderValue, mutableMapOf())
 
     /**
-     * ISO 3166-1 alpha-2 country the sender operates in, e.g. US.
+     * Two-letter country code after trimming.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -71,7 +71,8 @@ private constructor(
 
     /**
      * The area codes to put this sender in, in your own order of preference, e.g. ["415", "628"]
-     * for the US or ["20"] for London. Omit it and a number is claimed anywhere in the country.
+     * for the US or ["20"] for London. An empty list is treated as absent. Blank entries are
+     * dropped.
      *
      * Ordered, and the order is the request. The claim tries each code in turn and stops at the
      * first that yields a number. Nothing sorts the list and a code listed twice is refused.
@@ -97,8 +98,8 @@ private constructor(
     fun areaCodes(): Optional<List<String>> = areaCodes.getOptional("area_codes")
 
     /**
-     * Sender type: LOCAL, MOBILE, TEN_DLC, TOLL_FREE, SHORT_CODE or ALPHANUMERIC. 10DLC is accepted
-     * as a synonym of TEN_DLC. Availability varies by country.
+     * Sender type, case-insensitive: TEN_DLC, 10DLC, LOCAL or ALPHANUMERIC. Availability depends on
+     * the market.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -114,7 +115,8 @@ private constructor(
      * Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is validated
      * against country the same way area_codes is and may appear once, and at most one entry may
      * leave area_code out. US TEN_DLC numbers are assigned when the campaign is approved, not at
-     * request time. Not available when the profile inherits the organization's campaign.
+     * request time. Not available when the profile inherits the organization's campaign. The sum of
+     * all quantities must not exceed 49.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -217,7 +219,7 @@ private constructor(
             additionalProperties = senderProfileSms.additionalProperties.toMutableMap()
         }
 
-        /** ISO 3166-1 alpha-2 country the sender operates in, e.g. US. */
+        /** Two-letter country code after trimming. */
         fun country(country: String) = country(JsonField.of(country))
 
         /**
@@ -230,8 +232,8 @@ private constructor(
 
         /**
          * The area codes to put this sender in, in your own order of preference, e.g.
-         * ["415", "628"] for the US or ["20"] for London. Omit it and a number is claimed anywhere
-         * in the country.
+         * ["415", "628"] for the US or ["20"] for London. An empty list is treated as absent. Blank
+         * entries are dropped.
          *
          * Ordered, and the order is the request. The claim tries each code in turn and stops at the
          * first that yields a number. Nothing sorts the list and a code listed twice is refused.
@@ -280,8 +282,8 @@ private constructor(
         }
 
         /**
-         * Sender type: LOCAL, MOBILE, TEN_DLC, TOLL_FREE, SHORT_CODE or ALPHANUMERIC. 10DLC is
-         * accepted as a synonym of TEN_DLC. Availability varies by country.
+         * Sender type, case-insensitive: TEN_DLC, 10DLC, LOCAL or ALPHANUMERIC. Availability
+         * depends on the market.
          */
         fun numberType(numberType: String?) = numberType(JsonField.ofNullable(numberType))
 
@@ -306,7 +308,8 @@ private constructor(
          * Only with LOCAL or TEN_DLC, and not together with area_codes. Each area code is validated
          * against country the same way area_codes is and may appear once, and at most one entry may
          * leave area_code out. US TEN_DLC numbers are assigned when the campaign is approved, not
-         * at request time. Not available when the profile inherits the organization's campaign.
+         * at request time. Not available when the profile inherits the organization's campaign. The
+         * sum of all quantities must not exceed 49.
          */
         fun numbers(numbers: List<SmsNumberRequest>?) = numbers(JsonField.ofNullable(numbers))
 

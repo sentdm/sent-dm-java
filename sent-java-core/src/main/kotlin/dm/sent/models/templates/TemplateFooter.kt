@@ -39,7 +39,7 @@ private constructor(
     ) : this(template, type, variables, mutableMapOf())
 
     /**
-     * The footer template text with optional variable placeholders
+     * Nonblank literal footer text. Placeholders are rejected.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -55,7 +55,7 @@ private constructor(
     fun type(): Optional<String> = type.getOptional("type")
 
     /**
-     * List of variables used in the footer template
+     * Footer text cannot contain variables. Omit this list or leave it empty.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -126,7 +126,7 @@ private constructor(
             additionalProperties = templateFooter.additionalProperties.toMutableMap()
         }
 
-        /** The footer template text with optional variable placeholders */
+        /** Nonblank literal footer text. Placeholders are rejected. */
         fun template(template: String) = template(JsonField.of(template))
 
         /**
@@ -151,7 +151,7 @@ private constructor(
          */
         fun type(type: JsonField<String>) = apply { this.type = type }
 
-        /** List of variables used in the footer template */
+        /** Footer text cannot contain variables. Omit this list or leave it empty. */
         fun variables(variables: List<TemplateVariable>?) =
             variables(JsonField.ofNullable(variables))
 
