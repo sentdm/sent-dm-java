@@ -97,7 +97,7 @@ internal class ContactServiceAsyncTest {
                 ContactDeleteParams.builder()
                     .id("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                    .mutationRequest(MutationRequest.builder().sandbox(true).build())
                     .build()
             )
 

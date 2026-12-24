@@ -33,13 +33,13 @@ import kotlin.jvm.optionals.getOrNull
  * opted out or a routing rule refused the send. A message still in flight (QUEUED, PROCESSED,
  * ROUTED), held for quiet hours (SCHEDULED), or SENT less than 15 minutes ago returns 409. A
  * message can be resent more than once, one resend at a time: while an earlier resend of it is
- * still in flight, a new resend returns 409, so a double click or a retried request does not send
- * it twice. Each accepted resend is another new message. A resend can itself be resent; the new
- * message's parent is still the original.
+ * still in flight, a new resend returns 409. Each accepted resend is another new message. A resend
+ * can itself be resent; the new message's parent is still the original.
  *
  * The resend keeps the channel the message was originally requested on; the channel cannot be
- * changed on a resend — send a new message instead. `Idempotency-Key` is honoured, so a retried
- * request replays the first accepted response instead of resending twice.
+ * changed on a resend. To change channels, send a new message. An identical retry with the same
+ * `Idempotency-Key` can replay a stored success. Check the outcome before retrying to avoid
+ * duplicate sends.
  *
  * The response has the same shape as `POST /v3/messages`: `recipients` has a single entry whose
  * `message_id` is the new message's id.

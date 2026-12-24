@@ -21,13 +21,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Asks for an RCS agent of the profile's own, optionally with the full order form inline.
- *
- * Two modes, distinguished by whether any field is populated: "rcs": {} — intent only. Records that
- * the profile wants its own agent; the order form is submitted separately through POST
- * /v3/channels/rcs once the fields are ready. "rcs": { ...fields... } — full form. All required
- * fields must be present; the agent is created alongside the profile in one call. Omitting
- * opt_in_screenshot_url is allowed.
+ * An empty object or an object with only null values defers setup. For a full application supply
+ * every field except hosting_region, billing_category and opt_in_screenshot_url. Supply nonblank
+ * text, a complete official address, HTTP or HTTPS URLs and at least one sample message.
  */
 class SenderProfileRcs
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -177,6 +173,8 @@ private constructor(
     fun description(): String = description.getRequired("description")
 
     /**
+     * Use case after trimming, case-insensitive: VERIFICATION, NOTIFICATIONS, MARKETING, MULTI_USE.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
@@ -189,6 +187,9 @@ private constructor(
     fun bannerUrl(): Optional<String> = bannerUrl.getOptional("banner_url")
 
     /**
+     * Billing category after trimming, case-insensitive: CONVERSATIONAL, SINGLE_MESSAGE,
+     * BASIC_MESSAGE.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
@@ -271,6 +272,8 @@ private constructor(
     fun helpMessage(): Optional<String> = helpMessage.getOptional("help_message")
 
     /**
+     * Region after trimming, case-insensitive: us, eu.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
@@ -283,7 +286,8 @@ private constructor(
     fun logoUrl(): Optional<String> = logoUrl.getOptional("logo_url")
 
     /**
-     * The registered address of the company behind the agent.
+     * For a new application supply street, city, state, postal_code and country. Older records may
+     * omit address fields.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -677,6 +681,10 @@ private constructor(
          */
         fun description(description: JsonField<String>) = apply { this.description = description }
 
+        /**
+         * Use case after trimming, case-insensitive: VERIFICATION, NOTIFICATIONS, MARKETING,
+         * MULTI_USE.
+         */
         fun agentUseCase(agentUseCase: String?) = agentUseCase(JsonField.ofNullable(agentUseCase))
 
         /** Alias for calling [Builder.agentUseCase] with `agentUseCase.orElse(null)`. */
@@ -707,6 +715,10 @@ private constructor(
          */
         fun bannerUrl(bannerUrl: JsonField<String>) = apply { this.bannerUrl = bannerUrl }
 
+        /**
+         * Billing category after trimming, case-insensitive: CONVERSATIONAL, SINGLE_MESSAGE,
+         * BASIC_MESSAGE.
+         */
         fun billingCategory(billingCategory: String?) =
             billingCategory(JsonField.ofNullable(billingCategory))
 
@@ -924,6 +936,7 @@ private constructor(
          */
         fun helpMessage(helpMessage: JsonField<String>) = apply { this.helpMessage = helpMessage }
 
+        /** Region after trimming, case-insensitive: us, eu. */
         fun hostingRegion(hostingRegion: String?) =
             hostingRegion(JsonField.ofNullable(hostingRegion))
 
@@ -955,7 +968,10 @@ private constructor(
          */
         fun logoUrl(logoUrl: JsonField<String>) = apply { this.logoUrl = logoUrl }
 
-        /** The registered address of the company behind the agent. */
+        /**
+         * For a new application supply street, city, state, postal_code and country. Older records
+         * may omit address fields.
+         */
         fun officialAddress(officialAddress: RcsAddress?) =
             officialAddress(JsonField.ofNullable(officialAddress))
 

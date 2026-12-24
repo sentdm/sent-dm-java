@@ -104,8 +104,7 @@ private constructor(
     fun name(): Optional<String> = name.getOptional("name")
 
     /**
-     * User's role in this profile: admin, billing, developer (inherited from organization if not
-     * explicitly set)
+     * Reserved. The account summary leaves the role null.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -129,7 +128,7 @@ private constructor(
     fun shortName(): Optional<String> = shortName.getOptional("short_name")
 
     /**
-     * Profile setup status: incomplete, pending_review, approved, rejected
+     * Profile setup status: incomplete, processing, pending_review or approved.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -310,10 +309,7 @@ private constructor(
          */
         fun name(name: JsonField<String>) = apply { this.name = name }
 
-        /**
-         * User's role in this profile: admin, billing, developer (inherited from organization if
-         * not explicitly set)
-         */
+        /** Reserved. The account summary leaves the role null. */
         fun role(role: String?) = role(JsonField.ofNullable(role))
 
         /** Alias for calling [Builder.role] with `role.orElse(null)`. */
@@ -354,7 +350,7 @@ private constructor(
          */
         fun shortName(shortName: JsonField<String>) = apply { this.shortName = shortName }
 
-        /** Profile setup status: incomplete, pending_review, approved, rejected */
+        /** Profile setup status: incomplete, processing, pending_review or approved. */
         fun status(status: String?) = status(JsonField.ofNullable(status))
 
         /** Alias for calling [Builder.status] with `status.orElse(null)`. */

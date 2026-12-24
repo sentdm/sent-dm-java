@@ -58,18 +58,8 @@ private constructor(
     fun name(): Optional<String> = name.getOptional("name")
 
     /**
-     * Template variable parameters for personalization, keyed by variable name.
-     *
-     * Every variable the template declares is required; GET /v3/templates/{id} lists them.
-     * Supplying a key the template does not declare is ignored.
-     *
-     * Media headers. A template whose header is an image (designed in WhatsApp Manager and imported
-     * into Sent) declares a reserved header_image key. Its value is a publicly reachable https URL
-     * that Meta fetches at send time — Sent does not host the asset, and the sample approved with
-     * the template is not reused. The key is derived from the header's media type, so header_video
-     * and header_document follow the same shape when those formats ship.
-     *
-     * "parameters": { "header_image": "https://cdn.example.com/banner.jpg", "name": "John Doe" }
+     * Values by variable name. Omit or leave blank to use a configured default. Missing media slots
+     * are required only when all resolved channels are WhatsApp.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -77,8 +67,8 @@ private constructor(
     fun parameters(): Optional<Parameters> = parameters.getOptional("parameters")
 
     /**
-     * Template slug (mutually exclusive with id and name): the stable name every template on this
-     * account carries (GET /v3/templates lists them). Compared case-insensitively.
+     * Trimmed and lowercased. If nonblank, use up to 100 letters, digits and underscores, starting
+     * with a letter or digit. A UUID must be supplied as id.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -180,20 +170,8 @@ private constructor(
         fun name(name: JsonField<String>) = apply { this.name = name }
 
         /**
-         * Template variable parameters for personalization, keyed by variable name.
-         *
-         * Every variable the template declares is required; GET /v3/templates/{id} lists them.
-         * Supplying a key the template does not declare is ignored.
-         *
-         * Media headers. A template whose header is an image (designed in WhatsApp Manager and
-         * imported into Sent) declares a reserved header_image key. Its value is a publicly
-         * reachable https URL that Meta fetches at send time — Sent does not host the asset, and
-         * the sample approved with the template is not reused. The key is derived from the header's
-         * media type, so header_video and header_document follow the same shape when those formats
-         * ship.
-         *
-         * "parameters": { "header_image": "https://cdn.example.com/banner.jpg", "name": "John Doe"
-         * }
+         * Values by variable name. Omit or leave blank to use a configured default. Missing media
+         * slots are required only when all resolved channels are WhatsApp.
          */
         fun parameters(parameters: Parameters?) = parameters(JsonField.ofNullable(parameters))
 
@@ -210,8 +188,8 @@ private constructor(
         fun parameters(parameters: JsonField<Parameters>) = apply { this.parameters = parameters }
 
         /**
-         * Template slug (mutually exclusive with id and name): the stable name every template on
-         * this account carries (GET /v3/templates lists them). Compared case-insensitively.
+         * Trimmed and lowercased. If nonblank, use up to 100 letters, digits and underscores,
+         * starting with a letter or digit. A UUID must be supplied as id.
          */
         fun slug(slug: String?) = slug(JsonField.ofNullable(slug))
 
@@ -297,18 +275,8 @@ private constructor(
             (if (slug.asKnown().isPresent) 1 else 0)
 
     /**
-     * Template variable parameters for personalization, keyed by variable name.
-     *
-     * Every variable the template declares is required; GET /v3/templates/{id} lists them.
-     * Supplying a key the template does not declare is ignored.
-     *
-     * Media headers. A template whose header is an image (designed in WhatsApp Manager and imported
-     * into Sent) declares a reserved header_image key. Its value is a publicly reachable https URL
-     * that Meta fetches at send time — Sent does not host the asset, and the sample approved with
-     * the template is not reused. The key is derived from the header's media type, so header_video
-     * and header_document follow the same shape when those formats ship.
-     *
-     * "parameters": { "header_image": "https://cdn.example.com/banner.jpg", "name": "John Doe" }
+     * Values by variable name. Omit or leave blank to use a configured default. Missing media slots
+     * are required only when all resolved channels are WhatsApp.
      */
     class Parameters
     @JsonCreator

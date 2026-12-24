@@ -36,8 +36,8 @@ private constructor(
     ) : this(body, channel, messageId, to, mutableMapOf())
 
     /**
-     * Resolved template body for this recipient's channel, or null when the channel is
-     * auto-detected.
+     * Body preview when available. Automatic routing can show an SMS preview before the final
+     * channel is selected. Simulated recipients can omit it.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -45,7 +45,8 @@ private constructor(
     fun body(): Optional<String> = body.getOptional("body")
 
     /**
-     * Channel this message will be sent on — sms, whatsapp — or null to auto-detect.
+     * Requested channel: sms, whatsapp, rcs or mms. Automatic routing returns sent on live requests
+     * and can be null in sandbox.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -61,7 +62,7 @@ private constructor(
     fun messageId(): Optional<String> = messageId.getOptional("message_id")
 
     /**
-     * Phone number in E.164 format.
+     * Recipient as supplied, which can omit the leading plus.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -133,8 +134,8 @@ private constructor(
         }
 
         /**
-         * Resolved template body for this recipient's channel, or null when the channel is
-         * auto-detected.
+         * Body preview when available. Automatic routing can show an SMS preview before the final
+         * channel is selected. Simulated recipients can omit it.
          */
         fun body(body: String?) = body(JsonField.ofNullable(body))
 
@@ -149,7 +150,10 @@ private constructor(
          */
         fun body(body: JsonField<String>) = apply { this.body = body }
 
-        /** Channel this message will be sent on — sms, whatsapp — or null to auto-detect. */
+        /**
+         * Requested channel: sms, whatsapp, rcs or mms. Automatic routing returns sent on live
+         * requests and can be null in sandbox.
+         */
         fun channel(channel: String?) = channel(JsonField.ofNullable(channel))
 
         /** Alias for calling [Builder.channel] with `channel.orElse(null)`. */
@@ -175,7 +179,7 @@ private constructor(
          */
         fun messageId(messageId: JsonField<String>) = apply { this.messageId = messageId }
 
-        /** Phone number in E.164 format. */
+        /** Recipient as supplied, which can omit the leading plus. */
         fun to(to: String) = to(JsonField.of(to))
 
         /**
