@@ -41,8 +41,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -134,8 +134,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -330,8 +330,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -391,8 +391,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 

@@ -4,9 +4,9 @@ package dm.sent.models.profiles
 
 import dm.sent.core.JsonValue
 import dm.sent.core.Params
-import dm.sent.core.checkRequired
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
+import dm.sent.core.immutableEmptyMap
 import dm.sent.models.webhooks.MutationRequest
 import java.util.Objects
 import java.util.Optional
@@ -14,15 +14,13 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a
- * future release. It still behaves exactly as before, so nothing needs to change today — but new
- * integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance,
- * brand, campaigns and billing explicitly.
+ * future release. New integrations should use `/v3/sender-profiles`, which models a profile's
+ * markets, compliance, brand, campaigns and billing explicitly.
  *
  * Soft deletes a sender profile. The profile will be marked as deleted but data is retained.
- * Anything it still held is released first: phone numbers return to our inventory and can go to
- * whoever asks next, its own WhatsApp account is deregistered, and its routing rules stop being
- * used. Requires admin role in the organization: a signed-in admin, or an API key issued with the
- * admin role.
+ * Resource cleanup is best effort. Numbers may remain assigned. WhatsApp deregistration is
+ * attempted only for the last live account using the number. Requires admin role in the
+ * organization: a signed-in admin, or an API key issued with the admin role.
  *
  * A number it holds that your WhatsApp Business Account still carries refuses the delete with a
  * `409 CONFLICT_012`, and nothing is deleted: the number would return to our shared inventory while
@@ -35,7 +33,7 @@ class ProfileDeleteParams
 private constructor(
     private val profileId: String?,
     private val xProfileId: String?,
-    private val mutationRequest: MutationRequest,
+    private val mutationRequest: MutationRequest?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
@@ -44,10 +42,10 @@ private constructor(
 
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
-    fun mutationRequest(): MutationRequest = mutationRequest
+    fun mutationRequest(): Optional<MutationRequest> = Optional.ofNullable(mutationRequest)
 
     fun _additionalBodyProperties(): Map<String, JsonValue> =
-        mutationRequest._additionalProperties()
+        mutationRequest?._additionalProperties() ?: immutableEmptyMap()
 
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): Headers = additionalHeaders
@@ -59,14 +57,9 @@ private constructor(
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [ProfileDeleteParams].
-         *
-         * The following fields are required:
-         * ```java
-         * .mutationRequest()
-         * ```
-         */
+        @JvmStatic fun none(): ProfileDeleteParams = builder().build()
+
+        /** Returns a mutable builder for constructing an instance of [ProfileDeleteParams]. */
         @JvmStatic fun builder() = Builder()
     }
 
@@ -98,9 +91,13 @@ private constructor(
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
 
-        fun mutationRequest(mutationRequest: MutationRequest) = apply {
+        fun mutationRequest(mutationRequest: MutationRequest?) = apply {
             this.mutationRequest = mutationRequest
         }
+
+        /** Alias for calling [Builder.mutationRequest] with `mutationRequest.orElse(null)`. */
+        fun mutationRequest(mutationRequest: Optional<MutationRequest>) =
+            mutationRequest(mutationRequest.getOrNull())
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {
             this.additionalHeaders.clear()
@@ -204,25 +201,18 @@ private constructor(
          * Returns an immutable instance of [ProfileDeleteParams].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         * ```java
-         * .mutationRequest()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): ProfileDeleteParams =
             ProfileDeleteParams(
                 profileId,
                 xProfileId,
-                checkRequired("mutationRequest", mutationRequest),
+                mutationRequest,
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
             )
     }
 
-    fun _body(): MutationRequest = mutationRequest
+    fun _body(): Optional<MutationRequest> = Optional.ofNullable(mutationRequest)
 
     fun _pathParam(index: Int): String =
         when (index) {

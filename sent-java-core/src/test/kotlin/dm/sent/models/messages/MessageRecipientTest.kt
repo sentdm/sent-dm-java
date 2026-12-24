@@ -21,8 +21,8 @@ internal class MessageRecipientTest {
 
         assertThat(messageRecipient.body()).contains("body")
         assertThat(messageRecipient.channel()).contains("channel")
-        assertThat(messageRecipient.messageId()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-        assertThat(messageRecipient.to()).contains("to")
+        assertThat(messageRecipient.messageId()).isEqualTo("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+        assertThat(messageRecipient.to()).isEqualTo("to")
     }
 
     @Test

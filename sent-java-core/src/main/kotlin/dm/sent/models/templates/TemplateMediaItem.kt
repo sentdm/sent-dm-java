@@ -32,9 +32,7 @@ private constructor(
     ) : this(mediaType, url, mutableMapOf())
 
     /**
-     * One of MmsMediaTypes. Advisory: the carrier reads the Content-Type off the fetched object,
-     * not this field. It exists so an authoring UI can render the right preview and so a reviewer
-     * can see what was intended.
+     * Optional, case-insensitive: image, video, document or contact.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -42,9 +40,7 @@ private constructor(
     fun mediaType(): Optional<String> = mediaType.getOptional("mediaType")
 
     /**
-     * Publicly fetchable https URL. The carrier's MMSC fetches this at send time, so it has to stay
-     * reachable and unauthenticated for the life of the send — including retries and a DLQ replay —
-     * which is why a presigned URL is not a valid value here.
+     * When supplied, use a public HTTPS URL with a DNS hostname. IP literals are refused.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -97,11 +93,7 @@ private constructor(
             additionalProperties = templateMediaItem.additionalProperties.toMutableMap()
         }
 
-        /**
-         * One of MmsMediaTypes. Advisory: the carrier reads the Content-Type off the fetched
-         * object, not this field. It exists so an authoring UI can render the right preview and so
-         * a reviewer can see what was intended.
-         */
+        /** Optional, case-insensitive: image, video, document or contact. */
         fun mediaType(mediaType: String?) = mediaType(JsonField.ofNullable(mediaType))
 
         /** Alias for calling [Builder.mediaType] with `mediaType.orElse(null)`. */
@@ -116,11 +108,7 @@ private constructor(
          */
         fun mediaType(mediaType: JsonField<String>) = apply { this.mediaType = mediaType }
 
-        /**
-         * Publicly fetchable https URL. The carrier's MMSC fetches this at send time, so it has to
-         * stay reachable and unauthenticated for the life of the send — including retries and a DLQ
-         * replay — which is why a presigned URL is not a valid value here.
-         */
+        /** When supplied, use a public HTTPS URL with a DNS hostname. IP literals are refused. */
         fun url(url: String) = url(JsonField.of(url))
 
         /**

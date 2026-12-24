@@ -119,7 +119,7 @@ private constructor(
 
     /**
      * The compliance values a market registers with. `brand` and `campaign` apply to US `TEN_DLC`;
-     * other markets fill this map with the document keys their own requirements name.
+     * other markets use keys from their own requirements for answers. Upload files separately.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -226,8 +226,8 @@ private constructor(
 
         /**
          * The compliance values a market registers with. `brand` and `campaign` apply to US
-         * `TEN_DLC`; other markets fill this map with the document keys their own requirements
-         * name.
+         * `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files
+         * separately.
          */
         fun compliance(compliance: MarketCompliance) = apply { body.compliance(compliance) }
 
@@ -434,8 +434,8 @@ private constructor(
 
         /**
          * The compliance values a market registers with. `brand` and `campaign` apply to US
-         * `TEN_DLC`; other markets fill this map with the document keys their own requirements
-         * name.
+         * `TEN_DLC`; other markets use keys from their own requirements for answers. Upload files
+         * separately.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -498,8 +498,8 @@ private constructor(
 
             /**
              * The compliance values a market registers with. `brand` and `campaign` apply to US
-             * `TEN_DLC`; other markets fill this map with the document keys their own requirements
-             * name.
+             * `TEN_DLC`; other markets use keys from their own requirements for answers. Upload
+             * files separately.
              */
             fun compliance(compliance: MarketCompliance) = compliance(JsonField.of(compliance))
 

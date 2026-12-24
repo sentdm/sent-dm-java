@@ -58,7 +58,7 @@ private constructor(
     fun campaignId(): Optional<String> = campaignId.getOptional("campaign_id")
 
     /**
-     * The sender row's UUID, usable in agent channels.sender_ids; null while still owed.
+     * Sender UUID for agent channels.sender_ids. Omitted while assignment is pending.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -201,7 +201,7 @@ private constructor(
          */
         fun campaignId(campaignId: JsonField<String>) = apply { this.campaignId = campaignId }
 
-        /** The sender row's UUID, usable in agent channels.sender_ids; null while still owed. */
+        /** Sender UUID for agent channels.sender_ids. Omitted while assignment is pending. */
         fun senderId(senderId: String?) = senderId(JsonField.ofNullable(senderId))
 
         /** Alias for calling [Builder.senderId] with `senderId.orElse(null)`. */

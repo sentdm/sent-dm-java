@@ -111,9 +111,10 @@ private constructor(
     fun number(): Optional<String> = number.getOptional("number")
 
     /**
-     * Who answers calls to this number: agent, the voice agent in agent_id; agent_pending, that
-     * agent once the number has finished moving to it, with calls possibly unanswered until then;
-     * callback, your callback_url; or none, in which case calls to it are declined.
+     * Configured destination, retained even while inactive. Check status first: only ACTIVE numbers
+     * route calls. agent routes to the voice agent in agent_id; agent_pending, that agent once the
+     * number has finished moving to it, with calls possibly unanswered until then; callback, your
+     * callback_url; or none, in which case calls to it are declined.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -341,7 +342,8 @@ private constructor(
         fun number(number: JsonField<String>) = apply { this.number = number }
 
         /**
-         * Who answers calls to this number: agent, the voice agent in agent_id; agent_pending, that
+         * Configured destination, retained even while inactive. Check status first: only ACTIVE
+         * numbers route calls. agent routes to the voice agent in agent_id; agent_pending, that
          * agent once the number has finished moving to it, with calls possibly unanswered until
          * then; callback, your callback_url; or none, in which case calls to it are declined.
          */

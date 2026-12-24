@@ -4,9 +4,9 @@ package dm.sent.models.users
 
 import dm.sent.core.JsonValue
 import dm.sent.core.Params
-import dm.sent.core.checkRequired
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
+import dm.sent.core.immutableEmptyMap
 import dm.sent.models.webhooks.MutationRequest
 import java.util.Objects
 import java.util.Optional
@@ -20,7 +20,7 @@ class UserRemoveParams
 private constructor(
     private val userId: String?,
     private val xProfileId: String?,
-    private val mutationRequest: MutationRequest,
+    private val mutationRequest: MutationRequest?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
@@ -29,10 +29,10 @@ private constructor(
 
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
-    fun mutationRequest(): MutationRequest = mutationRequest
+    fun mutationRequest(): Optional<MutationRequest> = Optional.ofNullable(mutationRequest)
 
     fun _additionalBodyProperties(): Map<String, JsonValue> =
-        mutationRequest._additionalProperties()
+        mutationRequest?._additionalProperties() ?: immutableEmptyMap()
 
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): Headers = additionalHeaders
@@ -44,14 +44,9 @@ private constructor(
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [UserRemoveParams].
-         *
-         * The following fields are required:
-         * ```java
-         * .mutationRequest()
-         * ```
-         */
+        @JvmStatic fun none(): UserRemoveParams = builder().build()
+
+        /** Returns a mutable builder for constructing an instance of [UserRemoveParams]. */
         @JvmStatic fun builder() = Builder()
     }
 
@@ -83,9 +78,13 @@ private constructor(
         /** Alias for calling [Builder.xProfileId] with `xProfileId.orElse(null)`. */
         fun xProfileId(xProfileId: Optional<String>) = xProfileId(xProfileId.getOrNull())
 
-        fun mutationRequest(mutationRequest: MutationRequest) = apply {
+        fun mutationRequest(mutationRequest: MutationRequest?) = apply {
             this.mutationRequest = mutationRequest
         }
+
+        /** Alias for calling [Builder.mutationRequest] with `mutationRequest.orElse(null)`. */
+        fun mutationRequest(mutationRequest: Optional<MutationRequest>) =
+            mutationRequest(mutationRequest.getOrNull())
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {
             this.additionalHeaders.clear()
@@ -189,25 +188,18 @@ private constructor(
          * Returns an immutable instance of [UserRemoveParams].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         * ```java
-         * .mutationRequest()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): UserRemoveParams =
             UserRemoveParams(
                 userId,
                 xProfileId,
-                checkRequired("mutationRequest", mutationRequest),
+                mutationRequest,
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
             )
     }
 
-    fun _body(): MutationRequest = mutationRequest
+    fun _body(): Optional<MutationRequest> = Optional.ofNullable(mutationRequest)
 
     fun _pathParam(index: Int): String =
         when (index) {

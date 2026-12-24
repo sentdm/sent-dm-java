@@ -122,8 +122,8 @@ private constructor(
     fun errorMessage(): Optional<String> = errorMessage.getOptional("error_message")
 
     /**
-     * The exact event body that was delivered, or attempted, for this record. One of the eight
-     * webhook envelopes:
+     * The original event body, or null when the delivery provider no longer has it. One of the
+     * eight webhook envelopes:
      *
      * message — an outbound message changed status. message with event: message.received — someone
      * replied to you. templates — a template was approved, rejected, paused or similar. channel —
@@ -387,8 +387,8 @@ private constructor(
         }
 
         /**
-         * The exact event body that was delivered, or attempted, for this record. One of the eight
-         * webhook envelopes:
+         * The original event body, or null when the delivery provider no longer has it. One of the
+         * eight webhook envelopes:
          *
          * message — an outbound message changed status. message with event: message.received —
          * someone replied to you. templates — a template was approved, rejected, paused or similar.
@@ -405,7 +405,10 @@ private constructor(
          * Treat the list as open. New families are added over time, and a handler that rejects an
          * envelope it does not recognise will break on the next addition rather than ignore it.
          */
-        fun eventData(eventData: EventData) = eventData(JsonField.of(eventData))
+        fun eventData(eventData: EventData?) = eventData(JsonField.ofNullable(eventData))
+
+        /** Alias for calling [Builder.eventData] with `eventData.orElse(null)`. */
+        fun eventData(eventData: Optional<EventData>) = eventData(eventData.getOrNull())
 
         /**
          * Sets [Builder.eventData] to an arbitrary JSON value.
@@ -639,8 +642,8 @@ private constructor(
             (if (responseBody.asKnown().isPresent) 1 else 0)
 
     /**
-     * The exact event body that was delivered, or attempted, for this record. One of the eight
-     * webhook envelopes:
+     * The original event body, or null when the delivery provider no longer has it. One of the
+     * eight webhook envelopes:
      *
      * message — an outbound message changed status. message with event: message.received — someone
      * replied to you. templates — a template was approved, rejected, paused or similar. channel —

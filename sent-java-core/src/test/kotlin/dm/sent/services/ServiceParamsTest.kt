@@ -59,7 +59,7 @@ internal class ServiceParamsTest {
                                 listOf(
                                     mapOf(
                                         "country" to "country",
-                                        "from" to listOf("string"),
+                                        "from" to listOf("S?oC\"5\"7pRt9"),
                                         "strategy" to "strategy",
                                     )
                                 )
@@ -71,11 +71,11 @@ internal class ServiceParamsTest {
                 .scheduledAt(null)
                 .subject(null)
                 .template(
-                    TemplateRef.builder()
+                    TemplateRef.UnionMember0.builder()
                         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                        .name("order_confirmation")
+                        .name("name")
                         .parameters(
-                            TemplateRef.Parameters.builder()
+                            TemplateRef.UnionMember0.Parameters.builder()
                                 .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                 .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                 .build()

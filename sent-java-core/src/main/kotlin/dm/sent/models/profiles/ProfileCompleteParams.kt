@@ -23,42 +23,37 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a
- * future release. It still behaves exactly as before, so nothing needs to change today — but new
- * integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance,
- * brand, campaigns and billing explicitly.
+ * future release. New integrations should use `/v3/sender-profiles`, which models a profile's
+ * markets, compliance, brand, campaigns and billing explicitly.
  *
- * Final step in the profile compliance workflow. Validates all prerequisites (KYC, brand,
- * campaigns, required documents), connects the profile to the SMS and WhatsApp channels, and marks
- * it onboarded. Prerequisites are always validated first: if any fail the call returns 400 naming
- * every unmet one, and nothing is started. If they pass and the profile is already onboarded, the
- * call returns 200 and does nothing. Otherwise it returns 202 and calls the provided webhook URL
- * when background processing finishes.
+ * Checks setup prerequisites in order. A failure returns 400 at that step; correct it and retry to
+ * check the remaining steps. An already onboarded profile that passes the initial checks
+ * returns 200. Otherwise a successful request returns 202 and starts background provisioning. Sent
+ * attempts to report the outcome to `webHookUrl`. A 202 does not guarantee activation or callback
+ * delivery.
  *
  * Requires admin role: a signed-in admin, or an API key issued with the admin role. The key can be
  * the organization's or the profile's own, and its account must be an admin or owner of the
  * profile, or of the organization it belongs to. The key a new profile is issued is a developer key
  * and is refused.
  *
- * Prerequisites (all but the last are checked before the already-onboarded short-circuit, matching
- * the previous contract; the last is checked after it, so a profile that is already onboarded is
- * never rejected by it):
+ * Live setup checks the following prerequisites. The last check applies only to profiles that still
+ * need onboarding. Sandbox returns a simulated 202 after access checks and skips provisioning.
  * - Profile must have a name, short name, and description (short name max 50 characters,
  *   description max 5000)
  * - webHookUrl must be supplied on the request
  * - A KYC form submission is required
  * - A brand is required, either on the profile or inherited from the parent organization
  * - TCR applications must have at least one campaign, own or inherited
- * - Destination countries marked as main must have their required compliance documents uploaded
+ * - Main destinations outside the US must satisfy the applicable document groups
  * - TCR applications must state whether they inherit the organization's TCR brand and campaign
  *
  * Outcome:
- * - Once the prerequisites pass and background processing succeeds, the profile's
- *   conversionFlowStatus becomes ONBOARDED and its public status reads `approved`
- * - A profile with no WhatsApp channel, or one still awaiting TCR registration or country
- *   documents, is onboarded like any other. Those are answered by the brand and campaign records,
- *   not by a status on the profile
- * - If background processing fails, the profile keeps the status it already had and the webhook
- *   reports the reason
+ * - Successful onboarding sets the profile's public status to `approved`. Check the brand,
+ *   campaigns and channels separately for registration and availability.
+ * - A profile can complete setup without WhatsApp.
+ * - If the callback does not arrive, read the profile before retrying. A failed attempt can leave
+ *   some setup steps complete.
  */
 @Deprecated("deprecated")
 class ProfileCompleteParams
@@ -78,8 +73,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -87,7 +82,8 @@ private constructor(
     fun sandbox(): Optional<Boolean> = body.sandbox()
 
     /**
-     * Webhook URL to call when profile completion finishes (success or failure)
+     * Public HTTPS callback. Local and private destinations, numeric host shortcuts and restricted
+     * ports are rejected.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -178,8 +174,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -191,7 +187,10 @@ private constructor(
          */
         fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
 
-        /** Webhook URL to call when profile completion finishes (success or failure) */
+        /**
+         * Public HTTPS callback. Local and private destinations, numeric host shortcuts and
+         * restricted ports are rejected.
+         */
         fun webHookUrl(webHookUrl: String) = apply { body.webHookUrl(webHookUrl) }
 
         /**
@@ -383,8 +382,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -392,7 +391,8 @@ private constructor(
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
 
         /**
-         * Webhook URL to call when profile completion finishes (success or failure)
+         * Public HTTPS callback. Local and private destinations, numeric host shortcuts and
+         * restricted ports are rejected.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -455,8 +455,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -469,7 +469,10 @@ private constructor(
              */
             fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
 
-            /** Webhook URL to call when profile completion finishes (success or failure) */
+            /**
+             * Public HTTPS callback. Local and private destinations, numeric host shortcuts and
+             * restricted ports are rejected.
+             */
             fun webHookUrl(webHookUrl: String) = webHookUrl(JsonField.of(webHookUrl))
 
             /**

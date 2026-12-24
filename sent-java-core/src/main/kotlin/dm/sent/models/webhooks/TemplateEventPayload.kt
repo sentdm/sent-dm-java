@@ -17,10 +17,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * Body of a template status event. Delivered when a template's review outcome changes, so you can
- * react without polling.
- */
+/** Template review, category change, quality change or deletion. */
 class TemplateEventPayload
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -72,7 +69,7 @@ private constructor(
     )
 
     /**
-     * The review status the template just reached, for example APPROVED or REJECTED.
+     * Review outcome such as APPROVED or REJECTED, or CATEGORY_UPDATED, QUALITY_UPDATED or DELETED.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -145,7 +142,7 @@ private constructor(
     fun language(): Optional<String> = language.getOptional("language")
 
     /**
-     * Why the template reached Status, when a reason was given. Populated on a rejection.
+     * Explanation when available, including rejection reasons and category or quality changes.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -301,7 +298,10 @@ private constructor(
             additionalProperties = templateEventPayload.additionalProperties.toMutableMap()
         }
 
-        /** The review status the template just reached, for example APPROVED or REJECTED. */
+        /**
+         * Review outcome such as APPROVED or REJECTED, or CATEGORY_UPDATED, QUALITY_UPDATED or
+         * DELETED.
+         */
         fun status(status: String) = status(JsonField.of(status))
 
         /**
@@ -418,7 +418,9 @@ private constructor(
          */
         fun language(language: JsonField<String>) = apply { this.language = language }
 
-        /** Why the template reached Status, when a reason was given. Populated on a rejection. */
+        /**
+         * Explanation when available, including rejection reasons and category or quality changes.
+         */
         fun reason(reason: String?) = reason(JsonField.ofNullable(reason))
 
         /** Alias for calling [Builder.reason] with `reason.orElse(null)`. */
