@@ -13,8 +13,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Removes a user's access to an organization or profile. Requires admin role. You cannot remove
- * yourself or remove the last admin.
+ * Removes a user's access to an organization or profile. Requires admin role: a signed-in admin, or
+ * an API key issued with the admin role. You cannot remove yourself or remove the last admin.
  */
 class UserRemoveParams
 private constructor(

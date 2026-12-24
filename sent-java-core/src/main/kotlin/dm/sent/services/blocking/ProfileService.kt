@@ -61,7 +61,7 @@ interface ProfileService {
      *
      * Creates a new sender profile within an organization. Profiles represent different brands,
      * departments, or use cases, each with their own messaging configuration and settings. Requires
-     * admin role in the organization.
+     * admin role in the organization: a signed-in admin, or an API key issued with the admin role.
      *
      * ## WhatsApp Business Account
      *
@@ -160,8 +160,9 @@ interface ProfileService {
      * new integrations should use `/v3/sender-profiles`, which models a profile's markets,
      * compliance, brand, campaigns and billing explicitly.
      *
-     * Updates a profile's configuration and settings. Requires admin role in the organization. Only
-     * provided fields will be updated (partial update).
+     * Updates a profile's configuration and settings. Requires admin role in the organization: a
+     * signed-in admin, or an API key issued with the admin role. Only provided fields will be
+     * updated (partial update).
      *
      * ## Brand Management
      *
@@ -267,7 +268,8 @@ interface ProfileService {
      * Soft deletes a sender profile. The profile will be marked as deleted but data is retained.
      * Anything it still held is released first: phone numbers return to our inventory and can go to
      * whoever asks next, its own WhatsApp account is deregistered, and its routing rules stop being
-     * used. Requires admin role in the organization.
+     * used. Requires admin role in the organization: a signed-in admin, or an API key issued with
+     * the admin role.
      *
      * A number it holds that your WhatsApp Business Account still carries refuses the delete with a
      * `409 CONFLICT_012`, and nothing is deleted: the number would return to our shared inventory
@@ -308,8 +310,10 @@ interface ProfileService {
      * onboarded, the call returns 200 and does nothing. Otherwise it returns 202 and calls the
      * provided webhook URL when background processing finishes.
      *
-     * Callable with the organization's API key or the profile's own key. The key's user must be an
-     * admin or owner of the profile, or of the organization it belongs to.
+     * Requires admin role: a signed-in admin, or an API key issued with the admin role. The key can
+     * be the organization's or the profile's own, and its account must be an admin or owner of the
+     * profile, or of the organization it belongs to. The key a new profile is issued is a developer
+     * key and is refused.
      *
      * Prerequisites (all but the last are checked before the already-onboarded short-circuit,
      * matching the previous contract; the last is checked after it, so a profile that is already
