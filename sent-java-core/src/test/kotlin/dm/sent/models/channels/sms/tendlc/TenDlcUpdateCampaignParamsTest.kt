@@ -25,7 +25,7 @@ internal class TenDlcUpdateCampaignParamsTest {
             .optOutKeywords("opt_out_keywords")
             .optOutMessage("xxxxxxxxxxxxxxxxxxxx")
             .privacyPolicyLink("privacy_policy_link")
-            .sandbox(false)
+            .sandbox(true)
             .termsAndConditionsLink("terms_and_conditions_link")
             .addUseCase(
                 TenDlcCampaignUseCase.builder()
@@ -67,7 +67,7 @@ internal class TenDlcUpdateCampaignParamsTest {
                 .optOutKeywords("opt_out_keywords")
                 .optOutMessage("xxxxxxxxxxxxxxxxxxxx")
                 .privacyPolicyLink("privacy_policy_link")
-                .sandbox(false)
+                .sandbox(true)
                 .termsAndConditionsLink("terms_and_conditions_link")
                 .addUseCase(
                     TenDlcCampaignUseCase.builder()
@@ -119,7 +119,7 @@ internal class TenDlcUpdateCampaignParamsTest {
                 .optOutKeywords("opt_out_keywords")
                 .optOutMessage("xxxxxxxxxxxxxxxxxxxx")
                 .privacyPolicyLink("privacy_policy_link")
-                .sandbox(false)
+                .sandbox(true)
                 .termsAndConditionsLink("terms_and_conditions_link")
                 .addUseCase(
                     TenDlcCampaignUseCase.builder()
@@ -142,7 +142,7 @@ internal class TenDlcUpdateCampaignParamsTest {
         assertThat(body.optOutKeywords()).contains("opt_out_keywords")
         assertThat(body.optOutMessage()).contains("xxxxxxxxxxxxxxxxxxxx")
         assertThat(body.privacyPolicyLink()).contains("privacy_policy_link")
-        assertThat(body.sandbox()).contains(false)
+        assertThat(body.sandbox()).contains(true)
         assertThat(body.termsAndConditionsLink()).contains("terms_and_conditions_link")
         assertThat(body.useCases().getOrNull())
             .containsExactly(

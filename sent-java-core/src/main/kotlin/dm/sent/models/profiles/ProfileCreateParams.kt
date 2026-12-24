@@ -29,7 +29,7 @@ import kotlin.jvm.optionals.getOrNull
  *
  * Creates a new sender profile within an organization. Profiles represent different brands,
  * departments, or use cases, each with their own messaging configuration and settings. Requires
- * admin role in the organization.
+ * admin role in the organization: a signed-in admin, or an API key issued with the admin role.
  *
  * ## WhatsApp Business Account
  *

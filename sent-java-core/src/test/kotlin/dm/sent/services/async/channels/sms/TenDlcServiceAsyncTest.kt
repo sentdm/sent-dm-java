@@ -45,7 +45,7 @@ internal class TenDlcServiceAsyncTest {
                             .build()
                     )
                     .volume("volume")
-                    .sandbox(false)
+                    .sandbox(true)
                     .build()
             )
 
@@ -93,7 +93,7 @@ internal class TenDlcServiceAsyncTest {
                     .optOutKeywords("opt_out_keywords")
                     .optOutMessage("xxxxxxxxxxxxxxxxxxxx")
                     .privacyPolicyLink("privacy_policy_link")
-                    .sandbox(false)
+                    .sandbox(true)
                     .termsAndConditionsLink("terms_and_conditions_link")
                     .addUseCase(
                         TenDlcCampaignUseCase.builder()

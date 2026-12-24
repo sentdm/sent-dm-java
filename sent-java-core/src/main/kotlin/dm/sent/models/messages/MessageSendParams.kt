@@ -12,6 +12,7 @@ import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.Params
 import dm.sent.core.checkKnown
+import dm.sent.core.checkRequired
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.core.toImmutable
@@ -53,7 +54,13 @@ import kotlin.jvm.optionals.getOrNull
  * falls inside a legally protected quiet-hours window for a recipient, that message is moved to the
  * next allowed time at release and a second message.scheduled webhook reports the new scheduled_at.
  * An account may hold at most 1,000,000 scheduled messages at once: a message scheduled past that
- * is reported as BLOCKED (LIMIT_001) instead of being held.
+ * is reported as BLOCKED (LIMIT_001) instead of being held. Pass an optional agent_id (UUID of one
+ * of your non-retired Sent Agents) to hand off each recipient to that agent once their message is
+ * accepted by the provider (SENT). For scheduled messages, enrollment runs after release when the
+ * message is sent; cancelled, blocked, or failed sends (including carrier failures received before
+ * enrollment runs) are not enrolled, and a carrier failure arriving after enrollment ends the newly
+ * created instance if no turn has started yet. The agent's configured mode governs routing and
+ * wakes, and the transactional send does not count against the agent's spend cap.
  */
 class MessageSendParams
 private constructor(
@@ -76,6 +83,21 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun sandbox(): Optional<Boolean> = body.sandbox()
+
+    /**
+     * Optional Sent Agent ID to hand this conversation off to. The agent must belong to your
+     * account and must not be stopped or archived. Each recipient is enrolled with the agent
+     * asynchronously once their message is accepted by the provider (SENT), including when a
+     * scheduled message is released, and the agent's configured mode governs routing and wakes.
+     * Cancelled, blocked, or failed sends (including carrier failures received before enrollment
+     * runs) are not enrolled, and a carrier failure arriving after enrollment ends the newly
+     * created instance if no turn has started yet. Transactional sends with agent_id do not count
+     * against the agent's spend cap or billing.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun agentId(): Optional<String> = body.agentId()
 
     /**
      * Channels to broadcast on, e.g. ["whatsapp", "sms"]. Each channel produces a separate message
@@ -191,6 +213,13 @@ private constructor(
     fun _sandbox(): JsonField<Boolean> = body._sandbox()
 
     /**
+     * Returns the raw JSON value of [agentId].
+     *
+     * Unlike [agentId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _agentId(): JsonField<String> = body._agentId()
+
+    /**
      * Returns the raw JSON value of [channel].
      *
      * Unlike [channel], this method doesn't throw if the JSON field has an unexpected type.
@@ -299,10 +328,10 @@ private constructor(
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [sandbox]
+         * - [agentId]
          * - [channel]
          * - [channels]
          * - [mediaUrls]
-         * - [scheduledAt]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -320,6 +349,29 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
+
+        /**
+         * Optional Sent Agent ID to hand this conversation off to. The agent must belong to your
+         * account and must not be stopped or archived. Each recipient is enrolled with the agent
+         * asynchronously once their message is accepted by the provider (SENT), including when a
+         * scheduled message is released, and the agent's configured mode governs routing and wakes.
+         * Cancelled, blocked, or failed sends (including carrier failures received before
+         * enrollment runs) are not enrolled, and a carrier failure arriving after enrollment ends
+         * the newly created instance if no turn has started yet. Transactional sends with agent_id
+         * do not count against the agent's spend cap or billing.
+         */
+        fun agentId(agentId: String?) = apply { body.agentId(agentId) }
+
+        /** Alias for calling [Builder.agentId] with `agentId.orElse(null)`. */
+        fun agentId(agentId: Optional<String>) = agentId(agentId.getOrNull())
+
+        /**
+         * Sets [Builder.agentId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.agentId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun agentId(agentId: JsonField<String>) = apply { body.agentId(agentId) }
 
         /**
          * Channels to broadcast on, e.g. ["whatsapp", "sms"]. Each channel produces a separate
@@ -485,6 +537,15 @@ private constructor(
          * value.
          */
         fun template(template: JsonField<TemplateRef>) = apply { body.template(template) }
+
+        /** Alias for calling [template] with `TemplateRef.ofUnionMember0(unionMember0)`. */
+        fun template(unionMember0: TemplateRef.UnionMember0) = apply { body.template(unionMember0) }
+
+        /** Alias for calling [template] with `TemplateRef.ofUnionMember1(unionMember1)`. */
+        fun template(unionMember1: TemplateRef.UnionMember1) = apply { body.template(unionMember1) }
+
+        /** Alias for calling [template] with `TemplateRef.ofUnionMember2(unionMember2)`. */
+        fun template(unionMember2: TemplateRef.UnionMember2) = apply { body.template(unionMember2) }
 
         /** Plain-text (free-form) message body. Provide either Template or this. */
         fun text(text: String?) = apply { body.text(text) }
@@ -668,6 +729,7 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val sandbox: JsonField<Boolean>,
+        private val agentId: JsonField<String>,
         private val channel: JsonField<List<String>>,
         private val channels: JsonField<Channels>,
         private val mediaUrls: JsonField<List<String>>,
@@ -682,6 +744,7 @@ private constructor(
         @JsonCreator
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
             @JsonProperty("channel")
             @ExcludeMissing
             channel: JsonField<List<String>> = JsonMissing.of(),
@@ -702,6 +765,7 @@ private constructor(
             @JsonProperty("to") @ExcludeMissing to: JsonField<List<String>> = JsonMissing.of(),
         ) : this(
             sandbox,
+            agentId,
             channel,
             channels,
             mediaUrls,
@@ -724,6 +788,21 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
+
+        /**
+         * Optional Sent Agent ID to hand this conversation off to. The agent must belong to your
+         * account and must not be stopped or archived. Each recipient is enrolled with the agent
+         * asynchronously once their message is accepted by the provider (SENT), including when a
+         * scheduled message is released, and the agent's configured mode governs routing and wakes.
+         * Cancelled, blocked, or failed sends (including carrier failures received before
+         * enrollment runs) are not enrolled, and a carrier failure arriving after enrollment ends
+         * the newly created instance if no turn has started yet. Transactional sends with agent_id
+         * do not count against the agent's spend cap or billing.
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun agentId(): Optional<String> = agentId.getOptional("agent_id")
 
         /**
          * Channels to broadcast on, e.g. ["whatsapp", "sms"]. Each channel produces a separate
@@ -844,6 +923,13 @@ private constructor(
         @JsonProperty("sandbox") @ExcludeMissing fun _sandbox(): JsonField<Boolean> = sandbox
 
         /**
+         * Returns the raw JSON value of [agentId].
+         *
+         * Unlike [agentId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("agent_id") @ExcludeMissing fun _agentId(): JsonField<String> = agentId
+
+        /**
          * Returns the raw JSON value of [channel].
          *
          * Unlike [channel], this method doesn't throw if the JSON field has an unexpected type.
@@ -925,6 +1011,7 @@ private constructor(
         class Builder internal constructor() {
 
             private var sandbox: JsonField<Boolean> = JsonMissing.of()
+            private var agentId: JsonField<String> = JsonMissing.of()
             private var channel: JsonField<MutableList<String>>? = null
             private var channels: JsonField<Channels> = JsonMissing.of()
             private var mediaUrls: JsonField<MutableList<String>>? = null
@@ -938,6 +1025,7 @@ private constructor(
             @JvmSynthetic
             internal fun from(body: Body) = apply {
                 sandbox = body.sandbox
+                agentId = body.agentId
                 channel = body.channel.map { it.toMutableList() }
                 channels = body.channels
                 mediaUrls = body.mediaUrls.map { it.toMutableList() }
@@ -963,6 +1051,30 @@ private constructor(
              * supported value.
              */
             fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
+
+            /**
+             * Optional Sent Agent ID to hand this conversation off to. The agent must belong to
+             * your account and must not be stopped or archived. Each recipient is enrolled with the
+             * agent asynchronously once their message is accepted by the provider (SENT), including
+             * when a scheduled message is released, and the agent's configured mode governs routing
+             * and wakes. Cancelled, blocked, or failed sends (including carrier failures received
+             * before enrollment runs) are not enrolled, and a carrier failure arriving after
+             * enrollment ends the newly created instance if no turn has started yet. Transactional
+             * sends with agent_id do not count against the agent's spend cap or billing.
+             */
+            fun agentId(agentId: String?) = agentId(JsonField.ofNullable(agentId))
+
+            /** Alias for calling [Builder.agentId] with `agentId.orElse(null)`. */
+            fun agentId(agentId: Optional<String>) = agentId(agentId.getOrNull())
+
+            /**
+             * Sets [Builder.agentId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.agentId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun agentId(agentId: JsonField<String>) = apply { this.agentId = agentId }
 
             /**
              * Channels to broadcast on, e.g. ["whatsapp", "sms"]. Each channel produces a separate
@@ -1146,6 +1258,18 @@ private constructor(
              */
             fun template(template: JsonField<TemplateRef>) = apply { this.template = template }
 
+            /** Alias for calling [template] with `TemplateRef.ofUnionMember0(unionMember0)`. */
+            fun template(unionMember0: TemplateRef.UnionMember0) =
+                template(TemplateRef.ofUnionMember0(unionMember0))
+
+            /** Alias for calling [template] with `TemplateRef.ofUnionMember1(unionMember1)`. */
+            fun template(unionMember1: TemplateRef.UnionMember1) =
+                template(TemplateRef.ofUnionMember1(unionMember1))
+
+            /** Alias for calling [template] with `TemplateRef.ofUnionMember2(unionMember2)`. */
+            fun template(unionMember2: TemplateRef.UnionMember2) =
+                template(TemplateRef.ofUnionMember2(unionMember2))
+
             /** Plain-text (free-form) message body. Provide either Template or this. */
             fun text(text: String?) = text(JsonField.ofNullable(text))
 
@@ -1210,6 +1334,7 @@ private constructor(
             fun build(): Body =
                 Body(
                     sandbox,
+                    agentId,
                     (channel ?: JsonMissing.of()).map { it.toImmutable() },
                     channels,
                     (mediaUrls ?: JsonMissing.of()).map { it.toImmutable() },
@@ -1239,6 +1364,7 @@ private constructor(
             }
 
             sandbox()
+            agentId()
             channel()
             channels().ifPresent { it.validate() }
             mediaUrls()
@@ -1267,6 +1393,7 @@ private constructor(
         @JvmSynthetic
         internal fun validity(): Int =
             (if (sandbox.asKnown().isPresent) 1 else 0) +
+                (if (agentId.asKnown().isPresent) 1 else 0) +
                 (channel.asKnown().getOrNull()?.size ?: 0) +
                 (channels.asKnown().getOrNull()?.validity() ?: 0) +
                 (mediaUrls.asKnown().getOrNull()?.size ?: 0) +
@@ -1283,6 +1410,7 @@ private constructor(
 
             return other is Body &&
                 sandbox == other.sandbox &&
+                agentId == other.agentId &&
                 channel == other.channel &&
                 channels == other.channels &&
                 mediaUrls == other.mediaUrls &&
@@ -1297,6 +1425,7 @@ private constructor(
         private val hashCode: Int by lazy {
             Objects.hash(
                 sandbox,
+                agentId,
                 channel,
                 channels,
                 mediaUrls,
@@ -1312,7 +1441,315 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{sandbox=$sandbox, channel=$channel, channels=$channels, mediaUrls=$mediaUrls, scheduledAt=$scheduledAt, subject=$subject, template=$template, text=$text, to=$to, additionalProperties=$additionalProperties}"
+            "Body{sandbox=$sandbox, agentId=$agentId, channel=$channel, channels=$channels, mediaUrls=$mediaUrls, scheduledAt=$scheduledAt, subject=$subject, template=$template, text=$text, to=$to, additionalProperties=$additionalProperties}"
+    }
+
+    class Text
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val text: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("text") @ExcludeMissing text: JsonField<String> = JsonMissing.of()
+        ) : this(text, mutableMapOf())
+
+        /**
+         * @throws SentInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun text(): String = text.getRequired("text")
+
+        /**
+         * Returns the raw JSON value of [text].
+         *
+         * Unlike [text], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("text") @ExcludeMissing fun _text(): JsonField<String> = text
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [Text].
+             *
+             * The following fields are required:
+             * ```java
+             * .text()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Text]. */
+        class Builder internal constructor() {
+
+            private var text: JsonField<String>? = null
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(text: Text) = apply {
+                this.text = text.text
+                additionalProperties = text.additionalProperties.toMutableMap()
+            }
+
+            fun text(text: String) = text(JsonField.of(text))
+
+            /**
+             * Sets [Builder.text] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.text] with a well-typed [String] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun text(text: JsonField<String>) = apply { this.text = text }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [Text].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .text()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): Text =
+                Text(checkRequired("text", text), additionalProperties.toMutableMap())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws SentInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Text = apply {
+            if (validated) {
+                return@apply
+            }
+
+            text()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: SentInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = (if (text.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Text &&
+                text == other.text &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(text, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() = "Text{text=$text, additionalProperties=$additionalProperties}"
+    }
+
+    class Template
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val template: JsonValue,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("template") @ExcludeMissing template: JsonValue = JsonMissing.of()
+        ) : this(template, mutableMapOf())
+
+        /**
+         * This arbitrary value can be deserialized into a custom type using the `convert` method:
+         * ```java
+         * MyClass myObject = template.template().convert(MyClass.class);
+         * ```
+         */
+        @JsonProperty("template") @ExcludeMissing fun _template(): JsonValue = template
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [Template].
+             *
+             * The following fields are required:
+             * ```java
+             * .template()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Template]. */
+        class Builder internal constructor() {
+
+            private var template: JsonValue? = null
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(template: Template) = apply {
+                this.template = template.template
+                additionalProperties = template.additionalProperties.toMutableMap()
+            }
+
+            fun template(template: JsonValue) = apply { this.template = template }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [Template].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .template()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): Template =
+                Template(checkRequired("template", template), additionalProperties.toMutableMap())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws SentInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Template = apply {
+            if (validated) {
+                return@apply
+            }
+
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: SentInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = 0
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Template &&
+                template == other.template &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(template, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "Template{template=$template, additionalProperties=$additionalProperties}"
     }
 
     /**

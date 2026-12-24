@@ -66,7 +66,7 @@ internal class MarketUpdateParamsTest {
                     )
                     .build()
             )
-            .sandbox(false)
+            .sandbox(true)
             .build()
     }
 
@@ -139,7 +139,7 @@ internal class MarketUpdateParamsTest {
                         )
                         .build()
                 )
-                .sandbox(false)
+                .sandbox(true)
                 .build()
 
         val headers = params._headers()
@@ -220,7 +220,7 @@ internal class MarketUpdateParamsTest {
                         )
                         .build()
                 )
-                .sandbox(false)
+                .sandbox(true)
                 .build()
 
         val body = params._body()
@@ -274,7 +274,7 @@ internal class MarketUpdateParamsTest {
                     )
                     .build()
             )
-        assertThat(body.sandbox()).contains(false)
+        assertThat(body.sandbox()).contains(true)
     }
 
     @Test

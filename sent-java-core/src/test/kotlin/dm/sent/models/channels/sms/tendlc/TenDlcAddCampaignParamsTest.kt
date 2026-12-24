@@ -35,7 +35,7 @@ internal class TenDlcAddCampaignParamsTest {
                     .build()
             )
             .volume("volume")
-            .sandbox(false)
+            .sandbox(true)
             .build()
     }
 
@@ -66,7 +66,7 @@ internal class TenDlcAddCampaignParamsTest {
                         .build()
                 )
                 .volume("volume")
-                .sandbox(false)
+                .sandbox(true)
                 .build()
 
         val headers = params._headers()
@@ -141,7 +141,7 @@ internal class TenDlcAddCampaignParamsTest {
                         .build()
                 )
                 .volume("volume")
-                .sandbox(false)
+                .sandbox(true)
                 .build()
 
         val body = params._body()
@@ -170,7 +170,7 @@ internal class TenDlcAddCampaignParamsTest {
                     .build()
             )
         assertThat(body.volume()).isEqualTo("volume")
-        assertThat(body.sandbox()).contains(false)
+        assertThat(body.sandbox()).contains(true)
     }
 
     @Test

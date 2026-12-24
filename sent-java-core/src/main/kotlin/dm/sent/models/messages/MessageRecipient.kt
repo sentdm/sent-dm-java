@@ -10,6 +10,7 @@ import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
+import dm.sent.core.checkRequired
 import dm.sent.errors.SentInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -55,18 +56,18 @@ private constructor(
     /**
      * Identifier for tracking this recipient's message.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun messageId(): Optional<String> = messageId.getOptional("message_id")
+    fun messageId(): String = messageId.getRequired("message_id")
 
     /**
      * Phone number in E.164 format.
      *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
+     * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
+     *   missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun to(): Optional<String> = to.getOptional("to")
+    fun to(): String = to.getRequired("to")
 
     /**
      * Returns the raw JSON value of [body].
@@ -110,17 +111,27 @@ private constructor(
 
     companion object {
 
-        /** Returns a mutable builder for constructing an instance of [MessageRecipient]. */
+        /**
+         * Returns a mutable builder for constructing an instance of [MessageRecipient].
+         *
+         * The following fields are required:
+         * ```java
+         * .body()
+         * .channel()
+         * .messageId()
+         * .to()
+         * ```
+         */
         @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [MessageRecipient]. */
     class Builder internal constructor() {
 
-        private var body: JsonField<String> = JsonMissing.of()
-        private var channel: JsonField<String> = JsonMissing.of()
-        private var messageId: JsonField<String> = JsonMissing.of()
-        private var to: JsonField<String> = JsonMissing.of()
+        private var body: JsonField<String>? = null
+        private var channel: JsonField<String>? = null
+        private var messageId: JsonField<String>? = null
+        private var to: JsonField<String>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -209,9 +220,25 @@ private constructor(
          * Returns an immutable instance of [MessageRecipient].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
+         *
+         * The following fields are required:
+         * ```java
+         * .body()
+         * .channel()
+         * .messageId()
+         * .to()
+         * ```
+         *
+         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): MessageRecipient =
-            MessageRecipient(body, channel, messageId, to, additionalProperties.toMutableMap())
+            MessageRecipient(
+                checkRequired("body", body),
+                checkRequired("channel", channel),
+                checkRequired("messageId", messageId),
+                checkRequired("to", to),
+                additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
