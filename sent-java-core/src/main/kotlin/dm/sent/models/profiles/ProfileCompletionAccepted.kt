@@ -17,7 +17,7 @@ import java.util.Optional
 
 /**
  * Response acknowledging that profile completion has been accepted and started in the background.
- * The provided webhook URL will be called when processing finishes.
+ * Live setup attempts to report its outcome to the supplied webhook URL. Sandbox sends no callback.
  */
 class ProfileCompletionAccepted
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)

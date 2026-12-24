@@ -13,16 +13,50 @@ internal class MessageButtonTest {
     fun create() {
         val messageButton =
             MessageButton.builder()
+                .event(
+                    MessageButton.Event.builder()
+                        .description("description")
+                        .end("end")
+                        .start("start")
+                        .title("title")
+                        .build()
+                )
+                .location(
+                    MessageButton.Location.builder()
+                        .label("label")
+                        .latitude("latitude")
+                        .longitude("longitude")
+                        .build()
+                )
                 .postbackData("postbackData")
                 .text("text")
                 .type("type")
                 .value("value")
+                .webview("webview")
                 .build()
 
+        assertThat(messageButton.event())
+            .contains(
+                MessageButton.Event.builder()
+                    .description("description")
+                    .end("end")
+                    .start("start")
+                    .title("title")
+                    .build()
+            )
+        assertThat(messageButton.location())
+            .contains(
+                MessageButton.Location.builder()
+                    .label("label")
+                    .latitude("latitude")
+                    .longitude("longitude")
+                    .build()
+            )
         assertThat(messageButton.postbackData()).contains("postbackData")
         assertThat(messageButton.text()).contains("text")
         assertThat(messageButton.type()).contains("type")
         assertThat(messageButton.value()).contains("value")
+        assertThat(messageButton.webview()).contains("webview")
     }
 
     @Test
@@ -30,10 +64,26 @@ internal class MessageButtonTest {
         val jsonMapper = jsonMapper()
         val messageButton =
             MessageButton.builder()
+                .event(
+                    MessageButton.Event.builder()
+                        .description("description")
+                        .end("end")
+                        .start("start")
+                        .title("title")
+                        .build()
+                )
+                .location(
+                    MessageButton.Location.builder()
+                        .label("label")
+                        .latitude("latitude")
+                        .longitude("longitude")
+                        .build()
+                )
                 .postbackData("postbackData")
                 .text("text")
                 .type("type")
                 .value("value")
+                .webview("webview")
                 .build()
 
         val roundtrippedMessageButton =

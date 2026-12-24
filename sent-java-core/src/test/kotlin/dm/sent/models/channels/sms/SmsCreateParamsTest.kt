@@ -67,7 +67,8 @@ internal class SmsCreateParamsTest {
                     )
                     .build()
             )
-            .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(0).build())
+            .country("US")
+            .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(1).build())
             .senderValue(null)
             .build()
     }
@@ -130,7 +131,8 @@ internal class SmsCreateParamsTest {
                         )
                         .build()
                 )
-                .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(0).build())
+                .country("US")
+                .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(1).build())
                 .senderValue(null)
                 .build()
 
@@ -213,7 +215,8 @@ internal class SmsCreateParamsTest {
                         )
                         .build()
                 )
-                .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(0).build())
+                .country("US")
+                .addNumber(SmsNumberRequest.builder().areaCode("area_code").quantity(1).build())
                 .senderValue(null)
                 .build()
 
@@ -271,8 +274,9 @@ internal class SmsCreateParamsTest {
                     )
                     .build()
             )
+        assertThat(body.country()).contains("US")
         assertThat(body.numbers().getOrNull())
-            .containsExactly(SmsNumberRequest.builder().areaCode("area_code").quantity(0).build())
+            .containsExactly(SmsNumberRequest.builder().areaCode("area_code").quantity(1).build())
         assertThat(body.senderValue()).isEmpty
     }
 

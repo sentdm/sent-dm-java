@@ -160,6 +160,9 @@ internal class ApiResponseOfSenderProfilesListTest {
                                                         .campaignId(
                                                             "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"
                                                         )
+                                                        .senderId(
+                                                            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"
+                                                        )
                                                         .senderValue("sender_value")
                                                         .status("status")
                                                         .build()
@@ -179,6 +182,7 @@ internal class ApiResponseOfSenderProfilesListTest {
                                                 .defaultForAppCalls(true)
                                                 .number("number")
                                                 .routesTo("routes_to")
+                                                .senderId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                                 .status("status")
                                                 .updatedAt(
                                                     OffsetDateTime.parse("2019-12-27T18:11:19.117Z")
@@ -380,6 +384,9 @@ internal class ApiResponseOfSenderProfilesListTest {
                                                     .campaignId(
                                                         "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"
                                                     )
+                                                    .senderId(
+                                                        "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"
+                                                    )
                                                     .senderValue("sender_value")
                                                     .status("status")
                                                     .build()
@@ -399,6 +406,7 @@ internal class ApiResponseOfSenderProfilesListTest {
                                             .defaultForAppCalls(true)
                                             .number("number")
                                             .routesTo("routes_to")
+                                            .senderId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                             .status("status")
                                             .updatedAt(
                                                 OffsetDateTime.parse("2019-12-27T18:11:19.117Z")
@@ -613,6 +621,9 @@ internal class ApiResponseOfSenderProfilesListTest {
                                                         .campaignId(
                                                             "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"
                                                         )
+                                                        .senderId(
+                                                            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"
+                                                        )
                                                         .senderValue("sender_value")
                                                         .status("status")
                                                         .build()
@@ -632,6 +643,7 @@ internal class ApiResponseOfSenderProfilesListTest {
                                                 .defaultForAppCalls(true)
                                                 .number("number")
                                                 .routesTo("routes_to")
+                                                .senderId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                                 .status("status")
                                                 .updatedAt(
                                                     OffsetDateTime.parse("2019-12-27T18:11:19.117Z")
