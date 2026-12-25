@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.55.0](https://github.com/sentdm/sent-dm-java/compare/v0.54.0...v0.55.0) (2026-12-25)
+
+
+### Features
+
+* **api:** sync OpenAPI spec from production ([252a8fb](https://github.com/sentdm/sent-dm-java/commit/252a8fb4bcea0d7d2f43424f813868920275e29e))
+
 ## [0.54.0](https://github.com/sentdm/sent-dm-java/compare/v0.53.0...v0.54.0) (2026-12-25)
 
 
