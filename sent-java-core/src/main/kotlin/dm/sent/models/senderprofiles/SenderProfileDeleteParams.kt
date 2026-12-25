@@ -6,8 +6,7 @@ import dm.sent.core.JsonValue
 import dm.sent.core.Params
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
-import dm.sent.core.immutableEmptyMap
-import dm.sent.models.webhooks.MutationRequest
+import dm.sent.core.toImmutable
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
@@ -42,17 +41,15 @@ import kotlin.jvm.optionals.getOrNull
 class SenderProfileDeleteParams
 private constructor(
     private val id: String?,
-    private val mutationRequest: MutationRequest?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
+    private val additionalBodyProperties: Map<String, JsonValue>,
 ) : Params {
 
     fun id(): Optional<String> = Optional.ofNullable(id)
 
-    fun mutationRequest(): Optional<MutationRequest> = Optional.ofNullable(mutationRequest)
-
-    fun _additionalBodyProperties(): Map<String, JsonValue> =
-        mutationRequest?._additionalProperties() ?: immutableEmptyMap()
+    /** Additional body properties to send with the request. */
+    fun _additionalBodyProperties(): Map<String, JsonValue> = additionalBodyProperties
 
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): Headers = additionalHeaders
@@ -76,30 +73,23 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: String? = null
-        private var mutationRequest: MutationRequest? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
+        private var additionalBodyProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(senderProfileDeleteParams: SenderProfileDeleteParams) = apply {
             id = senderProfileDeleteParams.id
-            mutationRequest = senderProfileDeleteParams.mutationRequest
             additionalHeaders = senderProfileDeleteParams.additionalHeaders.toBuilder()
             additionalQueryParams = senderProfileDeleteParams.additionalQueryParams.toBuilder()
+            additionalBodyProperties =
+                senderProfileDeleteParams.additionalBodyProperties.toMutableMap()
         }
 
         fun id(id: String?) = apply { this.id = id }
 
         /** Alias for calling [Builder.id] with `id.orElse(null)`. */
         fun id(id: Optional<String>) = id(id.getOrNull())
-
-        fun mutationRequest(mutationRequest: MutationRequest?) = apply {
-            this.mutationRequest = mutationRequest
-        }
-
-        /** Alias for calling [Builder.mutationRequest] with `mutationRequest.orElse(null)`. */
-        fun mutationRequest(mutationRequest: Optional<MutationRequest>) =
-            mutationRequest(mutationRequest.getOrNull())
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {
             this.additionalHeaders.clear()
@@ -199,6 +189,28 @@ private constructor(
             additionalQueryParams.removeAll(keys)
         }
 
+        fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
+            this.additionalBodyProperties.clear()
+            putAllAdditionalBodyProperties(additionalBodyProperties)
+        }
+
+        fun putAdditionalBodyProperty(key: String, value: JsonValue) = apply {
+            additionalBodyProperties.put(key, value)
+        }
+
+        fun putAllAdditionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) =
+            apply {
+                this.additionalBodyProperties.putAll(additionalBodyProperties)
+            }
+
+        fun removeAdditionalBodyProperty(key: String) = apply {
+            additionalBodyProperties.remove(key)
+        }
+
+        fun removeAllAdditionalBodyProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalBodyProperty)
+        }
+
         /**
          * Returns an immutable instance of [SenderProfileDeleteParams].
          *
@@ -207,13 +219,14 @@ private constructor(
         fun build(): SenderProfileDeleteParams =
             SenderProfileDeleteParams(
                 id,
-                mutationRequest,
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
+                additionalBodyProperties.toImmutable(),
             )
     }
 
-    fun _body(): Optional<MutationRequest> = Optional.ofNullable(mutationRequest)
+    fun _body(): Optional<Map<String, JsonValue>> =
+        Optional.ofNullable(additionalBodyProperties.ifEmpty { null })
 
     fun _pathParam(index: Int): String =
         when (index) {
@@ -232,14 +245,14 @@ private constructor(
 
         return other is SenderProfileDeleteParams &&
             id == other.id &&
-            mutationRequest == other.mutationRequest &&
             additionalHeaders == other.additionalHeaders &&
-            additionalQueryParams == other.additionalQueryParams
+            additionalQueryParams == other.additionalQueryParams &&
+            additionalBodyProperties == other.additionalBodyProperties
     }
 
     override fun hashCode(): Int =
-        Objects.hash(id, mutationRequest, additionalHeaders, additionalQueryParams)
+        Objects.hash(id, additionalHeaders, additionalQueryParams, additionalBodyProperties)
 
     override fun toString() =
-        "SenderProfileDeleteParams{id=$id, mutationRequest=$mutationRequest, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "SenderProfileDeleteParams{id=$id, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams, additionalBodyProperties=$additionalBodyProperties}"
 }

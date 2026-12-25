@@ -4,7 +4,6 @@ package dm.sent.models.profiles.campaigns
 
 import dm.sent.core.http.Headers
 import dm.sent.models.webhooks.MutationRequest
-import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -26,6 +25,7 @@ internal class CampaignDeleteParamsTest {
             CampaignDeleteParams.builder()
                 .profileId("770e8400-e29b-41d4-a716-446655440002")
                 .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
+                .mutationRequest(MutationRequest.builder().build())
                 .build()
 
         assertThat(params._pathParam(0)).isEqualTo("770e8400-e29b-41d4-a716-446655440002")
@@ -60,6 +60,7 @@ internal class CampaignDeleteParamsTest {
             CampaignDeleteParams.builder()
                 .profileId("770e8400-e29b-41d4-a716-446655440002")
                 .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
+                .mutationRequest(MutationRequest.builder().build())
                 .build()
 
         val headers = params._headers()
@@ -77,7 +78,7 @@ internal class CampaignDeleteParamsTest {
                 .mutationRequest(MutationRequest.builder().sandbox(true).build())
                 .build()
 
-        val body = params._body().getOrNull()
+        val body = params._body()
 
         assertThat(body).isEqualTo(MutationRequest.builder().sandbox(true).build())
     }
@@ -88,8 +89,11 @@ internal class CampaignDeleteParamsTest {
             CampaignDeleteParams.builder()
                 .profileId("770e8400-e29b-41d4-a716-446655440002")
                 .campaignId("b2c3d4e5-f6a7-8901-bcde-f12345678901")
+                .mutationRequest(MutationRequest.builder().build())
                 .build()
 
-        val body = params._body().getOrNull()
+        val body = params._body()
+
+        assertThat(body).isEqualTo(MutationRequest.builder().build())
     }
 }

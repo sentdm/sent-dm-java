@@ -282,24 +282,16 @@ interface ProfileService {
      * could not be read, so we cannot tell.
      */
     @Deprecated("deprecated")
-    fun delete(profileId: String) = delete(profileId, ProfileDeleteParams.none())
+    fun delete(profileId: String, params: ProfileDeleteParams) =
+        delete(profileId, params, RequestOptions.none())
 
     /** @see delete */
     @Deprecated("deprecated")
     fun delete(
         profileId: String,
-        params: ProfileDeleteParams = ProfileDeleteParams.none(),
+        params: ProfileDeleteParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ) = delete(params.toBuilder().profileId(profileId).build(), requestOptions)
-
-    /** @see delete */
-    @Deprecated("deprecated")
-    fun delete(profileId: String, params: ProfileDeleteParams = ProfileDeleteParams.none()) =
-        delete(profileId, params, RequestOptions.none())
-
-    /** @see delete */
-    @Deprecated("deprecated")
-    fun delete(params: ProfileDeleteParams, requestOptions: RequestOptions = RequestOptions.none())
 
     /** @see delete */
     @Deprecated("deprecated")
@@ -307,8 +299,7 @@ interface ProfileService {
 
     /** @see delete */
     @Deprecated("deprecated")
-    fun delete(profileId: String, requestOptions: RequestOptions) =
-        delete(profileId, ProfileDeleteParams.none(), requestOptions)
+    fun delete(params: ProfileDeleteParams, requestOptions: RequestOptions = RequestOptions.none())
 
     /**
      * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a
@@ -560,32 +551,17 @@ interface ProfileService {
          */
         @Deprecated("deprecated")
         @MustBeClosed
-        fun delete(profileId: String): HttpResponse = delete(profileId, ProfileDeleteParams.none())
+        fun delete(profileId: String, params: ProfileDeleteParams): HttpResponse =
+            delete(profileId, params, RequestOptions.none())
 
         /** @see delete */
         @Deprecated("deprecated")
         @MustBeClosed
         fun delete(
             profileId: String,
-            params: ProfileDeleteParams = ProfileDeleteParams.none(),
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponse = delete(params.toBuilder().profileId(profileId).build(), requestOptions)
-
-        /** @see delete */
-        @Deprecated("deprecated")
-        @MustBeClosed
-        fun delete(
-            profileId: String,
-            params: ProfileDeleteParams = ProfileDeleteParams.none(),
-        ): HttpResponse = delete(profileId, params, RequestOptions.none())
-
-        /** @see delete */
-        @Deprecated("deprecated")
-        @MustBeClosed
-        fun delete(
             params: ProfileDeleteParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponse
+        ): HttpResponse = delete(params.toBuilder().profileId(profileId).build(), requestOptions)
 
         /** @see delete */
         @Deprecated("deprecated")
@@ -596,8 +572,10 @@ interface ProfileService {
         /** @see delete */
         @Deprecated("deprecated")
         @MustBeClosed
-        fun delete(profileId: String, requestOptions: RequestOptions): HttpResponse =
-            delete(profileId, ProfileDeleteParams.none(), requestOptions)
+        fun delete(
+            params: ProfileDeleteParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponse
 
         /**
          * Returns a raw HTTP response for `post /v3/profiles/{profileId}/complete`, but is

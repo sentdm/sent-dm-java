@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.54.0](https://github.com/sentdm/sent-dm-java/compare/v0.53.0...v0.54.0) (2026-12-25)
+
+
+### Features
+
+* **api:** messages return scheduled_at and take agent_id, and numbers return sender_id ([88b55f8](https://github.com/sentdm/sent-dm-java/commit/88b55f88f2fc883aab7f3c4392ef693c22120c39))
+
 ## [0.53.0](https://github.com/sentdm/sent-dm-java/compare/v0.52.0...v0.53.0) (2026-12-11)
 
 

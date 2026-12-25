@@ -157,29 +157,16 @@ interface ContactServiceAsync {
      * Dissociates a contact from the authenticated customer.
      */
     @Deprecated("deprecated")
-    fun delete(id: String): CompletableFuture<Void?> = delete(id, ContactDeleteParams.none())
+    fun delete(id: String, params: ContactDeleteParams): CompletableFuture<Void?> =
+        delete(id, params, RequestOptions.none())
 
     /** @see delete */
     @Deprecated("deprecated")
     fun delete(
         id: String,
-        params: ContactDeleteParams = ContactDeleteParams.none(),
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<Void?> = delete(params.toBuilder().id(id).build(), requestOptions)
-
-    /** @see delete */
-    @Deprecated("deprecated")
-    fun delete(
-        id: String,
-        params: ContactDeleteParams = ContactDeleteParams.none(),
-    ): CompletableFuture<Void?> = delete(id, params, RequestOptions.none())
-
-    /** @see delete */
-    @Deprecated("deprecated")
-    fun delete(
         params: ContactDeleteParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<Void?>
+    ): CompletableFuture<Void?> = delete(params.toBuilder().id(id).build(), requestOptions)
 
     /** @see delete */
     @Deprecated("deprecated")
@@ -188,8 +175,10 @@ interface ContactServiceAsync {
 
     /** @see delete */
     @Deprecated("deprecated")
-    fun delete(id: String, requestOptions: RequestOptions): CompletableFuture<Void?> =
-        delete(id, ContactDeleteParams.none(), requestOptions)
+    fun delete(
+        params: ContactDeleteParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<Void?>
 
     /**
      * Returns counts, time bounds and channels. Per-channel percentages exclude FILTERED, BLOCKED,
@@ -380,31 +369,17 @@ interface ContactServiceAsync {
          * [ContactServiceAsync.delete].
          */
         @Deprecated("deprecated")
-        fun delete(id: String): CompletableFuture<HttpResponse> =
-            delete(id, ContactDeleteParams.none())
+        fun delete(id: String, params: ContactDeleteParams): CompletableFuture<HttpResponse> =
+            delete(id, params, RequestOptions.none())
 
         /** @see delete */
         @Deprecated("deprecated")
         fun delete(
             id: String,
-            params: ContactDeleteParams = ContactDeleteParams.none(),
+            params: ContactDeleteParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponse> =
             delete(params.toBuilder().id(id).build(), requestOptions)
-
-        /** @see delete */
-        @Deprecated("deprecated")
-        fun delete(
-            id: String,
-            params: ContactDeleteParams = ContactDeleteParams.none(),
-        ): CompletableFuture<HttpResponse> = delete(id, params, RequestOptions.none())
-
-        /** @see delete */
-        @Deprecated("deprecated")
-        fun delete(
-            params: ContactDeleteParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponse>
 
         /** @see delete */
         @Deprecated("deprecated")
@@ -413,8 +388,10 @@ interface ContactServiceAsync {
 
         /** @see delete */
         @Deprecated("deprecated")
-        fun delete(id: String, requestOptions: RequestOptions): CompletableFuture<HttpResponse> =
-            delete(id, ContactDeleteParams.none(), requestOptions)
+        fun delete(
+            params: ContactDeleteParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponse>
 
         /**
          * Returns a raw HTTP response for `get /v3/contacts/{contactId}/message-summary`, but is

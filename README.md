@@ -2,8 +2,8 @@
 
 <!-- x-release-please-start-version -->
 
-[![Maven Central](https://img.shields.io/maven-central/v/dm.sent/sent-java)](https://central.sonatype.com/artifact/dm.sent/sent-java/0.53.0)
-[![javadoc](https://javadoc.io/badge2/dm.sent/sent-java/0.53.0/javadoc.svg)](https://javadoc.io/doc/dm.sent/sent-java)
+[![Maven Central](https://img.shields.io/maven-central/v/dm.sent/sent-java)](https://central.sonatype.com/artifact/dm.sent/sent-java/0.54.0)
+[![javadoc](https://javadoc.io/badge2/dm.sent/sent-java/0.54.0/javadoc.svg)](https://javadoc.io/doc/dm.sent/sent-java)
 
 <!-- x-release-please-end -->
 
@@ -13,7 +13,7 @@ It is generated with [Stainless](https://www.stainless.com/).
 
 <!-- x-release-please-start-version -->
 
-The REST API documentation can be found on [docs.sent.dm](https://docs.sent.dm). Javadocs are available on [javadoc.io](https://javadoc.io/doc/dm.sent/sent-java/0.53.0).
+The REST API documentation can be found on [docs.sent.dm](https://docs.sent.dm). Javadocs are available on [javadoc.io](https://javadoc.io/doc/dm.sent/sent-java/0.54.0).
 
 <!-- x-release-please-end -->
 
@@ -24,7 +24,7 @@ The REST API documentation can be found on [docs.sent.dm](https://docs.sent.dm).
 ### Gradle
 
 ```kotlin
-implementation("dm.sent:sent-java:0.53.0")
+implementation("dm.sent:sent-java:0.54.0")
 ```
 
 ### Maven
@@ -33,7 +33,7 @@ implementation("dm.sent:sent-java:0.53.0")
 <dependency>
   <groupId>dm.sent</groupId>
   <artifactId>sent-java</artifactId>
-  <version>0.53.0</version>
+  <version>0.54.0</version>
 </dependency>
 ```
 
@@ -60,10 +60,10 @@ SentClient client = SentOkHttpClient.fromEnv();
 MessageSendParams params = MessageSendParams.builder()
     .addChannel("sms")
     .addChannel("whatsapp")
-    .template(TemplateRef.UnionMember0.builder()
+    .template(TemplateRef.builder()
         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
         .name("order_confirmation")
-        .parameters(TemplateRef.UnionMember0.Parameters.builder()
+        .parameters(TemplateRef.Parameters.builder()
             .putAdditionalProperty("name", JsonValue.from("John Doe"))
             .putAdditionalProperty("order_id", JsonValue.from("12345"))
             .build())
@@ -174,10 +174,10 @@ SentClient client = SentOkHttpClient.fromEnv();
 MessageSendParams params = MessageSendParams.builder()
     .addChannel("sms")
     .addChannel("whatsapp")
-    .template(TemplateRef.UnionMember0.builder()
+    .template(TemplateRef.builder()
         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
         .name("order_confirmation")
-        .parameters(TemplateRef.UnionMember0.Parameters.builder()
+        .parameters(TemplateRef.Parameters.builder()
             .putAdditionalProperty("name", JsonValue.from("John Doe"))
             .putAdditionalProperty("order_id", JsonValue.from("12345"))
             .build())
@@ -206,10 +206,10 @@ SentClientAsync client = SentOkHttpClientAsync.fromEnv();
 MessageSendParams params = MessageSendParams.builder()
     .addChannel("sms")
     .addChannel("whatsapp")
-    .template(TemplateRef.UnionMember0.builder()
+    .template(TemplateRef.builder()
         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
         .name("order_confirmation")
-        .parameters(TemplateRef.UnionMember0.Parameters.builder()
+        .parameters(TemplateRef.Parameters.builder()
             .putAdditionalProperty("name", JsonValue.from("John Doe"))
             .putAdditionalProperty("order_id", JsonValue.from("12345"))
             .build())
@@ -238,10 +238,10 @@ import dm.sent.models.templates.TemplateRef;
 
 MessageSendParams params = MessageSendParams.builder()
     .addChannel("sms")
-    .template(TemplateRef.UnionMember0.builder()
+    .template(TemplateRef.builder()
         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
         .name("order_confirmation")
-        .parameters(TemplateRef.UnionMember0.Parameters.builder()
+        .parameters(TemplateRef.Parameters.builder()
             .putAdditionalProperty("name", JsonValue.from("John Doe"))
             .putAdditionalProperty("order_id", JsonValue.from("12345"))
             .build())
@@ -622,11 +622,11 @@ To set undocumented parameters on _nested_ headers, query params, or body classe
 
 ```java
 import dm.sent.core.JsonValue;
-import dm.sent.models.webhooks.WebhookCreateParams;
-import dm.sent.models.webhooks.WebhookSenderProfileConfig;
+import dm.sent.models.messages.MessageSendParams;
+import dm.sent.models.templates.TemplateRef;
 
-WebhookCreateParams params = WebhookCreateParams.builder()
-    .senderProfile(WebhookSenderProfileConfig.builder()
+MessageSendParams params = MessageSendParams.builder()
+    .template(TemplateRef.builder()
         .putAdditionalProperty("secretProperty", JsonValue.from("42"))
         .build())
     .build();
@@ -643,10 +643,10 @@ import dm.sent.models.templates.TemplateRef;
 
 MessageSendParams params = MessageSendParams.builder()
     .channel(JsonValue.from(42))
-    .template(TemplateRef.UnionMember0.builder()
+    .template(TemplateRef.builder()
         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
         .name("order_confirmation")
-        .parameters(TemplateRef.UnionMember0.Parameters.builder()
+        .parameters(TemplateRef.Parameters.builder()
             .putAdditionalProperty("name", JsonValue.from("John Doe"))
             .putAdditionalProperty("order_id", JsonValue.from("12345"))
             .build())

@@ -27,20 +27,12 @@ internal class MessageSendResponseTest {
                                 .to("to")
                                 .build()
                         )
-                        .status(MessageSendResult.Status.QUEUED)
+                        .scheduledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .status("status")
                         .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .templateName("template_name")
-                        .scheduledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .build()
                 )
-                .meta(
-                    ApiMeta.builder()
-                        .requestId("request_id")
-                        .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                        .version("version")
-                        .build()
-                )
-                .success(MessageSendResponse.Success.TRUE)
                 .error(
                     ErrorDetail.builder()
                         .code("code")
@@ -53,10 +45,18 @@ internal class MessageSendResponseTest {
                         .message("message")
                         .build()
                 )
+                .meta(
+                    ApiMeta.builder()
+                        .requestId("request_id")
+                        .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .version("version")
+                        .build()
+                )
+                .success(true)
                 .build()
 
         assertThat(messageSendResponse.data())
-            .isEqualTo(
+            .contains(
                 MessageSendResult.builder()
                     .addRecipient(
                         MessageRecipient.builder()
@@ -66,21 +66,12 @@ internal class MessageSendResponseTest {
                             .to("to")
                             .build()
                     )
-                    .status(MessageSendResult.Status.QUEUED)
+                    .scheduledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .status("status")
                     .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .templateName("template_name")
-                    .scheduledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .build()
             )
-        assertThat(messageSendResponse.meta())
-            .isEqualTo(
-                ApiMeta.builder()
-                    .requestId("request_id")
-                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                    .version("version")
-                    .build()
-            )
-        assertThat(messageSendResponse.success()).isEqualTo(MessageSendResponse.Success.TRUE)
         assertThat(messageSendResponse.error())
             .contains(
                 ErrorDetail.builder()
@@ -94,6 +85,15 @@ internal class MessageSendResponseTest {
                     .message("message")
                     .build()
             )
+        assertThat(messageSendResponse.meta())
+            .contains(
+                ApiMeta.builder()
+                    .requestId("request_id")
+                    .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .version("version")
+                    .build()
+            )
+        assertThat(messageSendResponse.success()).contains(true)
     }
 
     @Test
@@ -111,20 +111,12 @@ internal class MessageSendResponseTest {
                                 .to("to")
                                 .build()
                         )
-                        .status(MessageSendResult.Status.QUEUED)
+                        .scheduledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .status("status")
                         .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .templateName("template_name")
-                        .scheduledAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .build()
                 )
-                .meta(
-                    ApiMeta.builder()
-                        .requestId("request_id")
-                        .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                        .version("version")
-                        .build()
-                )
-                .success(MessageSendResponse.Success.TRUE)
                 .error(
                     ErrorDetail.builder()
                         .code("code")
@@ -137,6 +129,14 @@ internal class MessageSendResponseTest {
                         .message("message")
                         .build()
                 )
+                .meta(
+                    ApiMeta.builder()
+                        .requestId("request_id")
+                        .timestamp(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .version("version")
+                        .build()
+                )
+                .success(true)
                 .build()
 
         val roundtrippedMessageSendResponse =

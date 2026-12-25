@@ -145,24 +145,16 @@ interface ContactService {
      *
      * Dissociates a contact from the authenticated customer.
      */
-    @Deprecated("deprecated") fun delete(id: String) = delete(id, ContactDeleteParams.none())
+    @Deprecated("deprecated")
+    fun delete(id: String, params: ContactDeleteParams) = delete(id, params, RequestOptions.none())
 
     /** @see delete */
     @Deprecated("deprecated")
     fun delete(
         id: String,
-        params: ContactDeleteParams = ContactDeleteParams.none(),
+        params: ContactDeleteParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ) = delete(params.toBuilder().id(id).build(), requestOptions)
-
-    /** @see delete */
-    @Deprecated("deprecated")
-    fun delete(id: String, params: ContactDeleteParams = ContactDeleteParams.none()) =
-        delete(id, params, RequestOptions.none())
-
-    /** @see delete */
-    @Deprecated("deprecated")
-    fun delete(params: ContactDeleteParams, requestOptions: RequestOptions = RequestOptions.none())
 
     /** @see delete */
     @Deprecated("deprecated")
@@ -170,8 +162,7 @@ interface ContactService {
 
     /** @see delete */
     @Deprecated("deprecated")
-    fun delete(id: String, requestOptions: RequestOptions) =
-        delete(id, ContactDeleteParams.none(), requestOptions)
+    fun delete(params: ContactDeleteParams, requestOptions: RequestOptions = RequestOptions.none())
 
     /**
      * Returns counts, time bounds and channels. Per-channel percentages exclude FILTERED, BLOCKED,
@@ -361,32 +352,17 @@ interface ContactService {
          */
         @Deprecated("deprecated")
         @MustBeClosed
-        fun delete(id: String): HttpResponse = delete(id, ContactDeleteParams.none())
+        fun delete(id: String, params: ContactDeleteParams): HttpResponse =
+            delete(id, params, RequestOptions.none())
 
         /** @see delete */
         @Deprecated("deprecated")
         @MustBeClosed
         fun delete(
             id: String,
-            params: ContactDeleteParams = ContactDeleteParams.none(),
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponse = delete(params.toBuilder().id(id).build(), requestOptions)
-
-        /** @see delete */
-        @Deprecated("deprecated")
-        @MustBeClosed
-        fun delete(
-            id: String,
-            params: ContactDeleteParams = ContactDeleteParams.none(),
-        ): HttpResponse = delete(id, params, RequestOptions.none())
-
-        /** @see delete */
-        @Deprecated("deprecated")
-        @MustBeClosed
-        fun delete(
             params: ContactDeleteParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponse
+        ): HttpResponse = delete(params.toBuilder().id(id).build(), requestOptions)
 
         /** @see delete */
         @Deprecated("deprecated")
@@ -397,8 +373,10 @@ interface ContactService {
         /** @see delete */
         @Deprecated("deprecated")
         @MustBeClosed
-        fun delete(id: String, requestOptions: RequestOptions): HttpResponse =
-            delete(id, ContactDeleteParams.none(), requestOptions)
+        fun delete(
+            params: ContactDeleteParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponse
 
         /**
          * Returns a raw HTTP response for `get /v3/contacts/{contactId}/message-summary`, but is

@@ -292,31 +292,17 @@ interface ProfileServiceAsync {
      * could not be read, so we cannot tell.
      */
     @Deprecated("deprecated")
-    fun delete(profileId: String): CompletableFuture<Void?> =
-        delete(profileId, ProfileDeleteParams.none())
+    fun delete(profileId: String, params: ProfileDeleteParams): CompletableFuture<Void?> =
+        delete(profileId, params, RequestOptions.none())
 
     /** @see delete */
     @Deprecated("deprecated")
     fun delete(
         profileId: String,
-        params: ProfileDeleteParams = ProfileDeleteParams.none(),
+        params: ProfileDeleteParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<Void?> =
         delete(params.toBuilder().profileId(profileId).build(), requestOptions)
-
-    /** @see delete */
-    @Deprecated("deprecated")
-    fun delete(
-        profileId: String,
-        params: ProfileDeleteParams = ProfileDeleteParams.none(),
-    ): CompletableFuture<Void?> = delete(profileId, params, RequestOptions.none())
-
-    /** @see delete */
-    @Deprecated("deprecated")
-    fun delete(
-        params: ProfileDeleteParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<Void?>
 
     /** @see delete */
     @Deprecated("deprecated")
@@ -325,8 +311,10 @@ interface ProfileServiceAsync {
 
     /** @see delete */
     @Deprecated("deprecated")
-    fun delete(profileId: String, requestOptions: RequestOptions): CompletableFuture<Void?> =
-        delete(profileId, ProfileDeleteParams.none(), requestOptions)
+    fun delete(
+        params: ProfileDeleteParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<Void?>
 
     /**
      * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a
@@ -579,31 +567,19 @@ interface ProfileServiceAsync {
          * same as [ProfileServiceAsync.delete].
          */
         @Deprecated("deprecated")
-        fun delete(profileId: String): CompletableFuture<HttpResponse> =
-            delete(profileId, ProfileDeleteParams.none())
-
-        /** @see delete */
-        @Deprecated("deprecated")
         fun delete(
             profileId: String,
-            params: ProfileDeleteParams = ProfileDeleteParams.none(),
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponse> =
-            delete(params.toBuilder().profileId(profileId).build(), requestOptions)
-
-        /** @see delete */
-        @Deprecated("deprecated")
-        fun delete(
-            profileId: String,
-            params: ProfileDeleteParams = ProfileDeleteParams.none(),
+            params: ProfileDeleteParams,
         ): CompletableFuture<HttpResponse> = delete(profileId, params, RequestOptions.none())
 
         /** @see delete */
         @Deprecated("deprecated")
         fun delete(
+            profileId: String,
             params: ProfileDeleteParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponse>
+        ): CompletableFuture<HttpResponse> =
+            delete(params.toBuilder().profileId(profileId).build(), requestOptions)
 
         /** @see delete */
         @Deprecated("deprecated")
@@ -613,10 +589,9 @@ interface ProfileServiceAsync {
         /** @see delete */
         @Deprecated("deprecated")
         fun delete(
-            profileId: String,
-            requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponse> =
-            delete(profileId, ProfileDeleteParams.none(), requestOptions)
+            params: ProfileDeleteParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponse>
 
         /**
          * Returns a raw HTTP response for `post /v3/profiles/{profileId}/complete`, but is

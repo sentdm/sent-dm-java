@@ -188,33 +188,24 @@ interface ParticipantService {
      * that is already empty answers 204 as well. A call that has ended answers 409, as does a call
      * that is not in a conference.
      */
-    fun removeAll(id: String) = removeAll(id, ParticipantRemoveAllParams.none())
+    fun removeAll(id: String, params: ParticipantRemoveAllParams) =
+        removeAll(id, params, RequestOptions.none())
 
     /** @see removeAll */
     fun removeAll(
         id: String,
-        params: ParticipantRemoveAllParams = ParticipantRemoveAllParams.none(),
+        params: ParticipantRemoveAllParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ) = removeAll(params.toBuilder().id(id).build(), requestOptions)
 
     /** @see removeAll */
-    fun removeAll(
-        id: String,
-        params: ParticipantRemoveAllParams = ParticipantRemoveAllParams.none(),
-    ) = removeAll(id, params, RequestOptions.none())
+    fun removeAll(params: ParticipantRemoveAllParams) = removeAll(params, RequestOptions.none())
 
     /** @see removeAll */
     fun removeAll(
         params: ParticipantRemoveAllParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     )
-
-    /** @see removeAll */
-    fun removeAll(params: ParticipantRemoveAllParams) = removeAll(params, RequestOptions.none())
-
-    /** @see removeAll */
-    fun removeAll(id: String, requestOptions: RequestOptions) =
-        removeAll(id, ParticipantRemoveAllParams.none(), requestOptions)
 
     /**
      * A view of [ParticipantService] that provides access to raw HTTP responses for each method.
@@ -382,29 +373,16 @@ interface ParticipantService {
          * otherwise the same as [ParticipantService.removeAll].
          */
         @MustBeClosed
-        fun removeAll(id: String): HttpResponse = removeAll(id, ParticipantRemoveAllParams.none())
+        fun removeAll(id: String, params: ParticipantRemoveAllParams): HttpResponse =
+            removeAll(id, params, RequestOptions.none())
 
         /** @see removeAll */
         @MustBeClosed
         fun removeAll(
             id: String,
-            params: ParticipantRemoveAllParams = ParticipantRemoveAllParams.none(),
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponse = removeAll(params.toBuilder().id(id).build(), requestOptions)
-
-        /** @see removeAll */
-        @MustBeClosed
-        fun removeAll(
-            id: String,
-            params: ParticipantRemoveAllParams = ParticipantRemoveAllParams.none(),
-        ): HttpResponse = removeAll(id, params, RequestOptions.none())
-
-        /** @see removeAll */
-        @MustBeClosed
-        fun removeAll(
             params: ParticipantRemoveAllParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponse
+        ): HttpResponse = removeAll(params.toBuilder().id(id).build(), requestOptions)
 
         /** @see removeAll */
         @MustBeClosed
@@ -413,7 +391,9 @@ interface ParticipantService {
 
         /** @see removeAll */
         @MustBeClosed
-        fun removeAll(id: String, requestOptions: RequestOptions): HttpResponse =
-            removeAll(id, ParticipantRemoveAllParams.none(), requestOptions)
+        fun removeAll(
+            params: ParticipantRemoveAllParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponse
     }
 }

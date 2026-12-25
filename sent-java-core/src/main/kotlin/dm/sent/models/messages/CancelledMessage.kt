@@ -805,7 +805,12 @@ private constructor(
         fun regionCode(regionCode: JsonField<String>) = apply { this.regionCode = regionCode }
 
         /** UTC release time when the message was scheduled. Omitted for immediate sends. */
-        fun scheduledAt(scheduledAt: OffsetDateTime) = scheduledAt(JsonField.of(scheduledAt))
+        fun scheduledAt(scheduledAt: OffsetDateTime?) =
+            scheduledAt(JsonField.ofNullable(scheduledAt))
+
+        /** Alias for calling [Builder.scheduledAt] with `scheduledAt.orElse(null)`. */
+        fun scheduledAt(scheduledAt: Optional<OffsetDateTime>) =
+            scheduledAt(scheduledAt.getOrNull())
 
         /**
          * Sets [Builder.scheduledAt] to an arbitrary JSON value.

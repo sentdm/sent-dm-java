@@ -99,11 +99,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -163,11 +163,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -227,11 +227,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -291,11 +291,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -355,11 +355,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -419,11 +419,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -483,11 +483,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -547,11 +547,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -611,11 +611,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -675,11 +675,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -739,11 +739,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -803,11 +803,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -867,11 +867,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -931,11 +931,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -995,11 +995,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -1059,11 +1059,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()
@@ -1121,11 +1121,11 @@ internal class ErrorHandlingTest {
                         .scheduledAt(null)
                         .subject(null)
                         .template(
-                            TemplateRef.UnionMember0.builder()
+                            TemplateRef.builder()
                                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                                 .name("name")
                                 .parameters(
-                                    TemplateRef.UnionMember0.Parameters.builder()
+                                    TemplateRef.Parameters.builder()
                                         .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                         .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                         .build()

@@ -40,11 +40,11 @@ internal class MessageSendParamsTest {
             .scheduledAt(null)
             .subject(null)
             .template(
-                TemplateRef.UnionMember0.builder()
+                TemplateRef.builder()
                     .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                     .name("name")
                     .parameters(
-                        TemplateRef.UnionMember0.Parameters.builder()
+                        TemplateRef.Parameters.builder()
                             .putAdditionalProperty("name", JsonValue.from("John Doe"))
                             .putAdditionalProperty("order_id", JsonValue.from("12345"))
                             .build()
@@ -88,11 +88,11 @@ internal class MessageSendParamsTest {
                 .scheduledAt(null)
                 .subject(null)
                 .template(
-                    TemplateRef.UnionMember0.builder()
+                    TemplateRef.builder()
                         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                         .name("name")
                         .parameters(
-                            TemplateRef.UnionMember0.Parameters.builder()
+                            TemplateRef.Parameters.builder()
                                 .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                 .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                 .build()
@@ -155,11 +155,11 @@ internal class MessageSendParamsTest {
                 .scheduledAt(null)
                 .subject(null)
                 .template(
-                    TemplateRef.UnionMember0.builder()
+                    TemplateRef.builder()
                         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
                         .name("name")
                         .parameters(
-                            TemplateRef.UnionMember0.Parameters.builder()
+                            TemplateRef.Parameters.builder()
                                 .putAdditionalProperty("name", JsonValue.from("John Doe"))
                                 .putAdditionalProperty("order_id", JsonValue.from("12345"))
                                 .build()
@@ -199,19 +199,17 @@ internal class MessageSendParamsTest {
         assertThat(body.subject()).isEmpty
         assertThat(body.template())
             .contains(
-                TemplateRef.ofUnionMember0(
-                    TemplateRef.UnionMember0.builder()
-                        .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                        .name("name")
-                        .parameters(
-                            TemplateRef.UnionMember0.Parameters.builder()
-                                .putAdditionalProperty("name", JsonValue.from("John Doe"))
-                                .putAdditionalProperty("order_id", JsonValue.from("12345"))
-                                .build()
-                        )
-                        .slug("slug")
-                        .build()
-                )
+                TemplateRef.builder()
+                    .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
+                    .name("name")
+                    .parameters(
+                        TemplateRef.Parameters.builder()
+                            .putAdditionalProperty("name", JsonValue.from("John Doe"))
+                            .putAdditionalProperty("order_id", JsonValue.from("12345"))
+                            .build()
+                    )
+                    .slug("slug")
+                    .build()
             )
         assertThat(body.text()).isEmpty
         assertThat(body.to().getOrNull()).containsExactly("+14155551234", "+14155555678")

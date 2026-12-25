@@ -198,35 +198,25 @@ interface ParticipantServiceAsync {
      * that is already empty answers 204 as well. A call that has ended answers 409, as does a call
      * that is not in a conference.
      */
-    fun removeAll(id: String): CompletableFuture<Void?> =
-        removeAll(id, ParticipantRemoveAllParams.none())
+    fun removeAll(id: String, params: ParticipantRemoveAllParams): CompletableFuture<Void?> =
+        removeAll(id, params, RequestOptions.none())
 
     /** @see removeAll */
     fun removeAll(
         id: String,
-        params: ParticipantRemoveAllParams = ParticipantRemoveAllParams.none(),
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<Void?> = removeAll(params.toBuilder().id(id).build(), requestOptions)
-
-    /** @see removeAll */
-    fun removeAll(
-        id: String,
-        params: ParticipantRemoveAllParams = ParticipantRemoveAllParams.none(),
-    ): CompletableFuture<Void?> = removeAll(id, params, RequestOptions.none())
-
-    /** @see removeAll */
-    fun removeAll(
         params: ParticipantRemoveAllParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<Void?>
+    ): CompletableFuture<Void?> = removeAll(params.toBuilder().id(id).build(), requestOptions)
 
     /** @see removeAll */
     fun removeAll(params: ParticipantRemoveAllParams): CompletableFuture<Void?> =
         removeAll(params, RequestOptions.none())
 
     /** @see removeAll */
-    fun removeAll(id: String, requestOptions: RequestOptions): CompletableFuture<Void?> =
-        removeAll(id, ParticipantRemoveAllParams.none(), requestOptions)
+    fun removeAll(
+        params: ParticipantRemoveAllParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<Void?>
 
     /**
      * A view of [ParticipantServiceAsync] that provides access to raw HTTP responses for each
@@ -387,35 +377,27 @@ interface ParticipantServiceAsync {
          * Returns a raw HTTP response for `delete /v3/voice/calls/{id}/participants`, but is
          * otherwise the same as [ParticipantServiceAsync.removeAll].
          */
-        fun removeAll(id: String): CompletableFuture<HttpResponse> =
-            removeAll(id, ParticipantRemoveAllParams.none())
-
-        /** @see removeAll */
         fun removeAll(
             id: String,
-            params: ParticipantRemoveAllParams = ParticipantRemoveAllParams.none(),
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponse> =
-            removeAll(params.toBuilder().id(id).build(), requestOptions)
-
-        /** @see removeAll */
-        fun removeAll(
-            id: String,
-            params: ParticipantRemoveAllParams = ParticipantRemoveAllParams.none(),
+            params: ParticipantRemoveAllParams,
         ): CompletableFuture<HttpResponse> = removeAll(id, params, RequestOptions.none())
 
         /** @see removeAll */
         fun removeAll(
+            id: String,
             params: ParticipantRemoveAllParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponse>
+        ): CompletableFuture<HttpResponse> =
+            removeAll(params.toBuilder().id(id).build(), requestOptions)
 
         /** @see removeAll */
         fun removeAll(params: ParticipantRemoveAllParams): CompletableFuture<HttpResponse> =
             removeAll(params, RequestOptions.none())
 
         /** @see removeAll */
-        fun removeAll(id: String, requestOptions: RequestOptions): CompletableFuture<HttpResponse> =
-            removeAll(id, ParticipantRemoveAllParams.none(), requestOptions)
+        fun removeAll(
+            params: ParticipantRemoveAllParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponse>
     }
 }

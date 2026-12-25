@@ -204,34 +204,25 @@ interface AgentServiceAsync {
      * With `sandbox: true` nothing is written: the agent is looked up and the answer is the one a
      * real delete would give.
      */
-    fun delete(id: String): CompletableFuture<Void?> = delete(id, AgentDeleteParams.none())
+    fun delete(id: String, params: AgentDeleteParams): CompletableFuture<Void?> =
+        delete(id, params, RequestOptions.none())
 
     /** @see delete */
     fun delete(
         id: String,
-        params: AgentDeleteParams = AgentDeleteParams.none(),
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<Void?> = delete(params.toBuilder().id(id).build(), requestOptions)
-
-    /** @see delete */
-    fun delete(
-        id: String,
-        params: AgentDeleteParams = AgentDeleteParams.none(),
-    ): CompletableFuture<Void?> = delete(id, params, RequestOptions.none())
-
-    /** @see delete */
-    fun delete(
         params: AgentDeleteParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<Void?>
+    ): CompletableFuture<Void?> = delete(params.toBuilder().id(id).build(), requestOptions)
 
     /** @see delete */
     fun delete(params: AgentDeleteParams): CompletableFuture<Void?> =
         delete(params, RequestOptions.none())
 
     /** @see delete */
-    fun delete(id: String, requestOptions: RequestOptions): CompletableFuture<Void?> =
-        delete(id, AgentDeleteParams.none(), requestOptions)
+    fun delete(
+        params: AgentDeleteParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<Void?>
 
     /**
      * Generates a new `signing_secret` for the agent and returns it. The previous secret stops
@@ -413,36 +404,26 @@ interface AgentServiceAsync {
          * Returns a raw HTTP response for `delete /v3/voice/agents/{id}`, but is otherwise the same
          * as [AgentServiceAsync.delete].
          */
-        fun delete(id: String): CompletableFuture<HttpResponse> =
-            delete(id, AgentDeleteParams.none())
+        fun delete(id: String, params: AgentDeleteParams): CompletableFuture<HttpResponse> =
+            delete(id, params, RequestOptions.none())
 
         /** @see delete */
         fun delete(
             id: String,
-            params: AgentDeleteParams = AgentDeleteParams.none(),
+            params: AgentDeleteParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponse> =
             delete(params.toBuilder().id(id).build(), requestOptions)
-
-        /** @see delete */
-        fun delete(
-            id: String,
-            params: AgentDeleteParams = AgentDeleteParams.none(),
-        ): CompletableFuture<HttpResponse> = delete(id, params, RequestOptions.none())
-
-        /** @see delete */
-        fun delete(
-            params: AgentDeleteParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponse>
 
         /** @see delete */
         fun delete(params: AgentDeleteParams): CompletableFuture<HttpResponse> =
             delete(params, RequestOptions.none())
 
         /** @see delete */
-        fun delete(id: String, requestOptions: RequestOptions): CompletableFuture<HttpResponse> =
-            delete(id, AgentDeleteParams.none(), requestOptions)
+        fun delete(
+            params: AgentDeleteParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponse>
 
         /**
          * Returns a raw HTTP response for `post /v3/voice/agents/{id}/rotate-secret`, but is

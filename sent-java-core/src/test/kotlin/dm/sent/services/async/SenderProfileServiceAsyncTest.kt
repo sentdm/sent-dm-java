@@ -10,12 +10,10 @@ import dm.sent.models.channels.sms.SmsNumberRequest
 import dm.sent.models.senderprofiles.SenderProfileBillingRequest
 import dm.sent.models.senderprofiles.SenderProfileChannels
 import dm.sent.models.senderprofiles.SenderProfileCreateParams
-import dm.sent.models.senderprofiles.SenderProfileDeleteParams
 import dm.sent.models.senderprofiles.SenderProfileRcs
 import dm.sent.models.senderprofiles.SenderProfileSms
 import dm.sent.models.senderprofiles.SenderProfileUpdateParams
 import dm.sent.models.senderprofiles.SenderProfileWhatsapp
-import dm.sent.models.webhooks.MutationRequest
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
@@ -211,13 +209,7 @@ internal class SenderProfileServiceAsyncTest {
         val client = SentOkHttpClientAsync.builder().apiKey("My API Key").build()
         val senderProfileServiceAsync = client.senderProfiles()
 
-        val future =
-            senderProfileServiceAsync.delete(
-                SenderProfileDeleteParams.builder()
-                    .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .mutationRequest(MutationRequest.builder().sandbox(false).build())
-                    .build()
-            )
+        val future = senderProfileServiceAsync.delete("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
 
         val response = future.get()
     }

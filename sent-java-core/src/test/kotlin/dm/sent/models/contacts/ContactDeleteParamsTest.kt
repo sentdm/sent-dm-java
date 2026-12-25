@@ -4,7 +4,6 @@ package dm.sent.models.contacts
 
 import dm.sent.core.http.Headers
 import dm.sent.models.webhooks.MutationRequest
-import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -22,7 +21,10 @@ internal class ContactDeleteParamsTest {
     @Test
     fun pathParams() {
         val params =
-            ContactDeleteParams.builder().id("6ba7b810-9dad-11d1-80b4-00c04fd430c8").build()
+            ContactDeleteParams.builder()
+                .id("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+                .mutationRequest(MutationRequest.builder().build())
+                .build()
 
         assertThat(params._pathParam(0)).isEqualTo("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
         // out-of-bound path param
@@ -51,7 +53,10 @@ internal class ContactDeleteParamsTest {
     @Test
     fun headersWithoutOptionalFields() {
         val params =
-            ContactDeleteParams.builder().id("6ba7b810-9dad-11d1-80b4-00c04fd430c8").build()
+            ContactDeleteParams.builder()
+                .id("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+                .mutationRequest(MutationRequest.builder().build())
+                .build()
 
         val headers = params._headers()
 
@@ -67,7 +72,7 @@ internal class ContactDeleteParamsTest {
                 .mutationRequest(MutationRequest.builder().sandbox(true).build())
                 .build()
 
-        val body = params._body().getOrNull()
+        val body = params._body()
 
         assertThat(body).isEqualTo(MutationRequest.builder().sandbox(true).build())
     }
@@ -75,8 +80,13 @@ internal class ContactDeleteParamsTest {
     @Test
     fun bodyWithoutOptionalFields() {
         val params =
-            ContactDeleteParams.builder().id("6ba7b810-9dad-11d1-80b4-00c04fd430c8").build()
+            ContactDeleteParams.builder()
+                .id("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+                .mutationRequest(MutationRequest.builder().build())
+                .build()
 
-        val body = params._body().getOrNull()
+        val body = params._body()
+
+        assertThat(body).isEqualTo(MutationRequest.builder().build())
     }
 }
