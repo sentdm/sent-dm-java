@@ -222,7 +222,7 @@ internal class TemplatesListTest {
                                 .definitionVersion("definitionVersion")
                                 .footer(
                                     TemplateFooter.builder()
-                                        .template("template")
+                                        .template("P")
                                         .type("type")
                                         .addVariable(
                                             TemplateVariable.builder()
@@ -496,7 +496,7 @@ internal class TemplatesListTest {
                             .definitionVersion("definitionVersion")
                             .footer(
                                 TemplateFooter.builder()
-                                    .template("template")
+                                    .template("P")
                                     .type("type")
                                     .addVariable(
                                         TemplateVariable.builder()
@@ -775,7 +775,7 @@ internal class TemplatesListTest {
                                 .definitionVersion("definitionVersion")
                                 .footer(
                                     TemplateFooter.builder()
-                                        .template("template")
+                                        .template("P")
                                         .type("type")
                                         .addVariable(
                                             TemplateVariable.builder()

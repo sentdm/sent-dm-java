@@ -10,8 +10,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Retrieves a paginated list of the authenticated customer's messages across all conversations,
- * ordered by created date (most recent first).
+ * Lists messages across conversations, newest first. Recent messages can take a moment to appear.
+ * Excludes WhatsApp Business app echoes and imported history.
  */
 class ConversationListParams
 private constructor(

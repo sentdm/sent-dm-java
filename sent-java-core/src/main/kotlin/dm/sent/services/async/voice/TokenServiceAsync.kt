@@ -54,7 +54,8 @@ interface TokenServiceAsync {
      * the token to your app, which passes it to the voice client SDK to register. The identity is
      * bound to the given number, or to your default app-call number when omitted, and calls placed
      * by that identity are routed through the bound number. Minting again re-binds the identity, so
-     * an identity can move between numbers.
+     * an identity can move between numbers. Live tokens are never stored for replay. A retry can
+     * mint a new token. Sandbox responses can be replayed.
      */
     fun create(): CompletableFuture<ApiResponseOfVoiceToken> = create(TokenCreateParams.none())
 

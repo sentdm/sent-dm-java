@@ -25,35 +25,44 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Sends a message to one or more recipients using a template. Supports multi-channel broadcast —
- * when multiple channels are specified (e.g. ["sms", "whatsapp"]), a separate message is created
- * for each (recipient, channel) pair. To choose which of your own numbers a send goes out from, use
+ * Sends a template or plain text to one or more recipients. A `202` confirms acceptance. A missing
+ * SMS route can cause a later delivery failure. Supports multi-channel broadcast — when multiple
+ * channels are specified (e.g. ["sms", "whatsapp"]), a separate message is created for each
+ * (recipient, channel) pair. To choose which of your own numbers a send goes out from, use
  * 'channels': {"sms": [{"from": ["+12125550000", "+14155550000"]}]}. Each channel holds a list of
  * entries, each with 'from' and optionally 'country' and 'strategy'; 'country' and 'strategy' are
  * stored but not acted on yet, so every entry's numbers apply to every recipient on that channel.
  * Every number listed must be an active sender on your account. Like the other account-level
  * preconditions below, that is checked per message rather than when the request is received: the
  * request is still accepted with 202, and each affected message is reported as BLOCKED with error
- * code BUSINESS_029 on GET /messages/{id} and the message.blocked webhook. Each channel's numbers
- * restrict which numbers that channel may use; it does not choose channels — 'channel' does, and
- * the two can be combined. With 'channel' left at auto-detect, a recipient best served by a channel
- * you listed no numbers for still goes out on it. Where several of the listed numbers could serve a
- * recipient, routing prefers the one whose area code matches theirs. Keys: sms, whatsapp, rcs, mms.
- * Returns immediately with per-recipient message IDs for async tracking via webhooks or the GET
- * /messages/{id} endpoint. Sends gated before any delivery attempt do not reject the request — an
- * account-level precondition such as insufficient balance, a template not approved for sending, or
- * free-form content with no open conversation with the contact. The send is accepted with 202 and
- * the affected messages are reported as BLOCKED on GET /messages/{id} and the message.blocked
- * webhook. To send later, set scheduled_at (ISO-8601 with an explicit UTC offset; a value without
- * one is rejected) between 1 minute and 30 days ahead: the response is a
- * ScheduledSendMessageResponse (the same fields plus scheduled_at; status is still QUEUED), each
- * message then moves to SCHEDULED, is held and released at that time (within a few minutes), and a
- * message.scheduled webhook fires once it is held. Balance and template approval are evaluated at
+ * code BUSINESS_029 on GET /v3/messages/{id} and the message.blocked webhook. Each channel's
+ * numbers restrict which numbers that channel may use; it does not choose channels — 'channel'
+ * does, and the two can be combined. With 'channel' left at auto-detect, a recipient best served by
+ * a channel you listed no numbers for still goes out on it. Where several of the listed numbers
+ * could serve a recipient, routing prefers the one whose area code matches theirs. Keys: sms,
+ * whatsapp, rcs, mms. Returns immediately with per-recipient message IDs for async tracking via
+ * webhooks or the GET /v3/messages/{id} endpoint. Use sandbox: true to simulate without template
+ * lookup, message storage, queueing, callbacks or charges. An omitted or false flag allows
+ * delivery. On a live send, an unknown template returns 404 (RESOURCE_002), and an explicitly
+ * requested channel without template approval can return 400 (BUSINESS_012). Later preconditions
+ * include insufficient balance, a template not approved for sending, or free-form content with no
+ * open conversation with the contact. These later gates can produce BLOCKED after 202 on GET
+ * /v3/messages/{id} and the message.blocked webhook. To send later, set scheduled_at (ISO-8601 with
+ * an explicit UTC offset; a value without one is rejected) between 1 minute and 30 days ahead: the
+ * response is a ScheduledSendMessageResponse (the same fields plus scheduled_at; status is still
+ * QUEUED). A message held as SCHEDULED becomes eligible for asynchronous release at that time, and
+ * a message.scheduled webhook fires once it is held. Balance and template approval are evaluated at
  * release, not at acceptance. Quiet hours are not checked when the request is accepted: if the time
  * falls inside a legally protected quiet-hours window for a recipient, that message is moved to the
  * next allowed time at release and a second message.scheduled webhook reports the new scheduled_at.
  * An account may hold at most 1,000,000 scheduled messages at once: a message scheduled past that
- * is reported as BLOCKED (LIMIT_001) instead of being held.
+ * is reported as BLOCKED (LIMIT_001) instead of being held. Pass an optional agent_id (UUID of one
+ * of your non-retired Sent Agents) to hand off each recipient to that agent once their message is
+ * accepted by the provider (SENT). For scheduled messages, enrollment runs after release when the
+ * message is sent; cancelled, blocked, or failed sends (including carrier failures received before
+ * enrollment runs) are not enrolled, and a carrier failure arriving after enrollment ends the newly
+ * created instance if no turn has started yet. The agent's configured mode governs routing and
+ * wakes, and the transactional send does not count against the agent's spend cap.
  */
 class MessageSendParams
 private constructor(
@@ -69,13 +78,28 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
     fun sandbox(): Optional<Boolean> = body.sandbox()
+
+    /**
+     * Optional Sent Agent ID to hand this conversation off to. The agent must belong to your
+     * account and must not be stopped or archived. Each recipient is enrolled with the agent
+     * asynchronously once their message is accepted by the provider (SENT), including when a
+     * scheduled message is released, and the agent's configured mode governs routing and wakes.
+     * Cancelled, blocked, or failed sends (including carrier failures received before enrollment
+     * runs) are not enrolled, and a carrier failure arriving after enrollment ends the newly
+     * created instance if no turn has started yet. Transactional sends with agent_id do not count
+     * against the agent's spend cap or billing.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun agentId(): Optional<String> = body.agentId()
 
     /**
      * Channels to broadcast on, e.g. ["whatsapp", "sms"]. Each channel produces a separate message
@@ -139,10 +163,11 @@ private constructor(
      * 2026-10-01T09:00:00+02:00 or 2026-10-01T07:00:00Z. A value without an offset is rejected
      * (400) rather than read in the server's zone. The offset only fixes the instant: it is stored
      * and echoed in UTC as scheduled_at. Omit to send now. Must be at least one minute ahead and at
-     * most 30 days ahead. Accepted messages report SCHEDULED and are released for delivery at this
-     * time. Quiet hours, balance and template approval are evaluated at release, not at acceptance:
-     * a message whose time falls inside a recipient's protected quiet-hours window is moved to the
-     * next allowed time and a second message.scheduled webhook reports the new scheduled_at.
+     * most 30 days ahead. The initial response is QUEUED. A held message becomes SCHEDULED and
+     * eligible for asynchronous release at that time. Quiet hours, balance and template approval
+     * are evaluated at release, not at acceptance: a message whose time falls inside a recipient's
+     * protected quiet-hours window is moved to the next allowed time and a second message.scheduled
+     * webhook reports the new scheduled_at.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -176,7 +201,8 @@ private constructor(
     fun text(): Optional<String> = body.text()
 
     /**
-     * List of recipient phone numbers in E.164 format (multi-recipient fan-out)
+     * Recipient numbers that can be normalized to E.164. Responses can echo the input without a
+     * leading plus. The deployment's recipient limit applies (default 1,000 per request).
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -189,6 +215,13 @@ private constructor(
      * Unlike [sandbox], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _sandbox(): JsonField<Boolean> = body._sandbox()
+
+    /**
+     * Returns the raw JSON value of [agentId].
+     *
+     * Unlike [agentId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _agentId(): JsonField<String> = body._agentId()
 
     /**
      * Returns the raw JSON value of [channel].
@@ -299,17 +332,17 @@ private constructor(
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [sandbox]
+         * - [agentId]
          * - [channel]
          * - [channels]
          * - [mediaUrls]
-         * - [scheduledAt]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -320,6 +353,29 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun sandbox(sandbox: JsonField<Boolean>) = apply { body.sandbox(sandbox) }
+
+        /**
+         * Optional Sent Agent ID to hand this conversation off to. The agent must belong to your
+         * account and must not be stopped or archived. Each recipient is enrolled with the agent
+         * asynchronously once their message is accepted by the provider (SENT), including when a
+         * scheduled message is released, and the agent's configured mode governs routing and wakes.
+         * Cancelled, blocked, or failed sends (including carrier failures received before
+         * enrollment runs) are not enrolled, and a carrier failure arriving after enrollment ends
+         * the newly created instance if no turn has started yet. Transactional sends with agent_id
+         * do not count against the agent's spend cap or billing.
+         */
+        fun agentId(agentId: String?) = apply { body.agentId(agentId) }
+
+        /** Alias for calling [Builder.agentId] with `agentId.orElse(null)`. */
+        fun agentId(agentId: Optional<String>) = agentId(agentId.getOrNull())
+
+        /**
+         * Sets [Builder.agentId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.agentId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun agentId(agentId: JsonField<String>) = apply { body.agentId(agentId) }
 
         /**
          * Channels to broadcast on, e.g. ["whatsapp", "sms"]. Each channel produces a separate
@@ -428,11 +484,11 @@ private constructor(
          * 2026-10-01T09:00:00+02:00 or 2026-10-01T07:00:00Z. A value without an offset is rejected
          * (400) rather than read in the server's zone. The offset only fixes the instant: it is
          * stored and echoed in UTC as scheduled_at. Omit to send now. Must be at least one minute
-         * ahead and at most 30 days ahead. Accepted messages report SCHEDULED and are released for
-         * delivery at this time. Quiet hours, balance and template approval are evaluated at
-         * release, not at acceptance: a message whose time falls inside a recipient's protected
-         * quiet-hours window is moved to the next allowed time and a second message.scheduled
-         * webhook reports the new scheduled_at.
+         * ahead and at most 30 days ahead. The initial response is QUEUED. A held message becomes
+         * SCHEDULED and eligible for asynchronous release at that time. Quiet hours, balance and
+         * template approval are evaluated at release, not at acceptance: a message whose time falls
+         * inside a recipient's protected quiet-hours window is moved to the next allowed time and a
+         * second message.scheduled webhook reports the new scheduled_at.
          */
         fun scheduledAt(scheduledAt: OffsetDateTime?) = apply { body.scheduledAt(scheduledAt) }
 
@@ -500,7 +556,10 @@ private constructor(
          */
         fun text(text: JsonField<String>) = apply { body.text(text) }
 
-        /** List of recipient phone numbers in E.164 format (multi-recipient fan-out) */
+        /**
+         * Recipient numbers that can be normalized to E.164. Responses can echo the input without a
+         * leading plus. The deployment's recipient limit applies (default 1,000 per request).
+         */
         fun to(to: List<String>) = apply { body.to(to) }
 
         /**
@@ -668,6 +727,7 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val sandbox: JsonField<Boolean>,
+        private val agentId: JsonField<String>,
         private val channel: JsonField<List<String>>,
         private val channels: JsonField<Channels>,
         private val mediaUrls: JsonField<List<String>>,
@@ -682,6 +742,7 @@ private constructor(
         @JsonCreator
         private constructor(
             @JsonProperty("sandbox") @ExcludeMissing sandbox: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
             @JsonProperty("channel")
             @ExcludeMissing
             channel: JsonField<List<String>> = JsonMissing.of(),
@@ -702,6 +763,7 @@ private constructor(
             @JsonProperty("to") @ExcludeMissing to: JsonField<List<String>> = JsonMissing.of(),
         ) : this(
             sandbox,
+            agentId,
             channel,
             channels,
             mediaUrls,
@@ -717,13 +779,28 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
         fun sandbox(): Optional<Boolean> = sandbox.getOptional("sandbox")
+
+        /**
+         * Optional Sent Agent ID to hand this conversation off to. The agent must belong to your
+         * account and must not be stopped or archived. Each recipient is enrolled with the agent
+         * asynchronously once their message is accepted by the provider (SENT), including when a
+         * scheduled message is released, and the agent's configured mode governs routing and wakes.
+         * Cancelled, blocked, or failed sends (including carrier failures received before
+         * enrollment runs) are not enrolled, and a carrier failure arriving after enrollment ends
+         * the newly created instance if no turn has started yet. Transactional sends with agent_id
+         * do not count against the agent's spend cap or billing.
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun agentId(): Optional<String> = agentId.getOptional("agent_id")
 
         /**
          * Channels to broadcast on, e.g. ["whatsapp", "sms"]. Each channel produces a separate
@@ -791,11 +868,11 @@ private constructor(
          * 2026-10-01T09:00:00+02:00 or 2026-10-01T07:00:00Z. A value without an offset is rejected
          * (400) rather than read in the server's zone. The offset only fixes the instant: it is
          * stored and echoed in UTC as scheduled_at. Omit to send now. Must be at least one minute
-         * ahead and at most 30 days ahead. Accepted messages report SCHEDULED and are released for
-         * delivery at this time. Quiet hours, balance and template approval are evaluated at
-         * release, not at acceptance: a message whose time falls inside a recipient's protected
-         * quiet-hours window is moved to the next allowed time and a second message.scheduled
-         * webhook reports the new scheduled_at.
+         * ahead and at most 30 days ahead. The initial response is QUEUED. A held message becomes
+         * SCHEDULED and eligible for asynchronous release at that time. Quiet hours, balance and
+         * template approval are evaluated at release, not at acceptance: a message whose time falls
+         * inside a recipient's protected quiet-hours window is moved to the next allowed time and a
+         * second message.scheduled webhook reports the new scheduled_at.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -829,7 +906,8 @@ private constructor(
         fun text(): Optional<String> = text.getOptional("text")
 
         /**
-         * List of recipient phone numbers in E.164 format (multi-recipient fan-out)
+         * Recipient numbers that can be normalized to E.164. Responses can echo the input without a
+         * leading plus. The deployment's recipient limit applies (default 1,000 per request).
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -842,6 +920,13 @@ private constructor(
          * Unlike [sandbox], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("sandbox") @ExcludeMissing fun _sandbox(): JsonField<Boolean> = sandbox
+
+        /**
+         * Returns the raw JSON value of [agentId].
+         *
+         * Unlike [agentId], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("agent_id") @ExcludeMissing fun _agentId(): JsonField<String> = agentId
 
         /**
          * Returns the raw JSON value of [channel].
@@ -925,6 +1010,7 @@ private constructor(
         class Builder internal constructor() {
 
             private var sandbox: JsonField<Boolean> = JsonMissing.of()
+            private var agentId: JsonField<String> = JsonMissing.of()
             private var channel: JsonField<MutableList<String>>? = null
             private var channels: JsonField<Channels> = JsonMissing.of()
             private var mediaUrls: JsonField<MutableList<String>>? = null
@@ -938,6 +1024,7 @@ private constructor(
             @JvmSynthetic
             internal fun from(body: Body) = apply {
                 sandbox = body.sandbox
+                agentId = body.agentId
                 channel = body.channel.map { it.toMutableList() }
                 channels = body.channels
                 mediaUrls = body.mediaUrls.map { it.toMutableList() }
@@ -950,8 +1037,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -963,6 +1050,30 @@ private constructor(
              * supported value.
              */
             fun sandbox(sandbox: JsonField<Boolean>) = apply { this.sandbox = sandbox }
+
+            /**
+             * Optional Sent Agent ID to hand this conversation off to. The agent must belong to
+             * your account and must not be stopped or archived. Each recipient is enrolled with the
+             * agent asynchronously once their message is accepted by the provider (SENT), including
+             * when a scheduled message is released, and the agent's configured mode governs routing
+             * and wakes. Cancelled, blocked, or failed sends (including carrier failures received
+             * before enrollment runs) are not enrolled, and a carrier failure arriving after
+             * enrollment ends the newly created instance if no turn has started yet. Transactional
+             * sends with agent_id do not count against the agent's spend cap or billing.
+             */
+            fun agentId(agentId: String?) = agentId(JsonField.ofNullable(agentId))
+
+            /** Alias for calling [Builder.agentId] with `agentId.orElse(null)`. */
+            fun agentId(agentId: Optional<String>) = agentId(agentId.getOrNull())
+
+            /**
+             * Sets [Builder.agentId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.agentId] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun agentId(agentId: JsonField<String>) = apply { this.agentId = agentId }
 
             /**
              * Channels to broadcast on, e.g. ["whatsapp", "sms"]. Each channel produces a separate
@@ -1086,11 +1197,12 @@ private constructor(
              * 2026-10-01T09:00:00+02:00 or 2026-10-01T07:00:00Z. A value without an offset is
              * rejected (400) rather than read in the server's zone. The offset only fixes the
              * instant: it is stored and echoed in UTC as scheduled_at. Omit to send now. Must be at
-             * least one minute ahead and at most 30 days ahead. Accepted messages report SCHEDULED
-             * and are released for delivery at this time. Quiet hours, balance and template
-             * approval are evaluated at release, not at acceptance: a message whose time falls
-             * inside a recipient's protected quiet-hours window is moved to the next allowed time
-             * and a second message.scheduled webhook reports the new scheduled_at.
+             * least one minute ahead and at most 30 days ahead. The initial response is QUEUED. A
+             * held message becomes SCHEDULED and eligible for asynchronous release at that time.
+             * Quiet hours, balance and template approval are evaluated at release, not at
+             * acceptance: a message whose time falls inside a recipient's protected quiet-hours
+             * window is moved to the next allowed time and a second message.scheduled webhook
+             * reports the new scheduled_at.
              */
             fun scheduledAt(scheduledAt: OffsetDateTime?) =
                 scheduledAt(JsonField.ofNullable(scheduledAt))
@@ -1161,7 +1273,11 @@ private constructor(
              */
             fun text(text: JsonField<String>) = apply { this.text = text }
 
-            /** List of recipient phone numbers in E.164 format (multi-recipient fan-out) */
+            /**
+             * Recipient numbers that can be normalized to E.164. Responses can echo the input
+             * without a leading plus. The deployment's recipient limit applies (default 1,000 per
+             * request).
+             */
             fun to(to: List<String>) = to(JsonField.of(to))
 
             /**
@@ -1210,6 +1326,7 @@ private constructor(
             fun build(): Body =
                 Body(
                     sandbox,
+                    agentId,
                     (channel ?: JsonMissing.of()).map { it.toImmutable() },
                     channels,
                     (mediaUrls ?: JsonMissing.of()).map { it.toImmutable() },
@@ -1239,6 +1356,7 @@ private constructor(
             }
 
             sandbox()
+            agentId()
             channel()
             channels().ifPresent { it.validate() }
             mediaUrls()
@@ -1267,6 +1385,7 @@ private constructor(
         @JvmSynthetic
         internal fun validity(): Int =
             (if (sandbox.asKnown().isPresent) 1 else 0) +
+                (if (agentId.asKnown().isPresent) 1 else 0) +
                 (channel.asKnown().getOrNull()?.size ?: 0) +
                 (channels.asKnown().getOrNull()?.validity() ?: 0) +
                 (mediaUrls.asKnown().getOrNull()?.size ?: 0) +
@@ -1283,6 +1402,7 @@ private constructor(
 
             return other is Body &&
                 sandbox == other.sandbox &&
+                agentId == other.agentId &&
                 channel == other.channel &&
                 channels == other.channels &&
                 mediaUrls == other.mediaUrls &&
@@ -1297,6 +1417,7 @@ private constructor(
         private val hashCode: Int by lazy {
             Objects.hash(
                 sandbox,
+                agentId,
                 channel,
                 channels,
                 mediaUrls,
@@ -1312,7 +1433,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{sandbox=$sandbox, channel=$channel, channels=$channels, mediaUrls=$mediaUrls, scheduledAt=$scheduledAt, subject=$subject, template=$template, text=$text, to=$to, additionalProperties=$additionalProperties}"
+            "Body{sandbox=$sandbox, agentId=$agentId, channel=$channel, channels=$channels, mediaUrls=$mediaUrls, scheduledAt=$scheduledAt, subject=$subject, template=$template, text=$text, to=$to, additionalProperties=$additionalProperties}"
     }
 
     /**

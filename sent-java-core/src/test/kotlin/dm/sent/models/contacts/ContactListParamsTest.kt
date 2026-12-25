@@ -13,8 +13,8 @@ internal class ContactListParamsTest {
     fun create() {
         ContactListParams.builder()
             .channel("channel")
-            .page(0)
-            .pageSize(0)
+            .page(1)
+            .pageSize(1)
             .phone("phone")
             .search("search")
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -26,8 +26,8 @@ internal class ContactListParamsTest {
         val params =
             ContactListParams.builder()
                 .channel("channel")
-                .page(0)
-                .pageSize(0)
+                .page(1)
+                .pageSize(1)
                 .phone("phone")
                 .search("search")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -57,8 +57,8 @@ internal class ContactListParamsTest {
         val params =
             ContactListParams.builder()
                 .channel("channel")
-                .page(0)
-                .pageSize(0)
+                .page(1)
+                .pageSize(1)
                 .phone("phone")
                 .search("search")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -70,8 +70,8 @@ internal class ContactListParamsTest {
             .isEqualTo(
                 QueryParams.builder()
                     .put("channel", "channel")
-                    .put("page", "0")
-                    .put("page_size", "0")
+                    .put("page", "1")
+                    .put("page_size", "1")
                     .put("phone", "phone")
                     .put("search", "search")
                     .build()

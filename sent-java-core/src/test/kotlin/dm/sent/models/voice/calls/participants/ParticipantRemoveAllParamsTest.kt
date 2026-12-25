@@ -14,7 +14,7 @@ internal class ParticipantRemoveAllParamsTest {
         ParticipantRemoveAllParams.builder()
             .id("call_9f2ab000-0000-4000-8000-000000000001")
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-            .mutationRequest(MutationRequest.builder().sandbox(false).build())
+            .mutationRequest(MutationRequest.builder().sandbox(true).build())
             .build()
     }
 
@@ -37,7 +37,7 @@ internal class ParticipantRemoveAllParamsTest {
             ParticipantRemoveAllParams.builder()
                 .id("call_9f2ab000-0000-4000-8000-000000000001")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                .mutationRequest(MutationRequest.builder().sandbox(true).build())
                 .build()
 
         val headers = params._headers()
@@ -69,12 +69,12 @@ internal class ParticipantRemoveAllParamsTest {
             ParticipantRemoveAllParams.builder()
                 .id("call_9f2ab000-0000-4000-8000-000000000001")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                .mutationRequest(MutationRequest.builder().sandbox(true).build())
                 .build()
 
         val body = params._body()
 
-        assertThat(body).isEqualTo(MutationRequest.builder().sandbox(false).build())
+        assertThat(body).isEqualTo(MutationRequest.builder().sandbox(true).build())
     }
 
     @Test

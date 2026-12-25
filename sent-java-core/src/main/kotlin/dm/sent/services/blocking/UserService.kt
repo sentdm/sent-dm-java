@@ -38,8 +38,9 @@ interface UserService {
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): UserService
 
     /**
-     * Retrieves detailed information about a specific user in an organization or profile. Requires
-     * developer role or higher.
+     * Retrieves detailed information about a specific user in an organization or profile. Any
+     * account role can read a member. The owner entry in the list uses the account ID and has no
+     * membership record here.
      */
     fun retrieve(userId: String): ApiResponseOfUser = retrieve(userId, UserRetrieveParams.none())
 
@@ -71,9 +72,9 @@ interface UserService {
         retrieve(userId, UserRetrieveParams.none(), requestOptions)
 
     /**
-     * Retrieves all users who have access to the organization or profile identified by the API key,
-     * including their roles and status. Shows invited users (pending acceptance) and active users.
-     * Requires developer role or higher.
+     * Lists users of the selected account, including pending invitations. Any account role can read
+     * the list. The first entry represents the owner and uses the account ID. It cannot be managed
+     * through the individual user routes.
      */
     fun list(): ApiResponseOfUsersList = list(UserListParams.none())
 
@@ -93,8 +94,11 @@ interface UserService {
 
     /**
      * Sends an invitation to a user to join the organization or profile with a specific role.
-     * Requires admin role. The user will receive an invitation email with a token to accept.
-     * Invitation tokens expire after 7 days.
+     * Requires an owner, an admin or an admin API key. A successful response records the
+     * invitation; email delivery is asynchronous. Tokens expire after 7 days. Reinviting a pending
+     * member replaces the token and updates the role, keeping the original ID and creation time. An
+     * email that is already an active member is refused with 409, and their role is changed with
+     * PATCH /v3/users/{userId}.
      */
     fun invite(): ApiResponseOfUser = invite(UserInviteParams.none())
 
@@ -113,8 +117,9 @@ interface UserService {
         invite(UserInviteParams.none(), requestOptions)
 
     /**
-     * Removes a user's access to an organization or profile. Requires admin role. You cannot remove
-     * yourself or remove the last admin.
+     * Removes a user's access to an organization or profile. Requires admin role: a signed-in
+     * admin, or an API key issued with the admin role. You cannot remove yourself or remove the
+     * last admin.
      */
     fun remove(userId: String, params: UserRemoveParams) =
         remove(userId, params, RequestOptions.none())
@@ -133,8 +138,9 @@ interface UserService {
     fun remove(params: UserRemoveParams, requestOptions: RequestOptions = RequestOptions.none())
 
     /**
-     * Updates a user's role in the organization or profile. Requires admin role. You cannot change
-     * your own role or demote the last admin.
+     * Updates a user's role in the organization or profile. Requires admin role: a signed-in admin,
+     * or an API key issued with the admin role. You cannot change your own role or demote the last
+     * admin.
      */
     fun updateRole(userId: String): ApiResponseOfUser =
         updateRole(userId, UserUpdateRoleParams.none())

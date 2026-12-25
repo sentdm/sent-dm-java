@@ -28,7 +28,7 @@ internal class MessageServiceTest {
                     .id("8ba7b830-9dad-11d1-80b4-00c04fd430c8")
                     .idempotencyKey("req_abc123_retry1")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                    .mutationRequest(MutationRequest.builder().sandbox(true).build())
                     .build()
             )
 
@@ -47,7 +47,7 @@ internal class MessageServiceTest {
                     .id("8ba7b830-9dad-11d1-80b4-00c04fd430c8")
                     .idempotencyKey("req_abc123_retry1")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .mutationRequest(MutationRequest.builder().sandbox(false).build())
+                    .mutationRequest(MutationRequest.builder().sandbox(true).build())
                     .build()
             )
 
@@ -100,6 +100,7 @@ internal class MessageServiceTest {
                     .idempotencyKey("req_abc123_retry1")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .sandbox(false)
+                    .agentId(null)
                     .addChannel("sms")
                     .addChannel("whatsapp")
                     .channels(
@@ -110,7 +111,7 @@ internal class MessageServiceTest {
                                     listOf(
                                         mapOf(
                                             "country" to "country",
-                                            "from" to listOf("string"),
+                                            "from" to listOf("S?oC\"5\"7pRt9"),
                                             "strategy" to "strategy",
                                         )
                                     )
@@ -124,7 +125,7 @@ internal class MessageServiceTest {
                     .template(
                         TemplateRef.builder()
                             .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                            .name("order_confirmation")
+                            .name("name")
                             .parameters(
                                 TemplateRef.Parameters.builder()
                                     .putAdditionalProperty("name", JsonValue.from("John Doe"))
