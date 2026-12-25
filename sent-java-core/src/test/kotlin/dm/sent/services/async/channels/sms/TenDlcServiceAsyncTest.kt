@@ -25,15 +25,19 @@ internal class TenDlcServiceAsyncTest {
                     .idempotencyKey("req_abc123_retry1")
                     .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .description("Appointment reminders for patients who opted in when booking.")
-                    .helpKeywords("help_keywords")
-                    .helpMessage("xxxxxxxxxxxxxxxxxxxx")
+                    .helpKeywords("HELP")
+                    .helpMessage(
+                        "Example Clinic: Call +12125550100 for help. Reply STOP to opt out."
+                    )
                     .messageFlow("Patients opt in on the booking form by checking a consent box.")
-                    .optInKeywords("opt_in_keywords")
-                    .optInMessage("xxxxxxxxxxxxxxxxxxxx")
-                    .optOutKeywords("opt_out_keywords")
-                    .optOutMessage("xxxxxxxxxxxxxxxxxxxx")
-                    .privacyPolicyLink("privacy_policy_link")
-                    .termsAndConditionsLink("terms_and_conditions_link")
+                    .optInKeywords("START")
+                    .optInMessage(
+                        "Example Clinic: You are subscribed to reminders. Reply STOP to opt out."
+                    )
+                    .optOutKeywords("STOP")
+                    .optOutMessage("Example Clinic: You have unsubscribed from reminders.")
+                    .privacyPolicyLink("https://example.com/privacy")
+                    .termsAndConditionsLink("https://example.com/terms")
                     .addUseCase(
                         TenDlcCampaignUseCase.builder()
                             .addSampleMessage(
@@ -44,8 +48,8 @@ internal class TenDlcServiceAsyncTest {
                             .useCase(TenDlcCampaignUseCase.UseCase.ACCOUNT_NOTIFICATION)
                             .build()
                     )
-                    .volume("volume")
-                    .sandbox(false)
+                    .volume("1000")
+                    .sandbox(true)
                     .build()
             )
 
@@ -93,7 +97,7 @@ internal class TenDlcServiceAsyncTest {
                     .optOutKeywords("opt_out_keywords")
                     .optOutMessage("xxxxxxxxxxxxxxxxxxxx")
                     .privacyPolicyLink("privacy_policy_link")
-                    .sandbox(false)
+                    .sandbox(true)
                     .termsAndConditionsLink("terms_and_conditions_link")
                     .addUseCase(
                         TenDlcCampaignUseCase.builder()

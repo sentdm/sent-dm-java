@@ -135,7 +135,8 @@ private constructor(
     fun useCases(): List<CampaignUseCaseData> = useCases.getRequired("useCases")
 
     /**
-     * Comma-separated keywords that trigger help message (e.g., "HELP, INFO, SUPPORT")
+     * Required and nonblank for TCR applications. Comma-separated keywords that trigger help
+     * message (e.g., "HELP, INFO, SUPPORT")
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -143,7 +144,7 @@ private constructor(
     fun helpKeywords(): Optional<String> = helpKeywords.getOptional("helpKeywords")
 
     /**
-     * Message sent when user requests help
+     * Required and nonblank for TCR applications. Message sent when user requests help
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -151,7 +152,7 @@ private constructor(
     fun helpMessage(): Optional<String> = helpMessage.getOptional("helpMessage")
 
     /**
-     * Description of how messages flow in the campaign
+     * Required and nonblank for TCR applications. Description of how messages flow in the campaign
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -159,7 +160,8 @@ private constructor(
     fun messageFlow(): Optional<String> = messageFlow.getOptional("messageFlow")
 
     /**
-     * Comma-separated keywords that trigger opt-in (e.g., "YES, START, SUBSCRIBE")
+     * Required and nonblank for TCR applications. Comma-separated keywords that trigger opt-in
+     * (e.g., "YES, START, SUBSCRIBE")
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -167,7 +169,7 @@ private constructor(
     fun optinKeywords(): Optional<String> = optinKeywords.getOptional("optinKeywords")
 
     /**
-     * Message sent when user opts in
+     * Required and nonblank for TCR applications. Message sent when user opts in
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -175,7 +177,8 @@ private constructor(
     fun optinMessage(): Optional<String> = optinMessage.getOptional("optinMessage")
 
     /**
-     * Comma-separated keywords that trigger opt-out (e.g., "STOP, UNSUBSCRIBE, END")
+     * Required and nonblank for TCR applications. Comma-separated keywords that trigger opt-out
+     * (e.g., "STOP, UNSUBSCRIBE, END")
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -183,7 +186,7 @@ private constructor(
     fun optoutKeywords(): Optional<String> = optoutKeywords.getOptional("optoutKeywords")
 
     /**
-     * Message sent when user opts out
+     * Required and nonblank for TCR applications. Message sent when user opts out
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -191,7 +194,7 @@ private constructor(
     fun optoutMessage(): Optional<String> = optoutMessage.getOptional("optoutMessage")
 
     /**
-     * URL to privacy policy
+     * Required and nonblank for TCR applications. URL to privacy policy
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -199,7 +202,7 @@ private constructor(
     fun privacyPolicyLink(): Optional<String> = privacyPolicyLink.getOptional("privacyPolicyLink")
 
     /**
-     * URL to terms and conditions
+     * Required and nonblank for TCR applications. URL to terms and conditions
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -208,8 +211,7 @@ private constructor(
         termsAndConditionsLink.getOptional("termsAndConditionsLink")
 
     /**
-     * Expected messaging volume for this campaign. Numeric string (e.g. "1999", "5000"). Values
-     * below 2000 bill at the low-volume tier.
+     * Optional. If nonblank, supply a whole number from 1 through 2,147,483,647.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -466,7 +468,10 @@ private constructor(
                 }
         }
 
-        /** Comma-separated keywords that trigger help message (e.g., "HELP, INFO, SUPPORT") */
+        /**
+         * Required and nonblank for TCR applications. Comma-separated keywords that trigger help
+         * message (e.g., "HELP, INFO, SUPPORT")
+         */
         fun helpKeywords(helpKeywords: String?) = helpKeywords(JsonField.ofNullable(helpKeywords))
 
         /** Alias for calling [Builder.helpKeywords] with `helpKeywords.orElse(null)`. */
@@ -483,7 +488,7 @@ private constructor(
             this.helpKeywords = helpKeywords
         }
 
-        /** Message sent when user requests help */
+        /** Required and nonblank for TCR applications. Message sent when user requests help */
         fun helpMessage(helpMessage: String?) = helpMessage(JsonField.ofNullable(helpMessage))
 
         /** Alias for calling [Builder.helpMessage] with `helpMessage.orElse(null)`. */
@@ -498,7 +503,10 @@ private constructor(
          */
         fun helpMessage(helpMessage: JsonField<String>) = apply { this.helpMessage = helpMessage }
 
-        /** Description of how messages flow in the campaign */
+        /**
+         * Required and nonblank for TCR applications. Description of how messages flow in the
+         * campaign
+         */
         fun messageFlow(messageFlow: String?) = messageFlow(JsonField.ofNullable(messageFlow))
 
         /** Alias for calling [Builder.messageFlow] with `messageFlow.orElse(null)`. */
@@ -513,7 +521,10 @@ private constructor(
          */
         fun messageFlow(messageFlow: JsonField<String>) = apply { this.messageFlow = messageFlow }
 
-        /** Comma-separated keywords that trigger opt-in (e.g., "YES, START, SUBSCRIBE") */
+        /**
+         * Required and nonblank for TCR applications. Comma-separated keywords that trigger opt-in
+         * (e.g., "YES, START, SUBSCRIBE")
+         */
         fun optinKeywords(optinKeywords: String?) =
             optinKeywords(JsonField.ofNullable(optinKeywords))
 
@@ -532,7 +543,7 @@ private constructor(
             this.optinKeywords = optinKeywords
         }
 
-        /** Message sent when user opts in */
+        /** Required and nonblank for TCR applications. Message sent when user opts in */
         fun optinMessage(optinMessage: String?) = optinMessage(JsonField.ofNullable(optinMessage))
 
         /** Alias for calling [Builder.optinMessage] with `optinMessage.orElse(null)`. */
@@ -549,7 +560,10 @@ private constructor(
             this.optinMessage = optinMessage
         }
 
-        /** Comma-separated keywords that trigger opt-out (e.g., "STOP, UNSUBSCRIBE, END") */
+        /**
+         * Required and nonblank for TCR applications. Comma-separated keywords that trigger opt-out
+         * (e.g., "STOP, UNSUBSCRIBE, END")
+         */
         fun optoutKeywords(optoutKeywords: String?) =
             optoutKeywords(JsonField.ofNullable(optoutKeywords))
 
@@ -568,7 +582,7 @@ private constructor(
             this.optoutKeywords = optoutKeywords
         }
 
-        /** Message sent when user opts out */
+        /** Required and nonblank for TCR applications. Message sent when user opts out */
         fun optoutMessage(optoutMessage: String?) =
             optoutMessage(JsonField.ofNullable(optoutMessage))
 
@@ -587,7 +601,7 @@ private constructor(
             this.optoutMessage = optoutMessage
         }
 
-        /** URL to privacy policy */
+        /** Required and nonblank for TCR applications. URL to privacy policy */
         fun privacyPolicyLink(privacyPolicyLink: String?) =
             privacyPolicyLink(JsonField.ofNullable(privacyPolicyLink))
 
@@ -606,7 +620,7 @@ private constructor(
             this.privacyPolicyLink = privacyPolicyLink
         }
 
-        /** URL to terms and conditions */
+        /** Required and nonblank for TCR applications. URL to terms and conditions */
         fun termsAndConditionsLink(termsAndConditionsLink: String?) =
             termsAndConditionsLink(JsonField.ofNullable(termsAndConditionsLink))
 
@@ -628,10 +642,7 @@ private constructor(
             this.termsAndConditionsLink = termsAndConditionsLink
         }
 
-        /**
-         * Expected messaging volume for this campaign. Numeric string (e.g. "1999", "5000"). Values
-         * below 2000 bill at the low-volume tier.
-         */
+        /** Optional. If nonblank, supply a whole number from 1 through 2,147,483,647. */
         fun volume(volume: String?) = volume(JsonField.ofNullable(volume))
 
         /** Alias for calling [Builder.volume] with `volume.orElse(null)`. */

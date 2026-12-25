@@ -12,9 +12,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Generates a new signing secret for the specified webhook. Deliveries are signed with the new
- * secret at once, and with the old one as well for the next 24 hours, so a receiver can switch over
- * without rejecting any; after that the old secret no longer verifies.
+ * Generates a new signing secret for a webhook you own. Update your receiver promptly and allow
+ * both secrets during the transition. Inherited webhooks return 409 CONFLICT_016. Use the owning
+ * organization's credentials.
  */
 class WebhookRotateSecretParams
 private constructor(

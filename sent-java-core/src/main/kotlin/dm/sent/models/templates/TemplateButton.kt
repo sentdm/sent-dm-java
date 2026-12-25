@@ -37,7 +37,9 @@ private constructor(
     ) : this(props, type, id, mutableMapOf())
 
     /**
-     * Properties specific to the button type
+     * Except for OTP, include text. QUICK_REPLY needs quickReplyType, PHONE_NUMBER needs
+     * countryCode and phoneNumber, COPY_CODE needs offerCode, VOICE_CALL needs activeFor, and URL
+     * needs urlType and url. A dynamic URL needs one trailing variable.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -45,7 +47,8 @@ private constructor(
     fun props(): TemplateButtonProps = props.getRequired("props")
 
     /**
-     * The type of button (e.g., QUICK_REPLY, URL, PHONE_NUMBER, VOICE_CALL, COPY_CODE)
+     * Use QUICK_REPLY, URL, VOICE_CALL, PHONE_NUMBER, COPY_CODE or OTP. Button types are
+     * case-sensitive.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -128,7 +131,11 @@ private constructor(
             additionalProperties = templateButton.additionalProperties.toMutableMap()
         }
 
-        /** Properties specific to the button type */
+        /**
+         * Except for OTP, include text. QUICK_REPLY needs quickReplyType, PHONE_NUMBER needs
+         * countryCode and phoneNumber, COPY_CODE needs offerCode, VOICE_CALL needs activeFor, and
+         * URL needs urlType and url. A dynamic URL needs one trailing variable.
+         */
         fun props(props: TemplateButtonProps) = props(JsonField.of(props))
 
         /**
@@ -140,7 +147,10 @@ private constructor(
          */
         fun props(props: JsonField<TemplateButtonProps>) = apply { this.props = props }
 
-        /** The type of button (e.g., QUICK_REPLY, URL, PHONE_NUMBER, VOICE_CALL, COPY_CODE) */
+        /**
+         * Use QUICK_REPLY, URL, VOICE_CALL, PHONE_NUMBER, COPY_CODE or OTP. Button types are
+         * case-sensitive.
+         */
         fun type(type: String) = type(JsonField.of(type))
 
         /**

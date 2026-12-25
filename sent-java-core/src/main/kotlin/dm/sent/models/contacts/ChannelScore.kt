@@ -40,7 +40,8 @@ private constructor(
     fun channel(): Optional<String> = channel.getOptional("channel")
 
     /**
-     * Percentage (0-100) of messages on this channel that ended in FAILED.
+     * Percentage ending in FAILED. Excludes FILTERED, BLOCKED, SCHEDULED and CANCELLED from the
+     * denominator.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -48,8 +49,8 @@ private constructor(
     fun failScore(): Optional<Int> = failScore.getOptional("fail_score")
 
     /**
-     * Percentage (0-100) of messages on this channel that reached a successful terminal state:
-     * SENT/DELIVERED/READ for outbound, RECEIVED for inbound.
+     * Percentage reaching SENT/DELIVERED/READ outbound or RECEIVED inbound. Excludes FILTERED,
+     * BLOCKED, SCHEDULED and CANCELLED from the denominator.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -123,7 +124,10 @@ private constructor(
          */
         fun channel(channel: JsonField<String>) = apply { this.channel = channel }
 
-        /** Percentage (0-100) of messages on this channel that ended in FAILED. */
+        /**
+         * Percentage ending in FAILED. Excludes FILTERED, BLOCKED, SCHEDULED and CANCELLED from the
+         * denominator.
+         */
         fun failScore(failScore: Int) = failScore(JsonField.of(failScore))
 
         /**
@@ -135,8 +139,8 @@ private constructor(
         fun failScore(failScore: JsonField<Int>) = apply { this.failScore = failScore }
 
         /**
-         * Percentage (0-100) of messages on this channel that reached a successful terminal state:
-         * SENT/DELIVERED/READ for outbound, RECEIVED for inbound.
+         * Percentage reaching SENT/DELIVERED/READ outbound or RECEIVED inbound. Excludes FILTERED,
+         * BLOCKED, SCHEDULED and CANCELLED from the denominator.
          */
         fun successScore(successScore: Int) = successScore(JsonField.of(successScore))
 

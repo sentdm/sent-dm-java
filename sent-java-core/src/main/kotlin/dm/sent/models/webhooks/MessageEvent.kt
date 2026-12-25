@@ -61,8 +61,8 @@ private constructor(
     fun field(): Optional<String> = field.getOptional("field")
 
     /**
-     * Body of an outbound message lifecycle event. Delivered once per status change, so a single
-     * message produces several of these as it moves toward a terminal status.
+     * Outbound lifecycle event or message charge. A positive inbound charge also generates
+     * message.charged with status RECEIVED.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -70,7 +70,9 @@ private constructor(
     fun payload(): Optional<MessageEventPayload> = payload.getOptional("payload")
 
     /**
-     * The event-specific body.
+     * Groups every delivery that came from one action, so a subscriber can batch without the feed
+     * having to send an aggregate event that averages several states. Omitted on families that do
+     * not set it.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -193,8 +195,8 @@ private constructor(
         fun field(field: JsonField<String>) = apply { this.field = field }
 
         /**
-         * Body of an outbound message lifecycle event. Delivered once per status change, so a
-         * single message produces several of these as it moves toward a terminal status.
+         * Outbound lifecycle event or message charge. A positive inbound charge also generates
+         * message.charged with status RECEIVED.
          */
         fun payload(payload: MessageEventPayload?) = payload(JsonField.ofNullable(payload))
 
@@ -210,7 +212,11 @@ private constructor(
          */
         fun payload(payload: JsonField<MessageEventPayload>) = apply { this.payload = payload }
 
-        /** The event-specific body. */
+        /**
+         * Groups every delivery that came from one action, so a subscriber can batch without the
+         * feed having to send an aggregate event that averages several states. Omitted on families
+         * that do not set it.
+         */
         fun requestId(requestId: String?) = requestId(JsonField.ofNullable(requestId))
 
         /** Alias for calling [Builder.requestId] with `requestId.orElse(null)`. */
