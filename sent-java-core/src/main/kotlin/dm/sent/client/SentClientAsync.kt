@@ -136,8 +136,8 @@ interface SentClientAsync {
      * `GET /v3/messages/{id}`, its activities, or a webhook.
      *
      * **A message needs a sender.** What you can send, where, and at what cost is decided by the
-     * markets under **Channels** — so a recipient in a country you hold no sender for is refused
-     * here rather than queued.
+     * markets under **Channels**. A `202` can be followed by a routing failure if there is no
+     * sender for the destination. Check the individual message status.
      *
      * **A message can be resent.** `POST /v3/messages/{id}/resend` sends a finished message —
      * typically one BLOCKED for insufficient balance — again, as a new message with its own id. It
@@ -334,8 +334,8 @@ interface SentClientAsync {
          * reported through `GET /v3/messages/{id}`, its activities, or a webhook.
          *
          * **A message needs a sender.** What you can send, where, and at what cost is decided by
-         * the markets under **Channels** — so a recipient in a country you hold no sender for is
-         * refused here rather than queued.
+         * the markets under **Channels**. A `202` can be followed by a routing failure if there is
+         * no sender for the destination. Check the individual message status.
          *
          * **A message can be resent.** `POST /v3/messages/{id}/resend` sends a finished message —
          * typically one BLOCKED for insufficient balance — again, as a new message with its own id.

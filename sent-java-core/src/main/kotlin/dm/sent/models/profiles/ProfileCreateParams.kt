@@ -23,23 +23,23 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * **Deprecated.** This endpoint is replaced by `/v3/sender-profiles` and will be removed in a
- * future release. It still behaves exactly as before, so nothing needs to change today — but new
- * integrations should use `/v3/sender-profiles`, which models a profile's markets, compliance,
- * brand, campaigns and billing explicitly.
+ * future release. New integrations should use `/v3/sender-profiles`, which models a profile's
+ * markets, compliance, brand, campaigns and billing explicitly.
  *
  * Creates a new sender profile within an organization. Profiles represent different brands,
  * departments, or use cases, each with their own messaging configuration and settings. Requires
- * admin role in the organization.
+ * admin role in the organization: a signed-in admin, or an API key issued with the admin role.
  *
  * ## WhatsApp Business Account
  *
- * Every profile owns its own WhatsApp Business Account — accounts are never shared between profiles
- * or inherited from the organization. Provide a `whatsapp_business_account` object with `waba_id`,
- * `phone_number_id`, and `access_token`. Obtain these from Meta Business Manager by creating a
- * System User with `whatsapp_business_messaging` and `whatsapp_business_management` permissions.
+ * To connect WhatsApp, provide `whatsapp_business_account` with `waba_id` and `access_token`. You
+ * can also supply `phone_number_id` for an existing number. Obtain these from Meta Business Manager
+ * by creating a System User with `whatsapp_business_messaging` and `whatsapp_business_management`
+ * permissions.
  *
- * Omit the field and the profile is created without WhatsApp, staying incomplete until it has an
- * account of its own.
+ * Omit the object to create a profile without WhatsApp. The organization’s account is never
+ * inherited. Only creation with credentials returns a live `waba_id`. Profile reads and updates
+ * omit it. Sandbox creation can return a placeholder ID.
  *
  * ## Brand
  *
@@ -48,10 +48,9 @@ import kotlin.jvm.optionals.getOrNull
  *
  * ## Payment Details
  *
- * When `billing_model` is `"profile"` or `"profile_and_organization"` you may include a
- * `payment_details` object containing the card number, expiry (MM/YY), CVC, and billing ZIP code.
- * Payment details are **never stored** on our servers and are forwarded directly to the payment
- * processor. Providing `payment_details` when `billing_model` is `"organization"` is not allowed.
+ * `billing_model` defaults to `profile`. Explicit `profile` and `profile_and_organization` require
+ * `billing_contact` for validation. This legacy route does not save an invoice recipient or
+ * register a card. Omit `payment_details` and manage payment methods in the dashboard.
  */
 @Deprecated("deprecated")
 class ProfileCreateParams
@@ -68,8 +67,8 @@ private constructor(
     fun xProfileId(): Optional<String> = Optional.ofNullable(xProfileId)
 
     /**
-     * Sandbox flag - when true, the operation is simulated without side effects Useful for testing
-     * integrations without actual execution
+     * Set to true to simulate this change. Validation can read live data. Rate limits and replay
+     * handling still apply.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -105,8 +104,8 @@ private constructor(
     fun allowTemplateSharing(): Optional<Boolean> = body.allowTemplateSharing()
 
     /**
-     * Billing contact information for a profile. Required when billing_model is "profile" or
-     * "profile_and_organization".
+     * Legacy contact validated on explicit profile billing selections at creation and on switches
+     * to profile billing. Supplying a contact does not update invoice delivery.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -114,12 +113,8 @@ private constructor(
     fun billingContact(): Optional<BillingContactInfo> = body.billingContact()
 
     /**
-     * Billing model: profile, organization, or profile_and_organization (default: profile).
-     * - "organization": the organization's billing details are used; no profile-level billing info
-     *   needed.
-     * - "profile": the profile is billed independently; billing_contact is required.
-     * - "profile_and_organization": the profile is billed first with the organization as fallback;
-     *   billing_contact is required.
+     * Omission defaults to profile without requiring billing_contact. Explicit profile or
+     * profile_and_organization requires billing_contact. Use organization for organization billing.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -143,7 +138,7 @@ private constructor(
     fun description(): Optional<String> = body.description()
 
     /**
-     * Profile icon URL (optional)
+     * HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -187,14 +182,12 @@ private constructor(
     fun name(): Optional<String> = body.name()
 
     /**
-     * Payment card details for this profile (optional). Accepted when billing_model is "profile" or
-     * "profile_and_organization". Not persisted on our servers — forwarded to the payment
-     * processor.
+     * Deprecated. Omit this field. No card is registered or forwarded to a payment processor.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
-    fun paymentDetails(): Optional<PaymentDetails> = body.paymentDetails()
+    @Deprecated("deprecated") fun paymentDetails(): Optional<PaymentDetails> = body.paymentDetails()
 
     /**
      * Profile short name/abbreviation (optional). Must be 3–11 characters, contain only letters,
@@ -206,10 +199,10 @@ private constructor(
     fun shortName(): Optional<String> = body.shortName()
 
     /**
-     * Direct WhatsApp Business Account credentials for a profile. Use this when the profile should
-     * have its own WhatsApp Business Account instead of inheriting from the organization.
-     * Credentials must be obtained from Meta Business Manager by creating a System User with
-     * whatsapp_business_messaging and whatsapp_business_management scopes.
+     * Direct WhatsApp Business Account credentials for a profile. An omitted account leaves
+     * WhatsApp unconfigured; it is never inherited. Credentials must be obtained from Meta Business
+     * Manager by creating a System User with whatsapp_business_messaging and
+     * whatsapp_business_management scopes.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -319,6 +312,7 @@ private constructor(
      *
      * Unlike [paymentDetails], this method doesn't throw if the JSON field has an unexpected type.
      */
+    @Deprecated("deprecated")
     fun _paymentDetails(): JsonField<PaymentDetails> = body._paymentDetails()
 
     /**
@@ -399,8 +393,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          */
         fun sandbox(sandbox: Boolean) = apply { body.sandbox(sandbox) }
 
@@ -496,8 +490,8 @@ private constructor(
         }
 
         /**
-         * Billing contact information for a profile. Required when billing_model is "profile" or
-         * "profile_and_organization".
+         * Legacy contact validated on explicit profile billing selections at creation and on
+         * switches to profile billing. Supplying a contact does not update invoice delivery.
          */
         fun billingContact(billingContact: BillingContactInfo?) = apply {
             body.billingContact(billingContact)
@@ -519,12 +513,9 @@ private constructor(
         }
 
         /**
-         * Billing model: profile, organization, or profile_and_organization (default: profile).
-         * - "organization": the organization's billing details are used; no profile-level billing
-         *   info needed.
-         * - "profile": the profile is billed independently; billing_contact is required.
-         * - "profile_and_organization": the profile is billed first with the organization as
-         *   fallback; billing_contact is required.
+         * Omission defaults to profile without requiring billing_contact. Explicit profile or
+         * profile_and_organization requires billing_contact. Use organization for organization
+         * billing.
          */
         fun billingModel(billingModel: String?) = apply { body.billingModel(billingModel) }
 
@@ -572,7 +563,7 @@ private constructor(
          */
         fun description(description: JsonField<String>) = apply { body.description(description) }
 
-        /** Profile icon URL (optional) */
+        /** HTTP or HTTPS icon URL. On PATCH, an empty string clears it. */
         fun icon(icon: String?) = apply { body.icon(icon) }
 
         /** Alias for calling [Builder.icon] with `icon.orElse(null)`. */
@@ -716,15 +707,15 @@ private constructor(
         fun name(name: JsonField<String>) = apply { body.name(name) }
 
         /**
-         * Payment card details for this profile (optional). Accepted when billing_model is
-         * "profile" or "profile_and_organization". Not persisted on our servers — forwarded to the
-         * payment processor.
+         * Deprecated. Omit this field. No card is registered or forwarded to a payment processor.
          */
+        @Deprecated("deprecated")
         fun paymentDetails(paymentDetails: PaymentDetails?) = apply {
             body.paymentDetails(paymentDetails)
         }
 
         /** Alias for calling [Builder.paymentDetails] with `paymentDetails.orElse(null)`. */
+        @Deprecated("deprecated")
         fun paymentDetails(paymentDetails: Optional<PaymentDetails>) =
             paymentDetails(paymentDetails.getOrNull())
 
@@ -735,6 +726,7 @@ private constructor(
          * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
+        @Deprecated("deprecated")
         fun paymentDetails(paymentDetails: JsonField<PaymentDetails>) = apply {
             body.paymentDetails(paymentDetails)
         }
@@ -759,10 +751,10 @@ private constructor(
         fun shortName(shortName: JsonField<String>) = apply { body.shortName(shortName) }
 
         /**
-         * Direct WhatsApp Business Account credentials for a profile. Use this when the profile
-         * should have its own WhatsApp Business Account instead of inheriting from the
-         * organization. Credentials must be obtained from Meta Business Manager by creating a
-         * System User with whatsapp_business_messaging and whatsapp_business_management scopes.
+         * Direct WhatsApp Business Account credentials for a profile. An omitted account leaves
+         * WhatsApp unconfigured; it is never inherited. Credentials must be obtained from Meta
+         * Business Manager by creating a System User with whatsapp_business_messaging and
+         * whatsapp_business_management scopes.
          */
         fun whatsappBusinessAccount(whatsappBusinessAccount: WhatsappBusinessAccount?) = apply {
             body.whatsappBusinessAccount(whatsappBusinessAccount)
@@ -1023,8 +1015,8 @@ private constructor(
             MutationRequest.builder().sandbox(sandbox).build()
 
         /**
-         * Sandbox flag - when true, the operation is simulated without side effects Useful for
-         * testing integrations without actual execution
+         * Set to true to simulate this change. Validation can read live data. Rate limits and
+         * replay handling still apply.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1063,8 +1055,8 @@ private constructor(
             allowTemplateSharing.getOptional("allow_template_sharing")
 
         /**
-         * Billing contact information for a profile. Required when billing_model is "profile" or
-         * "profile_and_organization".
+         * Legacy contact validated on explicit profile billing selections at creation and on
+         * switches to profile billing. Supplying a contact does not update invoice delivery.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1073,12 +1065,9 @@ private constructor(
             billingContact.getOptional("billing_contact")
 
         /**
-         * Billing model: profile, organization, or profile_and_organization (default: profile).
-         * - "organization": the organization's billing details are used; no profile-level billing
-         *   info needed.
-         * - "profile": the profile is billed independently; billing_contact is required.
-         * - "profile_and_organization": the profile is billed first with the organization as
-         *   fallback; billing_contact is required.
+         * Omission defaults to profile without requiring billing_contact. Explicit profile or
+         * profile_and_organization requires billing_contact. Use organization for organization
+         * billing.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1102,7 +1091,7 @@ private constructor(
         fun description(): Optional<String> = description.getOptional("description")
 
         /**
-         * Profile icon URL (optional)
+         * HTTP or HTTPS icon URL. On PATCH, an empty string clears it.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1150,13 +1139,12 @@ private constructor(
         fun name(): Optional<String> = name.getOptional("name")
 
         /**
-         * Payment card details for this profile (optional). Accepted when billing_model is
-         * "profile" or "profile_and_organization". Not persisted on our servers — forwarded to the
-         * payment processor.
+         * Deprecated. Omit this field. No card is registered or forwarded to a payment processor.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
+        @Deprecated("deprecated")
         fun paymentDetails(): Optional<PaymentDetails> =
             paymentDetails.getOptional("payment_details")
 
@@ -1171,10 +1159,10 @@ private constructor(
         fun shortName(): Optional<String> = shortName.getOptional("short_name")
 
         /**
-         * Direct WhatsApp Business Account credentials for a profile. Use this when the profile
-         * should have its own WhatsApp Business Account instead of inheriting from the
-         * organization. Credentials must be obtained from Meta Business Manager by creating a
-         * System User with whatsapp_business_messaging and whatsapp_business_management scopes.
+         * Direct WhatsApp Business Account credentials for a profile. An omitted account leaves
+         * WhatsApp unconfigured; it is never inherited. Credentials must be obtained from Meta
+         * Business Manager by creating a System User with whatsapp_business_messaging and
+         * whatsapp_business_management scopes.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1309,6 +1297,7 @@ private constructor(
          * Unlike [paymentDetails], this method doesn't throw if the JSON field has an unexpected
          * type.
          */
+        @Deprecated("deprecated")
         @JsonProperty("payment_details")
         @ExcludeMissing
         fun _paymentDetails(): JsonField<PaymentDetails> = paymentDetails
@@ -1392,8 +1381,8 @@ private constructor(
             }
 
             /**
-             * Sandbox flag - when true, the operation is simulated without side effects Useful for
-             * testing integrations without actual execution
+             * Set to true to simulate this change. Validation can read live data. Rate limits and
+             * replay handling still apply.
              */
             fun sandbox(sandbox: Boolean) = sandbox(JsonField.of(sandbox))
 
@@ -1490,8 +1479,8 @@ private constructor(
             }
 
             /**
-             * Billing contact information for a profile. Required when billing_model is "profile"
-             * or "profile_and_organization".
+             * Legacy contact validated on explicit profile billing selections at creation and on
+             * switches to profile billing. Supplying a contact does not update invoice delivery.
              */
             fun billingContact(billingContact: BillingContactInfo?) =
                 billingContact(JsonField.ofNullable(billingContact))
@@ -1512,12 +1501,9 @@ private constructor(
             }
 
             /**
-             * Billing model: profile, organization, or profile_and_organization (default: profile).
-             * - "organization": the organization's billing details are used; no profile-level
-             *   billing info needed.
-             * - "profile": the profile is billed independently; billing_contact is required.
-             * - "profile_and_organization": the profile is billed first with the organization as
-             *   fallback; billing_contact is required.
+             * Omission defaults to profile without requiring billing_contact. Explicit profile or
+             * profile_and_organization requires billing_contact. Use organization for organization
+             * billing.
              */
             fun billingModel(billingModel: String?) =
                 billingModel(JsonField.ofNullable(billingModel))
@@ -1569,7 +1555,7 @@ private constructor(
                 this.description = description
             }
 
-            /** Profile icon URL (optional) */
+            /** HTTP or HTTPS icon URL. On PATCH, an empty string clears it. */
             fun icon(icon: String?) = icon(JsonField.ofNullable(icon))
 
             /** Alias for calling [Builder.icon] with `icon.orElse(null)`. */
@@ -1716,14 +1702,15 @@ private constructor(
             fun name(name: JsonField<String>) = apply { this.name = name }
 
             /**
-             * Payment card details for this profile (optional). Accepted when billing_model is
-             * "profile" or "profile_and_organization". Not persisted on our servers — forwarded to
-             * the payment processor.
+             * Deprecated. Omit this field. No card is registered or forwarded to a payment
+             * processor.
              */
+            @Deprecated("deprecated")
             fun paymentDetails(paymentDetails: PaymentDetails?) =
                 paymentDetails(JsonField.ofNullable(paymentDetails))
 
             /** Alias for calling [Builder.paymentDetails] with `paymentDetails.orElse(null)`. */
+            @Deprecated("deprecated")
             fun paymentDetails(paymentDetails: Optional<PaymentDetails>) =
                 paymentDetails(paymentDetails.getOrNull())
 
@@ -1734,6 +1721,7 @@ private constructor(
              * value instead. This method is primarily for setting the field to an undocumented or
              * not yet supported value.
              */
+            @Deprecated("deprecated")
             fun paymentDetails(paymentDetails: JsonField<PaymentDetails>) = apply {
                 this.paymentDetails = paymentDetails
             }
@@ -1758,10 +1746,10 @@ private constructor(
             fun shortName(shortName: JsonField<String>) = apply { this.shortName = shortName }
 
             /**
-             * Direct WhatsApp Business Account credentials for a profile. Use this when the profile
-             * should have its own WhatsApp Business Account instead of inheriting from the
-             * organization. Credentials must be obtained from Meta Business Manager by creating a
-             * System User with whatsapp_business_messaging and whatsapp_business_management scopes.
+             * Direct WhatsApp Business Account credentials for a profile. An omitted account leaves
+             * WhatsApp unconfigured; it is never inherited. Credentials must be obtained from Meta
+             * Business Manager by creating a System User with whatsapp_business_messaging and
+             * whatsapp_business_management scopes.
              */
             fun whatsappBusinessAccount(whatsappBusinessAccount: WhatsappBusinessAccount?) =
                 whatsappBusinessAccount(JsonField.ofNullable(whatsappBusinessAccount))
@@ -1953,10 +1941,10 @@ private constructor(
     }
 
     /**
-     * Direct WhatsApp Business Account credentials for a profile. Use this when the profile should
-     * have its own WhatsApp Business Account instead of inheriting from the organization.
-     * Credentials must be obtained from Meta Business Manager by creating a System User with
-     * whatsapp_business_messaging and whatsapp_business_management scopes.
+     * Direct WhatsApp Business Account credentials for a profile. An omitted account leaves
+     * WhatsApp unconfigured; it is never inherited. Credentials must be obtained from Meta Business
+     * Manager by creating a System User with whatsapp_business_messaging and
+     * whatsapp_business_management scopes.
      */
     class WhatsappBusinessAccount
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)

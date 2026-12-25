@@ -17,10 +17,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * Body of a template status event. Delivered when a template's review outcome changes, so you can
- * react without polling.
- */
+/** Template review, category change, quality change or deletion. */
 class TemplateEventPayload
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -72,7 +69,7 @@ private constructor(
     )
 
     /**
-     * The review status the template just reached, for example APPROVED or REJECTED.
+     * Review outcome such as APPROVED or REJECTED, or CATEGORY_UPDATED, QUALITY_UPDATED or DELETED.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type or is unexpectedly
      *   missing or null (e.g. if the server responded with an unexpected value).
@@ -100,9 +97,9 @@ private constructor(
      * OPT_OUT, HELP, or OTHER for a customer-defined keyword.
      *
      * Omitted for an ordinary template, so its presence is the answer to "is this an auto-reply".
-     * Sent creates the three compliance auto-replies at signup and they go through review like any
-     * other template, so their events arrive mixed in with the customer's own with nothing else to
-     * tell them apart.
+     * Sent creates the three compliance auto-replies at onboarding and they go through review like
+     * any other template, so their events arrive mixed in with the customer's own with nothing else
+     * to tell them apart.
      *
      * Named for the reader rather than after Template.OptAction, which it is mapped from. The MCP
      * tool result deliberately keeps OptAction, OptKeywords and IsOpt: it mirrors the internal
@@ -145,7 +142,7 @@ private constructor(
     fun language(): Optional<String> = language.getOptional("language")
 
     /**
-     * Why the template reached Status, when a reason was given. Populated on a rejection.
+     * Explanation when available, including rejection reasons and category or quality changes.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -301,7 +298,10 @@ private constructor(
             additionalProperties = templateEventPayload.additionalProperties.toMutableMap()
         }
 
-        /** The review status the template just reached, for example APPROVED or REJECTED. */
+        /**
+         * Review outcome such as APPROVED or REJECTED, or CATEGORY_UPDATED, QUALITY_UPDATED or
+         * DELETED.
+         */
         fun status(status: String) = status(JsonField.of(status))
 
         /**
@@ -346,9 +346,9 @@ private constructor(
          * OPT_IN, OPT_OUT, HELP, or OTHER for a customer-defined keyword.
          *
          * Omitted for an ordinary template, so its presence is the answer to "is this an
-         * auto-reply". Sent creates the three compliance auto-replies at signup and they go through
-         * review like any other template, so their events arrive mixed in with the customer's own
-         * with nothing else to tell them apart.
+         * auto-reply". Sent creates the three compliance auto-replies at onboarding and they go
+         * through review like any other template, so their events arrive mixed in with the
+         * customer's own with nothing else to tell them apart.
          *
          * Named for the reader rather than after Template.OptAction, which it is mapped from. The
          * MCP tool result deliberately keeps OptAction, OptKeywords and IsOpt: it mirrors the
@@ -418,7 +418,9 @@ private constructor(
          */
         fun language(language: JsonField<String>) = apply { this.language = language }
 
-        /** Why the template reached Status, when a reason was given. Populated on a rejection. */
+        /**
+         * Explanation when available, including rejection reasons and category or quality changes.
+         */
         fun reason(reason: String?) = reason(JsonField.ofNullable(reason))
 
         /** Alias for calling [Builder.reason] with `reason.orElse(null)`. */

@@ -17,7 +17,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** The profile's WhatsApp account. Its status is Meta's verification state. */
+/**
+ * Local WhatsApp status. An active row is ACTIVE. Otherwise, a missing account or phone number ID
+ * means ACTION_NEEDED, and having both means PROVISIONING.
+ */
 class WhatsappChannel
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -60,7 +63,7 @@ private constructor(
     )
 
     /**
-     * Derived from the organization's shared-account listing, like SolutionId.
+     * Owner business from the organization's shared-account listing.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -69,7 +72,7 @@ private constructor(
 
     /**
      * The Meta phone-number id the profile sends from, or null when the account is connected but no
-     * number has been named yet — which is what a provisioning status means here.
+     * number has been named yet. Select a number to resolve ACTION_NEEDED.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -96,9 +99,7 @@ private constructor(
     fun reasonCode(): Optional<String> = reasonCode.getOptional("reason_code")
 
     /**
-     * Derived, not echoed. The request no longer accepts this — it is read off the organization's
-     * shared-account listing at connect time and reported back so a caller can see which
-     * partnership the account actually arrived through.
+     * The organization's recorded solution for a shared account. Null for its own account.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -215,7 +216,7 @@ private constructor(
             additionalProperties = whatsappChannel.additionalProperties.toMutableMap()
         }
 
-        /** Derived from the organization's shared-account listing, like SolutionId. */
+        /** Owner business from the organization's shared-account listing. */
         fun ownerBusinessId(ownerBusinessId: String?) =
             ownerBusinessId(JsonField.ofNullable(ownerBusinessId))
 
@@ -236,7 +237,7 @@ private constructor(
 
         /**
          * The Meta phone-number id the profile sends from, or null when the account is connected
-         * but no number has been named yet — which is what a provisioning status means here.
+         * but no number has been named yet. Select a number to resolve ACTION_NEEDED.
          */
         fun phoneNumberId(phoneNumberId: String?) =
             phoneNumberId(JsonField.ofNullable(phoneNumberId))
@@ -292,11 +293,7 @@ private constructor(
          */
         fun reasonCode(reasonCode: JsonField<String>) = apply { this.reasonCode = reasonCode }
 
-        /**
-         * Derived, not echoed. The request no longer accepts this — it is read off the
-         * organization's shared-account listing at connect time and reported back so a caller can
-         * see which partnership the account actually arrived through.
-         */
+        /** The organization's recorded solution for a shared account. Null for its own account. */
         fun solutionId(solutionId: String?) = solutionId(JsonField.ofNullable(solutionId))
 
         /** Alias for calling [Builder.solutionId] with `solutionId.orElse(null)`. */
@@ -460,11 +457,7 @@ private constructor(
              */
             @JvmField val ACTION_NEEDED = of("ACTION_NEEDED")
 
-            /**
-             * With a regulator or carrier — filed, or assembled and queued for us to file — and
-             * their answer is what moves it, to `ACTIVE` or back to `ACTION_NEEDED`. Nothing on
-             * your side changes it. Days for SMS, weeks for RCS.
-             */
+            /** Legacy value retained for compatibility. */
             @JvmField val PENDING_REVIEW = of("PENDING_REVIEW")
 
             /**
@@ -473,12 +466,7 @@ private constructor(
              */
             @JvmField val ACTIVE = of("ACTIVE")
 
-            /**
-             * **It had a working sender and no longer does** — the number was released, or the
-             * campaign it carried lapsed. Distinct from `PROVISIONING`, which means it has never
-             * sent yet: the same absence of a sender, opposite news. Sends will fail until it
-             * returns to `ACTIVE`.
-             */
+            /** Legacy value retained for compatibility. */
             @JvmField val INACTIVE = of("INACTIVE")
 
             @JvmStatic fun of(value: String) = Status(JsonField.of(value))
@@ -499,23 +487,14 @@ private constructor(
              * supplies it — compliance values, documents and numbers alike.
              */
             ACTION_NEEDED,
-            /**
-             * With a regulator or carrier — filed, or assembled and queued for us to file — and
-             * their answer is what moves it, to `ACTIVE` or back to `ACTION_NEEDED`. Nothing on
-             * your side changes it. Days for SMS, weeks for RCS.
-             */
+            /** Legacy value retained for compatibility. */
             PENDING_REVIEW,
             /**
              * Can carry traffic now. A channel a sender profile runs on its organization's reads
              * `ACTIVE` too — it sends, which is what the field is about.
              */
             ACTIVE,
-            /**
-             * **It had a working sender and no longer does** — the number was released, or the
-             * campaign it carried lapsed. Distinct from `PROVISIONING`, which means it has never
-             * sent yet: the same absence of a sender, opposite news. Sends will fail until it
-             * returns to `ACTIVE`.
-             */
+            /** Legacy value retained for compatibility. */
             INACTIVE,
         }
 
@@ -542,23 +521,14 @@ private constructor(
              * supplies it — compliance values, documents and numbers alike.
              */
             ACTION_NEEDED,
-            /**
-             * With a regulator or carrier — filed, or assembled and queued for us to file — and
-             * their answer is what moves it, to `ACTIVE` or back to `ACTION_NEEDED`. Nothing on
-             * your side changes it. Days for SMS, weeks for RCS.
-             */
+            /** Legacy value retained for compatibility. */
             PENDING_REVIEW,
             /**
              * Can carry traffic now. A channel a sender profile runs on its organization's reads
              * `ACTIVE` too — it sends, which is what the field is about.
              */
             ACTIVE,
-            /**
-             * **It had a working sender and no longer does** — the number was released, or the
-             * campaign it carried lapsed. Distinct from `PROVISIONING`, which means it has never
-             * sent yet: the same absence of a sender, opposite news. Sends will fail until it
-             * returns to `ACTIVE`.
-             */
+            /** Legacy value retained for compatibility. */
             INACTIVE,
             /** An enum member indicating that [Status] was instantiated with an unknown value. */
             _UNKNOWN,

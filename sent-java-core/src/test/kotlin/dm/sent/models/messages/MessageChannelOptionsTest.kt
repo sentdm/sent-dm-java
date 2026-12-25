@@ -15,12 +15,12 @@ internal class MessageChannelOptionsTest {
         val messageChannelOptions =
             MessageChannelOptions.builder()
                 .country("country")
-                .addFrom("string")
+                .addFrom("S?oC\"5\"7pRt9")
                 .strategy("strategy")
                 .build()
 
         assertThat(messageChannelOptions.country()).contains("country")
-        assertThat(messageChannelOptions.from().getOrNull()).containsExactly("string")
+        assertThat(messageChannelOptions.from().getOrNull()).containsExactly("S?oC\"5\"7pRt9")
         assertThat(messageChannelOptions.strategy()).contains("strategy")
     }
 
@@ -30,7 +30,7 @@ internal class MessageChannelOptionsTest {
         val messageChannelOptions =
             MessageChannelOptions.builder()
                 .country("country")
-                .addFrom("string")
+                .addFrom("S?oC\"5\"7pRt9")
                 .strategy("strategy")
                 .build()
 
