@@ -20,9 +20,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * A voice agent as stored: what was written with every default filled in, plus the signing secret
- * the one time it is shown (on create, and on rotate). The one shape every read of an agent answers
- * with, on /v3/voice/agents and on the admin API the dashboard uses, so the two cannot drift.
+ * A voice agent with defaults filled in and its signing secret on create only. Shared by
+ * /v3/voice/agents and on the admin API the dashboard uses, so the two cannot drift.
  */
 class VoiceAgent
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -156,8 +155,9 @@ private constructor(
     fun sessionType(): Optional<String> = sessionType.getOptional("session_type")
 
     /**
-     * The whsec_ secret the gateway signs its handshake to websocket_url with. Present on create
-     * and after a rotate-secret; absent on every other read. Store it now.
+     * The whsec_ secret the gateway signs its handshake to websocket_url with. Present on create,
+     * null on reads and updates. Rotation returns the new secret in a separate response. Store it
+     * immediately.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -483,7 +483,8 @@ private constructor(
 
         /**
          * The whsec_ secret the gateway signs its handshake to websocket_url with. Present on
-         * create and after a rotate-secret; absent on every other read. Store it now.
+         * create, null on reads and updates. Rotation returns the new secret in a separate
+         * response. Store it immediately.
          */
         fun signingSecret(signingSecret: String?) =
             signingSecret(JsonField.ofNullable(signingSecret))

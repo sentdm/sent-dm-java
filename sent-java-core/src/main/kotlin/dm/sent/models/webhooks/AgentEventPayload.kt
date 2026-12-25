@@ -155,7 +155,7 @@ private constructor(
         contactPhoneNumber.getOptional("contact_phone_number")
 
     /**
-     * The event's own fields (outcome, reason, ...), exactly as the agent service recorded them.
+     * Event fields. For a pending plan decision with an ID, Sent can add the decision's reasoning.
      *
      * This arbitrary value can be deserialized into a custom type using the `convert` method:
      * ```java
@@ -466,8 +466,8 @@ private constructor(
         }
 
         /**
-         * The event's own fields (outcome, reason, ...), exactly as the agent service recorded
-         * them.
+         * Event fields. For a pending plan decision with an ID, Sent can add the decision's
+         * reasoning.
          */
         fun data(data: JsonValue) = apply { this.data = data }
 

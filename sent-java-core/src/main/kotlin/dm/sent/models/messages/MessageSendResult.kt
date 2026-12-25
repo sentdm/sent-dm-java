@@ -13,6 +13,7 @@ import dm.sent.core.JsonValue
 import dm.sent.core.checkKnown
 import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
+import java.time.OffsetDateTime
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -35,6 +36,7 @@ class MessageSendResult
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val recipients: JsonField<List<MessageRecipient>>,
+    private val scheduledAt: JsonField<OffsetDateTime>,
     private val status: JsonField<String>,
     private val templateId: JsonField<String>,
     private val templateName: JsonField<String>,
@@ -46,6 +48,9 @@ private constructor(
         @JsonProperty("recipients")
         @ExcludeMissing
         recipients: JsonField<List<MessageRecipient>> = JsonMissing.of(),
+        @JsonProperty("scheduled_at")
+        @ExcludeMissing
+        scheduledAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
         @JsonProperty("template_id")
         @ExcludeMissing
@@ -53,13 +58,21 @@ private constructor(
         @JsonProperty("template_name")
         @ExcludeMissing
         templateName: JsonField<String> = JsonMissing.of(),
-    ) : this(recipients, status, templateId, templateName, mutableMapOf())
+    ) : this(recipients, scheduledAt, status, templateId, templateName, mutableMapOf())
 
     /**
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
     fun recipients(): Optional<List<MessageRecipient>> = recipients.getOptional("recipients")
+
+    /**
+     * UTC release time when the message was scheduled. Omitted for immediate sends.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun scheduledAt(): Optional<OffsetDateTime> = scheduledAt.getOptional("scheduled_at")
 
     /**
      * QUEUED: the batch is accepted. A request that carried scheduled_at is QUEUED here too; each
@@ -91,6 +104,15 @@ private constructor(
     @JsonProperty("recipients")
     @ExcludeMissing
     fun _recipients(): JsonField<List<MessageRecipient>> = recipients
+
+    /**
+     * Returns the raw JSON value of [scheduledAt].
+     *
+     * Unlike [scheduledAt], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("scheduled_at")
+    @ExcludeMissing
+    fun _scheduledAt(): JsonField<OffsetDateTime> = scheduledAt
 
     /**
      * Returns the raw JSON value of [status].
@@ -137,6 +159,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var recipients: JsonField<MutableList<MessageRecipient>>? = null
+        private var scheduledAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var status: JsonField<String> = JsonMissing.of()
         private var templateId: JsonField<String> = JsonMissing.of()
         private var templateName: JsonField<String> = JsonMissing.of()
@@ -145,6 +168,7 @@ private constructor(
         @JvmSynthetic
         internal fun from(messageSendResult: MessageSendResult) = apply {
             recipients = messageSendResult.recipients.map { it.toMutableList() }
+            scheduledAt = messageSendResult.scheduledAt
             status = messageSendResult.status
             templateId = messageSendResult.templateId
             templateName = messageSendResult.templateName
@@ -174,6 +198,20 @@ private constructor(
                 (recipients ?: JsonField.of(mutableListOf())).also {
                     checkKnown("recipients", it).add(recipient)
                 }
+        }
+
+        /** UTC release time when the message was scheduled. Omitted for immediate sends. */
+        fun scheduledAt(scheduledAt: OffsetDateTime) = scheduledAt(JsonField.of(scheduledAt))
+
+        /**
+         * Sets [Builder.scheduledAt] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.scheduledAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun scheduledAt(scheduledAt: JsonField<OffsetDateTime>) = apply {
+            this.scheduledAt = scheduledAt
         }
 
         /**
@@ -242,6 +280,7 @@ private constructor(
         fun build(): MessageSendResult =
             MessageSendResult(
                 (recipients ?: JsonMissing.of()).map { it.toImmutable() },
+                scheduledAt,
                 status,
                 templateId,
                 templateName,
@@ -265,6 +304,7 @@ private constructor(
         }
 
         recipients().ifPresent { it.forEach { it.validate() } }
+        scheduledAt()
         status()
         templateId()
         templateName()
@@ -287,6 +327,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (recipients.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (if (scheduledAt.asKnown().isPresent) 1 else 0) +
             (if (status.asKnown().isPresent) 1 else 0) +
             (if (templateId.asKnown().isPresent) 1 else 0) +
             (if (templateName.asKnown().isPresent) 1 else 0)
@@ -298,6 +339,7 @@ private constructor(
 
         return other is MessageSendResult &&
             recipients == other.recipients &&
+            scheduledAt == other.scheduledAt &&
             status == other.status &&
             templateId == other.templateId &&
             templateName == other.templateName &&
@@ -305,11 +347,18 @@ private constructor(
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(recipients, status, templateId, templateName, additionalProperties)
+        Objects.hash(
+            recipients,
+            scheduledAt,
+            status,
+            templateId,
+            templateName,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "MessageSendResult{recipients=$recipients, status=$status, templateId=$templateId, templateName=$templateName, additionalProperties=$additionalProperties}"
+        "MessageSendResult{recipients=$recipients, scheduledAt=$scheduledAt, status=$status, templateId=$templateId, templateName=$templateName, additionalProperties=$additionalProperties}"
 }

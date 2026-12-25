@@ -15,13 +15,13 @@ internal class VoiceAgentLimitsSpecTest {
         val voiceAgentLimitsSpec =
             VoiceAgentLimitsSpec.builder()
                 .addAllowedCountry("string")
-                .maxCallSeconds(0)
-                .maxConcurrentCalls(0)
+                .maxCallSeconds(60)
+                .maxConcurrentCalls(1)
                 .build()
 
         assertThat(voiceAgentLimitsSpec.allowedCountries().getOrNull()).containsExactly("string")
-        assertThat(voiceAgentLimitsSpec.maxCallSeconds()).contains(0)
-        assertThat(voiceAgentLimitsSpec.maxConcurrentCalls()).contains(0)
+        assertThat(voiceAgentLimitsSpec.maxCallSeconds()).contains(60)
+        assertThat(voiceAgentLimitsSpec.maxConcurrentCalls()).contains(1)
     }
 
     @Test
@@ -30,8 +30,8 @@ internal class VoiceAgentLimitsSpecTest {
         val voiceAgentLimitsSpec =
             VoiceAgentLimitsSpec.builder()
                 .addAllowedCountry("string")
-                .maxCallSeconds(0)
-                .maxConcurrentCalls(0)
+                .maxCallSeconds(60)
+                .maxConcurrentCalls(1)
                 .build()
 
         val roundtrippedVoiceAgentLimitsSpec =
