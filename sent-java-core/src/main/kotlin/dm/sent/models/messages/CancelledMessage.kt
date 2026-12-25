@@ -45,11 +45,11 @@ private constructor(
     private val reason: JsonField<String>,
     private val reasonCode: JsonField<String>,
     private val regionCode: JsonField<String>,
+    private val scheduledAt: JsonField<OffsetDateTime>,
     private val status: JsonField<String>,
     private val templateCategory: JsonField<String>,
     private val templateId: JsonField<String>,
     private val templateName: JsonField<String>,
-    private val scheduledAt: JsonField<OffsetDateTime>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -89,6 +89,9 @@ private constructor(
         @JsonProperty("region_code")
         @ExcludeMissing
         regionCode: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("scheduled_at")
+        @ExcludeMissing
+        scheduledAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
         @JsonProperty("template_category")
         @ExcludeMissing
@@ -99,9 +102,6 @@ private constructor(
         @JsonProperty("template_name")
         @ExcludeMissing
         templateName: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("scheduled_at")
-        @ExcludeMissing
-        scheduledAt: JsonField<OffsetDateTime> = JsonMissing.of(),
     ) : this(
         id,
         activeContactPrice,
@@ -119,11 +119,11 @@ private constructor(
         reason,
         reasonCode,
         regionCode,
+        scheduledAt,
         status,
         templateCategory,
         templateId,
         templateName,
-        scheduledAt,
         mutableMapOf(),
     )
 
@@ -145,6 +145,7 @@ private constructor(
             .reason(reason)
             .reasonCode(reasonCode)
             .regionCode(regionCode)
+            .scheduledAt(scheduledAt)
             .status(status)
             .templateCategory(templateCategory)
             .templateId(templateId)
@@ -272,6 +273,14 @@ private constructor(
     fun regionCode(): Optional<String> = regionCode.getOptional("region_code")
 
     /**
+     * UTC release time when the message was scheduled. Omitted for immediate sends.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun scheduledAt(): Optional<OffsetDateTime> = scheduledAt.getOptional("scheduled_at")
+
+    /**
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
@@ -294,16 +303,6 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun templateName(): Optional<String> = templateName.getOptional("template_name")
-
-    /**
-     * The send time that was called off, in UTC — the scheduled_at the message was being held for,
-     * whether you set it or the recipient's quiet hours moved it there. Omitted only for a held
-     * message that carried no recorded instant.
-     *
-     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
-     *   responded with an unexpected value).
-     */
-    fun scheduledAt(): Optional<OffsetDateTime> = scheduledAt.getOptional("scheduled_at")
 
     /**
      * Returns the raw JSON value of [id].
@@ -432,6 +431,15 @@ private constructor(
     @JsonProperty("region_code") @ExcludeMissing fun _regionCode(): JsonField<String> = regionCode
 
     /**
+     * Returns the raw JSON value of [scheduledAt].
+     *
+     * Unlike [scheduledAt], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("scheduled_at")
+    @ExcludeMissing
+    fun _scheduledAt(): JsonField<OffsetDateTime> = scheduledAt
+
+    /**
      * Returns the raw JSON value of [status].
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
@@ -463,15 +471,6 @@ private constructor(
     @JsonProperty("template_name")
     @ExcludeMissing
     fun _templateName(): JsonField<String> = templateName
-
-    /**
-     * Returns the raw JSON value of [scheduledAt].
-     *
-     * Unlike [scheduledAt], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("scheduled_at")
-    @ExcludeMissing
-    fun _scheduledAt(): JsonField<OffsetDateTime> = scheduledAt
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -510,11 +509,11 @@ private constructor(
         private var reason: JsonField<String> = JsonMissing.of()
         private var reasonCode: JsonField<String> = JsonMissing.of()
         private var regionCode: JsonField<String> = JsonMissing.of()
+        private var scheduledAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var status: JsonField<String> = JsonMissing.of()
         private var templateCategory: JsonField<String> = JsonMissing.of()
         private var templateId: JsonField<String> = JsonMissing.of()
         private var templateName: JsonField<String> = JsonMissing.of()
-        private var scheduledAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -535,11 +534,11 @@ private constructor(
             reason = cancelledMessage.reason
             reasonCode = cancelledMessage.reasonCode
             regionCode = cancelledMessage.regionCode
+            scheduledAt = cancelledMessage.scheduledAt
             status = cancelledMessage.status
             templateCategory = cancelledMessage.templateCategory
             templateId = cancelledMessage.templateId
             templateName = cancelledMessage.templateName
-            scheduledAt = cancelledMessage.scheduledAt
             additionalProperties = cancelledMessage.additionalProperties.toMutableMap()
         }
 
@@ -805,6 +804,25 @@ private constructor(
          */
         fun regionCode(regionCode: JsonField<String>) = apply { this.regionCode = regionCode }
 
+        /** UTC release time when the message was scheduled. Omitted for immediate sends. */
+        fun scheduledAt(scheduledAt: OffsetDateTime?) =
+            scheduledAt(JsonField.ofNullable(scheduledAt))
+
+        /** Alias for calling [Builder.scheduledAt] with `scheduledAt.orElse(null)`. */
+        fun scheduledAt(scheduledAt: Optional<OffsetDateTime>) =
+            scheduledAt(scheduledAt.getOrNull())
+
+        /**
+         * Sets [Builder.scheduledAt] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.scheduledAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun scheduledAt(scheduledAt: JsonField<OffsetDateTime>) = apply {
+            this.scheduledAt = scheduledAt
+        }
+
         fun status(status: String) = status(JsonField.of(status))
 
         /**
@@ -863,29 +881,6 @@ private constructor(
             this.templateName = templateName
         }
 
-        /**
-         * The send time that was called off, in UTC — the scheduled_at the message was being held
-         * for, whether you set it or the recipient's quiet hours moved it there. Omitted only for a
-         * held message that carried no recorded instant.
-         */
-        fun scheduledAt(scheduledAt: OffsetDateTime?) =
-            scheduledAt(JsonField.ofNullable(scheduledAt))
-
-        /** Alias for calling [Builder.scheduledAt] with `scheduledAt.orElse(null)`. */
-        fun scheduledAt(scheduledAt: Optional<OffsetDateTime>) =
-            scheduledAt(scheduledAt.getOrNull())
-
-        /**
-         * Sets [Builder.scheduledAt] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.scheduledAt] with a well-typed [OffsetDateTime] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun scheduledAt(scheduledAt: JsonField<OffsetDateTime>) = apply {
-            this.scheduledAt = scheduledAt
-        }
-
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -928,11 +923,11 @@ private constructor(
                 reason,
                 reasonCode,
                 regionCode,
+                scheduledAt,
                 status,
                 templateCategory,
                 templateId,
                 templateName,
-                scheduledAt,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -968,11 +963,11 @@ private constructor(
         reason()
         reasonCode()
         regionCode()
+        scheduledAt()
         status()
         templateCategory()
         templateId()
         templateName()
-        scheduledAt()
         validated = true
     }
 
@@ -1007,11 +1002,11 @@ private constructor(
             (if (reason.asKnown().isPresent) 1 else 0) +
             (if (reasonCode.asKnown().isPresent) 1 else 0) +
             (if (regionCode.asKnown().isPresent) 1 else 0) +
+            (if (scheduledAt.asKnown().isPresent) 1 else 0) +
             (if (status.asKnown().isPresent) 1 else 0) +
             (if (templateCategory.asKnown().isPresent) 1 else 0) +
             (if (templateId.asKnown().isPresent) 1 else 0) +
-            (if (templateName.asKnown().isPresent) 1 else 0) +
-            (if (scheduledAt.asKnown().isPresent) 1 else 0)
+            (if (templateName.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1035,11 +1030,11 @@ private constructor(
             reason == other.reason &&
             reasonCode == other.reasonCode &&
             regionCode == other.regionCode &&
+            scheduledAt == other.scheduledAt &&
             status == other.status &&
             templateCategory == other.templateCategory &&
             templateId == other.templateId &&
             templateName == other.templateName &&
-            scheduledAt == other.scheduledAt &&
             additionalProperties == other.additionalProperties
     }
 
@@ -1061,11 +1056,11 @@ private constructor(
             reason,
             reasonCode,
             regionCode,
+            scheduledAt,
             status,
             templateCategory,
             templateId,
             templateName,
-            scheduledAt,
             additionalProperties,
         )
     }
@@ -1073,5 +1068,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CancelledMessage{id=$id, activeContactPrice=$activeContactPrice, channel=$channel, contactId=$contactId, createdAt=$createdAt, customerId=$customerId, direction=$direction, events=$events, messageBody=$messageBody, parentMessageId=$parentMessageId, phone=$phone, phoneInternational=$phoneInternational, price=$price, reason=$reason, reasonCode=$reasonCode, regionCode=$regionCode, status=$status, templateCategory=$templateCategory, templateId=$templateId, templateName=$templateName, scheduledAt=$scheduledAt, additionalProperties=$additionalProperties}"
+        "CancelledMessage{id=$id, activeContactPrice=$activeContactPrice, channel=$channel, contactId=$contactId, createdAt=$createdAt, customerId=$customerId, direction=$direction, events=$events, messageBody=$messageBody, parentMessageId=$parentMessageId, phone=$phone, phoneInternational=$phoneInternational, price=$price, reason=$reason, reasonCode=$reasonCode, regionCode=$regionCode, scheduledAt=$scheduledAt, status=$status, templateCategory=$templateCategory, templateId=$templateId, templateName=$templateName, additionalProperties=$additionalProperties}"
 }

@@ -195,13 +195,11 @@ private constructor(
     fun profiles(): Optional<List<AccountProfile>> = profiles.getOptional("profiles")
 
     /**
-     * The SMS sender this account sends from in the United States, in E.164 form. Null when the
+     * Configured US SMS sender: a phone number, short code or alphanumeric sender ID. Null when the
      * account has no US SMS sender.
      *
-     * The same value as channels.sms.phone_number, published under both names on purpose:
-     * sending_phone_number is what this value is already called on GET /v3/profiles, so the same
-     * key answers the same question whichever of the two endpoints you ask. Neither name is
-     * preferred over the other and neither is deprecated.
+     * The same value as channels.sms.phone_number. Neither name is preferred over the other and
+     * neither is deprecated.
      *
      * The same value, not the same presence: this key is always written, including as null, whereas
      * channels.sms.phone_number is left out entirely when there is no sender.
@@ -612,13 +610,11 @@ private constructor(
         }
 
         /**
-         * The SMS sender this account sends from in the United States, in E.164 form. Null when the
-         * account has no US SMS sender.
+         * Configured US SMS sender: a phone number, short code or alphanumeric sender ID. Null when
+         * the account has no US SMS sender.
          *
-         * The same value as channels.sms.phone_number, published under both names on purpose:
-         * sending_phone_number is what this value is already called on GET /v3/profiles, so the
-         * same key answers the same question whichever of the two endpoints you ask. Neither name
-         * is preferred over the other and neither is deprecated.
+         * The same value as channels.sms.phone_number. Neither name is preferred over the other and
+         * neither is deprecated.
          *
          * The same value, not the same presence: this key is always written, including as null,
          * whereas channels.sms.phone_number is left out entirely when there is no sender.

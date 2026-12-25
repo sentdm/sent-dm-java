@@ -40,19 +40,13 @@ private constructor(
      */
     fun agentId(): Optional<String> = Optional.ofNullable(agentId)
 
-    /**
-     * Optional direction filter: outbound for calls placed from your app, inbound for calls to one
-     * of your numbers
-     */
+    /** Filter by direction: outbound, inbound. Trimmed and matched ignoring case. */
     fun direction(): Optional<String> = Optional.ofNullable(direction)
 
     /** Only calls started at or after this time (ISO 8601) */
     fun from(): Optional<OffsetDateTime> = Optional.ofNullable(from)
 
-    /**
-     * Optional mode filter: inapp for calls routed by your number's callback URL, agent for calls
-     * one of your voice agents answered
-     */
+    /** Filter by mode: inapp, agent. Trimmed and matched ignoring case. */
     fun mode(): Optional<String> = Optional.ofNullable(mode)
 
     /**
@@ -68,8 +62,8 @@ private constructor(
     fun pageSize(): Optional<Int> = Optional.ofNullable(pageSize)
 
     /**
-     * Optional status filter: initiated, ringing, answered, completed, failed, no_answer or
-     * rejected
+     * Filter by status: INITIATED, RINGING, ANSWERED, COMPLETED, FAILED, NO_ANSWER, REJECTED.
+     * Trimmed and matched ignoring case.
      */
     fun status(): Optional<String> = Optional.ofNullable(status)
 
@@ -135,10 +129,7 @@ private constructor(
         /** Alias for calling [Builder.agentId] with `agentId.orElse(null)`. */
         fun agentId(agentId: Optional<String>) = agentId(agentId.getOrNull())
 
-        /**
-         * Optional direction filter: outbound for calls placed from your app, inbound for calls to
-         * one of your numbers
-         */
+        /** Filter by direction: outbound, inbound. Trimmed and matched ignoring case. */
         fun direction(direction: String?) = apply { this.direction = direction }
 
         /** Alias for calling [Builder.direction] with `direction.orElse(null)`. */
@@ -150,10 +141,7 @@ private constructor(
         /** Alias for calling [Builder.from] with `from.orElse(null)`. */
         fun from(from: Optional<OffsetDateTime>) = from(from.getOrNull())
 
-        /**
-         * Optional mode filter: inapp for calls routed by your number's callback URL, agent for
-         * calls one of your voice agents answered
-         */
+        /** Filter by mode: inapp, agent. Trimmed and matched ignoring case. */
         fun mode(mode: String?) = apply { this.mode = mode }
 
         /** Alias for calling [Builder.mode] with `mode.orElse(null)`. */
@@ -195,8 +183,8 @@ private constructor(
         fun pageSize(pageSize: Optional<Int>) = pageSize(pageSize.getOrNull())
 
         /**
-         * Optional status filter: initiated, ringing, answered, completed, failed, no_answer or
-         * rejected
+         * Filter by status: INITIATED, RINGING, ANSWERED, COMPLETED, FAILED, NO_ANSWER, REJECTED.
+         * Trimmed and matched ignoring case.
          */
         fun status(status: String?) = apply { this.status = status }
 

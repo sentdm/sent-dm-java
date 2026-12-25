@@ -68,7 +68,7 @@ private constructor(
     fun customerId(): Optional<String> = customerId.getOptional("customer_id")
 
     /**
-     * The markets this profile can send MMS in, one entry per country, or empty when none.
+     * One entry per MMS sender. Several senders can share a country. Empty when none.
      *
      * Appears alongside sms rather than replacing an entry in it: the two are separate senders on
      * the same number and a caller needs to see both — a market can be live for SMS while its MMS
@@ -115,7 +115,8 @@ private constructor(
     fun voice(): Optional<List<VoiceNumber>> = voice.getOptional("voice")
 
     /**
-     * The profile's WhatsApp account. Its status is Meta's verification state.
+     * Local WhatsApp status. An active row is ACTIVE. Otherwise, a missing account or phone number
+     * ID means ACTION_NEEDED, and having both means PROVISIONING.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -228,7 +229,7 @@ private constructor(
         fun customerId(customerId: JsonField<String>) = apply { this.customerId = customerId }
 
         /**
-         * The markets this profile can send MMS in, one entry per country, or empty when none.
+         * One entry per MMS sender. Several senders can share a country. Empty when none.
          *
          * Appears alongside sms rather than replacing an entry in it: the two are separate senders
          * on the same number and a caller needs to see both — a market can be live for SMS while
@@ -337,7 +338,10 @@ private constructor(
                 }
         }
 
-        /** The profile's WhatsApp account. Its status is Meta's verification state. */
+        /**
+         * Local WhatsApp status. An active row is ACTIVE. Otherwise, a missing account or phone
+         * number ID means ACTION_NEEDED, and having both means PROVISIONING.
+         */
         fun whatsapp(whatsapp: WhatsappChannel?) = whatsapp(JsonField.ofNullable(whatsapp))
 
         /** Alias for calling [Builder.whatsapp] with `whatsapp.orElse(null)`. */

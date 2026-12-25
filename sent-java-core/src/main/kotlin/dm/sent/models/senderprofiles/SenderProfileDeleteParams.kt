@@ -19,11 +19,13 @@ import kotlin.jvm.optionals.getOrNull
  *
  * ## What it releases
  *
- * Anything the profile still held goes with it. A **phone number** returns to our inventory and can
- * be given to whoever asks next — it does not stay reserved for you, and getting the same number
- * back afterwards is not something we can promise. A **WhatsApp account of its own** is
- * deregistered from Meta. Its routing rules stop being used, so nothing sends through the profile
- * after this call.
+ * Resource cleanup is best effort. Released numbers can be reassigned. A number can stay assigned
+ * if cleanup fails. WhatsApp deregistration at Meta is attempted only for the last live account
+ * using the number and can fail independently.
+ *
+ * To simulate deletion, send `sandbox: true` in a JSON body or use `?sandbox=true`. True in either
+ * place checks profile ownership and skips deletion and cleanup. A successful simulation returns
+ * `204` with `X-Sandbox: true`. Omit both for a live deletion.
  *
  * A profile that only inherits from its organization holds nothing of its own and releases nothing.
  *

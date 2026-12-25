@@ -17,6 +17,7 @@ internal class MessageSendParamsTest {
             .idempotencyKey("req_abc123_retry1")
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .sandbox(false)
+            .agentId(null)
             .addChannel("sms")
             .addChannel("whatsapp")
             .channels(
@@ -27,7 +28,7 @@ internal class MessageSendParamsTest {
                             listOf(
                                 mapOf(
                                     "country" to "country",
-                                    "from" to listOf("string"),
+                                    "from" to listOf("S?oC\"5\"7pRt9"),
                                     "strategy" to "strategy",
                                 )
                             )
@@ -41,7 +42,7 @@ internal class MessageSendParamsTest {
             .template(
                 TemplateRef.builder()
                     .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                    .name("order_confirmation")
+                    .name("name")
                     .parameters(
                         TemplateRef.Parameters.builder()
                             .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -64,6 +65,7 @@ internal class MessageSendParamsTest {
                 .idempotencyKey("req_abc123_retry1")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .sandbox(false)
+                .agentId(null)
                 .addChannel("sms")
                 .addChannel("whatsapp")
                 .channels(
@@ -74,7 +76,7 @@ internal class MessageSendParamsTest {
                                 listOf(
                                     mapOf(
                                         "country" to "country",
-                                        "from" to listOf("string"),
+                                        "from" to listOf("S?oC\"5\"7pRt9"),
                                         "strategy" to "strategy",
                                     )
                                 )
@@ -88,7 +90,7 @@ internal class MessageSendParamsTest {
                 .template(
                     TemplateRef.builder()
                         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                        .name("order_confirmation")
+                        .name("name")
                         .parameters(
                             TemplateRef.Parameters.builder()
                                 .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -130,6 +132,7 @@ internal class MessageSendParamsTest {
                 .idempotencyKey("req_abc123_retry1")
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .sandbox(false)
+                .agentId(null)
                 .addChannel("sms")
                 .addChannel("whatsapp")
                 .channels(
@@ -140,7 +143,7 @@ internal class MessageSendParamsTest {
                                 listOf(
                                     mapOf(
                                         "country" to "country",
-                                        "from" to listOf("string"),
+                                        "from" to listOf("S?oC\"5\"7pRt9"),
                                         "strategy" to "strategy",
                                     )
                                 )
@@ -154,7 +157,7 @@ internal class MessageSendParamsTest {
                 .template(
                     TemplateRef.builder()
                         .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                        .name("order_confirmation")
+                        .name("name")
                         .parameters(
                             TemplateRef.Parameters.builder()
                                 .putAdditionalProperty("name", JsonValue.from("John Doe"))
@@ -172,6 +175,7 @@ internal class MessageSendParamsTest {
         val body = params._body()
 
         assertThat(body.sandbox()).contains(false)
+        assertThat(body.agentId()).isEmpty
         assertThat(body.channel().getOrNull()).containsExactly("sms", "whatsapp")
         assertThat(body.channels())
             .contains(
@@ -182,7 +186,7 @@ internal class MessageSendParamsTest {
                             listOf(
                                 mapOf(
                                     "country" to "country",
-                                    "from" to listOf("string"),
+                                    "from" to listOf("S?oC\"5\"7pRt9"),
                                     "strategy" to "strategy",
                                 )
                             )
@@ -197,7 +201,7 @@ internal class MessageSendParamsTest {
             .contains(
                 TemplateRef.builder()
                     .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
-                    .name("order_confirmation")
+                    .name("name")
                     .parameters(
                         TemplateRef.Parameters.builder()
                             .putAdditionalProperty("name", JsonValue.from("John Doe"))
