@@ -3,6 +3,7 @@
 package dm.sent.models.templates
 
 import dm.sent.core.http.Headers
+import dm.sent.core.http.QueryParams
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -12,6 +13,7 @@ internal class TemplateRetrieveParamsTest {
     fun create() {
         TemplateRetrieveParams.builder()
             .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
+            .version(0)
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .build()
     }
@@ -31,6 +33,7 @@ internal class TemplateRetrieveParamsTest {
         val params =
             TemplateRetrieveParams.builder()
                 .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
+                .version(0)
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .build()
 
@@ -52,5 +55,29 @@ internal class TemplateRetrieveParamsTest {
         val headers = params._headers()
 
         assertThat(headers).isEqualTo(Headers.builder().build())
+    }
+
+    @Test
+    fun queryParams() {
+        val params =
+            TemplateRetrieveParams.builder()
+                .id("7ba7b820-9dad-11d1-80b4-00c04fd430c8")
+                .version(0)
+                .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .build()
+
+        val queryParams = params._queryParams()
+
+        assertThat(queryParams).isEqualTo(QueryParams.builder().put("version", "0").build())
+    }
+
+    @Test
+    fun queryParamsWithoutOptionalFields() {
+        val params =
+            TemplateRetrieveParams.builder().id("7ba7b820-9dad-11d1-80b4-00c04fd430c8").build()
+
+        val queryParams = params._queryParams()
+
+        assertThat(queryParams).isEqualTo(QueryParams.builder().build())
     }
 }

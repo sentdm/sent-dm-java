@@ -23,8 +23,11 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * Soft-deletes a template and can remove its automatic profile copies. Protected onboarding and
  * required auto-reply templates return 400 BUSINESS_030. `delete_from_meta: true` requests
- * best-effort Meta cleanup, skipped for non-imported drafts and previously deleted templates. A 204
- * confirms local deletion only.
+ * best-effort Meta cleanup, skipped for non-imported drafts and previously deleted templates. An
+ * STL template's Meta templates (one for each version registered with Meta) are deleted only with
+ * `delete_from_meta: true`; one another template still sends with (an account sharing the WhatsApp
+ * Business Account), or one Meta fails to delete, is left at Meta. A 204 confirms local deletion
+ * only.
  */
 class TemplateDeleteParams
 private constructor(
