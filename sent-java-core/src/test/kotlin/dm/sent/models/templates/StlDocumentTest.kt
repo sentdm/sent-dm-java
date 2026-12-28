@@ -254,11 +254,11 @@ internal class StlDocumentTest {
                 )
                 .subject("x")
                 .template(
-                    StlDocument.Template.builder()
-                        .category(StlDocument.Template.Category.MARKETING)
+                    StlTemplate.builder()
+                        .category(StlTemplate.Category.MARKETING)
                         .name("name")
                         .variables(
-                            StlDocument.Template.Variables.builder()
+                            StlTemplate.Variables.builder()
                                 .putAdditionalProperty(
                                     "foo",
                                     JsonValue.from(
@@ -516,11 +516,11 @@ internal class StlDocumentTest {
         assertThat(stlDocument.subject()).contains("x")
         assertThat(stlDocument.template())
             .contains(
-                StlDocument.Template.builder()
-                    .category(StlDocument.Template.Category.MARKETING)
+                StlTemplate.builder()
+                    .category(StlTemplate.Category.MARKETING)
                     .name("name")
                     .variables(
-                        StlDocument.Template.Variables.builder()
+                        StlTemplate.Variables.builder()
                             .putAdditionalProperty(
                                 "foo",
                                 JsonValue.from(
@@ -780,11 +780,11 @@ internal class StlDocumentTest {
                 )
                 .subject("x")
                 .template(
-                    StlDocument.Template.builder()
-                        .category(StlDocument.Template.Category.MARKETING)
+                    StlTemplate.builder()
+                        .category(StlTemplate.Category.MARKETING)
                         .name("name")
                         .variables(
-                            StlDocument.Template.Variables.builder()
+                            StlTemplate.Variables.builder()
                                 .putAdditionalProperty(
                                     "foo",
                                     JsonValue.from(

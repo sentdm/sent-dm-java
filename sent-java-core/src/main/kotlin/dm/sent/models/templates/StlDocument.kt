@@ -57,7 +57,7 @@ private constructor(
     private val media: JsonField<List<Media>>,
     private val offer: JsonField<Offer>,
     private val subject: JsonField<String>,
-    private val template: JsonField<Template>,
+    private val template: JsonField<StlTemplate>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -83,7 +83,9 @@ private constructor(
         @JsonProperty("media") @ExcludeMissing media: JsonField<List<Media>> = JsonMissing.of(),
         @JsonProperty("offer") @ExcludeMissing offer: JsonField<Offer> = JsonMissing.of(),
         @JsonProperty("subject") @ExcludeMissing subject: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("template") @ExcludeMissing template: JsonField<Template> = JsonMissing.of(),
+        @JsonProperty("template")
+        @ExcludeMissing
+        template: JsonField<StlTemplate> = JsonMissing.of(),
     ) : this(
         body,
         stlVersion,
@@ -269,7 +271,7 @@ private constructor(
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
-    fun template(): Optional<Template> = template.getOptional("template")
+    fun template(): Optional<StlTemplate> = template.getOptional("template")
 
     /**
      * Returns the raw JSON value of [body].
@@ -390,7 +392,7 @@ private constructor(
      *
      * Unlike [template], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("template") @ExcludeMissing fun _template(): JsonField<Template> = template
+    @JsonProperty("template") @ExcludeMissing fun _template(): JsonField<StlTemplate> = template
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -437,7 +439,7 @@ private constructor(
         private var media: JsonField<MutableList<Media>>? = null
         private var offer: JsonField<Offer> = JsonMissing.of()
         private var subject: JsonField<String> = JsonMissing.of()
-        private var template: JsonField<Template> = JsonMissing.of()
+        private var template: JsonField<StlTemplate> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -734,16 +736,16 @@ private constructor(
          * Russia, Ukraine and Belarus) to submit for approval; free-form channels read only its
          * variables. Leave it out for a free-form message.
          */
-        fun template(template: Template) = template(JsonField.of(template))
+        fun template(template: StlTemplate) = template(JsonField.of(template))
 
         /**
          * Sets [Builder.template] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.template] with a well-typed [Template] value instead.
+         * You should usually call [Builder.template] with a well-typed [StlTemplate] value instead.
          * This method is primarily for setting the field to an undocumented or not yet supported
          * value.
          */
-        fun template(template: JsonField<Template>) = apply { this.template = template }
+        fun template(template: JsonField<StlTemplate>) = apply { this.template = template }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -14060,533 +14062,6 @@ private constructor(
 
         override fun toString() =
             "Offer{countdown=$countdown, expiry=$expiry, additionalProperties=$additionalProperties}"
-    }
-
-    /**
-     * Aliases: Message template, Templates. Group: Approved templates and free-form messages.
-     * Usage: Map it to the channel's template object where one exists (WhatsApp; Viber in Russia,
-     * Ukraine and Belarus) to submit for approval; free-form channels read only its variables.
-     * Leave it out for a free-form message.
-     */
-    class Template
-    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
-    private constructor(
-        private val category: JsonField<Category>,
-        private val name: JsonField<String>,
-        private val variables: JsonField<Variables>,
-        private val additionalProperties: MutableMap<String, JsonValue>,
-    ) {
-
-        @JsonCreator
-        private constructor(
-            @JsonProperty("category")
-            @ExcludeMissing
-            category: JsonField<Category> = JsonMissing.of(),
-            @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("variables")
-            @ExcludeMissing
-            variables: JsonField<Variables> = JsonMissing.of(),
-        ) : this(category, name, variables, mutableMapOf())
-
-        /**
-         * Aliases: Template category. Group: Approved templates and free-form messages. Usage: Map
-         * it to the template category for review, and check category-only features against it (a
-         * carousel is marketing only; a location header is utility and marketing only). Drop it on
-         * free-form channels.
-         *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
-        fun category(): Optional<Category> = category.getOptional("category")
-
-        /**
-         * Aliases: Template name. Group: Approved templates and free-form messages. Usage: Map it
-         * to the template name when submitting for approval. Not used on free-form channels; drop
-         * it there.
-         *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
-        fun name(): Optional<String> = name.getOptional("name")
-
-        /**
-         * Aliases: Variables. Group: Approved templates and free-form messages. Usage: Read it to
-         * find each {{name}} in the text and its example value; send the examples for template
-         * review and fill the real values at send time. Keep it on every channel that sends
-         * personalized text.
-         *
-         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
-        fun variables(): Optional<Variables> = variables.getOptional("variables")
-
-        /**
-         * Returns the raw JSON value of [category].
-         *
-         * Unlike [category], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("category") @ExcludeMissing fun _category(): JsonField<Category> = category
-
-        /**
-         * Returns the raw JSON value of [name].
-         *
-         * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
-
-        /**
-         * Returns the raw JSON value of [variables].
-         *
-         * Unlike [variables], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("variables")
-        @ExcludeMissing
-        fun _variables(): JsonField<Variables> = variables
-
-        @JsonAnySetter
-        private fun putAdditionalProperty(key: String, value: JsonValue) {
-            additionalProperties.put(key, value)
-        }
-
-        @JsonAnyGetter
-        @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> =
-            Collections.unmodifiableMap(additionalProperties)
-
-        fun toBuilder() = Builder().from(this)
-
-        companion object {
-
-            /** Returns a mutable builder for constructing an instance of [Template]. */
-            @JvmStatic fun builder() = Builder()
-        }
-
-        /** A builder for [Template]. */
-        class Builder internal constructor() {
-
-            private var category: JsonField<Category> = JsonMissing.of()
-            private var name: JsonField<String> = JsonMissing.of()
-            private var variables: JsonField<Variables> = JsonMissing.of()
-            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
-
-            @JvmSynthetic
-            internal fun from(template: Template) = apply {
-                category = template.category
-                name = template.name
-                variables = template.variables
-                additionalProperties = template.additionalProperties.toMutableMap()
-            }
-
-            /**
-             * Aliases: Template category. Group: Approved templates and free-form messages. Usage:
-             * Map it to the template category for review, and check category-only features against
-             * it (a carousel is marketing only; a location header is utility and marketing only).
-             * Drop it on free-form channels.
-             */
-            fun category(category: Category) = category(JsonField.of(category))
-
-            /**
-             * Sets [Builder.category] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.category] with a well-typed [Category] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun category(category: JsonField<Category>) = apply { this.category = category }
-
-            /**
-             * Aliases: Template name. Group: Approved templates and free-form messages. Usage: Map
-             * it to the template name when submitting for approval. Not used on free-form channels;
-             * drop it there.
-             */
-            fun name(name: String) = name(JsonField.of(name))
-
-            /**
-             * Sets [Builder.name] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.name] with a well-typed [String] value instead. This
-             * method is primarily for setting the field to an undocumented or not yet supported
-             * value.
-             */
-            fun name(name: JsonField<String>) = apply { this.name = name }
-
-            /**
-             * Aliases: Variables. Group: Approved templates and free-form messages. Usage: Read it
-             * to find each {{name}} in the text and its example value; send the examples for
-             * template review and fill the real values at send time. Keep it on every channel that
-             * sends personalized text.
-             */
-            fun variables(variables: Variables) = variables(JsonField.of(variables))
-
-            /**
-             * Sets [Builder.variables] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.variables] with a well-typed [Variables] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun variables(variables: JsonField<Variables>) = apply { this.variables = variables }
-
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
-
-            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-                additionalProperties.put(key, value)
-            }
-
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
-
-            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
-
-            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
-
-            /**
-             * Returns an immutable instance of [Template].
-             *
-             * Further updates to this [Builder] will not mutate the returned instance.
-             */
-            fun build(): Template =
-                Template(category, name, variables, additionalProperties.toMutableMap())
-        }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Template = apply {
-            if (validated) {
-                return@apply
-            }
-
-            category().ifPresent { it.validate() }
-            name()
-            variables().ifPresent { it.validate() }
-            validated = true
-        }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            (category.asKnown().getOrNull()?.validity() ?: 0) +
-                (if (name.asKnown().isPresent) 1 else 0) +
-                (variables.asKnown().getOrNull()?.validity() ?: 0)
-
-        /**
-         * Aliases: Template category. Group: Approved templates and free-form messages. Usage: Map
-         * it to the template category for review, and check category-only features against it (a
-         * carousel is marketing only; a location header is utility and marketing only). Drop it on
-         * free-form channels.
-         */
-        class Category @JsonCreator private constructor(private val value: JsonField<String>) :
-            Enum {
-
-            /**
-             * Returns this class instance's raw value.
-             *
-             * This is usually only useful if this instance was deserialized from data that doesn't
-             * match any known member, and you want to know that value. For example, if the SDK is
-             * on an older version than the API, then the API may respond with new members that the
-             * SDK is unaware of.
-             */
-            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
-
-            companion object {
-
-                @JvmField val MARKETING = of("marketing")
-
-                @JvmField val UTILITY = of("utility")
-
-                @JvmField val AUTHENTICATION = of("authentication")
-
-                @JvmStatic fun of(value: String) = Category(JsonField.of(value))
-            }
-
-            /** An enum containing [Category]'s known values. */
-            enum class Known {
-                MARKETING,
-                UTILITY,
-                AUTHENTICATION,
-            }
-
-            /**
-             * An enum containing [Category]'s known values, as well as an [_UNKNOWN] member.
-             *
-             * An instance of [Category] can contain an unknown value in a couple of cases:
-             * - It was deserialized from data that doesn't match any known member. For example, if
-             *   the SDK is on an older version than the API, then the API may respond with new
-             *   members that the SDK is unaware of.
-             * - It was constructed with an arbitrary value using the [of] method.
-             */
-            enum class Value {
-                MARKETING,
-                UTILITY,
-                AUTHENTICATION,
-                /**
-                 * An enum member indicating that [Category] was instantiated with an unknown value.
-                 */
-                _UNKNOWN,
-            }
-
-            /**
-             * Returns an enum member corresponding to this class instance's value, or
-             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
-             *
-             * Use the [known] method instead if you're certain the value is always known or if you
-             * want to throw for the unknown case.
-             */
-            fun value(): Value =
-                when (this) {
-                    MARKETING -> Value.MARKETING
-                    UTILITY -> Value.UTILITY
-                    AUTHENTICATION -> Value.AUTHENTICATION
-                    else -> Value._UNKNOWN
-                }
-
-            /**
-             * Returns an enum member corresponding to this class instance's value.
-             *
-             * Use the [value] method instead if you're uncertain the value is always known and
-             * don't want to throw for the unknown case.
-             *
-             * @throws SentInvalidDataException if this class instance's value is a not a known
-             *   member.
-             */
-            fun known(): Known =
-                when (this) {
-                    MARKETING -> Known.MARKETING
-                    UTILITY -> Known.UTILITY
-                    AUTHENTICATION -> Known.AUTHENTICATION
-                    else -> throw SentInvalidDataException("Unknown Category: $value")
-                }
-
-            /**
-             * Returns this class instance's primitive wire representation.
-             *
-             * This differs from the [toString] method because that method is primarily for
-             * debugging and generally doesn't throw.
-             *
-             * @throws SentInvalidDataException if this class instance's value does not have the
-             *   expected primitive type.
-             */
-            fun asString(): String =
-                _value().asString().orElseThrow {
-                    SentInvalidDataException("Value is not a String")
-                }
-
-            private var validated: Boolean = false
-
-            /**
-             * Validates that the types of all values in this object match their expected types
-             * recursively.
-             *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
-             *
-             * @throws SentInvalidDataException if any value type in this object doesn't match its
-             *   expected type.
-             */
-            fun validate(): Category = apply {
-                if (validated) {
-                    return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-            fun isValid(): Boolean =
-                try {
-                    validate()
-                    true
-                } catch (e: SentInvalidDataException) {
-                    false
-                }
-
-            /**
-             * Returns a score indicating how many valid values are contained in this object
-             * recursively.
-             *
-             * Used for best match union deserialization.
-             */
-            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-            override fun equals(other: Any?): Boolean {
-                if (this === other) {
-                    return true
-                }
-
-                return other is Category && value == other.value
-            }
-
-            override fun hashCode() = value.hashCode()
-
-            override fun toString() = value.toString()
-        }
-
-        /**
-         * Aliases: Variables. Group: Approved templates and free-form messages. Usage: Read it to
-         * find each {{name}} in the text and its example value; send the examples for template
-         * review and fill the real values at send time. Keep it on every channel that sends
-         * personalized text.
-         */
-        class Variables
-        @JsonCreator
-        private constructor(
-            @com.fasterxml.jackson.annotation.JsonValue
-            private val additionalProperties: Map<String, JsonValue>
-        ) {
-
-            @JsonAnyGetter
-            @ExcludeMissing
-            fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
-
-            fun toBuilder() = Builder().from(this)
-
-            companion object {
-
-                /** Returns a mutable builder for constructing an instance of [Variables]. */
-                @JvmStatic fun builder() = Builder()
-            }
-
-            /** A builder for [Variables]. */
-            class Builder internal constructor() {
-
-                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
-
-                @JvmSynthetic
-                internal fun from(variables: Variables) = apply {
-                    additionalProperties = variables.additionalProperties.toMutableMap()
-                }
-
-                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                    this.additionalProperties.clear()
-                    putAllAdditionalProperties(additionalProperties)
-                }
-
-                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-                    additionalProperties.put(key, value)
-                }
-
-                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
-                    apply {
-                        this.additionalProperties.putAll(additionalProperties)
-                    }
-
-                fun removeAdditionalProperty(key: String) = apply {
-                    additionalProperties.remove(key)
-                }
-
-                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-                    keys.forEach(::removeAdditionalProperty)
-                }
-
-                /**
-                 * Returns an immutable instance of [Variables].
-                 *
-                 * Further updates to this [Builder] will not mutate the returned instance.
-                 */
-                fun build(): Variables = Variables(additionalProperties.toImmutable())
-            }
-
-            private var validated: Boolean = false
-
-            /**
-             * Validates that the types of all values in this object match their expected types
-             * recursively.
-             *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
-             *
-             * @throws SentInvalidDataException if any value type in this object doesn't match its
-             *   expected type.
-             */
-            fun validate(): Variables = apply {
-                if (validated) {
-                    return@apply
-                }
-
-                validated = true
-            }
-
-            fun isValid(): Boolean =
-                try {
-                    validate()
-                    true
-                } catch (e: SentInvalidDataException) {
-                    false
-                }
-
-            /**
-             * Returns a score indicating how many valid values are contained in this object
-             * recursively.
-             *
-             * Used for best match union deserialization.
-             */
-            @JvmSynthetic
-            internal fun validity(): Int =
-                additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
-
-            override fun equals(other: Any?): Boolean {
-                if (this === other) {
-                    return true
-                }
-
-                return other is Variables && additionalProperties == other.additionalProperties
-            }
-
-            private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
-
-            override fun hashCode(): Int = hashCode
-
-            override fun toString() = "Variables{additionalProperties=$additionalProperties}"
-        }
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is Template &&
-                category == other.category &&
-                name == other.name &&
-                variables == other.variables &&
-                additionalProperties == other.additionalProperties
-        }
-
-        private val hashCode: Int by lazy {
-            Objects.hash(category, name, variables, additionalProperties)
-        }
-
-        override fun hashCode(): Int = hashCode
-
-        override fun toString() =
-            "Template{category=$category, name=$name, variables=$variables, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
