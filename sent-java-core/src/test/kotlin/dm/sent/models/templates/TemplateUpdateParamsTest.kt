@@ -829,7 +829,7 @@ internal class TemplateUpdateParamsTest {
             )
         assertThat(body.definition())
             .contains(
-                TemplateUpdateParams.Definition.ofTemplate(
+                AnyTemplateDefinition.ofTemplateDefinition(
                     TemplateDefinition.builder()
                         .body(
                             TemplateBody.builder()

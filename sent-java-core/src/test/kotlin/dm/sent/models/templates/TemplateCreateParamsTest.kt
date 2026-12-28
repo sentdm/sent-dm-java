@@ -883,7 +883,7 @@ internal class TemplateCreateParamsTest {
         assertThat(body.creationSource()).isEmpty
         assertThat(body.definition())
             .contains(
-                TemplateCreateParams.Definition.ofTemplate(
+                AnyTemplateDefinition.ofTemplateDefinition(
                     TemplateDefinition.builder()
                         .body(
                             TemplateBody.builder()

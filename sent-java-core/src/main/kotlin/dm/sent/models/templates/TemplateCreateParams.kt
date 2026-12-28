@@ -6,22 +6,11 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
-import dm.sent.core.BaseDeserializer
-import dm.sent.core.BaseSerializer
 import dm.sent.core.ExcludeMissing
 import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.Params
-import dm.sent.core.allMaxBy
-import dm.sent.core.getOrThrow
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.core.toImmutable
@@ -112,14 +101,12 @@ private constructor(
     fun creationSource(): Optional<String> = body.creationSource()
 
     /**
-     * A legacy definition, or an STL document (an object with `stlVersion`, see stl.schema.json).
-     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as
-     * STL (an object with `stlVersion`).
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
-    fun definition(): Optional<Definition> = body.definition()
+    fun definition(): Optional<AnyTemplateDefinition> = body.definition()
 
     /**
      * Template language code (e.g., en_US) (optional, auto-detected if not provided)
@@ -188,7 +175,7 @@ private constructor(
      *
      * Unlike [definition], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _definition(): JsonField<Definition> = body._definition()
+    fun _definition(): JsonField<AnyTemplateDefinition> = body._definition()
 
     /**
      * Returns the raw JSON value of [language].
@@ -371,25 +358,33 @@ private constructor(
         }
 
         /**
-         * A legacy definition, or an STL document (an object with `stlVersion`, see
-         * stl.schema.json). Legacy definitions are deprecated and stop being accepted on 1 March
-         * 2027; write templates as STL (an object with `stlVersion`).
+         * What a template sends: a legacy definition, or an STL document (an object with
+         * `stlVersion`).
          */
-        fun definition(definition: Definition) = apply { body.definition(definition) }
+        fun definition(definition: AnyTemplateDefinition) = apply { body.definition(definition) }
 
         /**
          * Sets [Builder.definition] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.definition] with a well-typed [Definition] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.definition] with a well-typed [AnyTemplateDefinition]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun definition(definition: JsonField<Definition>) = apply { body.definition(definition) }
+        fun definition(definition: JsonField<AnyTemplateDefinition>) = apply {
+            body.definition(definition)
+        }
 
-        /** Alias for calling [definition] with `Definition.ofTemplate(template)`. */
-        fun definition(template: TemplateDefinition) = apply { body.definition(template) }
+        /**
+         * Alias for calling [definition] with
+         * `AnyTemplateDefinition.ofTemplateDefinition(templateDefinition)`.
+         */
+        fun definition(templateDefinition: TemplateDefinition) = apply {
+            body.definition(templateDefinition)
+        }
 
-        /** Alias for calling [definition] with `Definition.ofStlDocument(stlDocument)`. */
+        /**
+         * Alias for calling [definition] with `AnyTemplateDefinition.ofStlDocument(stlDocument)`.
+         */
         fun definition(stlDocument: StlDocument) = apply { body.definition(stlDocument) }
 
         /** Template language code (e.g., en_US) (optional, auto-detected if not provided) */
@@ -594,7 +589,7 @@ private constructor(
         private val category: JsonField<String>,
         private val channelDefinitions: JsonField<ChannelDefinitions>,
         private val creationSource: JsonField<String>,
-        private val definition: JsonField<Definition>,
+        private val definition: JsonField<AnyTemplateDefinition>,
         private val language: JsonField<String>,
         private val name: JsonField<String>,
         private val submitForReview: JsonField<Boolean>,
@@ -618,7 +613,7 @@ private constructor(
             creationSource: JsonField<String> = JsonMissing.of(),
             @JsonProperty("definition")
             @ExcludeMissing
-            definition: JsonField<Definition> = JsonMissing.of(),
+            definition: JsonField<AnyTemplateDefinition> = JsonMissing.of(),
             @JsonProperty("language")
             @ExcludeMissing
             language: JsonField<String> = JsonMissing.of(),
@@ -691,14 +686,13 @@ private constructor(
         fun creationSource(): Optional<String> = creationSource.getOptional("creation_source")
 
         /**
-         * A legacy definition, or an STL document (an object with `stlVersion`, see
-         * stl.schema.json). Legacy definitions are deprecated and stop being accepted on 1 March
-         * 2027; write templates as STL (an object with `stlVersion`).
+         * What a template sends: a legacy definition, or an STL document (an object with
+         * `stlVersion`).
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
-        fun definition(): Optional<Definition> = definition.getOptional("definition")
+        fun definition(): Optional<AnyTemplateDefinition> = definition.getOptional("definition")
 
         /**
          * Template language code (e.g., en_US) (optional, auto-detected if not provided)
@@ -777,7 +771,7 @@ private constructor(
          */
         @JsonProperty("definition")
         @ExcludeMissing
-        fun _definition(): JsonField<Definition> = definition
+        fun _definition(): JsonField<AnyTemplateDefinition> = definition
 
         /**
          * Returns the raw JSON value of [language].
@@ -829,7 +823,7 @@ private constructor(
             private var category: JsonField<String> = JsonMissing.of()
             private var channelDefinitions: JsonField<ChannelDefinitions> = JsonMissing.of()
             private var creationSource: JsonField<String> = JsonMissing.of()
-            private var definition: JsonField<Definition> = JsonMissing.of()
+            private var definition: JsonField<AnyTemplateDefinition> = JsonMissing.of()
             private var language: JsonField<String> = JsonMissing.of()
             private var name: JsonField<String> = JsonMissing.of()
             private var submitForReview: JsonField<Boolean> = JsonMissing.of()
@@ -950,30 +944,35 @@ private constructor(
             }
 
             /**
-             * A legacy definition, or an STL document (an object with `stlVersion`, see
-             * stl.schema.json). Legacy definitions are deprecated and stop being accepted on 1
-             * March 2027; write templates as STL (an object with `stlVersion`).
+             * What a template sends: a legacy definition, or an STL document (an object with
+             * `stlVersion`).
              */
-            fun definition(definition: Definition) = definition(JsonField.of(definition))
+            fun definition(definition: AnyTemplateDefinition) = definition(JsonField.of(definition))
 
             /**
              * Sets [Builder.definition] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.definition] with a well-typed [Definition] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
+             * You should usually call [Builder.definition] with a well-typed
+             * [AnyTemplateDefinition] value instead. This method is primarily for setting the field
+             * to an undocumented or not yet supported value.
              */
-            fun definition(definition: JsonField<Definition>) = apply {
+            fun definition(definition: JsonField<AnyTemplateDefinition>) = apply {
                 this.definition = definition
             }
 
-            /** Alias for calling [definition] with `Definition.ofTemplate(template)`. */
-            fun definition(template: TemplateDefinition) =
-                definition(Definition.ofTemplate(template))
+            /**
+             * Alias for calling [definition] with
+             * `AnyTemplateDefinition.ofTemplateDefinition(templateDefinition)`.
+             */
+            fun definition(templateDefinition: TemplateDefinition) =
+                definition(AnyTemplateDefinition.ofTemplateDefinition(templateDefinition))
 
-            /** Alias for calling [definition] with `Definition.ofStlDocument(stlDocument)`. */
+            /**
+             * Alias for calling [definition] with
+             * `AnyTemplateDefinition.ofStlDocument(stlDocument)`.
+             */
             fun definition(stlDocument: StlDocument) =
-                definition(Definition.ofStlDocument(stlDocument))
+                definition(AnyTemplateDefinition.ofStlDocument(stlDocument))
 
             /** Template language code (e.g., en_US) (optional, auto-detected if not provided) */
             fun language(language: String?) = language(JsonField.ofNullable(language))
@@ -1267,270 +1266,6 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() = "ChannelDefinitions{additionalProperties=$additionalProperties}"
-    }
-
-    /**
-     * A legacy definition, or an STL document (an object with `stlVersion`, see stl.schema.json).
-     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as
-     * STL (an object with `stlVersion`).
-     */
-    @JsonDeserialize(using = Definition.Deserializer::class)
-    @JsonSerialize(using = Definition.Serializer::class)
-    class Definition
-    private constructor(
-        private val template: TemplateDefinition? = null,
-        private val stlDocument: StlDocument? = null,
-        private val _json: JsonValue? = null,
-    ) {
-
-        /**
-         * Complete definition of a message template including header, body, footer, and buttons
-         * (the legacy definition). Legacy definitions are deprecated and stop being accepted on 1
-         * March 2027; write templates as STL (an object with `stlVersion`).
-         */
-        fun template(): Optional<TemplateDefinition> = Optional.ofNullable(template)
-
-        /**
-         * One message written in STL. Shared properties work on every channel that has the feature;
-         * x_<channel> blocks hold features only one channel has. Channel limits live in the
-         * descriptions, not in the shared properties, because they differ per channel. Extension
-         * blocks do encode their channel's limits.
-         */
-        fun stlDocument(): Optional<StlDocument> = Optional.ofNullable(stlDocument)
-
-        fun isTemplate(): Boolean = template != null
-
-        fun isStlDocument(): Boolean = stlDocument != null
-
-        /**
-         * Complete definition of a message template including header, body, footer, and buttons
-         * (the legacy definition). Legacy definitions are deprecated and stop being accepted on 1
-         * March 2027; write templates as STL (an object with `stlVersion`).
-         */
-        fun asTemplate(): TemplateDefinition = template.getOrThrow("template")
-
-        /**
-         * One message written in STL. Shared properties work on every channel that has the feature;
-         * x_<channel> blocks hold features only one channel has. Channel limits live in the
-         * descriptions, not in the shared properties, because they differ per channel. Extension
-         * blocks do encode their channel's limits.
-         */
-        fun asStlDocument(): StlDocument = stlDocument.getOrThrow("stlDocument")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of
-         * the SDK gracefully, consider overriding [Visitor.unknown]:
-         * ```java
-         * import dm.sent.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = definition.accept(new Definition.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitTemplate(TemplateDefinition template) {
-         *         return Optional.of(template.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws SentInvalidDataException if [Visitor.unknown] is not overridden in [visitor] and
-         *   the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                template != null -> visitor.visitTemplate(template)
-                stlDocument != null -> visitor.visitStlDocument(stlDocument)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws SentInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Definition = apply {
-            if (validated) {
-                return@apply
-            }
-
-            accept(
-                object : Visitor<Unit> {
-                    override fun visitTemplate(template: TemplateDefinition) {
-                        template.validate()
-                    }
-
-                    override fun visitStlDocument(stlDocument: StlDocument) {
-                        stlDocument.validate()
-                    }
-                }
-            )
-            validated = true
-        }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: SentInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            accept(
-                object : Visitor<Int> {
-                    override fun visitTemplate(template: TemplateDefinition) = template.validity()
-
-                    override fun visitStlDocument(stlDocument: StlDocument) = stlDocument.validity()
-
-                    override fun unknown(json: JsonValue?) = 0
-                }
-            )
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is Definition &&
-                template == other.template &&
-                stlDocument == other.stlDocument
-        }
-
-        override fun hashCode(): Int = Objects.hash(template, stlDocument)
-
-        override fun toString(): String =
-            when {
-                template != null -> "Definition{template=$template}"
-                stlDocument != null -> "Definition{stlDocument=$stlDocument}"
-                _json != null -> "Definition{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Definition")
-            }
-
-        companion object {
-
-            /**
-             * Complete definition of a message template including header, body, footer, and buttons
-             * (the legacy definition). Legacy definitions are deprecated and stop being accepted on
-             * 1 March 2027; write templates as STL (an object with `stlVersion`).
-             */
-            @JvmStatic
-            fun ofTemplate(template: TemplateDefinition) = Definition(template = template)
-
-            /**
-             * One message written in STL. Shared properties work on every channel that has the
-             * feature; x_<channel> blocks hold features only one channel has. Channel limits live
-             * in the descriptions, not in the shared properties, because they differ per channel.
-             * Extension blocks do encode their channel's limits.
-             */
-            @JvmStatic
-            fun ofStlDocument(stlDocument: StlDocument) = Definition(stlDocument = stlDocument)
-        }
-
-        /**
-         * An interface that defines how to map each variant of [Definition] to a value of type [T].
-         */
-        interface Visitor<out T> {
-
-            /**
-             * Complete definition of a message template including header, body, footer, and buttons
-             * (the legacy definition). Legacy definitions are deprecated and stop being accepted on
-             * 1 March 2027; write templates as STL (an object with `stlVersion`).
-             */
-            fun visitTemplate(template: TemplateDefinition): T
-
-            /**
-             * One message written in STL. Shared properties work on every channel that has the
-             * feature; x_<channel> blocks hold features only one channel has. Channel limits live
-             * in the descriptions, not in the shared properties, because they differ per channel.
-             * Extension blocks do encode their channel's limits.
-             */
-            fun visitStlDocument(stlDocument: StlDocument): T
-
-            /**
-             * Maps an unknown variant of [Definition] to a value of type [T].
-             *
-             * An instance of [Definition] can contain an unknown variant if it was deserialized
-             * from data that doesn't match any known variant. For example, if the SDK is on an
-             * older version than the API, then the API may respond with new variants that the SDK
-             * is unaware of.
-             *
-             * @throws SentInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-                throw SentInvalidDataException("Unknown Definition: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Definition>(Definition::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Definition {
-                val json = JsonValue.fromJsonNode(node)
-
-                val bestMatches =
-                    sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<TemplateDefinition>())?.let {
-                                Definition(template = it, _json = json)
-                            },
-                            tryDeserialize(node, jacksonTypeRef<StlDocument>())?.let {
-                                Definition(stlDocument = it, _json = json)
-                            },
-                        )
-                        .filterNotNull()
-                        .allMaxBy { it.validity() }
-                        .toList()
-                return when (bestMatches.size) {
-                    // This can happen if what we're deserializing is completely incompatible with
-                    // all the possible variants (e.g. deserializing from boolean).
-                    0 -> Definition(_json = json)
-                    1 -> bestMatches.single()
-                    // If there's more than one match with the highest validity, then use the first
-                    // completely valid match, or simply the first match if none are completely
-                    // valid.
-                    else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-                }
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Definition>(Definition::class) {
-
-            override fun serialize(
-                value: Definition,
-                generator: JsonGenerator,
-                provider: SerializerProvider,
-            ) {
-                when {
-                    value.template != null -> generator.writeObject(value.template)
-                    value.stlDocument != null -> generator.writeObject(value.stlDocument)
-                    value._json != null -> generator.writeObject(value._json)
-                    else -> throw IllegalStateException("Invalid Definition")
-                }
-            }
-        }
     }
 
     override fun equals(other: Any?): Boolean {

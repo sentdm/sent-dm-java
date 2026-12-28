@@ -759,7 +759,7 @@ internal class TemplateVersionTest {
             )
         assertThat(templateVersion.definition())
             .contains(
-                TemplateVersion.Definition.ofTemplate(
+                AnyTemplateDefinition.ofTemplateDefinition(
                     TemplateDefinition.builder()
                         .body(
                             TemplateBody.builder()

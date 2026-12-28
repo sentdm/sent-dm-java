@@ -795,7 +795,7 @@ internal class TemplateTest {
         assertThat(template.createdAt()).contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(template.definition())
             .contains(
-                Template.Definition.ofTemplate(
+                AnyTemplateDefinition.ofTemplateDefinition(
                     TemplateDefinition.builder()
                         .body(
                             TemplateBody.builder()

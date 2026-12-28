@@ -304,7 +304,7 @@ internal class TemplateListItemTest {
             .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(templateListItem.definition())
             .contains(
-                TemplateListItem.Definition.ofTemplate(
+                AnyTemplateDefinition.ofTemplateDefinition(
                     TemplateDefinition.builder()
                         .body(
                             TemplateBody.builder()
