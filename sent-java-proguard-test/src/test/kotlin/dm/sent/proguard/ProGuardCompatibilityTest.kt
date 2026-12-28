@@ -14,6 +14,20 @@ import dm.sent.models.messages.MessageHeaderMedia
 import dm.sent.models.messages.MessageMedia
 import dm.sent.models.messages.MessageStatusEvent
 import dm.sent.models.profiles.EntityType
+import dm.sent.models.templates.AnyTemplateDefinition
+import dm.sent.models.templates.AuthenticationConfig
+import dm.sent.models.templates.TemplateBody
+import dm.sent.models.templates.TemplateBodyContent
+import dm.sent.models.templates.TemplateButton
+import dm.sent.models.templates.TemplateButtonProps
+import dm.sent.models.templates.TemplateDefinition
+import dm.sent.models.templates.TemplateFooter
+import dm.sent.models.templates.TemplateHeader
+import dm.sent.models.templates.TemplateHeaderLocation
+import dm.sent.models.templates.TemplateMediaItem
+import dm.sent.models.templates.TemplateMmsBodyContent
+import dm.sent.models.templates.TemplateVariable
+import dm.sent.models.templates.TemplateVariableProps
 import dm.sent.models.webhooks.ApiMeta
 import dm.sent.models.webhooks.ErrorDetail
 import java.time.OffsetDateTime
@@ -100,13 +114,48 @@ internal class ProGuardCompatibilityTest {
                             MessageBody.builder()
                                 .addButton(
                                     MessageButton.builder()
+                                        .event(
+                                            MessageButton.Event.builder()
+                                                .description("description")
+                                                .end("end")
+                                                .start("start")
+                                                .title("title")
+                                                .build()
+                                        )
+                                        .location(
+                                            MessageButton.Location.builder()
+                                                .label("label")
+                                                .latitude("latitude")
+                                                .longitude("longitude")
+                                                .build()
+                                        )
                                         .postbackData("postbackData")
                                         .text("text")
                                         .type("type")
                                         .value("value")
+                                        .webview("webview")
+                                        .build()
+                                )
+                                .cardCount(0)
+                                .addCardMedia(
+                                    MessageMedia.builder()
+                                        .mediaType("mediaType")
+                                        .mimeType("mimeType")
+                                        .sizeBytes(0L)
+                                        .sourceHashSha256("sourceHashSha256")
+                                        .thumbnailUrl("thumbnailUrl")
+                                        .url("url")
                                         .build()
                                 )
                                 .content("content")
+                                .flowResponse(
+                                    MessageBody.FlowResponse.builder()
+                                        .answers(JsonValue.from(mapOf<String, Any>()))
+                                        .flowId("flowId")
+                                        .inReplyTo("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                                        .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                                        .build()
+                                )
                                 .footer("footer")
                                 .header("header")
                                 .headerMedia(
@@ -118,6 +167,7 @@ internal class ProGuardCompatibilityTest {
                                         .mimeType("mimeType")
                                         .sizeBytes(0L)
                                         .sourceHashSha256("sourceHashSha256")
+                                        .thumbnailUrl("thumbnailUrl")
                                         .url("url")
                                         .build()
                                 )
@@ -168,6 +218,260 @@ internal class ProGuardCompatibilityTest {
 
         assertThat(roundtrippedApiResponseOfCancelledMessage)
             .isEqualTo(apiResponseOfCancelledMessage)
+    }
+
+    @Test
+    fun anyTemplateDefinitionRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val anyTemplateDefinition =
+            AnyTemplateDefinition.ofTemplateDefinition(
+                TemplateDefinition.builder()
+                    .body(
+                        TemplateBody.builder()
+                            .mms(
+                                TemplateMmsBodyContent.builder()
+                                    .template("template")
+                                    .type("type")
+                                    .addVariable(
+                                        TemplateVariable.builder()
+                                            .name("x")
+                                            .props(
+                                                TemplateVariableProps.builder()
+                                                    .mediaType("x")
+                                                    .sample("x")
+                                                    .url("x")
+                                                    .variableType("x")
+                                                    .alt("alt")
+                                                    .regex("regex")
+                                                    .shortUrl("shortUrl")
+                                                    .build()
+                                            )
+                                            .type("x")
+                                            .id(0)
+                                            .build()
+                                    )
+                                    .addMedia(
+                                        TemplateMediaItem.builder()
+                                            .mediaType("mediaType")
+                                            .url("url")
+                                            .build()
+                                    )
+                                    .subject("subject")
+                                    .build()
+                            )
+                            .multiChannel(
+                                TemplateBodyContent.builder()
+                                    .template("template")
+                                    .type("type")
+                                    .addVariable(
+                                        TemplateVariable.builder()
+                                            .name("x")
+                                            .props(
+                                                TemplateVariableProps.builder()
+                                                    .mediaType("x")
+                                                    .sample("x")
+                                                    .url("x")
+                                                    .variableType("x")
+                                                    .alt("alt")
+                                                    .regex("regex")
+                                                    .shortUrl("shortUrl")
+                                                    .build()
+                                            )
+                                            .type("x")
+                                            .id(0)
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .rcs(
+                                TemplateBodyContent.builder()
+                                    .template("template")
+                                    .type("type")
+                                    .addVariable(
+                                        TemplateVariable.builder()
+                                            .name("x")
+                                            .props(
+                                                TemplateVariableProps.builder()
+                                                    .mediaType("x")
+                                                    .sample("x")
+                                                    .url("x")
+                                                    .variableType("x")
+                                                    .alt("alt")
+                                                    .regex("regex")
+                                                    .shortUrl("shortUrl")
+                                                    .build()
+                                            )
+                                            .type("x")
+                                            .id(0)
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .sms(
+                                TemplateBodyContent.builder()
+                                    .template("template")
+                                    .type("type")
+                                    .addVariable(
+                                        TemplateVariable.builder()
+                                            .name("x")
+                                            .props(
+                                                TemplateVariableProps.builder()
+                                                    .mediaType("x")
+                                                    .sample("x")
+                                                    .url("x")
+                                                    .variableType("x")
+                                                    .alt("alt")
+                                                    .regex("regex")
+                                                    .shortUrl("shortUrl")
+                                                    .build()
+                                            )
+                                            .type("x")
+                                            .id(0)
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .whatsapp(
+                                TemplateBodyContent.builder()
+                                    .template("template")
+                                    .type("type")
+                                    .addVariable(
+                                        TemplateVariable.builder()
+                                            .name("x")
+                                            .props(
+                                                TemplateVariableProps.builder()
+                                                    .mediaType("x")
+                                                    .sample("x")
+                                                    .url("x")
+                                                    .variableType("x")
+                                                    .alt("alt")
+                                                    .regex("regex")
+                                                    .shortUrl("shortUrl")
+                                                    .build()
+                                            )
+                                            .type("x")
+                                            .id(0)
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .authenticationConfig(
+                        AuthenticationConfig.builder()
+                            .addSecurityRecommendation(true)
+                            .codeExpirationMinutes(0)
+                            .build()
+                    )
+                    .addButton(
+                        TemplateButton.builder()
+                            .props(
+                                TemplateButtonProps.builder()
+                                    .activeFor(1)
+                                    .countryCode("x")
+                                    .offerCode("x")
+                                    .phoneNumber("x")
+                                    .quickReplyType("x")
+                                    .text("text")
+                                    .url("url")
+                                    .urlType("x")
+                                    .addVariable(
+                                        TemplateVariable.builder()
+                                            .name("x")
+                                            .props(
+                                                TemplateVariableProps.builder()
+                                                    .mediaType("x")
+                                                    .sample("x")
+                                                    .url("x")
+                                                    .variableType("x")
+                                                    .alt("alt")
+                                                    .regex("regex")
+                                                    .shortUrl("shortUrl")
+                                                    .build()
+                                            )
+                                            .type("x")
+                                            .id(0)
+                                            .build()
+                                    )
+                                    .autofillText("autofillText")
+                                    .otpType("otpType")
+                                    .packageName("packageName")
+                                    .signatureHash("signatureHash")
+                                    .build()
+                            )
+                            .type("x")
+                            .id(0)
+                            .build()
+                    )
+                    .definitionVersion("definitionVersion")
+                    .footer(
+                        TemplateFooter.builder()
+                            .template("P")
+                            .type("type")
+                            .addVariable(
+                                TemplateVariable.builder()
+                                    .name("x")
+                                    .props(
+                                        TemplateVariableProps.builder()
+                                            .mediaType("x")
+                                            .sample("x")
+                                            .url("x")
+                                            .variableType("x")
+                                            .alt("alt")
+                                            .regex("regex")
+                                            .shortUrl("shortUrl")
+                                            .build()
+                                    )
+                                    .type("x")
+                                    .id(0)
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .header(
+                        TemplateHeader.builder()
+                            .template("template")
+                            .exampleUrl("example_url")
+                            .location(
+                                TemplateHeaderLocation.builder()
+                                    .address("x")
+                                    .latitude("x")
+                                    .longitude("x")
+                                    .name("x")
+                                    .build()
+                            )
+                            .staticResource(true)
+                            .type("type")
+                            .addVariable(
+                                TemplateVariable.builder()
+                                    .name("x")
+                                    .props(
+                                        TemplateVariableProps.builder()
+                                            .mediaType("x")
+                                            .sample("x")
+                                            .url("x")
+                                            .variableType("x")
+                                            .alt("alt")
+                                            .regex("regex")
+                                            .shortUrl("shortUrl")
+                                            .build()
+                                    )
+                                    .type("x")
+                                    .id(0)
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedAnyTemplateDefinition =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(anyTemplateDefinition),
+                jacksonTypeRef<AnyTemplateDefinition>(),
+            )
+
+        assertThat(roundtrippedAnyTemplateDefinition).isEqualTo(anyTemplateDefinition)
     }
 
     @Test

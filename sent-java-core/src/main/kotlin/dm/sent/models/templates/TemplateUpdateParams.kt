@@ -13,6 +13,7 @@ import dm.sent.core.JsonValue
 import dm.sent.core.Params
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
+import dm.sent.core.toImmutable
 import dm.sent.errors.SentInvalidDataException
 import dm.sent.models.webhooks.MutationRequest
 import java.util.Collections
@@ -22,16 +23,16 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Updates an existing template's name, category, language, definition, or submits it for review.
- * While the template is in review (status PENDING, or any channel awaiting a verdict) its
+ * While a legacy template is in review (status PENDING, or any channel awaiting a verdict) its
  * definition, category and language are frozen and a resubmission is refused — those requests
  * answer 409 CONFLICT_006. The display name stays editable throughout.
  *
- * `definition`, `category` and `language` are editable only from status DRAFT, REJECTED or
- * APPROVED. An edit to any of them on a template in another state (PAUSED, DISABLED or REVOKED) is
- * refused with 400 VALIDATION_001 and the detail "Template (except display name) cannot be updated
- * unless it is in draft or rejected status"; `name` stays editable in every state.
- * `submit_for_review` on a PAUSED, DISABLED or REVOKED template is accepted and answers 200, but
- * opens no review and does not move the status — only the reviewer can reinstate it.
+ * A legacy template's `definition`, `category` and `language` are editable only from status DRAFT,
+ * REJECTED or APPROVED. An edit to any of them on a legacy template in another state (PAUSED,
+ * DISABLED or REVOKED) is refused with 400 VALIDATION_001 and the detail "Template (except display
+ * name) cannot be updated unless it is in draft or rejected status"; `name` stays editable in every
+ * state. `submit_for_review` on a PAUSED, DISABLED or REVOKED template is accepted and answers 200,
+ * but opens no review and does not move the status — only the reviewer can reinstate it.
  *
  * For legacy templates, save edits first and request review separately. `submit_for_review: true`
  * submits the stored version and can return 200 without applying other edits. Changes to approved
@@ -39,9 +40,31 @@ import kotlin.jvm.optionals.getOrNull
  * requested AUTHENTICATION category becomes UTILITY when the new or retained definition has a
  * header.
  *
- * On content-format templates, `definition` or `submit_for_review` can return 409 CONFLICT_026.
  * Protected onboarding templates can return 400 BUSINESS_030. Legacy display names reserve the
  * `sent_` prefix.
+ *
+ * None of those status rules applies to an STL template: its draft is editable in any state, also
+ * while a version is in review, and what it sends changes only once a submitted version is
+ * approved.
+ *
+ * An STL template (`content_format: content`) takes `definition` as an STL document (an object with
+ * `stlVersion`, see stl.schema.json), and `channel_definitions` for channels with a document of
+ * their own (for example `rcs`; a null value takes it away). Either replaces the draft;
+ * `submit_for_review` then submits it as the next version, or answers the version already submitted
+ * when nothing changed. An STL document that is not valid answers 400 VALIDATION_001 with `details`
+ * keyed by the path inside it (for example `definition.buttons.0.url`, or
+ * `channel_definitions.rcs.body`). A document that fails that schema check writes nothing; a submit
+ * refused for readiness keeps the draft just saved (and `name`, `category` and `language`). An STL
+ * template's `language` can change at any time. WhatsApp takes it with the next submit, also when
+ * the content is unchanged, and keeps sending the approved version in its own language until
+ * WhatsApp approves the new one. An STL `definition` or `channel_definitions` on a legacy template
+ * answers 400 VALIDATION_001, and a legacy `definition` on an STL template answers 409
+ * CONFLICT_026.
+ *
+ * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL
+ * (an object with `stlVersion`). A request whose `definition` is a legacy one is answered with the
+ * headers `Deprecation: true` and `Link: <https://sent.dm/stl/1.0/stl.schema.json>;
+ * rel="successor-version"`.
  */
 class TemplateUpdateParams
 private constructor(
@@ -78,12 +101,22 @@ private constructor(
     fun category(): Optional<String> = body.category()
 
     /**
-     * Complete definition of a message template including header, body, footer, and buttons
+     * STL documents of channels that send content of their own instead of definition, by channel
+     * name (for example sms). STL templates only; a null value takes that channel's own document
+     * away.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
-    fun definition(): Optional<TemplateDefinition> = body.definition()
+    fun channelDefinitions(): Optional<ChannelDefinitions> = body.channelDefinitions()
+
+    /**
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun definition(): Optional<AnyTemplateDefinition> = body.definition()
 
     /**
      * Template language code (e.g., en_US)
@@ -125,11 +158,19 @@ private constructor(
     fun _category(): JsonField<String> = body._category()
 
     /**
+     * Returns the raw JSON value of [channelDefinitions].
+     *
+     * Unlike [channelDefinitions], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _channelDefinitions(): JsonField<ChannelDefinitions> = body._channelDefinitions()
+
+    /**
      * Returns the raw JSON value of [definition].
      *
      * Unlike [definition], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _definition(): JsonField<TemplateDefinition> = body._definition()
+    fun _definition(): JsonField<AnyTemplateDefinition> = body._definition()
 
     /**
      * Returns the raw JSON value of [language].
@@ -213,9 +254,9 @@ private constructor(
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [sandbox]
          * - [category]
+         * - [channelDefinitions]
          * - [definition]
          * - [language]
-         * - [name]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -251,23 +292,65 @@ private constructor(
          */
         fun category(category: JsonField<String>) = apply { body.category(category) }
 
-        /** Complete definition of a message template including header, body, footer, and buttons */
-        fun definition(definition: TemplateDefinition?) = apply { body.definition(definition) }
+        /**
+         * STL documents of channels that send content of their own instead of definition, by
+         * channel name (for example sms). STL templates only; a null value takes that channel's own
+         * document away.
+         */
+        fun channelDefinitions(channelDefinitions: ChannelDefinitions?) = apply {
+            body.channelDefinitions(channelDefinitions)
+        }
+
+        /**
+         * Alias for calling [Builder.channelDefinitions] with `channelDefinitions.orElse(null)`.
+         */
+        fun channelDefinitions(channelDefinitions: Optional<ChannelDefinitions>) =
+            channelDefinitions(channelDefinitions.getOrNull())
+
+        /**
+         * Sets [Builder.channelDefinitions] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.channelDefinitions] with a well-typed
+         * [ChannelDefinitions] value instead. This method is primarily for setting the field to an
+         * undocumented or not yet supported value.
+         */
+        fun channelDefinitions(channelDefinitions: JsonField<ChannelDefinitions>) = apply {
+            body.channelDefinitions(channelDefinitions)
+        }
+
+        /**
+         * What a template sends: a legacy definition, or an STL document (an object with
+         * `stlVersion`).
+         */
+        fun definition(definition: AnyTemplateDefinition?) = apply { body.definition(definition) }
 
         /** Alias for calling [Builder.definition] with `definition.orElse(null)`. */
-        fun definition(definition: Optional<TemplateDefinition>) =
+        fun definition(definition: Optional<AnyTemplateDefinition>) =
             definition(definition.getOrNull())
 
         /**
          * Sets [Builder.definition] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.definition] with a well-typed [TemplateDefinition] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.definition] with a well-typed [AnyTemplateDefinition]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun definition(definition: JsonField<TemplateDefinition>) = apply {
+        fun definition(definition: JsonField<AnyTemplateDefinition>) = apply {
             body.definition(definition)
         }
+
+        /**
+         * Alias for calling [definition] with
+         * `AnyTemplateDefinition.ofTemplateDefinition(templateDefinition)`.
+         */
+        fun definition(templateDefinition: TemplateDefinition) = apply {
+            body.definition(templateDefinition)
+        }
+
+        /**
+         * Alias for calling [definition] with `AnyTemplateDefinition.ofStlDocument(stlDocument)`.
+         */
+        fun definition(stlDocument: StlDocument) = apply { body.definition(stlDocument) }
 
         /** Template language code (e.g., en_US) */
         fun language(language: String?) = apply { body.language(language) }
@@ -474,7 +557,8 @@ private constructor(
     private constructor(
         private val sandbox: JsonField<Boolean>,
         private val category: JsonField<String>,
-        private val definition: JsonField<TemplateDefinition>,
+        private val channelDefinitions: JsonField<ChannelDefinitions>,
+        private val definition: JsonField<AnyTemplateDefinition>,
         private val language: JsonField<String>,
         private val name: JsonField<String>,
         private val submitForReview: JsonField<Boolean>,
@@ -487,9 +571,12 @@ private constructor(
             @JsonProperty("category")
             @ExcludeMissing
             category: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("channel_definitions")
+            @ExcludeMissing
+            channelDefinitions: JsonField<ChannelDefinitions> = JsonMissing.of(),
             @JsonProperty("definition")
             @ExcludeMissing
-            definition: JsonField<TemplateDefinition> = JsonMissing.of(),
+            definition: JsonField<AnyTemplateDefinition> = JsonMissing.of(),
             @JsonProperty("language")
             @ExcludeMissing
             language: JsonField<String> = JsonMissing.of(),
@@ -497,7 +584,16 @@ private constructor(
             @JsonProperty("submit_for_review")
             @ExcludeMissing
             submitForReview: JsonField<Boolean> = JsonMissing.of(),
-        ) : this(sandbox, category, definition, language, name, submitForReview, mutableMapOf())
+        ) : this(
+            sandbox,
+            category,
+            channelDefinitions,
+            definition,
+            language,
+            name,
+            submitForReview,
+            mutableMapOf(),
+        )
 
         fun toMutationRequest(): MutationRequest =
             MutationRequest.builder().sandbox(sandbox).build()
@@ -521,12 +617,24 @@ private constructor(
         fun category(): Optional<String> = category.getOptional("category")
 
         /**
-         * Complete definition of a message template including header, body, footer, and buttons
+         * STL documents of channels that send content of their own instead of definition, by
+         * channel name (for example sms). STL templates only; a null value takes that channel's own
+         * document away.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
-        fun definition(): Optional<TemplateDefinition> = definition.getOptional("definition")
+        fun channelDefinitions(): Optional<ChannelDefinitions> =
+            channelDefinitions.getOptional("channel_definitions")
+
+        /**
+         * What a template sends: a legacy definition, or an STL document (an object with
+         * `stlVersion`).
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun definition(): Optional<AnyTemplateDefinition> = definition.getOptional("definition")
 
         /**
          * Template language code (e.g., en_US)
@@ -568,13 +676,23 @@ private constructor(
         @JsonProperty("category") @ExcludeMissing fun _category(): JsonField<String> = category
 
         /**
+         * Returns the raw JSON value of [channelDefinitions].
+         *
+         * Unlike [channelDefinitions], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("channel_definitions")
+        @ExcludeMissing
+        fun _channelDefinitions(): JsonField<ChannelDefinitions> = channelDefinitions
+
+        /**
          * Returns the raw JSON value of [definition].
          *
          * Unlike [definition], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("definition")
         @ExcludeMissing
-        fun _definition(): JsonField<TemplateDefinition> = definition
+        fun _definition(): JsonField<AnyTemplateDefinition> = definition
 
         /**
          * Returns the raw JSON value of [language].
@@ -623,7 +741,8 @@ private constructor(
 
             private var sandbox: JsonField<Boolean> = JsonMissing.of()
             private var category: JsonField<String> = JsonMissing.of()
-            private var definition: JsonField<TemplateDefinition> = JsonMissing.of()
+            private var channelDefinitions: JsonField<ChannelDefinitions> = JsonMissing.of()
+            private var definition: JsonField<AnyTemplateDefinition> = JsonMissing.of()
             private var language: JsonField<String> = JsonMissing.of()
             private var name: JsonField<String> = JsonMissing.of()
             private var submitForReview: JsonField<Boolean> = JsonMissing.of()
@@ -633,6 +752,7 @@ private constructor(
             internal fun from(body: Body) = apply {
                 sandbox = body.sandbox
                 category = body.category
+                channelDefinitions = body.channelDefinitions
                 definition = body.definition
                 language = body.language
                 name = body.name
@@ -674,25 +794,66 @@ private constructor(
             fun category(category: JsonField<String>) = apply { this.category = category }
 
             /**
-             * Complete definition of a message template including header, body, footer, and buttons
+             * STL documents of channels that send content of their own instead of definition, by
+             * channel name (for example sms). STL templates only; a null value takes that channel's
+             * own document away.
              */
-            fun definition(definition: TemplateDefinition?) =
+            fun channelDefinitions(channelDefinitions: ChannelDefinitions?) =
+                channelDefinitions(JsonField.ofNullable(channelDefinitions))
+
+            /**
+             * Alias for calling [Builder.channelDefinitions] with
+             * `channelDefinitions.orElse(null)`.
+             */
+            fun channelDefinitions(channelDefinitions: Optional<ChannelDefinitions>) =
+                channelDefinitions(channelDefinitions.getOrNull())
+
+            /**
+             * Sets [Builder.channelDefinitions] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.channelDefinitions] with a well-typed
+             * [ChannelDefinitions] value instead. This method is primarily for setting the field to
+             * an undocumented or not yet supported value.
+             */
+            fun channelDefinitions(channelDefinitions: JsonField<ChannelDefinitions>) = apply {
+                this.channelDefinitions = channelDefinitions
+            }
+
+            /**
+             * What a template sends: a legacy definition, or an STL document (an object with
+             * `stlVersion`).
+             */
+            fun definition(definition: AnyTemplateDefinition?) =
                 definition(JsonField.ofNullable(definition))
 
             /** Alias for calling [Builder.definition] with `definition.orElse(null)`. */
-            fun definition(definition: Optional<TemplateDefinition>) =
+            fun definition(definition: Optional<AnyTemplateDefinition>) =
                 definition(definition.getOrNull())
 
             /**
              * Sets [Builder.definition] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.definition] with a well-typed [TemplateDefinition]
-             * value instead. This method is primarily for setting the field to an undocumented or
-             * not yet supported value.
+             * You should usually call [Builder.definition] with a well-typed
+             * [AnyTemplateDefinition] value instead. This method is primarily for setting the field
+             * to an undocumented or not yet supported value.
              */
-            fun definition(definition: JsonField<TemplateDefinition>) = apply {
+            fun definition(definition: JsonField<AnyTemplateDefinition>) = apply {
                 this.definition = definition
             }
+
+            /**
+             * Alias for calling [definition] with
+             * `AnyTemplateDefinition.ofTemplateDefinition(templateDefinition)`.
+             */
+            fun definition(templateDefinition: TemplateDefinition) =
+                definition(AnyTemplateDefinition.ofTemplateDefinition(templateDefinition))
+
+            /**
+             * Alias for calling [definition] with
+             * `AnyTemplateDefinition.ofStlDocument(stlDocument)`.
+             */
+            fun definition(stlDocument: StlDocument) =
+                definition(AnyTemplateDefinition.ofStlDocument(stlDocument))
 
             /** Template language code (e.g., en_US) */
             fun language(language: String?) = language(JsonField.ofNullable(language))
@@ -770,6 +931,7 @@ private constructor(
                 Body(
                     sandbox,
                     category,
+                    channelDefinitions,
                     definition,
                     language,
                     name,
@@ -796,6 +958,7 @@ private constructor(
 
             sandbox()
             category()
+            channelDefinitions().ifPresent { it.validate() }
             definition().ifPresent { it.validate() }
             language()
             name()
@@ -821,6 +984,7 @@ private constructor(
         internal fun validity(): Int =
             (if (sandbox.asKnown().isPresent) 1 else 0) +
                 (if (category.asKnown().isPresent) 1 else 0) +
+                (channelDefinitions.asKnown().getOrNull()?.validity() ?: 0) +
                 (definition.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (language.asKnown().isPresent) 1 else 0) +
                 (if (name.asKnown().isPresent) 1 else 0) +
@@ -834,6 +998,7 @@ private constructor(
             return other is Body &&
                 sandbox == other.sandbox &&
                 category == other.category &&
+                channelDefinitions == other.channelDefinitions &&
                 definition == other.definition &&
                 language == other.language &&
                 name == other.name &&
@@ -845,6 +1010,7 @@ private constructor(
             Objects.hash(
                 sandbox,
                 category,
+                channelDefinitions,
                 definition,
                 language,
                 name,
@@ -856,7 +1022,120 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{sandbox=$sandbox, category=$category, definition=$definition, language=$language, name=$name, submitForReview=$submitForReview, additionalProperties=$additionalProperties}"
+            "Body{sandbox=$sandbox, category=$category, channelDefinitions=$channelDefinitions, definition=$definition, language=$language, name=$name, submitForReview=$submitForReview, additionalProperties=$additionalProperties}"
+    }
+
+    /**
+     * STL documents of channels that send content of their own instead of definition, by channel
+     * name (for example sms). STL templates only; a null value takes that channel's own document
+     * away.
+     */
+    class ChannelDefinitions
+    @JsonCreator
+    private constructor(
+        @com.fasterxml.jackson.annotation.JsonValue
+        private val additionalProperties: Map<String, JsonValue>
+    ) {
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [ChannelDefinitions]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [ChannelDefinitions]. */
+        class Builder internal constructor() {
+
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(channelDefinitions: ChannelDefinitions) = apply {
+                additionalProperties = channelDefinitions.additionalProperties.toMutableMap()
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [ChannelDefinitions].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): ChannelDefinitions = ChannelDefinitions(additionalProperties.toImmutable())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws SentInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): ChannelDefinitions = apply {
+            if (validated) {
+                return@apply
+            }
+
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: SentInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is ChannelDefinitions && additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() = "ChannelDefinitions{additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
