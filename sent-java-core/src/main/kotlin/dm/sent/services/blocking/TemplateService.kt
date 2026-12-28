@@ -42,7 +42,21 @@ interface TemplateService {
      * Creates a new message template with header, body, footer, and buttons. The template can be
      * submitted for review immediately or saved as draft for later submission. `name` is optional:
      * when omitted or blank, a name is generated from the template's content. It can be changed
-     * afterwards with `PUT /v3/templates/{id}`.
+     * afterwards with `PUT /v3/templates/{id}`. `definition` is either a legacy definition or an
+     * STL document (an object with `stlVersion`, see stl.schema.json). An STL template left without
+     * `name` or `language` (or with `language` set to `AUTO`) gets them from its text, and one left
+     * without `category` gets one too; its optional `channel_definitions` gives channels STL
+     * documents of their own (for example `sms`), and `submit_for_review` submits it. It answers
+     * `content_format: content` with the STL under `pending` until a version is approved. An STL
+     * template's `language` can be changed with `PUT /v3/templates/{id}`; WhatsApp takes it with
+     * the next version submitted. An STL document that is not valid answers 400 VALIDATION_001 with
+     * `details` keyed by the path inside it (for example `definition.buttons.0.url`, or
+     * `channel_definitions.sms.body` for a channel's own).
+     *
+     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as
+     * STL (an object with `stlVersion`). A request whose `definition` is a legacy one is answered
+     * with the headers `Deprecation: true` and `Link: <https://sent.dm/stl/1.0/stl.schema.json>;
+     * rel="successor-version"`.
      */
     fun create(): ApiResponseTemplate = create(TemplateCreateParams.none())
 
@@ -61,8 +75,15 @@ interface TemplateService {
         create(TemplateCreateParams.none(), requestOptions)
 
     /**
-     * Retrieves a specific template by its ID. Returns template details including name, category,
-     * language, status, and definition.
+     * Retrieves a specific template by its ID. `status` and `definition` describe what the template
+     * sends now; for a template written as content (STL, `content_format: content`), `definition`
+     * is the STL document, null until a version is approved. `versions` lists the latest version
+     * and each older one a channel still needs, newest first, with its content and its review on
+     * each channel: `live` says which version a channel sends. An edit not submitted yet is listed
+     * as `DRAFT`. The `version` query parameter returns that version alone in `versions` (404 when
+     * the template has no such version, 400 for a number below 1). A legacy template keeps no
+     * earlier versions and lists the current one as version 1. Example: `"definition": {
+     * "stlVersion": "1.0", "body": "Your order shipped" }`.
      */
     fun retrieve(id: String): ApiResponseTemplate = retrieve(id, TemplateRetrieveParams.none())
 
@@ -95,16 +116,17 @@ interface TemplateService {
 
     /**
      * Updates an existing template's name, category, language, definition, or submits it for
-     * review. While the template is in review (status PENDING, or any channel awaiting a verdict)
-     * its definition, category and language are frozen and a resubmission is refused — those
-     * requests answer 409 CONFLICT_006. The display name stays editable throughout.
+     * review. While a legacy template is in review (status PENDING, or any channel awaiting a
+     * verdict) its definition, category and language are frozen and a resubmission is refused —
+     * those requests answer 409 CONFLICT_006. The display name stays editable throughout.
      *
-     * `definition`, `category` and `language` are editable only from status DRAFT, REJECTED or
-     * APPROVED. An edit to any of them on a template in another state (PAUSED, DISABLED or REVOKED)
-     * is refused with 400 VALIDATION_001 and the detail "Template (except display name) cannot be
-     * updated unless it is in draft or rejected status"; `name` stays editable in every state.
-     * `submit_for_review` on a PAUSED, DISABLED or REVOKED template is accepted and answers 200,
-     * but opens no review and does not move the status — only the reviewer can reinstate it.
+     * A legacy template's `definition`, `category` and `language` are editable only from status
+     * DRAFT, REJECTED or APPROVED. An edit to any of them on a legacy template in another state
+     * (PAUSED, DISABLED or REVOKED) is refused with 400 VALIDATION_001 and the detail "Template
+     * (except display name) cannot be updated unless it is in draft or rejected status"; `name`
+     * stays editable in every state. `submit_for_review` on a PAUSED, DISABLED or REVOKED template
+     * is accepted and answers 200, but opens no review and does not move the status — only the
+     * reviewer can reinstate it.
      *
      * For legacy templates, save edits first and request review separately. `submit_for_review:
      * true` submits the stored version and can return 200 without applying other edits. Changes to
@@ -112,9 +134,31 @@ interface TemplateService {
      * again. A requested AUTHENTICATION category becomes UTILITY when the new or retained
      * definition has a header.
      *
-     * On content-format templates, `definition` or `submit_for_review` can return 409 CONFLICT_026.
      * Protected onboarding templates can return 400 BUSINESS_030. Legacy display names reserve the
      * `sent_` prefix.
+     *
+     * None of those status rules applies to an STL template: its draft is editable in any state,
+     * also while a version is in review, and what it sends changes only once a submitted version is
+     * approved.
+     *
+     * An STL template (`content_format: content`) takes `definition` as an STL document (an object
+     * with `stlVersion`, see stl.schema.json), and `channel_definitions` for channels with a
+     * document of their own (for example `rcs`; a null value takes it away). Either replaces the
+     * draft; `submit_for_review` then submits it as the next version, or answers the version
+     * already submitted when nothing changed. An STL document that is not valid answers 400
+     * VALIDATION_001 with `details` keyed by the path inside it (for example
+     * `definition.buttons.0.url`, or `channel_definitions.rcs.body`). A document that fails that
+     * schema check writes nothing; a submit refused for readiness keeps the draft just saved (and
+     * `name`, `category` and `language`). An STL template's `language` can change at any time.
+     * WhatsApp takes it with the next submit, also when the content is unchanged, and keeps sending
+     * the approved version in its own language until WhatsApp approves the new one. An STL
+     * `definition` or `channel_definitions` on a legacy template answers 400 VALIDATION_001, and a
+     * legacy `definition` on an STL template answers 409 CONFLICT_026.
+     *
+     * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as
+     * STL (an object with `stlVersion`). A request whose `definition` is a legacy one is answered
+     * with the headers `Deprecation: true` and `Link: <https://sent.dm/stl/1.0/stl.schema.json>;
+     * rel="successor-version"`.
      */
     fun update(id: String): ApiResponseTemplate = update(id, TemplateUpdateParams.none())
 
@@ -147,7 +191,10 @@ interface TemplateService {
 
     /**
      * Retrieves a paginated list of message templates for the authenticated customer. Supports
-     * filtering by status, category, and search term.
+     * filtering by status, category, and search term. Each template's `channel_statuses` says where
+     * it stands on each channel it was submitted for; `definition` is what the template sends now,
+     * null for a template written as content (STL) until a version is approved. `GET
+     * /v3/templates/{id}` has its versions and their content.
      */
     fun list(): TemplateListPage = list(TemplateListParams.none())
 
@@ -168,8 +215,11 @@ interface TemplateService {
     /**
      * Soft-deletes a template and can remove its automatic profile copies. Protected onboarding and
      * required auto-reply templates return 400 BUSINESS_030. `delete_from_meta: true` requests
-     * best-effort Meta cleanup, skipped for non-imported drafts and previously deleted templates. A
-     * 204 confirms local deletion only.
+     * best-effort Meta cleanup, skipped for non-imported drafts and previously deleted templates.
+     * An STL template's Meta templates (one for each version registered with Meta) are deleted only
+     * with `delete_from_meta: true`; one another template still sends with (an account sharing the
+     * WhatsApp Business Account), or one Meta fails to delete, is left at Meta. A 204 confirms
+     * local deletion only.
      */
     fun delete(id: String) = delete(id, TemplateDeleteParams.none())
 
