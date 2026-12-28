@@ -24,7 +24,7 @@ class TemplatesList
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val pagination: JsonField<PaginationMeta>,
-    private val templates: JsonField<List<Template>>,
+    private val templates: JsonField<List<TemplateListItem>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -35,7 +35,7 @@ private constructor(
         pagination: JsonField<PaginationMeta> = JsonMissing.of(),
         @JsonProperty("templates")
         @ExcludeMissing
-        templates: JsonField<List<Template>> = JsonMissing.of(),
+        templates: JsonField<List<TemplateListItem>> = JsonMissing.of(),
     ) : this(pagination, templates, mutableMapOf())
 
     /**
@@ -52,7 +52,7 @@ private constructor(
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
-    fun templates(): Optional<List<Template>> = templates.getOptional("templates")
+    fun templates(): Optional<List<TemplateListItem>> = templates.getOptional("templates")
 
     /**
      * Returns the raw JSON value of [pagination].
@@ -70,7 +70,7 @@ private constructor(
      */
     @JsonProperty("templates")
     @ExcludeMissing
-    fun _templates(): JsonField<List<Template>> = templates
+    fun _templates(): JsonField<List<TemplateListItem>> = templates
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -94,7 +94,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var pagination: JsonField<PaginationMeta> = JsonMissing.of()
-        private var templates: JsonField<MutableList<Template>>? = null
+        private var templates: JsonField<MutableList<TemplateListItem>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -119,25 +119,25 @@ private constructor(
         }
 
         /** The templates on this page. */
-        fun templates(templates: List<Template>) = templates(JsonField.of(templates))
+        fun templates(templates: List<TemplateListItem>) = templates(JsonField.of(templates))
 
         /**
          * Sets [Builder.templates] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.templates] with a well-typed `List<Template>` value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.templates] with a well-typed `List<TemplateListItem>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun templates(templates: JsonField<List<Template>>) = apply {
+        fun templates(templates: JsonField<List<TemplateListItem>>) = apply {
             this.templates = templates.map { it.toMutableList() }
         }
 
         /**
-         * Adds a single [Template] to [templates].
+         * Adds a single [TemplateListItem] to [templates].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addTemplate(template: Template) = apply {
+        fun addTemplate(template: TemplateListItem) = apply {
             templates =
                 (templates ?: JsonField.of(mutableListOf())).also {
                     checkKnown("templates", it).add(template)

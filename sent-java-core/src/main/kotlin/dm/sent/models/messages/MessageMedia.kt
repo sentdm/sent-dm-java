@@ -38,6 +38,7 @@ private constructor(
     private val mimeType: JsonField<String>,
     private val sizeBytes: JsonField<Long>,
     private val sourceHashSha256: JsonField<String>,
+    private val thumbnailUrl: JsonField<String>,
     private val url: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -50,8 +51,11 @@ private constructor(
         @JsonProperty("sourceHashSha256")
         @ExcludeMissing
         sourceHashSha256: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("thumbnailUrl")
+        @ExcludeMissing
+        thumbnailUrl: JsonField<String> = JsonMissing.of(),
         @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of(),
-    ) : this(mediaType, mimeType, sizeBytes, sourceHashSha256, url, mutableMapOf())
+    ) : this(mediaType, mimeType, sizeBytes, sourceHashSha256, thumbnailUrl, url, mutableMapOf())
 
     /**
      * One of MmsMediaTypes when the content type is known. Advisory — a reader should trust the
@@ -87,6 +91,15 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun sourceHashSha256(): Optional<String> = sourceHashSha256.getOptional("sourceHashSha256")
+
+    /**
+     * Outbound RCS only: the picture the phone shows while the file loads. Null when none was
+     * given.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun thumbnailUrl(): Optional<String> = thumbnailUrl.getOptional("thumbnailUrl")
 
     /**
      * Where the file lives. Outbound: the URL the customer gave us and the carrier fetched.
@@ -129,6 +142,15 @@ private constructor(
     fun _sourceHashSha256(): JsonField<String> = sourceHashSha256
 
     /**
+     * Returns the raw JSON value of [thumbnailUrl].
+     *
+     * Unlike [thumbnailUrl], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("thumbnailUrl")
+    @ExcludeMissing
+    fun _thumbnailUrl(): JsonField<String> = thumbnailUrl
+
+    /**
      * Returns the raw JSON value of [url].
      *
      * Unlike [url], this method doesn't throw if the JSON field has an unexpected type.
@@ -160,6 +182,7 @@ private constructor(
         private var mimeType: JsonField<String> = JsonMissing.of()
         private var sizeBytes: JsonField<Long> = JsonMissing.of()
         private var sourceHashSha256: JsonField<String> = JsonMissing.of()
+        private var thumbnailUrl: JsonField<String> = JsonMissing.of()
         private var url: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -169,6 +192,7 @@ private constructor(
             mimeType = messageMedia.mimeType
             sizeBytes = messageMedia.sizeBytes
             sourceHashSha256 = messageMedia.sourceHashSha256
+            thumbnailUrl = messageMedia.thumbnailUrl
             url = messageMedia.url
             additionalProperties = messageMedia.additionalProperties.toMutableMap()
         }
@@ -251,6 +275,26 @@ private constructor(
         }
 
         /**
+         * Outbound RCS only: the picture the phone shows while the file loads. Null when none was
+         * given.
+         */
+        fun thumbnailUrl(thumbnailUrl: String?) = thumbnailUrl(JsonField.ofNullable(thumbnailUrl))
+
+        /** Alias for calling [Builder.thumbnailUrl] with `thumbnailUrl.orElse(null)`. */
+        fun thumbnailUrl(thumbnailUrl: Optional<String>) = thumbnailUrl(thumbnailUrl.getOrNull())
+
+        /**
+         * Sets [Builder.thumbnailUrl] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.thumbnailUrl] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun thumbnailUrl(thumbnailUrl: JsonField<String>) = apply {
+            this.thumbnailUrl = thumbnailUrl
+        }
+
+        /**
          * Where the file lives. Outbound: the URL the customer gave us and the carrier fetched.
          * Inbound: the URL the carrier hosts it at, relayed unchanged.
          */
@@ -297,6 +341,7 @@ private constructor(
                 mimeType,
                 sizeBytes,
                 sourceHashSha256,
+                thumbnailUrl,
                 url,
                 additionalProperties.toMutableMap(),
             )
@@ -321,6 +366,7 @@ private constructor(
         mimeType()
         sizeBytes()
         sourceHashSha256()
+        thumbnailUrl()
         url()
         validated = true
     }
@@ -344,6 +390,7 @@ private constructor(
             (if (mimeType.asKnown().isPresent) 1 else 0) +
             (if (sizeBytes.asKnown().isPresent) 1 else 0) +
             (if (sourceHashSha256.asKnown().isPresent) 1 else 0) +
+            (if (thumbnailUrl.asKnown().isPresent) 1 else 0) +
             (if (url.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
@@ -356,16 +403,25 @@ private constructor(
             mimeType == other.mimeType &&
             sizeBytes == other.sizeBytes &&
             sourceHashSha256 == other.sourceHashSha256 &&
+            thumbnailUrl == other.thumbnailUrl &&
             url == other.url &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(mediaType, mimeType, sizeBytes, sourceHashSha256, url, additionalProperties)
+        Objects.hash(
+            mediaType,
+            mimeType,
+            sizeBytes,
+            sourceHashSha256,
+            thumbnailUrl,
+            url,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "MessageMedia{mediaType=$mediaType, mimeType=$mimeType, sizeBytes=$sizeBytes, sourceHashSha256=$sourceHashSha256, url=$url, additionalProperties=$additionalProperties}"
+        "MessageMedia{mediaType=$mediaType, mimeType=$mimeType, sizeBytes=$sizeBytes, sourceHashSha256=$sourceHashSha256, thumbnailUrl=$thumbnailUrl, url=$url, additionalProperties=$additionalProperties}"
 }
