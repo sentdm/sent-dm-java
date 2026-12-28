@@ -17,6 +17,7 @@ internal class MessageMediaTest {
                 .mimeType("mimeType")
                 .sizeBytes(0L)
                 .sourceHashSha256("sourceHashSha256")
+                .thumbnailUrl("thumbnailUrl")
                 .url("url")
                 .build()
 
@@ -24,6 +25,7 @@ internal class MessageMediaTest {
         assertThat(messageMedia.mimeType()).contains("mimeType")
         assertThat(messageMedia.sizeBytes()).contains(0L)
         assertThat(messageMedia.sourceHashSha256()).contains("sourceHashSha256")
+        assertThat(messageMedia.thumbnailUrl()).contains("thumbnailUrl")
         assertThat(messageMedia.url()).contains("url")
     }
 
@@ -36,6 +38,7 @@ internal class MessageMediaTest {
                 .mimeType("mimeType")
                 .sizeBytes(0L)
                 .sourceHashSha256("sourceHashSha256")
+                .thumbnailUrl("thumbnailUrl")
                 .url("url")
                 .build()
 

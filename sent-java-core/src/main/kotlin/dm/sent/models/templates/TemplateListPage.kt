@@ -17,7 +17,7 @@ private constructor(
     private val service: TemplateService,
     private val params: TemplateListParams,
     private val response: ApiResponseOfTemplatesList,
-) : Page<Template> {
+) : Page<TemplatesList.Template> {
 
     /**
      * Delegates to [ApiResponseOfTemplatesList], but gracefully handles missing data.
@@ -26,7 +26,8 @@ private constructor(
      */
     fun data(): Optional<TemplatesList> = response._data().getOptional("data")
 
-    override fun items(): List<Template> = response.templates().getOrNull() ?: emptyList()
+    override fun items(): List<TemplatesList.Template> =
+        response.templates().getOrNull() ?: emptyList()
 
     override fun hasNextPage(): Boolean = items().isNotEmpty()
 
@@ -37,7 +38,7 @@ private constructor(
 
     override fun nextPage(): TemplateListPage = service.list(nextPageParams())
 
-    fun autoPager(): AutoPager<Template> = AutoPager.from(this)
+    fun autoPager(): AutoPager<TemplatesList.Template> = AutoPager.from(this)
 
     /** The parameters that were used to request this page. */
     fun params(): TemplateListParams = params

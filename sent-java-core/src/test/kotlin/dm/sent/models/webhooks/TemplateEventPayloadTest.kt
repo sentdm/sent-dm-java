@@ -23,6 +23,7 @@ internal class TemplateEventPayloadTest {
                 .reason("reason")
                 .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .templateName("template_name")
+                .version(0)
                 .build()
 
         assertThat(templateEventPayload.status()).isEqualTo("status")
@@ -37,6 +38,7 @@ internal class TemplateEventPayloadTest {
         assertThat(templateEventPayload.templateId())
             .contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(templateEventPayload.templateName()).contains("template_name")
+        assertThat(templateEventPayload.version()).contains(0)
     }
 
     @Test
@@ -54,6 +56,7 @@ internal class TemplateEventPayloadTest {
                 .reason("reason")
                 .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .templateName("template_name")
+                .version(0)
                 .build()
 
         val roundtrippedTemplateEventPayload =
