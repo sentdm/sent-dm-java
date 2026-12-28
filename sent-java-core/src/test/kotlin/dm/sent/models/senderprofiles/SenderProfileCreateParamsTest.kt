@@ -72,7 +72,10 @@ internal class SenderProfileCreateParamsTest {
                             .build()
                     )
                     .whatsapp(
-                        SenderProfileWhatsapp.builder().phoneNumberId("x").wabaId("P").build()
+                        SenderProfileWhatsapp.builder()
+                            .phoneNumberId("\n22511571\r \r\r\n\t\t")
+                            .wabaId("\n22511571\r \r\r\n\t\t")
+                            .build()
                     )
                     .build()
             )
@@ -195,7 +198,10 @@ internal class SenderProfileCreateParamsTest {
                                 .build()
                         )
                         .whatsapp(
-                            SenderProfileWhatsapp.builder().phoneNumberId("x").wabaId("P").build()
+                            SenderProfileWhatsapp.builder()
+                                .phoneNumberId("\n22511571\r \r\r\n\t\t")
+                                .wabaId("\n22511571\r \r\r\n\t\t")
+                                .build()
                         )
                         .build()
                 )
@@ -332,7 +338,10 @@ internal class SenderProfileCreateParamsTest {
                                 .build()
                         )
                         .whatsapp(
-                            SenderProfileWhatsapp.builder().phoneNumberId("x").wabaId("P").build()
+                            SenderProfileWhatsapp.builder()
+                                .phoneNumberId("\n22511571\r \r\r\n\t\t")
+                                .wabaId("\n22511571\r \r\r\n\t\t")
+                                .build()
                         )
                         .build()
                 )
@@ -450,7 +459,10 @@ internal class SenderProfileCreateParamsTest {
                             .build()
                     )
                     .whatsapp(
-                        SenderProfileWhatsapp.builder().phoneNumberId("x").wabaId("P").build()
+                        SenderProfileWhatsapp.builder()
+                            .phoneNumberId("\n22511571\r \r\r\n\t\t")
+                            .wabaId("\n22511571\r \r\r\n\t\t")
+                            .build()
                     )
                     .build()
             )

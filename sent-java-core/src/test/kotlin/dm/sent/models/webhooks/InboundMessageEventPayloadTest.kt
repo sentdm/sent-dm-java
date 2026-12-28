@@ -20,6 +20,14 @@ internal class InboundMessageEventPayloadTest {
                 .accountId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .channel("channel")
                 .currency("currency")
+                .flowResponse(
+                    InboundMessageEventPayload.FlowResponse.builder()
+                        .answers(JsonValue.from(mapOf<String, Any>()))
+                        .flowId("flow_id")
+                        .inReplyTo("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                        .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                        .build()
+                )
                 .addMedia(
                     InboundMedia.builder()
                         .hashSha256("hash_sha256")
@@ -45,6 +53,15 @@ internal class InboundMessageEventPayloadTest {
             .contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(inboundMessageEventPayload.channel()).contains("channel")
         assertThat(inboundMessageEventPayload.currency()).contains("currency")
+        assertThat(inboundMessageEventPayload.flowResponse())
+            .contains(
+                InboundMessageEventPayload.FlowResponse.builder()
+                    .answers(JsonValue.from(mapOf<String, Any>()))
+                    .flowId("flow_id")
+                    .inReplyTo("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .build()
+            )
         assertThat(inboundMessageEventPayload.media().getOrNull())
             .containsExactly(
                 InboundMedia.builder()
@@ -77,6 +94,14 @@ internal class InboundMessageEventPayloadTest {
                 .accountId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .channel("channel")
                 .currency("currency")
+                .flowResponse(
+                    InboundMessageEventPayload.FlowResponse.builder()
+                        .answers(JsonValue.from(mapOf<String, Any>()))
+                        .flowId("flow_id")
+                        .inReplyTo("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                        .templateId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                        .build()
+                )
                 .addMedia(
                     InboundMedia.builder()
                         .hashSha256("hash_sha256")
