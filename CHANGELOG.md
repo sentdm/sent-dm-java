@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.55.0](https://github.com/sentdm/sent-dm-java/compare/v0.54.0...v0.55.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** templates take and return STL documents and list their versions
+
+### Features
+
+* **api:** sync OpenAPI spec from production ([252a8fb](https://github.com/sentdm/sent-dm-java/commit/252a8fb4bcea0d7d2f43424f813868920275e29e))
+* **api:** templates take and return STL documents and list their versions ([44e1e28](https://github.com/sentdm/sent-dm-java/commit/44e1e28ce755fba6524495c0b253ad2d9d49b54c))
+
 ## [0.54.0](https://github.com/sentdm/sent-dm-java/compare/v0.53.0...v0.54.0) (2026-12-25)
 
 
