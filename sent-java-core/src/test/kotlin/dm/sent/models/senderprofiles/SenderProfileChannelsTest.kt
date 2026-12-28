@@ -65,7 +65,12 @@ internal class SenderProfileChannelsTest {
                         .senderValue("sender_value")
                         .build()
                 )
-                .whatsapp(SenderProfileWhatsapp.builder().phoneNumberId("x").wabaId("P").build())
+                .whatsapp(
+                    SenderProfileWhatsapp.builder()
+                        .phoneNumberId("\n22511571\r \r\r\n\t\t")
+                        .wabaId("\n22511571\r \r\r\n\t\t")
+                        .build()
+                )
                 .build()
 
         assertThat(senderProfileChannels.rcs())
@@ -119,7 +124,12 @@ internal class SenderProfileChannelsTest {
                     .build()
             )
         assertThat(senderProfileChannels.whatsapp())
-            .contains(SenderProfileWhatsapp.builder().phoneNumberId("x").wabaId("P").build())
+            .contains(
+                SenderProfileWhatsapp.builder()
+                    .phoneNumberId("\n22511571\r \r\r\n\t\t")
+                    .wabaId("\n22511571\r \r\r\n\t\t")
+                    .build()
+            )
     }
 
     @Test
@@ -177,7 +187,12 @@ internal class SenderProfileChannelsTest {
                         .senderValue("sender_value")
                         .build()
                 )
-                .whatsapp(SenderProfileWhatsapp.builder().phoneNumberId("x").wabaId("P").build())
+                .whatsapp(
+                    SenderProfileWhatsapp.builder()
+                        .phoneNumberId("\n22511571\r \r\r\n\t\t")
+                        .wabaId("\n22511571\r \r\r\n\t\t")
+                        .build()
+                )
                 .build()
 
         val roundtrippedSenderProfileChannels =

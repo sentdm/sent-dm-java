@@ -37,7 +37,7 @@ internal class ApiResponseOfTemplatesListTest {
                                 .build()
                         )
                         .addTemplate(
-                            Template.builder()
+                            TemplateListItem.builder()
                                 .customerId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                 .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                 .autoReplyAction("auto_reply_action")
@@ -45,7 +45,16 @@ internal class ApiResponseOfTemplatesListTest {
                                 .autoReplyNumberType("auto_reply_number_type")
                                 .autoReplySender("auto_reply_sender")
                                 .category("category")
+                                .addChannelStatus(
+                                    TemplateChannelStatus.builder()
+                                        .channel("channel")
+                                        .reason("reason")
+                                        .status("status")
+                                        .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                        .build()
+                                )
                                 .addChannel("string")
+                                .contentFormat("content_format")
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .definition(
                                     TemplateDefinition.builder()
@@ -336,7 +345,7 @@ internal class ApiResponseOfTemplatesListTest {
                             .build()
                     )
                     .addTemplate(
-                        Template.builder()
+                        TemplateListItem.builder()
                             .customerId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                             .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                             .autoReplyAction("auto_reply_action")
@@ -344,7 +353,16 @@ internal class ApiResponseOfTemplatesListTest {
                             .autoReplyNumberType("auto_reply_number_type")
                             .autoReplySender("auto_reply_sender")
                             .category("category")
+                            .addChannelStatus(
+                                TemplateChannelStatus.builder()
+                                    .channel("channel")
+                                    .reason("reason")
+                                    .status("status")
+                                    .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .build()
+                            )
                             .addChannel("string")
+                            .contentFormat("content_format")
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .definition(
                                 TemplateDefinition.builder()
@@ -644,7 +662,7 @@ internal class ApiResponseOfTemplatesListTest {
                                 .build()
                         )
                         .addTemplate(
-                            Template.builder()
+                            TemplateListItem.builder()
                                 .customerId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                 .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                 .autoReplyAction("auto_reply_action")
@@ -652,7 +670,16 @@ internal class ApiResponseOfTemplatesListTest {
                                 .autoReplyNumberType("auto_reply_number_type")
                                 .autoReplySender("auto_reply_sender")
                                 .category("category")
+                                .addChannelStatus(
+                                    TemplateChannelStatus.builder()
+                                        .channel("channel")
+                                        .reason("reason")
+                                        .status("status")
+                                        .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                        .build()
+                                )
                                 .addChannel("string")
+                                .contentFormat("content_format")
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .definition(
                                     TemplateDefinition.builder()
