@@ -31,6 +31,7 @@ private constructor(
     private val reason: JsonField<String>,
     private val templateId: JsonField<String>,
     private val templateName: JsonField<String>,
+    private val version: JsonField<Int>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -54,6 +55,7 @@ private constructor(
         @JsonProperty("template_name")
         @ExcludeMissing
         templateName: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("version") @ExcludeMissing version: JsonField<Int> = JsonMissing.of(),
     ) : this(
         status,
         whatsappTemplateId,
@@ -65,6 +67,7 @@ private constructor(
         reason,
         templateId,
         templateName,
+        version,
         mutableMapOf(),
     )
 
@@ -166,6 +169,16 @@ private constructor(
     fun templateName(): Optional<String> = templateName.getOptional("template_name")
 
     /**
+     * The template version the event is about: the edit a review decided, while an approved version
+     * keeps sending until each channel approves the edit. Omitted when the event is not about a
+     * version.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun version(): Optional<Int> = version.getOptional("version")
+
+    /**
      * Returns the raw JSON value of [status].
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
@@ -242,6 +255,13 @@ private constructor(
     @ExcludeMissing
     fun _templateName(): JsonField<String> = templateName
 
+    /**
+     * Returns the raw JSON value of [version].
+     *
+     * Unlike [version], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("version") @ExcludeMissing fun _version(): JsonField<Int> = version
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -281,6 +301,7 @@ private constructor(
         private var reason: JsonField<String> = JsonMissing.of()
         private var templateId: JsonField<String> = JsonMissing.of()
         private var templateName: JsonField<String> = JsonMissing.of()
+        private var version: JsonField<Int> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -295,6 +316,7 @@ private constructor(
             reason = templateEventPayload.reason
             templateId = templateEventPayload.templateId
             templateName = templateEventPayload.templateName
+            version = templateEventPayload.version
             additionalProperties = templateEventPayload.additionalProperties.toMutableMap()
         }
 
@@ -460,6 +482,31 @@ private constructor(
             this.templateName = templateName
         }
 
+        /**
+         * The template version the event is about: the edit a review decided, while an approved
+         * version keeps sending until each channel approves the edit. Omitted when the event is not
+         * about a version.
+         */
+        fun version(version: Int?) = version(JsonField.ofNullable(version))
+
+        /**
+         * Alias for [Builder.version].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun version(version: Int) = version(version as Int?)
+
+        /** Alias for calling [Builder.version] with `version.orElse(null)`. */
+        fun version(version: Optional<Int>) = version(version.getOrNull())
+
+        /**
+         * Sets [Builder.version] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.version] with a well-typed [Int] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun version(version: JsonField<Int>) = apply { this.version = version }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -504,6 +551,7 @@ private constructor(
                 reason,
                 templateId,
                 templateName,
+                version,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -533,6 +581,7 @@ private constructor(
         reason()
         templateId()
         templateName()
+        version()
         validated = true
     }
 
@@ -560,7 +609,8 @@ private constructor(
             (if (language.asKnown().isPresent) 1 else 0) +
             (if (reason.asKnown().isPresent) 1 else 0) +
             (if (templateId.asKnown().isPresent) 1 else 0) +
-            (if (templateName.asKnown().isPresent) 1 else 0)
+            (if (templateName.asKnown().isPresent) 1 else 0) +
+            (if (version.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -578,6 +628,7 @@ private constructor(
             reason == other.reason &&
             templateId == other.templateId &&
             templateName == other.templateName &&
+            version == other.version &&
             additionalProperties == other.additionalProperties
     }
 
@@ -593,6 +644,7 @@ private constructor(
             reason,
             templateId,
             templateName,
+            version,
             additionalProperties,
         )
     }
@@ -600,5 +652,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "TemplateEventPayload{status=$status, whatsappTemplateId=$whatsappTemplateId, accountId=$accountId, autoReplyAction=$autoReplyAction, category=$category, channel=$channel, language=$language, reason=$reason, templateId=$templateId, templateName=$templateName, additionalProperties=$additionalProperties}"
+        "TemplateEventPayload{status=$status, whatsappTemplateId=$whatsappTemplateId, accountId=$accountId, autoReplyAction=$autoReplyAction, category=$category, channel=$channel, language=$language, reason=$reason, templateId=$templateId, templateName=$templateName, version=$version, additionalProperties=$additionalProperties}"
 }

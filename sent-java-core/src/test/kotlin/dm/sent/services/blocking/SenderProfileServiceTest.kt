@@ -89,8 +89,8 @@ internal class SenderProfileServiceTest {
                             )
                             .whatsapp(
                                 SenderProfileWhatsapp.builder()
-                                    .phoneNumberId("x")
-                                    .wabaId("P")
+                                    .phoneNumberId("\n22511571\r \r\r\n\t\t")
+                                    .wabaId("\n22511571\r \r\r\n\t\t")
                                     .build()
                             )
                             .build()

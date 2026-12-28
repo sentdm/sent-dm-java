@@ -32,8 +32,9 @@ private constructor(
     private val autoReplySender: JsonField<String>,
     private val category: JsonField<String>,
     private val channels: JsonField<List<String>>,
+    private val contentFormat: JsonField<String>,
     private val createdAt: JsonField<OffsetDateTime>,
-    private val definition: JsonField<TemplateDefinition>,
+    private val definition: JsonField<AnyTemplateDefinition>,
     private val isPublished: JsonField<Boolean>,
     private val language: JsonField<String>,
     private val name: JsonField<String>,
@@ -41,6 +42,7 @@ private constructor(
     private val status: JsonField<String>,
     private val updatedAt: JsonField<OffsetDateTime>,
     private val variables: JsonField<List<String>>,
+    private val versions: JsonField<List<TemplateVersion>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -66,12 +68,15 @@ private constructor(
         @JsonProperty("channels")
         @ExcludeMissing
         channels: JsonField<List<String>> = JsonMissing.of(),
+        @JsonProperty("content_format")
+        @ExcludeMissing
+        contentFormat: JsonField<String> = JsonMissing.of(),
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("definition")
         @ExcludeMissing
-        definition: JsonField<TemplateDefinition> = JsonMissing.of(),
+        definition: JsonField<AnyTemplateDefinition> = JsonMissing.of(),
         @JsonProperty("is_published")
         @ExcludeMissing
         isPublished: JsonField<Boolean> = JsonMissing.of(),
@@ -85,6 +90,9 @@ private constructor(
         @JsonProperty("variables")
         @ExcludeMissing
         variables: JsonField<List<String>> = JsonMissing.of(),
+        @JsonProperty("versions")
+        @ExcludeMissing
+        versions: JsonField<List<TemplateVersion>> = JsonMissing.of(),
     ) : this(
         customerId,
         id,
@@ -94,6 +102,7 @@ private constructor(
         autoReplySender,
         category,
         channels,
+        contentFormat,
         createdAt,
         definition,
         isPublished,
@@ -103,6 +112,7 @@ private constructor(
         status,
         updatedAt,
         variables,
+        versions,
         mutableMapOf(),
     )
 
@@ -191,6 +201,14 @@ private constructor(
     fun channels(): Optional<List<String>> = channels.getOptional("channels")
 
     /**
+     * legacy for a template with a definition, or content for one written as content (STL)
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun contentFormat(): Optional<String> = contentFormat.getOptional("content_format")
+
+    /**
      * When the template was created
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
@@ -199,12 +217,12 @@ private constructor(
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("created_at")
 
     /**
-     * Complete definition of a message template including header, body, footer, and buttons
+     * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
-    fun definition(): Optional<TemplateDefinition> = definition.getOptional("definition")
+    fun definition(): Optional<AnyTemplateDefinition> = definition.getOptional("definition")
 
     /**
      * Whether the template is published and active
@@ -243,6 +261,10 @@ private constructor(
      * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A template
      * created with submit_for_review: false starts as DRAFT and stays there until it is submitted.
      *
+     * Describes what the template sends, as do channels and variables: while an edit of an approved
+     * template is in review, or after it was rejected, the template stays APPROVED and keeps
+     * sending its approved content, and GET /v3/templates/{id} lists the edit in versions.
+     *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
@@ -263,6 +285,18 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun variables(): Optional<List<String>> = variables.getOptional("variables")
+
+    /**
+     * The template's versions, newest first, with the content of each and its review on each
+     * channel: the latest version, each older one a channel still needs (it sends it, or its newest
+     * review is there) with only those channels, and the draft when it was not submitted or was
+     * edited since. GET /v3/templates/{id}?version= lists that version alone. A legacy template
+     * keeps no earlier versions, so it lists one, number 1: the template as it is now.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun versions(): Optional<List<TemplateVersion>> = versions.getOptional("versions")
 
     /**
      * Returns the raw JSON value of [customerId].
@@ -331,6 +365,15 @@ private constructor(
     @JsonProperty("channels") @ExcludeMissing fun _channels(): JsonField<List<String>> = channels
 
     /**
+     * Returns the raw JSON value of [contentFormat].
+     *
+     * Unlike [contentFormat], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("content_format")
+    @ExcludeMissing
+    fun _contentFormat(): JsonField<String> = contentFormat
+
+    /**
      * Returns the raw JSON value of [createdAt].
      *
      * Unlike [createdAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -346,7 +389,7 @@ private constructor(
      */
     @JsonProperty("definition")
     @ExcludeMissing
-    fun _definition(): JsonField<TemplateDefinition> = definition
+    fun _definition(): JsonField<AnyTemplateDefinition> = definition
 
     /**
      * Returns the raw JSON value of [isPublished].
@@ -401,6 +444,15 @@ private constructor(
      */
     @JsonProperty("variables") @ExcludeMissing fun _variables(): JsonField<List<String>> = variables
 
+    /**
+     * Returns the raw JSON value of [versions].
+     *
+     * Unlike [versions], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("versions")
+    @ExcludeMissing
+    fun _versions(): JsonField<List<TemplateVersion>> = versions
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -437,8 +489,9 @@ private constructor(
         private var autoReplySender: JsonField<String> = JsonMissing.of()
         private var category: JsonField<String> = JsonMissing.of()
         private var channels: JsonField<MutableList<String>>? = null
+        private var contentFormat: JsonField<String> = JsonMissing.of()
         private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
-        private var definition: JsonField<TemplateDefinition> = JsonMissing.of()
+        private var definition: JsonField<AnyTemplateDefinition> = JsonMissing.of()
         private var isPublished: JsonField<Boolean> = JsonMissing.of()
         private var language: JsonField<String> = JsonMissing.of()
         private var name: JsonField<String> = JsonMissing.of()
@@ -446,6 +499,7 @@ private constructor(
         private var status: JsonField<String> = JsonMissing.of()
         private var updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var variables: JsonField<MutableList<String>>? = null
+        private var versions: JsonField<MutableList<TemplateVersion>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -458,6 +512,7 @@ private constructor(
             autoReplySender = template.autoReplySender
             category = template.category
             channels = template.channels.map { it.toMutableList() }
+            contentFormat = template.contentFormat
             createdAt = template.createdAt
             definition = template.definition
             isPublished = template.isPublished
@@ -467,6 +522,7 @@ private constructor(
             status = template.status
             updatedAt = template.updatedAt
             variables = template.variables.map { it.toMutableList() }
+            versions = template.versions.map { it.toMutableList() }
             additionalProperties = template.additionalProperties.toMutableMap()
         }
 
@@ -641,6 +697,20 @@ private constructor(
                 }
         }
 
+        /** legacy for a template with a definition, or content for one written as content (STL) */
+        fun contentFormat(contentFormat: String) = contentFormat(JsonField.of(contentFormat))
+
+        /**
+         * Sets [Builder.contentFormat] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.contentFormat] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun contentFormat(contentFormat: JsonField<String>) = apply {
+            this.contentFormat = contentFormat
+        }
+
         /** When the template was created */
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
 
@@ -653,24 +723,40 @@ private constructor(
          */
         fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
 
-        /** Complete definition of a message template including header, body, footer, and buttons */
-        fun definition(definition: TemplateDefinition?) =
+        /**
+         * What a template sends: a legacy definition, or an STL document (an object with
+         * `stlVersion`).
+         */
+        fun definition(definition: AnyTemplateDefinition?) =
             definition(JsonField.ofNullable(definition))
 
         /** Alias for calling [Builder.definition] with `definition.orElse(null)`. */
-        fun definition(definition: Optional<TemplateDefinition>) =
+        fun definition(definition: Optional<AnyTemplateDefinition>) =
             definition(definition.getOrNull())
 
         /**
          * Sets [Builder.definition] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.definition] with a well-typed [TemplateDefinition] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.definition] with a well-typed [AnyTemplateDefinition]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun definition(definition: JsonField<TemplateDefinition>) = apply {
+        fun definition(definition: JsonField<AnyTemplateDefinition>) = apply {
             this.definition = definition
         }
+
+        /**
+         * Alias for calling [definition] with
+         * `AnyTemplateDefinition.ofTemplateDefinition(templateDefinition)`.
+         */
+        fun definition(templateDefinition: TemplateDefinition) =
+            definition(AnyTemplateDefinition.ofTemplateDefinition(templateDefinition))
+
+        /**
+         * Alias for calling [definition] with `AnyTemplateDefinition.ofStlDocument(stlDocument)`.
+         */
+        fun definition(stlDocument: StlDocument) =
+            definition(AnyTemplateDefinition.ofStlDocument(stlDocument))
 
         /** Whether the template is published and active */
         fun isPublished(isPublished: Boolean) = isPublished(JsonField.of(isPublished))
@@ -727,6 +813,11 @@ private constructor(
          * Template status: DRAFT, PENDING, APPROVED, REJECTED, PAUSED, DISABLED or REVOKED. A
          * template created with submit_for_review: false starts as DRAFT and stays there until it
          * is submitted.
+         *
+         * Describes what the template sends, as do channels and variables: while an edit of an
+         * approved template is in review, or after it was rejected, the template stays APPROVED and
+         * keeps sending its approved content, and GET /v3/templates/{id} lists the edit in
+         * versions.
          */
         fun status(status: String) = status(JsonField.of(status))
 
@@ -782,6 +873,38 @@ private constructor(
                 }
         }
 
+        /**
+         * The template's versions, newest first, with the content of each and its review on each
+         * channel: the latest version, each older one a channel still needs (it sends it, or its
+         * newest review is there) with only those channels, and the draft when it was not submitted
+         * or was edited since. GET /v3/templates/{id}?version= lists that version alone. A legacy
+         * template keeps no earlier versions, so it lists one, number 1: the template as it is now.
+         */
+        fun versions(versions: List<TemplateVersion>) = versions(JsonField.of(versions))
+
+        /**
+         * Sets [Builder.versions] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.versions] with a well-typed `List<TemplateVersion>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun versions(versions: JsonField<List<TemplateVersion>>) = apply {
+            this.versions = versions.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [TemplateVersion] to [versions].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addVersion(version: TemplateVersion) = apply {
+            versions =
+                (versions ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("versions", it).add(version)
+                }
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -823,6 +946,7 @@ private constructor(
                 autoReplySender,
                 category,
                 (channels ?: JsonMissing.of()).map { it.toImmutable() },
+                contentFormat,
                 createdAt,
                 definition,
                 isPublished,
@@ -832,6 +956,7 @@ private constructor(
                 status,
                 updatedAt,
                 (variables ?: JsonMissing.of()).map { it.toImmutable() },
+                (versions ?: JsonMissing.of()).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
             )
     }
@@ -859,6 +984,7 @@ private constructor(
         autoReplySender()
         category()
         channels()
+        contentFormat()
         createdAt()
         definition().ifPresent { it.validate() }
         isPublished()
@@ -868,6 +994,7 @@ private constructor(
         status()
         updatedAt()
         variables()
+        versions().ifPresent { it.forEach { it.validate() } }
         validated = true
     }
 
@@ -894,6 +1021,7 @@ private constructor(
             (if (autoReplySender.asKnown().isPresent) 1 else 0) +
             (if (category.asKnown().isPresent) 1 else 0) +
             (channels.asKnown().getOrNull()?.size ?: 0) +
+            (if (contentFormat.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (definition.asKnown().getOrNull()?.validity() ?: 0) +
             (if (isPublished.asKnown().isPresent) 1 else 0) +
@@ -902,7 +1030,8 @@ private constructor(
             (if (slug.asKnown().isPresent) 1 else 0) +
             (if (status.asKnown().isPresent) 1 else 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0) +
-            (variables.asKnown().getOrNull()?.size ?: 0)
+            (variables.asKnown().getOrNull()?.size ?: 0) +
+            (versions.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -918,6 +1047,7 @@ private constructor(
             autoReplySender == other.autoReplySender &&
             category == other.category &&
             channels == other.channels &&
+            contentFormat == other.contentFormat &&
             createdAt == other.createdAt &&
             definition == other.definition &&
             isPublished == other.isPublished &&
@@ -927,6 +1057,7 @@ private constructor(
             status == other.status &&
             updatedAt == other.updatedAt &&
             variables == other.variables &&
+            versions == other.versions &&
             additionalProperties == other.additionalProperties
     }
 
@@ -940,6 +1071,7 @@ private constructor(
             autoReplySender,
             category,
             channels,
+            contentFormat,
             createdAt,
             definition,
             isPublished,
@@ -949,6 +1081,7 @@ private constructor(
             status,
             updatedAt,
             variables,
+            versions,
             additionalProperties,
         )
     }
@@ -956,5 +1089,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Template{customerId=$customerId, id=$id, autoReplyAction=$autoReplyAction, autoReplyChannel=$autoReplyChannel, autoReplyNumberType=$autoReplyNumberType, autoReplySender=$autoReplySender, category=$category, channels=$channels, createdAt=$createdAt, definition=$definition, isPublished=$isPublished, language=$language, name=$name, slug=$slug, status=$status, updatedAt=$updatedAt, variables=$variables, additionalProperties=$additionalProperties}"
+        "Template{customerId=$customerId, id=$id, autoReplyAction=$autoReplyAction, autoReplyChannel=$autoReplyChannel, autoReplyNumberType=$autoReplyNumberType, autoReplySender=$autoReplySender, category=$category, channels=$channels, contentFormat=$contentFormat, createdAt=$createdAt, definition=$definition, isPublished=$isPublished, language=$language, name=$name, slug=$slug, status=$status, updatedAt=$updatedAt, variables=$variables, versions=$versions, additionalProperties=$additionalProperties}"
 }
