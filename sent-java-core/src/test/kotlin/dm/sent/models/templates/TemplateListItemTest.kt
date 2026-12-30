@@ -19,6 +19,7 @@ internal class TemplateListItemTest {
                 .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .autoReplyAction("auto_reply_action")
                 .autoReplyChannel("auto_reply_channel")
+                .addAutoReplyKeyword("string")
                 .autoReplyNumberType("auto_reply_number_type")
                 .autoReplySender("auto_reply_sender")
                 .category("category")
@@ -26,6 +27,7 @@ internal class TemplateListItemTest {
                     TemplateChannelStatus.builder()
                         .channel("channel")
                         .reason("reason")
+                        .reviewer("reviewer")
                         .status("status")
                         .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .build()
@@ -33,6 +35,7 @@ internal class TemplateListItemTest {
                 .addChannel("string")
                 .contentFormat("content_format")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .createdByAgentId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .definition(
                     TemplateDefinition.builder()
                         .body(
@@ -286,6 +289,7 @@ internal class TemplateListItemTest {
         assertThat(templateListItem.id()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(templateListItem.autoReplyAction()).contains("auto_reply_action")
         assertThat(templateListItem.autoReplyChannel()).contains("auto_reply_channel")
+        assertThat(templateListItem.autoReplyKeywords().getOrNull()).containsExactly("string")
         assertThat(templateListItem.autoReplyNumberType()).contains("auto_reply_number_type")
         assertThat(templateListItem.autoReplySender()).contains("auto_reply_sender")
         assertThat(templateListItem.category()).contains("category")
@@ -294,6 +298,7 @@ internal class TemplateListItemTest {
                 TemplateChannelStatus.builder()
                     .channel("channel")
                     .reason("reason")
+                    .reviewer("reviewer")
                     .status("status")
                     .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .build()
@@ -302,6 +307,8 @@ internal class TemplateListItemTest {
         assertThat(templateListItem.contentFormat()).contains("content_format")
         assertThat(templateListItem.createdAt())
             .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(templateListItem.createdByAgentId())
+            .contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(templateListItem.definition())
             .contains(
                 AnyTemplateDefinition.ofTemplateDefinition(
@@ -564,6 +571,7 @@ internal class TemplateListItemTest {
                 .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .autoReplyAction("auto_reply_action")
                 .autoReplyChannel("auto_reply_channel")
+                .addAutoReplyKeyword("string")
                 .autoReplyNumberType("auto_reply_number_type")
                 .autoReplySender("auto_reply_sender")
                 .category("category")
@@ -571,6 +579,7 @@ internal class TemplateListItemTest {
                     TemplateChannelStatus.builder()
                         .channel("channel")
                         .reason("reason")
+                        .reviewer("reviewer")
                         .status("status")
                         .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .build()
@@ -578,6 +587,7 @@ internal class TemplateListItemTest {
                 .addChannel("string")
                 .contentFormat("content_format")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .createdByAgentId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .definition(
                     TemplateDefinition.builder()
                         .body(

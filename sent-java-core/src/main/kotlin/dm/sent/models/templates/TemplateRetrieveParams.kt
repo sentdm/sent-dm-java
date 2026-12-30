@@ -14,11 +14,11 @@ import kotlin.jvm.optionals.getOrNull
  * sends now; for a template written as content (STL, `content_format: content`), `definition` is
  * the STL document, null until a version is approved. `versions` lists the latest version and each
  * older one a channel still needs, newest first, with its content and its review on each channel:
- * `live` says which version a channel sends. An edit not submitted yet is listed as `DRAFT`. The
- * `version` query parameter returns that version alone in `versions` (404 when the template has no
- * such version, 400 for a number below 1). A legacy template keeps no earlier versions and lists
- * the current one as version 1. Example: `"definition": { "stlVersion": "1.0", "body": "Your order
- * shipped" }`.
+ * `live` says which version a channel sends, and `reviewer` who a channel in review is waiting on
+ * (`meta` or `sent`). An edit not submitted yet is listed as `DRAFT`. The `version` query parameter
+ * returns that version alone in `versions` (404 when the template has no such version, 400 for a
+ * number below 1). A legacy template keeps no earlier versions and lists the current one as
+ * version 1. Example: `"definition": { "stlVersion": "1.0", "body": "Your order shipped" }`.
  */
 class TemplateRetrieveParams
 private constructor(

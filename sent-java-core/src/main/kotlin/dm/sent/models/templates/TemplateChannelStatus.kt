@@ -23,6 +23,7 @@ class TemplateChannelStatus
 private constructor(
     private val channel: JsonField<String>,
     private val reason: JsonField<String>,
+    private val reviewer: JsonField<String>,
     private val status: JsonField<String>,
     private val updatedAt: JsonField<OffsetDateTime>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -32,11 +33,12 @@ private constructor(
     private constructor(
         @JsonProperty("channel") @ExcludeMissing channel: JsonField<String> = JsonMissing.of(),
         @JsonProperty("reason") @ExcludeMissing reason: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("reviewer") @ExcludeMissing reviewer: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<String> = JsonMissing.of(),
         @JsonProperty("updated_at")
         @ExcludeMissing
         updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-    ) : this(channel, reason, status, updatedAt, mutableMapOf())
+    ) : this(channel, reason, reviewer, status, updatedAt, mutableMapOf())
 
     /**
      * The channel: sms, whatsapp, rcs or mms
@@ -53,6 +55,16 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun reason(): Optional<String> = reason.getOptional("reason")
+
+    /**
+     * Who a channel in review is waiting on: meta once it was submitted to Meta, or sent for Sent's
+     * own review. Null for a channel not in review, and for WhatsApp while it was not submitted to
+     * Meta
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun reviewer(): Optional<String> = reviewer.getOptional("reviewer")
 
     /**
      * APPROVED while the channel sends the template. Otherwise where its review stands: PENDING
@@ -85,6 +97,13 @@ private constructor(
      * Unlike [reason], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("reason") @ExcludeMissing fun _reason(): JsonField<String> = reason
+
+    /**
+     * Returns the raw JSON value of [reviewer].
+     *
+     * Unlike [reviewer], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("reviewer") @ExcludeMissing fun _reviewer(): JsonField<String> = reviewer
 
     /**
      * Returns the raw JSON value of [status].
@@ -125,6 +144,7 @@ private constructor(
 
         private var channel: JsonField<String> = JsonMissing.of()
         private var reason: JsonField<String> = JsonMissing.of()
+        private var reviewer: JsonField<String> = JsonMissing.of()
         private var status: JsonField<String> = JsonMissing.of()
         private var updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -133,6 +153,7 @@ private constructor(
         internal fun from(templateChannelStatus: TemplateChannelStatus) = apply {
             channel = templateChannelStatus.channel
             reason = templateChannelStatus.reason
+            reviewer = templateChannelStatus.reviewer
             status = templateChannelStatus.status
             updatedAt = templateChannelStatus.updatedAt
             additionalProperties = templateChannelStatus.additionalProperties.toMutableMap()
@@ -162,6 +183,24 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun reason(reason: JsonField<String>) = apply { this.reason = reason }
+
+        /**
+         * Who a channel in review is waiting on: meta once it was submitted to Meta, or sent for
+         * Sent's own review. Null for a channel not in review, and for WhatsApp while it was not
+         * submitted to Meta
+         */
+        fun reviewer(reviewer: String?) = reviewer(JsonField.ofNullable(reviewer))
+
+        /** Alias for calling [Builder.reviewer] with `reviewer.orElse(null)`. */
+        fun reviewer(reviewer: Optional<String>) = reviewer(reviewer.getOrNull())
+
+        /**
+         * Sets [Builder.reviewer] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.reviewer] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun reviewer(reviewer: JsonField<String>) = apply { this.reviewer = reviewer }
 
         /**
          * APPROVED while the channel sends the template. Otherwise where its review stands: PENDING
@@ -219,6 +258,7 @@ private constructor(
             TemplateChannelStatus(
                 channel,
                 reason,
+                reviewer,
                 status,
                 updatedAt,
                 additionalProperties.toMutableMap(),
@@ -242,6 +282,7 @@ private constructor(
 
         channel()
         reason()
+        reviewer()
         status()
         updatedAt()
         validated = true
@@ -264,6 +305,7 @@ private constructor(
     internal fun validity(): Int =
         (if (channel.asKnown().isPresent) 1 else 0) +
             (if (reason.asKnown().isPresent) 1 else 0) +
+            (if (reviewer.asKnown().isPresent) 1 else 0) +
             (if (status.asKnown().isPresent) 1 else 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0)
 
@@ -275,17 +317,18 @@ private constructor(
         return other is TemplateChannelStatus &&
             channel == other.channel &&
             reason == other.reason &&
+            reviewer == other.reviewer &&
             status == other.status &&
             updatedAt == other.updatedAt &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(channel, reason, status, updatedAt, additionalProperties)
+        Objects.hash(channel, reason, reviewer, status, updatedAt, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "TemplateChannelStatus{channel=$channel, reason=$reason, status=$status, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "TemplateChannelStatus{channel=$channel, reason=$reason, reviewer=$reviewer, status=$status, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }
