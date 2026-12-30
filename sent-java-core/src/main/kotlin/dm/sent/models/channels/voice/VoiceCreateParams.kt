@@ -44,6 +44,8 @@ import kotlin.jvm.optionals.getOrNull
  * calls to the number; calls your app places from it still follow your app. `routes_to` in the
  * response says which answers, and reads `agent_pending` while the number is still being moved to
  * the agent. Provider changes can take time. If binding is unavailable, use `callback_url` instead.
+ * Stopping a Sent agent that was deployed with the number unbinds it, and calls go to
+ * `callback_url`, or are declined when it has none.
  *
  * Your first voice number becomes the line app-originated calls are placed from when a voice token
  * names no number; send `default_for_app_calls: true` to give that role to another number. A number

@@ -35,7 +35,9 @@ import kotlin.jvm.optionals.getOrNull
  * To connect WhatsApp, provide `whatsapp_business_account` with `waba_id` and `access_token`. You
  * can also supply `phone_number_id` for an existing number. Obtain these from Meta Business Manager
  * by creating a System User with `whatsapp_business_messaging` and `whatsapp_business_management`
- * permissions.
+ * permissions. With a number, Sent’s Meta app must be subscribed to the account’s webhooks: Sent
+ * subscribes it with your `access_token`, which has to be issued for Sent’s app. The request fails
+ * when the subscription cannot be confirmed.
  *
  * Omit the object to create a profile without WhatsApp. The organization’s account is never
  * inherited. Only creation with credentials returns a live `waba_id`. Profile reads and updates

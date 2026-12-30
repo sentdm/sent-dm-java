@@ -20,7 +20,7 @@ private constructor(
     private val streamHandlerExecutor: Executor,
     private val params: TemplateListParams,
     private val response: ApiResponseOfTemplatesList,
-) : PageAsync<TemplatesList.Template> {
+) : PageAsync<TemplateListItem> {
 
     /**
      * Delegates to [ApiResponseOfTemplatesList], but gracefully handles missing data.
@@ -29,8 +29,7 @@ private constructor(
      */
     fun data(): Optional<TemplatesList> = response._data().getOptional("data")
 
-    override fun items(): List<TemplatesList.Template> =
-        response.templates().getOrNull() ?: emptyList()
+    override fun items(): List<TemplateListItem> = response.templates().getOrNull() ?: emptyList()
 
     override fun hasNextPage(): Boolean = items().isNotEmpty()
 
@@ -42,7 +41,7 @@ private constructor(
     override fun nextPage(): CompletableFuture<TemplateListPageAsync> =
         service.list(nextPageParams())
 
-    fun autoPager(): AutoPagerAsync<TemplatesList.Template> =
+    fun autoPager(): AutoPagerAsync<TemplateListItem> =
         AutoPagerAsync.from(this, streamHandlerExecutor)
 
     /** The parameters that were used to request this page. */

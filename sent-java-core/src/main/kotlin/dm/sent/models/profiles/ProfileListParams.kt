@@ -16,7 +16,8 @@ import kotlin.jvm.optionals.getOrNull
  *
  * Retrieves all sender profiles within an organization, including brand information for each
  * profile. Profiles represent different brands, departments, or use cases within an organization,
- * each with their own messaging configuration.
+ * each with their own messaging configuration. When authenticated as a specific sender profile,
+ * only that profile is returned.
  */
 @Deprecated("deprecated")
 class ProfileListParams

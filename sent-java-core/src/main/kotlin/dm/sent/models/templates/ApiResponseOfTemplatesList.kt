@@ -38,7 +38,7 @@ private constructor(
         @JsonProperty("success") @ExcludeMissing success: JsonField<Boolean> = JsonMissing.of(),
     ) : this(data, error, meta, success, mutableMapOf())
 
-    fun templates(): Optional<List<TemplatesList.Template>> = data().flatMap { it.templates() }
+    fun templates(): Optional<List<TemplateListItem>> = data().flatMap { it.templates() }
 
     fun pagination(): Optional<PaginationMeta> = data().flatMap { it.pagination() }
 

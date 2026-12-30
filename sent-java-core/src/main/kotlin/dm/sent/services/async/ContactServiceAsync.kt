@@ -126,8 +126,9 @@ interface ContactServiceAsync {
         update(id, ContactUpdateParams.none(), requestOptions)
 
     /**
-     * Lists contacts by search term and channel. A nonblank `phone` selects a single contact
-     * instead, bypassing those filters and paging. An unmatched phone returns 404.
+     * Lists contacts by search term, channel and the agent that created them. A nonblank `phone`
+     * selects a single contact instead, bypassing those filters and paging. An unmatched phone
+     * returns 404.
      */
     fun list(): CompletableFuture<ContactListPageAsync> = list(ContactListParams.none())
 

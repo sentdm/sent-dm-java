@@ -4,6 +4,7 @@ package dm.sent.models.templates
 
 import dm.sent.core.JsonValue
 import dm.sent.core.http.Headers
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -16,6 +17,11 @@ internal class TemplateCreateParamsTest {
             .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .sandbox(false)
             .autoCreateForSp(false)
+            .autoReplyAction(null)
+            .autoReplyChannel(null)
+            .addAutoReplyKeyword("string")
+            .autoReplyNumberType(null)
+            .autoReplySender(null)
             .category("MARKETING")
             .channelDefinitions(
                 TemplateCreateParams.ChannelDefinitions.builder()
@@ -297,6 +303,11 @@ internal class TemplateCreateParamsTest {
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .sandbox(false)
                 .autoCreateForSp(false)
+                .autoReplyAction(null)
+                .autoReplyChannel(null)
+                .addAutoReplyKeyword("string")
+                .autoReplyNumberType(null)
+                .autoReplySender(null)
                 .category("MARKETING")
                 .channelDefinitions(
                     TemplateCreateParams.ChannelDefinitions.builder()
@@ -597,6 +608,11 @@ internal class TemplateCreateParamsTest {
                 .xProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .sandbox(false)
                 .autoCreateForSp(false)
+                .autoReplyAction(null)
+                .autoReplyChannel(null)
+                .addAutoReplyKeyword("string")
+                .autoReplyNumberType(null)
+                .autoReplySender(null)
                 .category("MARKETING")
                 .channelDefinitions(
                     TemplateCreateParams.ChannelDefinitions.builder()
@@ -873,6 +889,11 @@ internal class TemplateCreateParamsTest {
 
         assertThat(body.sandbox()).contains(false)
         assertThat(body.autoCreateForSp()).contains(false)
+        assertThat(body.autoReplyAction()).isEmpty
+        assertThat(body.autoReplyChannel()).isEmpty
+        assertThat(body.autoReplyKeywords().getOrNull()).containsExactly("string")
+        assertThat(body.autoReplyNumberType()).isEmpty
+        assertThat(body.autoReplySender()).isEmpty
         assertThat(body.category()).contains("MARKETING")
         assertThat(body.channelDefinitions())
             .contains(
@@ -883,7 +904,7 @@ internal class TemplateCreateParamsTest {
         assertThat(body.creationSource()).isEmpty
         assertThat(body.definition())
             .contains(
-                TemplateCreateParams.Definition.ofTemplate(
+                AnyTemplateDefinition.ofTemplateDefinition(
                     TemplateDefinition.builder()
                         .body(
                             TemplateBody.builder()

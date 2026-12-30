@@ -37,18 +37,20 @@ internal class ApiResponseOfTemplatesListTest {
                                 .build()
                         )
                         .addTemplate(
-                            TemplatesList.Template.builder()
+                            TemplateListItem.builder()
                                 .customerId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                 .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                 .autoReplyAction("auto_reply_action")
                                 .autoReplyChannel("auto_reply_channel")
+                                .addAutoReplyKeyword("string")
                                 .autoReplyNumberType("auto_reply_number_type")
                                 .autoReplySender("auto_reply_sender")
                                 .category("category")
                                 .addChannelStatus(
-                                    TemplatesList.Template.ChannelStatus.builder()
+                                    TemplateChannelStatus.builder()
                                         .channel("channel")
                                         .reason("reason")
+                                        .reviewer("reviewer")
                                         .status("status")
                                         .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                         .build()
@@ -56,6 +58,7 @@ internal class ApiResponseOfTemplatesListTest {
                                 .addChannel("string")
                                 .contentFormat("content_format")
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .createdByAgentId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                 .definition(
                                     TemplateDefinition.builder()
                                         .body(
@@ -345,18 +348,20 @@ internal class ApiResponseOfTemplatesListTest {
                             .build()
                     )
                     .addTemplate(
-                        TemplatesList.Template.builder()
+                        TemplateListItem.builder()
                             .customerId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                             .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                             .autoReplyAction("auto_reply_action")
                             .autoReplyChannel("auto_reply_channel")
+                            .addAutoReplyKeyword("string")
                             .autoReplyNumberType("auto_reply_number_type")
                             .autoReplySender("auto_reply_sender")
                             .category("category")
                             .addChannelStatus(
-                                TemplatesList.Template.ChannelStatus.builder()
+                                TemplateChannelStatus.builder()
                                     .channel("channel")
                                     .reason("reason")
+                                    .reviewer("reviewer")
                                     .status("status")
                                     .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                     .build()
@@ -364,6 +369,7 @@ internal class ApiResponseOfTemplatesListTest {
                             .addChannel("string")
                             .contentFormat("content_format")
                             .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .createdByAgentId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                             .definition(
                                 TemplateDefinition.builder()
                                     .body(
@@ -662,18 +668,20 @@ internal class ApiResponseOfTemplatesListTest {
                                 .build()
                         )
                         .addTemplate(
-                            TemplatesList.Template.builder()
+                            TemplateListItem.builder()
                                 .customerId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                 .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                 .autoReplyAction("auto_reply_action")
                                 .autoReplyChannel("auto_reply_channel")
+                                .addAutoReplyKeyword("string")
                                 .autoReplyNumberType("auto_reply_number_type")
                                 .autoReplySender("auto_reply_sender")
                                 .category("category")
                                 .addChannelStatus(
-                                    TemplatesList.Template.ChannelStatus.builder()
+                                    TemplateChannelStatus.builder()
                                         .channel("channel")
                                         .reason("reason")
+                                        .reviewer("reviewer")
                                         .status("status")
                                         .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                         .build()
@@ -681,6 +689,7 @@ internal class ApiResponseOfTemplatesListTest {
                                 .addChannel("string")
                                 .contentFormat("content_format")
                                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .createdByAgentId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                                 .definition(
                                     TemplateDefinition.builder()
                                         .body(

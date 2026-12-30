@@ -20,12 +20,14 @@ internal class TemplateTest {
                 .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .autoReplyAction("auto_reply_action")
                 .autoReplyChannel("auto_reply_channel")
+                .addAutoReplyKeyword("string")
                 .autoReplyNumberType("auto_reply_number_type")
                 .autoReplySender("auto_reply_sender")
                 .category("category")
                 .addChannel("string")
                 .contentFormat("content_format")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .createdByAgentId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .definition(
                     TemplateDefinition.builder()
                         .body(
@@ -274,9 +276,9 @@ internal class TemplateTest {
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .addVariable("string")
                 .addVersion(
-                    Template.Version.builder()
+                    TemplateVersion.builder()
                         .channelDefinitions(
-                            Template.Version.ChannelDefinitions.builder()
+                            TemplateVersion.ChannelDefinitions.builder()
                                 .putAdditionalProperty(
                                     "foo",
                                     JsonValue.from(
@@ -528,10 +530,11 @@ internal class TemplateTest {
                                 .build()
                         )
                         .addChannel(
-                            Template.Version.Channel.builder()
+                            TemplateVersionChannel.builder()
                                 .channel("channel")
                                 .live(true)
                                 .reason("reason")
+                                .reviewer("reviewer")
                                 .status("status")
                                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .build()
@@ -787,15 +790,17 @@ internal class TemplateTest {
         assertThat(template.id()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(template.autoReplyAction()).contains("auto_reply_action")
         assertThat(template.autoReplyChannel()).contains("auto_reply_channel")
+        assertThat(template.autoReplyKeywords().getOrNull()).containsExactly("string")
         assertThat(template.autoReplyNumberType()).contains("auto_reply_number_type")
         assertThat(template.autoReplySender()).contains("auto_reply_sender")
         assertThat(template.category()).contains("category")
         assertThat(template.channels().getOrNull()).containsExactly("string")
         assertThat(template.contentFormat()).contains("content_format")
         assertThat(template.createdAt()).contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(template.createdByAgentId()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(template.definition())
             .contains(
-                Template.Definition.ofTemplate(
+                AnyTemplateDefinition.ofTemplateDefinition(
                     TemplateDefinition.builder()
                         .body(
                             TemplateBody.builder()
@@ -1045,9 +1050,9 @@ internal class TemplateTest {
         assertThat(template.variables().getOrNull()).containsExactly("string")
         assertThat(template.versions().getOrNull())
             .containsExactly(
-                Template.Version.builder()
+                TemplateVersion.builder()
                     .channelDefinitions(
-                        Template.Version.ChannelDefinitions.builder()
+                        TemplateVersion.ChannelDefinitions.builder()
                             .putAdditionalProperty(
                                 "foo",
                                 JsonValue.from(
@@ -1287,10 +1292,11 @@ internal class TemplateTest {
                             .build()
                     )
                     .addChannel(
-                        Template.Version.Channel.builder()
+                        TemplateVersionChannel.builder()
                             .channel("channel")
                             .live(true)
                             .reason("reason")
+                            .reviewer("reviewer")
                             .status("status")
                             .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .build()
@@ -1551,12 +1557,14 @@ internal class TemplateTest {
                 .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .autoReplyAction("auto_reply_action")
                 .autoReplyChannel("auto_reply_channel")
+                .addAutoReplyKeyword("string")
                 .autoReplyNumberType("auto_reply_number_type")
                 .autoReplySender("auto_reply_sender")
                 .category("category")
                 .addChannel("string")
                 .contentFormat("content_format")
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .createdByAgentId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .definition(
                     TemplateDefinition.builder()
                         .body(
@@ -1805,9 +1813,9 @@ internal class TemplateTest {
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .addVariable("string")
                 .addVersion(
-                    Template.Version.builder()
+                    TemplateVersion.builder()
                         .channelDefinitions(
-                            Template.Version.ChannelDefinitions.builder()
+                            TemplateVersion.ChannelDefinitions.builder()
                                 .putAdditionalProperty(
                                     "foo",
                                     JsonValue.from(
@@ -2059,10 +2067,11 @@ internal class TemplateTest {
                                 .build()
                         )
                         .addChannel(
-                            Template.Version.Channel.builder()
+                            TemplateVersionChannel.builder()
                                 .channel("channel")
                                 .live(true)
                                 .reason("reason")
+                                .reviewer("reviewer")
                                 .status("status")
                                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .build()
