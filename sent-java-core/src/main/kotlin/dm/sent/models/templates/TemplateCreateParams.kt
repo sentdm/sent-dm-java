@@ -11,6 +11,7 @@ import dm.sent.core.JsonField
 import dm.sent.core.JsonMissing
 import dm.sent.core.JsonValue
 import dm.sent.core.Params
+import dm.sent.core.checkKnown
 import dm.sent.core.http.Headers
 import dm.sent.core.http.QueryParams
 import dm.sent.core.toImmutable
@@ -34,6 +35,20 @@ import kotlin.jvm.optionals.getOrNull
  * `PUT /v3/templates/{id}`; WhatsApp takes it with the next version submitted. An STL document that
  * is not valid answers 400 VALIDATION_001 with `details` keyed by the path inside it (for example
  * `definition.buttons.0.url`, or `channel_definitions.sms.body` for a channel's own).
+ * `created_by_agent_id` in the answer is read-only and not a request field: Sent sets it to the
+ * deployed agent whose conversation creates the template (or to the agent the Composer is
+ * building), and to null for anyone else. It is a label, not a limit: every agent of the account
+ * can see and use every template.
+ *
+ * To create an auto-reply, the fixed answer to a keyword a contact sends, set `auto_reply_action`
+ * and give `auto_reply_keywords`. A template created without `auto_reply_action` is an ordinary
+ * one: it never answers a keyword, whatever its name or text says, and cannot be turned into an
+ * auto-reply afterwards. An auto-reply takes a legacy `definition` only (for example `{"body":
+ * {"multiChannel": {"type": "text", "template": "We are open 9 to 5."}}}`), its text cannot use
+ * variables, and it is reviewed by Sent on every channel once submitted and answers only when
+ * approved. Left without `name` it is called `Auto-Reply (ACTION)`, for example `Auto-Reply
+ * (HELP)`, and left without `category` it is `UTILITY`. The advice below to write templates as STL
+ * is not for auto-replies yet.
  *
  * Legacy definitions are deprecated and stop being accepted on 1 March 2027; write templates as STL
  * (an object with `stlVersion`). A request whose `definition` is a legacy one is answered with the
@@ -73,8 +88,62 @@ private constructor(
     fun autoCreateForSp(): Optional<Boolean> = body.autoCreateForSp()
 
     /**
+     * Makes this template an auto-reply: the category of keyword it answers. `OPT_OUT` (STOP),
+     * `OPT_IN` (START), `HELP`, or `OTHER` for keywords of your own. Leave it out for an ordinary
+     * template, which never answers a keyword. Set at creation only. An auto-reply is written as a
+     * legacy `definition`, not an STL document, and its text cannot use variables: a keyword
+     * supplies no values.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun autoReplyAction(): Optional<String> = body.autoReplyAction()
+
+    /**
+     * Where the auto-reply applies: `sms`, `whatsapp` or `rcs`. Left out, it answers on the whole
+     * account. Set at creation only. Only with `auto_reply_action`.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun autoReplyChannel(): Optional<String> = body.autoReplyChannel()
+
+    /**
+     * The words that trigger the auto-reply (for example `["HOURS", "OPEN"]`), matched on the whole
+     * message in any case. Required unless `auto_reply_channel` is given with `OPT_OUT`, `OPT_IN`
+     * or `HELP`, which then default to their standard words. On the whole account those standard
+     * words belong to Sent's default replies, which are added first when the account has none yet:
+     * edit the default with `PUT /v3/templates/{id}` to change what it says, or give words of your
+     * own here. Letters, digits, spaces, hyphens and underscores, up to 50 characters each and 500
+     * together. Only with `auto_reply_action`.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun autoReplyKeywords(): Optional<List<String>> = body.autoReplyKeywords()
+
+    /**
+     * Narrows an `sms` auto-reply to one type of number: `SHORT_CODE`, `SHORT_CODE_SHARED`,
+     * `TOLL_FREE`, `TEN_DLC`, `LOCAL`, `NATIONAL` or `MOBILE`. Only with `auto_reply_channel`
+     * `sms`.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun autoReplyNumberType(): Optional<String> = body.autoReplyNumberType()
+
+    /**
+     * Narrows an `sms` auto-reply to one number or short code the account holds (for example
+     * `+15550100200`). Only with `auto_reply_channel` `sms`.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun autoReplySender(): Optional<String> = body.autoReplySender()
+
+    /**
      * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not
-     * provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
+     * provided; an auto-reply is UTILITY) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -118,7 +187,8 @@ private constructor(
 
     /**
      * Template display name (optional). When omitted or blank, a name is generated from the
-     * template's content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255
+     * template's content, and an auto-reply is called `Auto-Reply (ACTION)`, for example
+     * `Auto-Reply (HELP)`. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255
      * characters after trimming.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
@@ -147,6 +217,44 @@ private constructor(
      * Unlike [autoCreateForSp], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _autoCreateForSp(): JsonField<Boolean> = body._autoCreateForSp()
+
+    /**
+     * Returns the raw JSON value of [autoReplyAction].
+     *
+     * Unlike [autoReplyAction], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _autoReplyAction(): JsonField<String> = body._autoReplyAction()
+
+    /**
+     * Returns the raw JSON value of [autoReplyChannel].
+     *
+     * Unlike [autoReplyChannel], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _autoReplyChannel(): JsonField<String> = body._autoReplyChannel()
+
+    /**
+     * Returns the raw JSON value of [autoReplyKeywords].
+     *
+     * Unlike [autoReplyKeywords], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _autoReplyKeywords(): JsonField<List<String>> = body._autoReplyKeywords()
+
+    /**
+     * Returns the raw JSON value of [autoReplyNumberType].
+     *
+     * Unlike [autoReplyNumberType], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _autoReplyNumberType(): JsonField<String> = body._autoReplyNumberType()
+
+    /**
+     * Returns the raw JSON value of [autoReplySender].
+     *
+     * Unlike [autoReplySender], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _autoReplySender(): JsonField<String> = body._autoReplySender()
 
     /**
      * Returns the raw JSON value of [category].
@@ -252,9 +360,9 @@ private constructor(
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [sandbox]
          * - [autoCreateForSp]
-         * - [category]
-         * - [channelDefinitions]
-         * - [creationSource]
+         * - [autoReplyAction]
+         * - [autoReplyChannel]
+         * - [autoReplyKeywords]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -294,8 +402,144 @@ private constructor(
         }
 
         /**
+         * Makes this template an auto-reply: the category of keyword it answers. `OPT_OUT` (STOP),
+         * `OPT_IN` (START), `HELP`, or `OTHER` for keywords of your own. Leave it out for an
+         * ordinary template, which never answers a keyword. Set at creation only. An auto-reply is
+         * written as a legacy `definition`, not an STL document, and its text cannot use variables:
+         * a keyword supplies no values.
+         */
+        fun autoReplyAction(autoReplyAction: String?) = apply {
+            body.autoReplyAction(autoReplyAction)
+        }
+
+        /** Alias for calling [Builder.autoReplyAction] with `autoReplyAction.orElse(null)`. */
+        fun autoReplyAction(autoReplyAction: Optional<String>) =
+            autoReplyAction(autoReplyAction.getOrNull())
+
+        /**
+         * Sets [Builder.autoReplyAction] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoReplyAction] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoReplyAction(autoReplyAction: JsonField<String>) = apply {
+            body.autoReplyAction(autoReplyAction)
+        }
+
+        /**
+         * Where the auto-reply applies: `sms`, `whatsapp` or `rcs`. Left out, it answers on the
+         * whole account. Set at creation only. Only with `auto_reply_action`.
+         */
+        fun autoReplyChannel(autoReplyChannel: String?) = apply {
+            body.autoReplyChannel(autoReplyChannel)
+        }
+
+        /** Alias for calling [Builder.autoReplyChannel] with `autoReplyChannel.orElse(null)`. */
+        fun autoReplyChannel(autoReplyChannel: Optional<String>) =
+            autoReplyChannel(autoReplyChannel.getOrNull())
+
+        /**
+         * Sets [Builder.autoReplyChannel] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoReplyChannel] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoReplyChannel(autoReplyChannel: JsonField<String>) = apply {
+            body.autoReplyChannel(autoReplyChannel)
+        }
+
+        /**
+         * The words that trigger the auto-reply (for example `["HOURS", "OPEN"]`), matched on the
+         * whole message in any case. Required unless `auto_reply_channel` is given with `OPT_OUT`,
+         * `OPT_IN` or `HELP`, which then default to their standard words. On the whole account
+         * those standard words belong to Sent's default replies, which are added first when the
+         * account has none yet: edit the default with `PUT /v3/templates/{id}` to change what it
+         * says, or give words of your own here. Letters, digits, spaces, hyphens and underscores,
+         * up to 50 characters each and 500 together. Only with `auto_reply_action`.
+         */
+        fun autoReplyKeywords(autoReplyKeywords: List<String>?) = apply {
+            body.autoReplyKeywords(autoReplyKeywords)
+        }
+
+        /** Alias for calling [Builder.autoReplyKeywords] with `autoReplyKeywords.orElse(null)`. */
+        fun autoReplyKeywords(autoReplyKeywords: Optional<List<String>>) =
+            autoReplyKeywords(autoReplyKeywords.getOrNull())
+
+        /**
+         * Sets [Builder.autoReplyKeywords] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoReplyKeywords] with a well-typed `List<String>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun autoReplyKeywords(autoReplyKeywords: JsonField<List<String>>) = apply {
+            body.autoReplyKeywords(autoReplyKeywords)
+        }
+
+        /**
+         * Adds a single [String] to [autoReplyKeywords].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addAutoReplyKeyword(autoReplyKeyword: String) = apply {
+            body.addAutoReplyKeyword(autoReplyKeyword)
+        }
+
+        /**
+         * Narrows an `sms` auto-reply to one type of number: `SHORT_CODE`, `SHORT_CODE_SHARED`,
+         * `TOLL_FREE`, `TEN_DLC`, `LOCAL`, `NATIONAL` or `MOBILE`. Only with `auto_reply_channel`
+         * `sms`.
+         */
+        fun autoReplyNumberType(autoReplyNumberType: String?) = apply {
+            body.autoReplyNumberType(autoReplyNumberType)
+        }
+
+        /**
+         * Alias for calling [Builder.autoReplyNumberType] with `autoReplyNumberType.orElse(null)`.
+         */
+        fun autoReplyNumberType(autoReplyNumberType: Optional<String>) =
+            autoReplyNumberType(autoReplyNumberType.getOrNull())
+
+        /**
+         * Sets [Builder.autoReplyNumberType] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoReplyNumberType] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoReplyNumberType(autoReplyNumberType: JsonField<String>) = apply {
+            body.autoReplyNumberType(autoReplyNumberType)
+        }
+
+        /**
+         * Narrows an `sms` auto-reply to one number or short code the account holds (for example
+         * `+15550100200`). Only with `auto_reply_channel` `sms`.
+         */
+        fun autoReplySender(autoReplySender: String?) = apply {
+            body.autoReplySender(autoReplySender)
+        }
+
+        /** Alias for calling [Builder.autoReplySender] with `autoReplySender.orElse(null)`. */
+        fun autoReplySender(autoReplySender: Optional<String>) =
+            autoReplySender(autoReplySender.getOrNull())
+
+        /**
+         * Sets [Builder.autoReplySender] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoReplySender] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoReplySender(autoReplySender: JsonField<String>) = apply {
+            body.autoReplySender(autoReplySender)
+        }
+
+        /**
          * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not
-         * provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
+         * provided; an auto-reply is UTILITY) When nonblank, use MARKETING, UTILITY or
+         * AUTHENTICATION.
          */
         fun category(category: String?) = apply { body.category(category) }
 
@@ -403,7 +647,8 @@ private constructor(
 
         /**
          * Template display name (optional). When omitted or blank, a name is generated from the
-         * template's content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255
+         * template's content, and an auto-reply is called `Auto-Reply (ACTION)`, for example
+         * `Auto-Reply (HELP)`. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255
          * characters after trimming.
          */
         fun name(name: String?) = apply { body.name(name) }
@@ -586,6 +831,11 @@ private constructor(
     private constructor(
         private val sandbox: JsonField<Boolean>,
         private val autoCreateForSp: JsonField<Boolean>,
+        private val autoReplyAction: JsonField<String>,
+        private val autoReplyChannel: JsonField<String>,
+        private val autoReplyKeywords: JsonField<List<String>>,
+        private val autoReplyNumberType: JsonField<String>,
+        private val autoReplySender: JsonField<String>,
         private val category: JsonField<String>,
         private val channelDefinitions: JsonField<ChannelDefinitions>,
         private val creationSource: JsonField<String>,
@@ -602,6 +852,21 @@ private constructor(
             @JsonProperty("auto_create_for_sp")
             @ExcludeMissing
             autoCreateForSp: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("auto_reply_action")
+            @ExcludeMissing
+            autoReplyAction: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("auto_reply_channel")
+            @ExcludeMissing
+            autoReplyChannel: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("auto_reply_keywords")
+            @ExcludeMissing
+            autoReplyKeywords: JsonField<List<String>> = JsonMissing.of(),
+            @JsonProperty("auto_reply_number_type")
+            @ExcludeMissing
+            autoReplyNumberType: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("auto_reply_sender")
+            @ExcludeMissing
+            autoReplySender: JsonField<String> = JsonMissing.of(),
             @JsonProperty("category")
             @ExcludeMissing
             category: JsonField<String> = JsonMissing.of(),
@@ -624,6 +889,11 @@ private constructor(
         ) : this(
             sandbox,
             autoCreateForSp,
+            autoReplyAction,
+            autoReplyChannel,
+            autoReplyKeywords,
+            autoReplyNumberType,
+            autoReplySender,
             category,
             channelDefinitions,
             creationSource,
@@ -657,8 +927,66 @@ private constructor(
         fun autoCreateForSp(): Optional<Boolean> = autoCreateForSp.getOptional("auto_create_for_sp")
 
         /**
+         * Makes this template an auto-reply: the category of keyword it answers. `OPT_OUT` (STOP),
+         * `OPT_IN` (START), `HELP`, or `OTHER` for keywords of your own. Leave it out for an
+         * ordinary template, which never answers a keyword. Set at creation only. An auto-reply is
+         * written as a legacy `definition`, not an STL document, and its text cannot use variables:
+         * a keyword supplies no values.
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun autoReplyAction(): Optional<String> = autoReplyAction.getOptional("auto_reply_action")
+
+        /**
+         * Where the auto-reply applies: `sms`, `whatsapp` or `rcs`. Left out, it answers on the
+         * whole account. Set at creation only. Only with `auto_reply_action`.
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun autoReplyChannel(): Optional<String> =
+            autoReplyChannel.getOptional("auto_reply_channel")
+
+        /**
+         * The words that trigger the auto-reply (for example `["HOURS", "OPEN"]`), matched on the
+         * whole message in any case. Required unless `auto_reply_channel` is given with `OPT_OUT`,
+         * `OPT_IN` or `HELP`, which then default to their standard words. On the whole account
+         * those standard words belong to Sent's default replies, which are added first when the
+         * account has none yet: edit the default with `PUT /v3/templates/{id}` to change what it
+         * says, or give words of your own here. Letters, digits, spaces, hyphens and underscores,
+         * up to 50 characters each and 500 together. Only with `auto_reply_action`.
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun autoReplyKeywords(): Optional<List<String>> =
+            autoReplyKeywords.getOptional("auto_reply_keywords")
+
+        /**
+         * Narrows an `sms` auto-reply to one type of number: `SHORT_CODE`, `SHORT_CODE_SHARED`,
+         * `TOLL_FREE`, `TEN_DLC`, `LOCAL`, `NATIONAL` or `MOBILE`. Only with `auto_reply_channel`
+         * `sms`.
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun autoReplyNumberType(): Optional<String> =
+            autoReplyNumberType.getOptional("auto_reply_number_type")
+
+        /**
+         * Narrows an `sms` auto-reply to one number or short code the account holds (for example
+         * `+15550100200`). Only with `auto_reply_channel` `sms`.
+         *
+         * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun autoReplySender(): Optional<String> = autoReplySender.getOptional("auto_reply_sender")
+
+        /**
          * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not
-         * provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
+         * provided; an auto-reply is UTILITY) When nonblank, use MARKETING, UTILITY or
+         * AUTHENTICATION.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -704,7 +1032,8 @@ private constructor(
 
         /**
          * Template display name (optional). When omitted or blank, a name is generated from the
-         * template's content. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255
+         * template's content, and an auto-reply is called `Auto-Reply (ACTION)`, for example
+         * `Auto-Reply (HELP)`. It can be changed afterwards with PUT /v3/templates/{id}. Up to 255
          * characters after trimming.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -736,6 +1065,56 @@ private constructor(
         @JsonProperty("auto_create_for_sp")
         @ExcludeMissing
         fun _autoCreateForSp(): JsonField<Boolean> = autoCreateForSp
+
+        /**
+         * Returns the raw JSON value of [autoReplyAction].
+         *
+         * Unlike [autoReplyAction], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("auto_reply_action")
+        @ExcludeMissing
+        fun _autoReplyAction(): JsonField<String> = autoReplyAction
+
+        /**
+         * Returns the raw JSON value of [autoReplyChannel].
+         *
+         * Unlike [autoReplyChannel], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("auto_reply_channel")
+        @ExcludeMissing
+        fun _autoReplyChannel(): JsonField<String> = autoReplyChannel
+
+        /**
+         * Returns the raw JSON value of [autoReplyKeywords].
+         *
+         * Unlike [autoReplyKeywords], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("auto_reply_keywords")
+        @ExcludeMissing
+        fun _autoReplyKeywords(): JsonField<List<String>> = autoReplyKeywords
+
+        /**
+         * Returns the raw JSON value of [autoReplyNumberType].
+         *
+         * Unlike [autoReplyNumberType], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("auto_reply_number_type")
+        @ExcludeMissing
+        fun _autoReplyNumberType(): JsonField<String> = autoReplyNumberType
+
+        /**
+         * Returns the raw JSON value of [autoReplySender].
+         *
+         * Unlike [autoReplySender], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("auto_reply_sender")
+        @ExcludeMissing
+        fun _autoReplySender(): JsonField<String> = autoReplySender
 
         /**
          * Returns the raw JSON value of [category].
@@ -820,6 +1199,11 @@ private constructor(
 
             private var sandbox: JsonField<Boolean> = JsonMissing.of()
             private var autoCreateForSp: JsonField<Boolean> = JsonMissing.of()
+            private var autoReplyAction: JsonField<String> = JsonMissing.of()
+            private var autoReplyChannel: JsonField<String> = JsonMissing.of()
+            private var autoReplyKeywords: JsonField<MutableList<String>>? = null
+            private var autoReplyNumberType: JsonField<String> = JsonMissing.of()
+            private var autoReplySender: JsonField<String> = JsonMissing.of()
             private var category: JsonField<String> = JsonMissing.of()
             private var channelDefinitions: JsonField<ChannelDefinitions> = JsonMissing.of()
             private var creationSource: JsonField<String> = JsonMissing.of()
@@ -833,6 +1217,11 @@ private constructor(
             internal fun from(body: Body) = apply {
                 sandbox = body.sandbox
                 autoCreateForSp = body.autoCreateForSp
+                autoReplyAction = body.autoReplyAction
+                autoReplyChannel = body.autoReplyChannel
+                autoReplyKeywords = body.autoReplyKeywords.map { it.toMutableList() }
+                autoReplyNumberType = body.autoReplyNumberType
+                autoReplySender = body.autoReplySender
                 category = body.category
                 channelDefinitions = body.channelDefinitions
                 creationSource = body.creationSource
@@ -878,8 +1267,148 @@ private constructor(
             }
 
             /**
+             * Makes this template an auto-reply: the category of keyword it answers. `OPT_OUT`
+             * (STOP), `OPT_IN` (START), `HELP`, or `OTHER` for keywords of your own. Leave it out
+             * for an ordinary template, which never answers a keyword. Set at creation only. An
+             * auto-reply is written as a legacy `definition`, not an STL document, and its text
+             * cannot use variables: a keyword supplies no values.
+             */
+            fun autoReplyAction(autoReplyAction: String?) =
+                autoReplyAction(JsonField.ofNullable(autoReplyAction))
+
+            /** Alias for calling [Builder.autoReplyAction] with `autoReplyAction.orElse(null)`. */
+            fun autoReplyAction(autoReplyAction: Optional<String>) =
+                autoReplyAction(autoReplyAction.getOrNull())
+
+            /**
+             * Sets [Builder.autoReplyAction] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.autoReplyAction] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun autoReplyAction(autoReplyAction: JsonField<String>) = apply {
+                this.autoReplyAction = autoReplyAction
+            }
+
+            /**
+             * Where the auto-reply applies: `sms`, `whatsapp` or `rcs`. Left out, it answers on the
+             * whole account. Set at creation only. Only with `auto_reply_action`.
+             */
+            fun autoReplyChannel(autoReplyChannel: String?) =
+                autoReplyChannel(JsonField.ofNullable(autoReplyChannel))
+
+            /**
+             * Alias for calling [Builder.autoReplyChannel] with `autoReplyChannel.orElse(null)`.
+             */
+            fun autoReplyChannel(autoReplyChannel: Optional<String>) =
+                autoReplyChannel(autoReplyChannel.getOrNull())
+
+            /**
+             * Sets [Builder.autoReplyChannel] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.autoReplyChannel] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun autoReplyChannel(autoReplyChannel: JsonField<String>) = apply {
+                this.autoReplyChannel = autoReplyChannel
+            }
+
+            /**
+             * The words that trigger the auto-reply (for example `["HOURS", "OPEN"]`), matched on
+             * the whole message in any case. Required unless `auto_reply_channel` is given with
+             * `OPT_OUT`, `OPT_IN` or `HELP`, which then default to their standard words. On the
+             * whole account those standard words belong to Sent's default replies, which are added
+             * first when the account has none yet: edit the default with `PUT /v3/templates/{id}`
+             * to change what it says, or give words of your own here. Letters, digits, spaces,
+             * hyphens and underscores, up to 50 characters each and 500 together. Only with
+             * `auto_reply_action`.
+             */
+            fun autoReplyKeywords(autoReplyKeywords: List<String>?) =
+                autoReplyKeywords(JsonField.ofNullable(autoReplyKeywords))
+
+            /**
+             * Alias for calling [Builder.autoReplyKeywords] with `autoReplyKeywords.orElse(null)`.
+             */
+            fun autoReplyKeywords(autoReplyKeywords: Optional<List<String>>) =
+                autoReplyKeywords(autoReplyKeywords.getOrNull())
+
+            /**
+             * Sets [Builder.autoReplyKeywords] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.autoReplyKeywords] with a well-typed `List<String>`
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun autoReplyKeywords(autoReplyKeywords: JsonField<List<String>>) = apply {
+                this.autoReplyKeywords = autoReplyKeywords.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [String] to [autoReplyKeywords].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addAutoReplyKeyword(autoReplyKeyword: String) = apply {
+                autoReplyKeywords =
+                    (autoReplyKeywords ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("autoReplyKeywords", it).add(autoReplyKeyword)
+                    }
+            }
+
+            /**
+             * Narrows an `sms` auto-reply to one type of number: `SHORT_CODE`, `SHORT_CODE_SHARED`,
+             * `TOLL_FREE`, `TEN_DLC`, `LOCAL`, `NATIONAL` or `MOBILE`. Only with
+             * `auto_reply_channel` `sms`.
+             */
+            fun autoReplyNumberType(autoReplyNumberType: String?) =
+                autoReplyNumberType(JsonField.ofNullable(autoReplyNumberType))
+
+            /**
+             * Alias for calling [Builder.autoReplyNumberType] with
+             * `autoReplyNumberType.orElse(null)`.
+             */
+            fun autoReplyNumberType(autoReplyNumberType: Optional<String>) =
+                autoReplyNumberType(autoReplyNumberType.getOrNull())
+
+            /**
+             * Sets [Builder.autoReplyNumberType] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.autoReplyNumberType] with a well-typed [String]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun autoReplyNumberType(autoReplyNumberType: JsonField<String>) = apply {
+                this.autoReplyNumberType = autoReplyNumberType
+            }
+
+            /**
+             * Narrows an `sms` auto-reply to one number or short code the account holds (for
+             * example `+15550100200`). Only with `auto_reply_channel` `sms`.
+             */
+            fun autoReplySender(autoReplySender: String?) =
+                autoReplySender(JsonField.ofNullable(autoReplySender))
+
+            /** Alias for calling [Builder.autoReplySender] with `autoReplySender.orElse(null)`. */
+            fun autoReplySender(autoReplySender: Optional<String>) =
+                autoReplySender(autoReplySender.getOrNull())
+
+            /**
+             * Sets [Builder.autoReplySender] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.autoReplySender] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun autoReplySender(autoReplySender: JsonField<String>) = apply {
+                this.autoReplySender = autoReplySender
+            }
+
+            /**
              * Template category: MARKETING, UTILITY, AUTHENTICATION (optional, auto-detected if not
-             * provided) When nonblank, use MARKETING, UTILITY or AUTHENTICATION.
+             * provided; an auto-reply is UTILITY) When nonblank, use MARKETING, UTILITY or
+             * AUTHENTICATION.
              */
             fun category(category: String?) = category(JsonField.ofNullable(category))
 
@@ -991,7 +1520,8 @@ private constructor(
 
             /**
              * Template display name (optional). When omitted or blank, a name is generated from the
-             * template's content. It can be changed afterwards with PUT /v3/templates/{id}. Up to
+             * template's content, and an auto-reply is called `Auto-Reply (ACTION)`, for example
+             * `Auto-Reply (HELP)`. It can be changed afterwards with PUT /v3/templates/{id}. Up to
              * 255 characters after trimming.
              */
             fun name(name: String?) = name(JsonField.ofNullable(name))
@@ -1051,6 +1581,11 @@ private constructor(
                 Body(
                     sandbox,
                     autoCreateForSp,
+                    autoReplyAction,
+                    autoReplyChannel,
+                    (autoReplyKeywords ?: JsonMissing.of()).map { it.toImmutable() },
+                    autoReplyNumberType,
+                    autoReplySender,
                     category,
                     channelDefinitions,
                     creationSource,
@@ -1080,6 +1615,11 @@ private constructor(
 
             sandbox()
             autoCreateForSp()
+            autoReplyAction()
+            autoReplyChannel()
+            autoReplyKeywords()
+            autoReplyNumberType()
+            autoReplySender()
             category()
             channelDefinitions().ifPresent { it.validate() }
             creationSource()
@@ -1108,6 +1648,11 @@ private constructor(
         internal fun validity(): Int =
             (if (sandbox.asKnown().isPresent) 1 else 0) +
                 (if (autoCreateForSp.asKnown().isPresent) 1 else 0) +
+                (if (autoReplyAction.asKnown().isPresent) 1 else 0) +
+                (if (autoReplyChannel.asKnown().isPresent) 1 else 0) +
+                (autoReplyKeywords.asKnown().getOrNull()?.size ?: 0) +
+                (if (autoReplyNumberType.asKnown().isPresent) 1 else 0) +
+                (if (autoReplySender.asKnown().isPresent) 1 else 0) +
                 (if (category.asKnown().isPresent) 1 else 0) +
                 (channelDefinitions.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (creationSource.asKnown().isPresent) 1 else 0) +
@@ -1124,6 +1669,11 @@ private constructor(
             return other is Body &&
                 sandbox == other.sandbox &&
                 autoCreateForSp == other.autoCreateForSp &&
+                autoReplyAction == other.autoReplyAction &&
+                autoReplyChannel == other.autoReplyChannel &&
+                autoReplyKeywords == other.autoReplyKeywords &&
+                autoReplyNumberType == other.autoReplyNumberType &&
+                autoReplySender == other.autoReplySender &&
                 category == other.category &&
                 channelDefinitions == other.channelDefinitions &&
                 creationSource == other.creationSource &&
@@ -1138,6 +1688,11 @@ private constructor(
             Objects.hash(
                 sandbox,
                 autoCreateForSp,
+                autoReplyAction,
+                autoReplyChannel,
+                autoReplyKeywords,
+                autoReplyNumberType,
+                autoReplySender,
                 category,
                 channelDefinitions,
                 creationSource,
@@ -1152,7 +1707,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{sandbox=$sandbox, autoCreateForSp=$autoCreateForSp, category=$category, channelDefinitions=$channelDefinitions, creationSource=$creationSource, definition=$definition, language=$language, name=$name, submitForReview=$submitForReview, additionalProperties=$additionalProperties}"
+            "Body{sandbox=$sandbox, autoCreateForSp=$autoCreateForSp, autoReplyAction=$autoReplyAction, autoReplyChannel=$autoReplyChannel, autoReplyKeywords=$autoReplyKeywords, autoReplyNumberType=$autoReplyNumberType, autoReplySender=$autoReplySender, category=$category, channelDefinitions=$channelDefinitions, creationSource=$creationSource, definition=$definition, language=$language, name=$name, submitForReview=$submitForReview, additionalProperties=$additionalProperties}"
     }
 
     /**

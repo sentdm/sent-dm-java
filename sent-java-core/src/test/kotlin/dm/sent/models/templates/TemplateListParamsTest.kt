@@ -13,6 +13,7 @@ internal class TemplateListParamsTest {
     fun create() {
         TemplateListParams.builder()
             .category("category")
+            .createdByAgentId("created_by_agent_id")
             .isWelcomePlayground(true)
             .page(1)
             .pageSize(1)
@@ -27,6 +28,7 @@ internal class TemplateListParamsTest {
         val params =
             TemplateListParams.builder()
                 .category("category")
+                .createdByAgentId("created_by_agent_id")
                 .isWelcomePlayground(true)
                 .page(1)
                 .pageSize(1)
@@ -59,6 +61,7 @@ internal class TemplateListParamsTest {
         val params =
             TemplateListParams.builder()
                 .category("category")
+                .createdByAgentId("created_by_agent_id")
                 .isWelcomePlayground(true)
                 .page(1)
                 .pageSize(1)
@@ -73,6 +76,7 @@ internal class TemplateListParamsTest {
             .isEqualTo(
                 QueryParams.builder()
                     .put("category", "category")
+                    .put("created_by_agent_id", "created_by_agent_id")
                     .put("is_welcome_playground", "true")
                     .put("page", "1")
                     .put("page_size", "1")

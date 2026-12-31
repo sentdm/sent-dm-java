@@ -13,6 +13,7 @@ internal class WebhookListParamsTest {
     fun create() {
         WebhookListParams.builder()
             .agentId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+            .createdByAgentId("created_by_agent_id")
             .isActive(true)
             .page(1)
             .pageSize(1)
@@ -26,6 +27,7 @@ internal class WebhookListParamsTest {
         val params =
             WebhookListParams.builder()
                 .agentId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .createdByAgentId("created_by_agent_id")
                 .isActive(true)
                 .page(1)
                 .pageSize(1)
@@ -57,6 +59,7 @@ internal class WebhookListParamsTest {
         val params =
             WebhookListParams.builder()
                 .agentId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                .createdByAgentId("created_by_agent_id")
                 .isActive(true)
                 .page(1)
                 .pageSize(1)
@@ -70,6 +73,7 @@ internal class WebhookListParamsTest {
             .isEqualTo(
                 QueryParams.builder()
                     .put("agent_id", "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .put("created_by_agent_id", "created_by_agent_id")
                     .put("is_active", "true")
                     .put("page", "1")
                     .put("page_size", "1")

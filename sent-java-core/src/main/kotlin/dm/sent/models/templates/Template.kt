@@ -28,12 +28,14 @@ private constructor(
     private val id: JsonField<String>,
     private val autoReplyAction: JsonField<String>,
     private val autoReplyChannel: JsonField<String>,
+    private val autoReplyKeywords: JsonField<List<String>>,
     private val autoReplyNumberType: JsonField<String>,
     private val autoReplySender: JsonField<String>,
     private val category: JsonField<String>,
     private val channels: JsonField<List<String>>,
     private val contentFormat: JsonField<String>,
     private val createdAt: JsonField<OffsetDateTime>,
+    private val createdByAgentId: JsonField<String>,
     private val definition: JsonField<AnyTemplateDefinition>,
     private val isPublished: JsonField<Boolean>,
     private val language: JsonField<String>,
@@ -58,6 +60,9 @@ private constructor(
         @JsonProperty("auto_reply_channel")
         @ExcludeMissing
         autoReplyChannel: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_reply_keywords")
+        @ExcludeMissing
+        autoReplyKeywords: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("auto_reply_number_type")
         @ExcludeMissing
         autoReplyNumberType: JsonField<String> = JsonMissing.of(),
@@ -74,6 +79,9 @@ private constructor(
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("created_by_agent_id")
+        @ExcludeMissing
+        createdByAgentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("definition")
         @ExcludeMissing
         definition: JsonField<AnyTemplateDefinition> = JsonMissing.of(),
@@ -98,12 +106,14 @@ private constructor(
         id,
         autoReplyAction,
         autoReplyChannel,
+        autoReplyKeywords,
         autoReplyNumberType,
         autoReplySender,
         category,
         channels,
         contentFormat,
         createdAt,
+        createdByAgentId,
         definition,
         isPublished,
         language,
@@ -153,12 +163,22 @@ private constructor(
     /**
      * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the channel
      * (sms, whatsapp, rcs), on sms narrowed to one number type or one of the account's own numbers.
-     * All absent: the whole account. Read-only here; set in the dashboard.
+     * All absent: the whole account. Set when the auto-reply is created, and fixed after.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
      */
     fun autoReplyChannel(): Optional<String> = autoReplyChannel.getOptional("auto_reply_channel")
+
+    /**
+     * The words that trigger the auto-reply, in upper case. Omitted for an ordinary template, like
+     * auto_reply_action.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun autoReplyKeywords(): Optional<List<String>> =
+        autoReplyKeywords.getOptional("auto_reply_keywords")
 
     /**
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
@@ -215,6 +235,16 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("created_at")
+
+    /**
+     * The agent that created this template, or null when every agent of the account can use it.
+     * Read-only: set by Sent when a deployed agent, or the Composer for the agent it builds,
+     * creates the template, and never changed afterwards.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun createdByAgentId(): Optional<String> = createdByAgentId.getOptional("created_by_agent_id")
 
     /**
      * What a template sends: a legacy definition, or an STL document (an object with `stlVersion`).
@@ -332,6 +362,16 @@ private constructor(
     fun _autoReplyChannel(): JsonField<String> = autoReplyChannel
 
     /**
+     * Returns the raw JSON value of [autoReplyKeywords].
+     *
+     * Unlike [autoReplyKeywords], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("auto_reply_keywords")
+    @ExcludeMissing
+    fun _autoReplyKeywords(): JsonField<List<String>> = autoReplyKeywords
+
+    /**
      * Returns the raw JSON value of [autoReplyNumberType].
      *
      * Unlike [autoReplyNumberType], this method doesn't throw if the JSON field has an unexpected
@@ -381,6 +421,16 @@ private constructor(
     @JsonProperty("created_at")
     @ExcludeMissing
     fun _createdAt(): JsonField<OffsetDateTime> = createdAt
+
+    /**
+     * Returns the raw JSON value of [createdByAgentId].
+     *
+     * Unlike [createdByAgentId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("created_by_agent_id")
+    @ExcludeMissing
+    fun _createdByAgentId(): JsonField<String> = createdByAgentId
 
     /**
      * Returns the raw JSON value of [definition].
@@ -485,12 +535,14 @@ private constructor(
         private var id: JsonField<String> = JsonMissing.of()
         private var autoReplyAction: JsonField<String> = JsonMissing.of()
         private var autoReplyChannel: JsonField<String> = JsonMissing.of()
+        private var autoReplyKeywords: JsonField<MutableList<String>>? = null
         private var autoReplyNumberType: JsonField<String> = JsonMissing.of()
         private var autoReplySender: JsonField<String> = JsonMissing.of()
         private var category: JsonField<String> = JsonMissing.of()
         private var channels: JsonField<MutableList<String>>? = null
         private var contentFormat: JsonField<String> = JsonMissing.of()
         private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
+        private var createdByAgentId: JsonField<String> = JsonMissing.of()
         private var definition: JsonField<AnyTemplateDefinition> = JsonMissing.of()
         private var isPublished: JsonField<Boolean> = JsonMissing.of()
         private var language: JsonField<String> = JsonMissing.of()
@@ -508,12 +560,14 @@ private constructor(
             id = template.id
             autoReplyAction = template.autoReplyAction
             autoReplyChannel = template.autoReplyChannel
+            autoReplyKeywords = template.autoReplyKeywords.map { it.toMutableList() }
             autoReplyNumberType = template.autoReplyNumberType
             autoReplySender = template.autoReplySender
             category = template.category
             channels = template.channels.map { it.toMutableList() }
             contentFormat = template.contentFormat
             createdAt = template.createdAt
+            createdByAgentId = template.createdByAgentId
             definition = template.definition
             isPublished = template.isPublished
             language = template.language
@@ -586,7 +640,8 @@ private constructor(
         /**
          * Where the auto-reply applies, with auto_reply_number_type and auto_reply_sender: the
          * channel (sms, whatsapp, rcs), on sms narrowed to one number type or one of the account's
-         * own numbers. All absent: the whole account. Read-only here; set in the dashboard.
+         * own numbers. All absent: the whole account. Set when the auto-reply is created, and fixed
+         * after.
          */
         fun autoReplyChannel(autoReplyChannel: String?) =
             autoReplyChannel(JsonField.ofNullable(autoReplyChannel))
@@ -604,6 +659,40 @@ private constructor(
          */
         fun autoReplyChannel(autoReplyChannel: JsonField<String>) = apply {
             this.autoReplyChannel = autoReplyChannel
+        }
+
+        /**
+         * The words that trigger the auto-reply, in upper case. Omitted for an ordinary template,
+         * like auto_reply_action.
+         */
+        fun autoReplyKeywords(autoReplyKeywords: List<String>?) =
+            autoReplyKeywords(JsonField.ofNullable(autoReplyKeywords))
+
+        /** Alias for calling [Builder.autoReplyKeywords] with `autoReplyKeywords.orElse(null)`. */
+        fun autoReplyKeywords(autoReplyKeywords: Optional<List<String>>) =
+            autoReplyKeywords(autoReplyKeywords.getOrNull())
+
+        /**
+         * Sets [Builder.autoReplyKeywords] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoReplyKeywords] with a well-typed `List<String>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun autoReplyKeywords(autoReplyKeywords: JsonField<List<String>>) = apply {
+            this.autoReplyKeywords = autoReplyKeywords.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [String] to [autoReplyKeywords].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addAutoReplyKeyword(autoReplyKeyword: String) = apply {
+            autoReplyKeywords =
+                (autoReplyKeywords ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("autoReplyKeywords", it).add(autoReplyKeyword)
+                }
         }
 
         fun autoReplyNumberType(autoReplyNumberType: String?) =
@@ -722,6 +811,29 @@ private constructor(
          * supported value.
          */
         fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
+
+        /**
+         * The agent that created this template, or null when every agent of the account can use it.
+         * Read-only: set by Sent when a deployed agent, or the Composer for the agent it builds,
+         * creates the template, and never changed afterwards.
+         */
+        fun createdByAgentId(createdByAgentId: String?) =
+            createdByAgentId(JsonField.ofNullable(createdByAgentId))
+
+        /** Alias for calling [Builder.createdByAgentId] with `createdByAgentId.orElse(null)`. */
+        fun createdByAgentId(createdByAgentId: Optional<String>) =
+            createdByAgentId(createdByAgentId.getOrNull())
+
+        /**
+         * Sets [Builder.createdByAgentId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.createdByAgentId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun createdByAgentId(createdByAgentId: JsonField<String>) = apply {
+            this.createdByAgentId = createdByAgentId
+        }
 
         /**
          * What a template sends: a legacy definition, or an STL document (an object with
@@ -942,12 +1054,14 @@ private constructor(
                 id,
                 autoReplyAction,
                 autoReplyChannel,
+                (autoReplyKeywords ?: JsonMissing.of()).map { it.toImmutable() },
                 autoReplyNumberType,
                 autoReplySender,
                 category,
                 (channels ?: JsonMissing.of()).map { it.toImmutable() },
                 contentFormat,
                 createdAt,
+                createdByAgentId,
                 definition,
                 isPublished,
                 language,
@@ -980,12 +1094,14 @@ private constructor(
         id()
         autoReplyAction()
         autoReplyChannel()
+        autoReplyKeywords()
         autoReplyNumberType()
         autoReplySender()
         category()
         channels()
         contentFormat()
         createdAt()
+        createdByAgentId()
         definition().ifPresent { it.validate() }
         isPublished()
         language()
@@ -1017,12 +1133,14 @@ private constructor(
             (if (id.asKnown().isPresent) 1 else 0) +
             (if (autoReplyAction.asKnown().isPresent) 1 else 0) +
             (if (autoReplyChannel.asKnown().isPresent) 1 else 0) +
+            (autoReplyKeywords.asKnown().getOrNull()?.size ?: 0) +
             (if (autoReplyNumberType.asKnown().isPresent) 1 else 0) +
             (if (autoReplySender.asKnown().isPresent) 1 else 0) +
             (if (category.asKnown().isPresent) 1 else 0) +
             (channels.asKnown().getOrNull()?.size ?: 0) +
             (if (contentFormat.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
+            (if (createdByAgentId.asKnown().isPresent) 1 else 0) +
             (definition.asKnown().getOrNull()?.validity() ?: 0) +
             (if (isPublished.asKnown().isPresent) 1 else 0) +
             (if (language.asKnown().isPresent) 1 else 0) +
@@ -1043,12 +1161,14 @@ private constructor(
             id == other.id &&
             autoReplyAction == other.autoReplyAction &&
             autoReplyChannel == other.autoReplyChannel &&
+            autoReplyKeywords == other.autoReplyKeywords &&
             autoReplyNumberType == other.autoReplyNumberType &&
             autoReplySender == other.autoReplySender &&
             category == other.category &&
             channels == other.channels &&
             contentFormat == other.contentFormat &&
             createdAt == other.createdAt &&
+            createdByAgentId == other.createdByAgentId &&
             definition == other.definition &&
             isPublished == other.isPublished &&
             language == other.language &&
@@ -1067,12 +1187,14 @@ private constructor(
             id,
             autoReplyAction,
             autoReplyChannel,
+            autoReplyKeywords,
             autoReplyNumberType,
             autoReplySender,
             category,
             channels,
             contentFormat,
             createdAt,
+            createdByAgentId,
             definition,
             isPublished,
             language,
@@ -1089,5 +1211,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Template{customerId=$customerId, id=$id, autoReplyAction=$autoReplyAction, autoReplyChannel=$autoReplyChannel, autoReplyNumberType=$autoReplyNumberType, autoReplySender=$autoReplySender, category=$category, channels=$channels, contentFormat=$contentFormat, createdAt=$createdAt, definition=$definition, isPublished=$isPublished, language=$language, name=$name, slug=$slug, status=$status, updatedAt=$updatedAt, variables=$variables, versions=$versions, additionalProperties=$additionalProperties}"
+        "Template{customerId=$customerId, id=$id, autoReplyAction=$autoReplyAction, autoReplyChannel=$autoReplyChannel, autoReplyKeywords=$autoReplyKeywords, autoReplyNumberType=$autoReplyNumberType, autoReplySender=$autoReplySender, category=$category, channels=$channels, contentFormat=$contentFormat, createdAt=$createdAt, createdByAgentId=$createdByAgentId, definition=$definition, isPublished=$isPublished, language=$language, name=$name, slug=$slug, status=$status, updatedAt=$updatedAt, variables=$variables, versions=$versions, additionalProperties=$additionalProperties}"
 }
