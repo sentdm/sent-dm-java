@@ -14,11 +14,14 @@ import kotlin.jvm.optionals.getOrNull
  * filtering by status, category, and search term. Each template's `channel_statuses` says where it
  * stands on each channel it was submitted for; `definition` is what the template sends now, null
  * for a template written as content (STL) until a version is approved. `GET /v3/templates/{id}` has
- * its versions and their content.
+ * its versions and their content. `created_by_agent_id` lists the templates one agent created;
+ * `created_by_agent_id=none` lists the templates no agent created. Every caller, a deployed agent
+ * included, lists and can use every template of its account; the filter only narrows the list.
  */
 class TemplateListParams
 private constructor(
     private val category: String?,
+    private val createdByAgentId: String?,
     private val isWelcomePlayground: Boolean?,
     private val page: Int?,
     private val pageSize: Int?,
@@ -31,6 +34,12 @@ private constructor(
 
     /** Optional category filter: MARKETING, UTILITY, AUTHENTICATION */
     fun category(): Optional<String> = Optional.ofNullable(category)
+
+    /**
+     * Optional creator filter: an agent id lists the templates that agent created; `none` lists the
+     * templates no agent created, which every agent of the account can use.
+     */
+    fun createdByAgentId(): Optional<String> = Optional.ofNullable(createdByAgentId)
 
     /**
      * Accepted and ignored. It used to filter on the welcome-playground marker inside a template's
@@ -74,6 +83,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var category: String? = null
+        private var createdByAgentId: String? = null
         private var isWelcomePlayground: Boolean? = null
         private var page: Int? = null
         private var pageSize: Int? = null
@@ -86,6 +96,7 @@ private constructor(
         @JvmSynthetic
         internal fun from(templateListParams: TemplateListParams) = apply {
             category = templateListParams.category
+            createdByAgentId = templateListParams.createdByAgentId
             isWelcomePlayground = templateListParams.isWelcomePlayground
             page = templateListParams.page
             pageSize = templateListParams.pageSize
@@ -101,6 +112,18 @@ private constructor(
 
         /** Alias for calling [Builder.category] with `category.orElse(null)`. */
         fun category(category: Optional<String>) = category(category.getOrNull())
+
+        /**
+         * Optional creator filter: an agent id lists the templates that agent created; `none` lists
+         * the templates no agent created, which every agent of the account can use.
+         */
+        fun createdByAgentId(createdByAgentId: String?) = apply {
+            this.createdByAgentId = createdByAgentId
+        }
+
+        /** Alias for calling [Builder.createdByAgentId] with `createdByAgentId.orElse(null)`. */
+        fun createdByAgentId(createdByAgentId: Optional<String>) =
+            createdByAgentId(createdByAgentId.getOrNull())
 
         /**
          * Accepted and ignored. It used to filter on the welcome-playground marker inside a
@@ -275,6 +298,7 @@ private constructor(
         fun build(): TemplateListParams =
             TemplateListParams(
                 category,
+                createdByAgentId,
                 isWelcomePlayground,
                 page,
                 pageSize,
@@ -298,6 +322,7 @@ private constructor(
         QueryParams.builder()
             .apply {
                 category?.let { put("category", it) }
+                createdByAgentId?.let { put("created_by_agent_id", it) }
                 isWelcomePlayground?.let { put("is_welcome_playground", it.toString()) }
                 page?.let { put("page", it.toString()) }
                 pageSize?.let { put("page_size", it.toString()) }
@@ -314,6 +339,7 @@ private constructor(
 
         return other is TemplateListParams &&
             category == other.category &&
+            createdByAgentId == other.createdByAgentId &&
             isWelcomePlayground == other.isWelcomePlayground &&
             page == other.page &&
             pageSize == other.pageSize &&
@@ -327,6 +353,7 @@ private constructor(
     override fun hashCode(): Int =
         Objects.hash(
             category,
+            createdByAgentId,
             isWelcomePlayground,
             page,
             pageSize,
@@ -338,5 +365,5 @@ private constructor(
         )
 
     override fun toString() =
-        "TemplateListParams{category=$category, isWelcomePlayground=$isWelcomePlayground, page=$page, pageSize=$pageSize, search=$search, status=$status, xProfileId=$xProfileId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "TemplateListParams{category=$category, createdByAgentId=$createdByAgentId, isWelcomePlayground=$isWelcomePlayground, page=$page, pageSize=$pageSize, search=$search, status=$status, xProfileId=$xProfileId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

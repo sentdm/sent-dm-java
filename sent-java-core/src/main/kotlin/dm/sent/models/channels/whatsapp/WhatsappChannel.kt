@@ -28,6 +28,7 @@ private constructor(
     private val phoneNumberId: JsonField<String>,
     private val reason: JsonField<String>,
     private val reasonCode: JsonField<String>,
+    private val senderId: JsonField<String>,
     private val solutionId: JsonField<String>,
     private val status: JsonField<Status>,
     private val wabaId: JsonField<String>,
@@ -46,6 +47,7 @@ private constructor(
         @JsonProperty("reason_code")
         @ExcludeMissing
         reasonCode: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("sender_id") @ExcludeMissing senderId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("solution_id")
         @ExcludeMissing
         solutionId: JsonField<String> = JsonMissing.of(),
@@ -56,6 +58,7 @@ private constructor(
         phoneNumberId,
         reason,
         reasonCode,
+        senderId,
         solutionId,
         status,
         wabaId,
@@ -97,6 +100,15 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun reasonCode(): Optional<String> = reasonCode.getOptional("reason_code")
+
+    /**
+     * The WhatsApp sender's UUID, usable in agent channels.sender_ids. Omitted where nothing is
+     * stored yet, as in a sandbox answer.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun senderId(): Optional<String> = senderId.getOptional("sender_id")
 
     /**
      * The organization's recorded solution for a shared account. Null for its own account.
@@ -154,6 +166,13 @@ private constructor(
     @JsonProperty("reason_code") @ExcludeMissing fun _reasonCode(): JsonField<String> = reasonCode
 
     /**
+     * Returns the raw JSON value of [senderId].
+     *
+     * Unlike [senderId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("sender_id") @ExcludeMissing fun _senderId(): JsonField<String> = senderId
+
+    /**
      * Returns the raw JSON value of [solutionId].
      *
      * Unlike [solutionId], this method doesn't throw if the JSON field has an unexpected type.
@@ -199,6 +218,7 @@ private constructor(
         private var phoneNumberId: JsonField<String> = JsonMissing.of()
         private var reason: JsonField<String> = JsonMissing.of()
         private var reasonCode: JsonField<String> = JsonMissing.of()
+        private var senderId: JsonField<String> = JsonMissing.of()
         private var solutionId: JsonField<String> = JsonMissing.of()
         private var status: JsonField<Status> = JsonMissing.of()
         private var wabaId: JsonField<String> = JsonMissing.of()
@@ -210,6 +230,7 @@ private constructor(
             phoneNumberId = whatsappChannel.phoneNumberId
             reason = whatsappChannel.reason
             reasonCode = whatsappChannel.reasonCode
+            senderId = whatsappChannel.senderId
             solutionId = whatsappChannel.solutionId
             status = whatsappChannel.status
             wabaId = whatsappChannel.wabaId
@@ -293,6 +314,23 @@ private constructor(
          */
         fun reasonCode(reasonCode: JsonField<String>) = apply { this.reasonCode = reasonCode }
 
+        /**
+         * The WhatsApp sender's UUID, usable in agent channels.sender_ids. Omitted where nothing is
+         * stored yet, as in a sandbox answer.
+         */
+        fun senderId(senderId: String?) = senderId(JsonField.ofNullable(senderId))
+
+        /** Alias for calling [Builder.senderId] with `senderId.orElse(null)`. */
+        fun senderId(senderId: Optional<String>) = senderId(senderId.getOrNull())
+
+        /**
+         * Sets [Builder.senderId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.senderId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun senderId(senderId: JsonField<String>) = apply { this.senderId = senderId }
+
         /** The organization's recorded solution for a shared account. Null for its own account. */
         fun solutionId(solutionId: String?) = solutionId(JsonField.ofNullable(solutionId))
 
@@ -369,6 +407,7 @@ private constructor(
                 phoneNumberId,
                 reason,
                 reasonCode,
+                senderId,
                 solutionId,
                 status,
                 wabaId,
@@ -395,6 +434,7 @@ private constructor(
         phoneNumberId()
         reason()
         reasonCode()
+        senderId()
         solutionId()
         status().ifPresent { it.validate() }
         wabaId()
@@ -420,6 +460,7 @@ private constructor(
             (if (phoneNumberId.asKnown().isPresent) 1 else 0) +
             (if (reason.asKnown().isPresent) 1 else 0) +
             (if (reasonCode.asKnown().isPresent) 1 else 0) +
+            (if (senderId.asKnown().isPresent) 1 else 0) +
             (if (solutionId.asKnown().isPresent) 1 else 0) +
             (status.asKnown().getOrNull()?.validity() ?: 0) +
             (if (wabaId.asKnown().isPresent) 1 else 0)
@@ -640,6 +681,7 @@ private constructor(
             phoneNumberId == other.phoneNumberId &&
             reason == other.reason &&
             reasonCode == other.reasonCode &&
+            senderId == other.senderId &&
             solutionId == other.solutionId &&
             status == other.status &&
             wabaId == other.wabaId &&
@@ -652,6 +694,7 @@ private constructor(
             phoneNumberId,
             reason,
             reasonCode,
+            senderId,
             solutionId,
             status,
             wabaId,
@@ -662,5 +705,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "WhatsappChannel{ownerBusinessId=$ownerBusinessId, phoneNumberId=$phoneNumberId, reason=$reason, reasonCode=$reasonCode, solutionId=$solutionId, status=$status, wabaId=$wabaId, additionalProperties=$additionalProperties}"
+        "WhatsappChannel{ownerBusinessId=$ownerBusinessId, phoneNumberId=$phoneNumberId, reason=$reason, reasonCode=$reasonCode, senderId=$senderId, solutionId=$solutionId, status=$status, wabaId=$wabaId, additionalProperties=$additionalProperties}"
 }
