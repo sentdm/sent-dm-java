@@ -25,6 +25,7 @@ private constructor(
     private val availableChannels: JsonField<String>,
     private val countryCode: JsonField<String>,
     private val createdAt: JsonField<OffsetDateTime>,
+    private val createdByAgentId: JsonField<String>,
     private val customerId: JsonField<String>,
     private val defaultChannel: JsonField<String>,
     private val formatE164: JsonField<String>,
@@ -51,6 +52,9 @@ private constructor(
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("created_by_agent_id")
+        @ExcludeMissing
+        createdByAgentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("customer_id")
         @ExcludeMissing
         customerId: JsonField<String> = JsonMissing.of(),
@@ -85,6 +89,7 @@ private constructor(
         availableChannels,
         countryCode,
         createdAt,
+        createdByAgentId,
         customerId,
         defaultChannel,
         formatE164,
@@ -130,6 +135,15 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("created_at")
+
+    /**
+     * The agent that created this contact, or null when no agent is recorded, which includes every
+     * contact from before this was recorded. Read-only.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun createdByAgentId(): Optional<String> = createdByAgentId.getOptional("created_by_agent_id")
 
     /**
      * Which customer owns this — the key's own, or the profile named in x-profile-id. Says whose
@@ -262,6 +276,16 @@ private constructor(
     fun _createdAt(): JsonField<OffsetDateTime> = createdAt
 
     /**
+     * Returns the raw JSON value of [createdByAgentId].
+     *
+     * Unlike [createdByAgentId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("created_by_agent_id")
+    @ExcludeMissing
+    fun _createdByAgentId(): JsonField<String> = createdByAgentId
+
+    /**
      * Returns the raw JSON value of [customerId].
      *
      * Unlike [customerId], this method doesn't throw if the JSON field has an unexpected type.
@@ -377,6 +401,7 @@ private constructor(
         private var availableChannels: JsonField<String> = JsonMissing.of()
         private var countryCode: JsonField<String> = JsonMissing.of()
         private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
+        private var createdByAgentId: JsonField<String> = JsonMissing.of()
         private var customerId: JsonField<String> = JsonMissing.of()
         private var defaultChannel: JsonField<String> = JsonMissing.of()
         private var formatE164: JsonField<String> = JsonMissing.of()
@@ -396,6 +421,7 @@ private constructor(
             availableChannels = contactResponse.availableChannels
             countryCode = contactResponse.countryCode
             createdAt = contactResponse.createdAt
+            createdByAgentId = contactResponse.createdByAgentId
             customerId = contactResponse.customerId
             defaultChannel = contactResponse.defaultChannel
             formatE164 = contactResponse.formatE164
@@ -459,6 +485,28 @@ private constructor(
          * supported value.
          */
         fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
+
+        /**
+         * The agent that created this contact, or null when no agent is recorded, which includes
+         * every contact from before this was recorded. Read-only.
+         */
+        fun createdByAgentId(createdByAgentId: String?) =
+            createdByAgentId(JsonField.ofNullable(createdByAgentId))
+
+        /** Alias for calling [Builder.createdByAgentId] with `createdByAgentId.orElse(null)`. */
+        fun createdByAgentId(createdByAgentId: Optional<String>) =
+            createdByAgentId(createdByAgentId.getOrNull())
+
+        /**
+         * Sets [Builder.createdByAgentId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.createdByAgentId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun createdByAgentId(createdByAgentId: JsonField<String>) = apply {
+            this.createdByAgentId = createdByAgentId
+        }
 
         /**
          * Which customer owns this — the key's own, or the profile named in x-profile-id. Says
@@ -647,6 +695,7 @@ private constructor(
                 availableChannels,
                 countryCode,
                 createdAt,
+                createdByAgentId,
                 customerId,
                 defaultChannel,
                 formatE164,
@@ -681,6 +730,7 @@ private constructor(
         availableChannels()
         countryCode()
         createdAt()
+        createdByAgentId()
         customerId()
         defaultChannel()
         formatE164()
@@ -714,6 +764,7 @@ private constructor(
             (if (availableChannels.asKnown().isPresent) 1 else 0) +
             (if (countryCode.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
+            (if (createdByAgentId.asKnown().isPresent) 1 else 0) +
             (if (customerId.asKnown().isPresent) 1 else 0) +
             (if (defaultChannel.asKnown().isPresent) 1 else 0) +
             (if (formatE164.asKnown().isPresent) 1 else 0) +
@@ -736,6 +787,7 @@ private constructor(
             availableChannels == other.availableChannels &&
             countryCode == other.countryCode &&
             createdAt == other.createdAt &&
+            createdByAgentId == other.createdByAgentId &&
             customerId == other.customerId &&
             defaultChannel == other.defaultChannel &&
             formatE164 == other.formatE164 &&
@@ -756,6 +808,7 @@ private constructor(
             availableChannels,
             countryCode,
             createdAt,
+            createdByAgentId,
             customerId,
             defaultChannel,
             formatE164,
@@ -774,5 +827,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ContactResponse{id=$id, availableChannels=$availableChannels, countryCode=$countryCode, createdAt=$createdAt, customerId=$customerId, defaultChannel=$defaultChannel, formatE164=$formatE164, formatInternational=$formatInternational, formatNational=$formatNational, formatRfc=$formatRfc, isInherited=$isInherited, optOut=$optOut, phoneNumber=$phoneNumber, regionCode=$regionCode, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "ContactResponse{id=$id, availableChannels=$availableChannels, countryCode=$countryCode, createdAt=$createdAt, createdByAgentId=$createdByAgentId, customerId=$customerId, defaultChannel=$defaultChannel, formatE164=$formatE164, formatInternational=$formatInternational, formatNational=$formatNational, formatRfc=$formatRfc, isInherited=$isInherited, optOut=$optOut, phoneNumber=$phoneNumber, regionCode=$regionCode, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

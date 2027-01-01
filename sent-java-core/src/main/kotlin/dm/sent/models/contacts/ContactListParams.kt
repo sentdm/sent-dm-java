@@ -10,12 +10,14 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Lists contacts by search term and channel. A nonblank `phone` selects a single contact instead,
- * bypassing those filters and paging. An unmatched phone returns 404.
+ * Lists contacts by search term, channel and the agent that created them. A nonblank `phone`
+ * selects a single contact instead, bypassing those filters and paging. An unmatched phone
+ * returns 404.
  */
 class ContactListParams
 private constructor(
     private val channel: String?,
+    private val createdByAgentId: String?,
     private val page: Int?,
     private val pageSize: Int?,
     private val phone: String?,
@@ -27,6 +29,9 @@ private constructor(
 
     /** Optional channel filter (sms, whatsapp) */
     fun channel(): Optional<String> = Optional.ofNullable(channel)
+
+    /** Only contacts this agent created. Use `none` for contacts with no agent recorded. */
+    fun createdByAgentId(): Optional<String> = Optional.ofNullable(createdByAgentId)
 
     /** Page number (1-indexed) */
     fun page(): Optional<Int> = Optional.ofNullable(page)
@@ -62,6 +67,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var channel: String? = null
+        private var createdByAgentId: String? = null
         private var page: Int? = null
         private var pageSize: Int? = null
         private var phone: String? = null
@@ -73,6 +79,7 @@ private constructor(
         @JvmSynthetic
         internal fun from(contactListParams: ContactListParams) = apply {
             channel = contactListParams.channel
+            createdByAgentId = contactListParams.createdByAgentId
             page = contactListParams.page
             pageSize = contactListParams.pageSize
             phone = contactListParams.phone
@@ -87,6 +94,15 @@ private constructor(
 
         /** Alias for calling [Builder.channel] with `channel.orElse(null)`. */
         fun channel(channel: Optional<String>) = channel(channel.getOrNull())
+
+        /** Only contacts this agent created. Use `none` for contacts with no agent recorded. */
+        fun createdByAgentId(createdByAgentId: String?) = apply {
+            this.createdByAgentId = createdByAgentId
+        }
+
+        /** Alias for calling [Builder.createdByAgentId] with `createdByAgentId.orElse(null)`. */
+        fun createdByAgentId(createdByAgentId: Optional<String>) =
+            createdByAgentId(createdByAgentId.getOrNull())
 
         /** Page number (1-indexed) */
         fun page(page: Int?) = apply { this.page = page }
@@ -237,6 +253,7 @@ private constructor(
         fun build(): ContactListParams =
             ContactListParams(
                 channel,
+                createdByAgentId,
                 page,
                 pageSize,
                 phone,
@@ -259,6 +276,7 @@ private constructor(
         QueryParams.builder()
             .apply {
                 channel?.let { put("channel", it) }
+                createdByAgentId?.let { put("created_by_agent_id", it) }
                 page?.let { put("page", it.toString()) }
                 pageSize?.let { put("page_size", it.toString()) }
                 phone?.let { put("phone", it) }
@@ -274,6 +292,7 @@ private constructor(
 
         return other is ContactListParams &&
             channel == other.channel &&
+            createdByAgentId == other.createdByAgentId &&
             page == other.page &&
             pageSize == other.pageSize &&
             phone == other.phone &&
@@ -286,6 +305,7 @@ private constructor(
     override fun hashCode(): Int =
         Objects.hash(
             channel,
+            createdByAgentId,
             page,
             pageSize,
             phone,
@@ -296,5 +316,5 @@ private constructor(
         )
 
     override fun toString() =
-        "ContactListParams{channel=$channel, page=$page, pageSize=$pageSize, phone=$phone, search=$search, xProfileId=$xProfileId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "ContactListParams{channel=$channel, createdByAgentId=$createdByAgentId, page=$page, pageSize=$pageSize, phone=$phone, search=$search, xProfileId=$xProfileId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

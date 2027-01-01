@@ -37,7 +37,8 @@ private constructor(
 
     /**
      * Body preview when available. Automatic routing can show an SMS preview before the final
-     * channel is selected. Simulated recipients can omit it.
+     * channel is selected. A preview longer than 4,096 characters is cut there. Simulated
+     * recipients can omit it.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -135,7 +136,8 @@ private constructor(
 
         /**
          * Body preview when available. Automatic routing can show an SMS preview before the final
-         * channel is selected. Simulated recipients can omit it.
+         * channel is selected. A preview longer than 4,096 characters is cut there. Simulated
+         * recipients can omit it.
          */
         fun body(body: String?) = body(JsonField.ofNullable(body))
 

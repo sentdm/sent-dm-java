@@ -13,6 +13,7 @@ internal class ContactListParamsTest {
     fun create() {
         ContactListParams.builder()
             .channel("channel")
+            .createdByAgentId("created_by_agent_id")
             .page(1)
             .pageSize(1)
             .phone("phone")
@@ -26,6 +27,7 @@ internal class ContactListParamsTest {
         val params =
             ContactListParams.builder()
                 .channel("channel")
+                .createdByAgentId("created_by_agent_id")
                 .page(1)
                 .pageSize(1)
                 .phone("phone")
@@ -57,6 +59,7 @@ internal class ContactListParamsTest {
         val params =
             ContactListParams.builder()
                 .channel("channel")
+                .createdByAgentId("created_by_agent_id")
                 .page(1)
                 .pageSize(1)
                 .phone("phone")
@@ -70,6 +73,7 @@ internal class ContactListParamsTest {
             .isEqualTo(
                 QueryParams.builder()
                     .put("channel", "channel")
+                    .put("created_by_agent_id", "created_by_agent_id")
                     .put("page", "1")
                     .put("page_size", "1")
                     .put("phone", "phone")

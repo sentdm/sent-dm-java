@@ -26,6 +26,7 @@ private constructor(
     private val agentId: JsonField<String>,
     private val consecutiveFailures: JsonField<Int>,
     private val createdAt: JsonField<OffsetDateTime>,
+    private val createdByAgentId: JsonField<String>,
     private val customerId: JsonField<String>,
     private val displayName: JsonField<String>,
     private val endpointUrl: JsonField<String>,
@@ -54,6 +55,9 @@ private constructor(
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("created_by_agent_id")
+        @ExcludeMissing
+        createdByAgentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("customer_id")
         @ExcludeMissing
         customerId: JsonField<String> = JsonMissing.of(),
@@ -100,6 +104,7 @@ private constructor(
         agentId,
         consecutiveFailures,
         createdAt,
+        createdByAgentId,
         customerId,
         displayName,
         endpointUrl,
@@ -147,6 +152,16 @@ private constructor(
      *   responded with an unexpected value).
      */
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("created_at")
+
+    /**
+     * The agent that created this webhook, or null when no agent did, which includes every webhook
+     * from before this was recorded. Read-only, and only a label: it does not limit the events the
+     * webhook receives.
+     *
+     * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
+     *   responded with an unexpected value).
+     */
+    fun createdByAgentId(): Optional<String> = createdByAgentId.getOptional("created_by_agent_id")
 
     /**
      * Customer that owns the webhook. An inherited webhook belongs to the organization, even when a
@@ -289,6 +304,16 @@ private constructor(
     @JsonProperty("created_at")
     @ExcludeMissing
     fun _createdAt(): JsonField<OffsetDateTime> = createdAt
+
+    /**
+     * Returns the raw JSON value of [createdByAgentId].
+     *
+     * Unlike [createdByAgentId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("created_by_agent_id")
+    @ExcludeMissing
+    fun _createdByAgentId(): JsonField<String> = createdByAgentId
 
     /**
      * Returns the raw JSON value of [customerId].
@@ -447,6 +472,7 @@ private constructor(
         private var agentId: JsonField<String> = JsonMissing.of()
         private var consecutiveFailures: JsonField<Int> = JsonMissing.of()
         private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
+        private var createdByAgentId: JsonField<String> = JsonMissing.of()
         private var customerId: JsonField<String> = JsonMissing.of()
         private var displayName: JsonField<String> = JsonMissing.of()
         private var endpointUrl: JsonField<String> = JsonMissing.of()
@@ -470,6 +496,7 @@ private constructor(
             agentId = webhookResponse.agentId
             consecutiveFailures = webhookResponse.consecutiveFailures
             createdAt = webhookResponse.createdAt
+            createdByAgentId = webhookResponse.createdByAgentId
             customerId = webhookResponse.customerId
             displayName = webhookResponse.displayName
             endpointUrl = webhookResponse.endpointUrl
@@ -540,6 +567,29 @@ private constructor(
          * supported value.
          */
         fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
+
+        /**
+         * The agent that created this webhook, or null when no agent did, which includes every
+         * webhook from before this was recorded. Read-only, and only a label: it does not limit the
+         * events the webhook receives.
+         */
+        fun createdByAgentId(createdByAgentId: String?) =
+            createdByAgentId(JsonField.ofNullable(createdByAgentId))
+
+        /** Alias for calling [Builder.createdByAgentId] with `createdByAgentId.orElse(null)`. */
+        fun createdByAgentId(createdByAgentId: Optional<String>) =
+            createdByAgentId(createdByAgentId.getOrNull())
+
+        /**
+         * Sets [Builder.createdByAgentId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.createdByAgentId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun createdByAgentId(createdByAgentId: JsonField<String>) = apply {
+            this.createdByAgentId = createdByAgentId
+        }
 
         /**
          * Customer that owns the webhook. An inherited webhook belongs to the organization, even
@@ -817,6 +867,7 @@ private constructor(
                 agentId,
                 consecutiveFailures,
                 createdAt,
+                createdByAgentId,
                 customerId,
                 displayName,
                 endpointUrl,
@@ -855,6 +906,7 @@ private constructor(
         agentId()
         consecutiveFailures()
         createdAt()
+        createdByAgentId()
         customerId()
         displayName()
         endpointUrl()
@@ -892,6 +944,7 @@ private constructor(
             (if (agentId.asKnown().isPresent) 1 else 0) +
             (if (consecutiveFailures.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
+            (if (createdByAgentId.asKnown().isPresent) 1 else 0) +
             (if (customerId.asKnown().isPresent) 1 else 0) +
             (if (displayName.asKnown().isPresent) 1 else 0) +
             (if (endpointUrl.asKnown().isPresent) 1 else 0) +
@@ -1026,6 +1079,7 @@ private constructor(
             agentId == other.agentId &&
             consecutiveFailures == other.consecutiveFailures &&
             createdAt == other.createdAt &&
+            createdByAgentId == other.createdByAgentId &&
             customerId == other.customerId &&
             displayName == other.displayName &&
             endpointUrl == other.endpointUrl &&
@@ -1050,6 +1104,7 @@ private constructor(
             agentId,
             consecutiveFailures,
             createdAt,
+            createdByAgentId,
             customerId,
             displayName,
             endpointUrl,
@@ -1072,5 +1127,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "WebhookResponse{id=$id, agentId=$agentId, consecutiveFailures=$consecutiveFailures, createdAt=$createdAt, customerId=$customerId, displayName=$displayName, endpointUrl=$endpointUrl, eventFilters=$eventFilters, eventTypes=$eventTypes, isActive=$isActive, isInheritable=$isInheritable, lastDeliveryAttemptAt=$lastDeliveryAttemptAt, lastSuccessfulDeliveryAt=$lastSuccessfulDeliveryAt, retryCount=$retryCount, senderProfile=$senderProfile, signingSecret=$signingSecret, timeoutSeconds=$timeoutSeconds, updatedAt=$updatedAt, webhookVersion=$webhookVersion, additionalProperties=$additionalProperties}"
+        "WebhookResponse{id=$id, agentId=$agentId, consecutiveFailures=$consecutiveFailures, createdAt=$createdAt, createdByAgentId=$createdByAgentId, customerId=$customerId, displayName=$displayName, endpointUrl=$endpointUrl, eventFilters=$eventFilters, eventTypes=$eventTypes, isActive=$isActive, isInheritable=$isInheritable, lastDeliveryAttemptAt=$lastDeliveryAttemptAt, lastSuccessfulDeliveryAt=$lastSuccessfulDeliveryAt, retryCount=$retryCount, senderProfile=$senderProfile, signingSecret=$signingSecret, timeoutSeconds=$timeoutSeconds, updatedAt=$updatedAt, webhookVersion=$webhookVersion, additionalProperties=$additionalProperties}"
 }

@@ -220,8 +220,9 @@ private constructor(
     fun numbers(): Optional<List<SmsNumberRequest>> = body.numbers()
 
     /**
-     * The sender's identity where the caller chooses it. Required when number_type is ALPHANUMERIC;
-     * optional for carrier-assigned types, which are procured afterwards.
+     * The sender's identity where the caller chooses it. Required when number_type is ALPHANUMERIC,
+     * with at least one letter; optional for carrier-assigned types, which are procured afterwards.
+     * A number is accepted only when this account already holds it.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -490,7 +491,8 @@ private constructor(
 
         /**
          * The sender's identity where the caller chooses it. Required when number_type is
-         * ALPHANUMERIC; optional for carrier-assigned types, which are procured afterwards.
+         * ALPHANUMERIC, with at least one letter; optional for carrier-assigned types, which are
+         * procured afterwards. A number is accepted only when this account already holds it.
          */
         fun senderValue(senderValue: String?) = apply { body.senderValue(senderValue) }
 
@@ -795,7 +797,8 @@ private constructor(
 
         /**
          * The sender's identity where the caller chooses it. Required when number_type is
-         * ALPHANUMERIC; optional for carrier-assigned types, which are procured afterwards.
+         * ALPHANUMERIC, with at least one letter; optional for carrier-assigned types, which are
+         * procured afterwards. A number is accepted only when this account already holds it.
          *
          * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1079,7 +1082,9 @@ private constructor(
 
             /**
              * The sender's identity where the caller chooses it. Required when number_type is
-             * ALPHANUMERIC; optional for carrier-assigned types, which are procured afterwards.
+             * ALPHANUMERIC, with at least one letter; optional for carrier-assigned types, which
+             * are procured afterwards. A number is accepted only when this account already holds
+             * it.
              */
             fun senderValue(senderValue: String?) = senderValue(JsonField.ofNullable(senderValue))
 

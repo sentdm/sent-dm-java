@@ -59,7 +59,9 @@ private constructor(
 
     /**
      * Values by variable name. Omit or leave blank to use a configured default. Missing media slots
-     * are required only when all resolved channels are WhatsApp.
+     * are required only when all resolved channels are WhatsApp. At most 100 values of up to 4,096
+     * characters each, and 32,768 characters over all names and values. A value is inserted as it
+     * is: a placeholder written inside one is sent as text.
      *
      * @throws SentInvalidDataException if the JSON field has an unexpected type (e.g. if the server
      *   responded with an unexpected value).
@@ -171,7 +173,9 @@ private constructor(
 
         /**
          * Values by variable name. Omit or leave blank to use a configured default. Missing media
-         * slots are required only when all resolved channels are WhatsApp.
+         * slots are required only when all resolved channels are WhatsApp. At most 100 values of up
+         * to 4,096 characters each, and 32,768 characters over all names and values. A value is
+         * inserted as it is: a placeholder written inside one is sent as text.
          */
         fun parameters(parameters: Parameters?) = parameters(JsonField.ofNullable(parameters))
 
@@ -276,7 +280,9 @@ private constructor(
 
     /**
      * Values by variable name. Omit or leave blank to use a configured default. Missing media slots
-     * are required only when all resolved channels are WhatsApp.
+     * are required only when all resolved channels are WhatsApp. At most 100 values of up to 4,096
+     * characters each, and 32,768 characters over all names and values. A value is inserted as it
+     * is: a placeholder written inside one is sent as text.
      */
     class Parameters
     @JsonCreator
